@@ -13,9 +13,10 @@ export const localDatabases = createLocalDatabases({ open: openLocalDb, remove: 
 
 /**
  * Guards a synced group's read: it lives in the signed-in user's cache, so
- * signed out (only local groups on the device) the group is not found.
+ * without one selected (signed out, only local groups on the device) the
+ * group is not found.
  */
-export function requireSignedInGroup(): void {
+export function requireUserCache(): void {
   if (!localDatabases.hasUser()) throw new Error('Group not found');
 }
 

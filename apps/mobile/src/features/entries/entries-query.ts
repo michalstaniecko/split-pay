@@ -12,7 +12,7 @@ import {
 } from '@/features/offline/local-group-store';
 import type { LocalDb } from '@/features/offline/local-db';
 import { groupWriteNetwork, localGroupsDb, onGroupSource, syncedWrite } from '@/features/offline/local-groups';
-import { localDatabases, requireSignedInGroup } from '@/features/offline/local-session';
+import { localDatabases, requireUserCache } from '@/features/offline/local-session';
 import { enqueueCreate, isGroupSynced, readEntries, readGroupDetail, saveEntry } from '@/features/offline/local-store';
 import {
   enqueueDelete,
@@ -44,7 +44,7 @@ export const entriesQuery = (groupId: string) =>
       onGroupSource(groupId, {
         local: (db) => readEntries(db, groupId),
         synced: async () => {
-          requireSignedInGroup();
+          requireUserCache();
           const syncError = await attemptSync(() => syncGroup(groupId));
           const db = await localDatabases.userDb();
           if (syncError && !(await isGroupSynced(db, groupId))) throw syncError;
