@@ -60,7 +60,7 @@ export const entriesQuery = (groupId: string) =>
  * `groupWriteNetwork` (`offlineFirst` + one retry back online): that is for
  * writes that call the API with no outbox behind them.
  */
-const writesDevice = { networkMode: 'always' } as const;
+const deviceWriteNetwork = { networkMode: 'always' } as const;
 
 /**
  * Entries written to the local group store (ADR-0021): stored for good — no
@@ -88,7 +88,7 @@ const storedLocally =
 export function useCreateEntry(groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    ...writesDevice,
+    ...deviceWriteNetwork,
     mutationFn: (input: NewEntry): Promise<Entry> =>
       onGroupSource(groupId, {
         local: storedLocally((db) => addLocalEntry(db, groupId, input)),
@@ -196,7 +196,7 @@ function cacheEntry(queryClient: ReturnType<typeof useQueryClient>, groupId: str
 export function useEditEntry(groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    ...writesDevice,
+    ...deviceWriteNetwork,
     mutationFn: ({ base, input }: { base: Entry; input: NewEntry }): Promise<Entry> =>
       changeEntry(groupId, base, {
         local: (db) => editLocalEntry(db, base, input),
@@ -241,7 +241,7 @@ export function useEditEntry(groupId: string) {
 export function useDeleteEntry(groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    ...writesDevice,
+    ...deviceWriteNetwork,
     mutationFn: (entry: Entry): Promise<Entry> =>
       changeEntry(groupId, entry, {
         local: (db) => deleteLocalEntry(db, entry),
@@ -286,7 +286,7 @@ export function useDeleteEntry(groupId: string) {
 export function useRestoreEntry(groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    ...writesDevice,
+    ...deviceWriteNetwork,
     mutationFn: (deleted: Entry): Promise<Entry> =>
       changeEntry(groupId, deleted, {
         local: (db) => restoreLocalEntry(db, deleted),
