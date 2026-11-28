@@ -1,6 +1,6 @@
 # The web app (read-only web Conversation, #88), built from the repo root:
 #   docker build -f apps/mobile/Dockerfile \
-#     --build-arg EXPO_PUBLIC_WEB_URL=https://app.kwitz.app \
+#     --build-arg EXPO_PUBLIC_WEB_URL=https://kwitz.app \
 #     --build-arg EXPO_PUBLIC_API_URL=https://api.kwitz.app .
 # EXPO_PUBLIC_* values are inlined into the bundle at build time, so they are build args
 # (Coolify: "Build Variable"). Runtime env only feeds the proxy target and the .well-known

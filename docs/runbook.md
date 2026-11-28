@@ -17,7 +17,8 @@ Decisions behind this setup: [ADR-0012](adr/0012-self-hosting-on-coolify.md) (Co
 | Database backups | Cloudflare R2, EU jurisdiction | `split-pay-backups`, written by Coolify's scheduled backups |
 | Sign-in code emails | Zoho ZeptoMail, EU data centre | Domain `kwitz.app`, sender `no-reply@kwitz.app` |
 | Error reporting | Sentry, EU region (`de.sentry.io`), org `ihumbakwebsite` | Projects `split-pay-api`, `split-pay-mobile` |
-| Web app | Coolify, same project and environments | Not set up yet (#53). Production `https://app.kwitz.app` (ADR-0022) |
+| Web app | Coolify, same project and environments | Not set up yet (#53). No public domain: reached through the website (#108, ADR-0024) |
+| Website | Coolify, same project and environments | Not set up yet (#108). Public entry for `https://kwitz.app`, staging `https://stage.splitpay.on.ihumbak.website` (ADR-0024) |
 
 The working domain `splitpay.on.ihumbak.website` is for staging only. Don't send real invitations from it: group links contain the domain, so they break when it changes (ADR-0009).
 
@@ -126,7 +127,7 @@ Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project) and `WEB
 
 ### Web app
 
-The web build of `apps/mobile` (the read-only web Conversation and the landing page of group links), served by Caddy (`apps/mobile/Dockerfile`, `apps/mobile/docker/`). It serves the SPA for every unknown path (`/g/*` included), proxies link preview crawlers asking for `/g/<token>` to the API's `/og/<token>`, and serves the universal link / App Link files for `/g/*`.
+The web build of `apps/mobile` (the group preview behind group links), served by Caddy (`apps/mobile/Dockerfile`, `apps/mobile/docker/`). It serves the SPA for every unknown path (`/g/*` included), proxies link preview crawlers asking for `/g/<token>` to the API's `/og/<token>`, and serves the universal link / App Link files for `/g/*`.
 
 | Setting | Value |
 |---|---|
@@ -135,14 +136,14 @@ The web build of `apps/mobile` (the read-only web Conversation and the landing p
 | Base directory | `/` |
 | Dockerfile location | `/apps/mobile/Dockerfile` |
 | Ports exposes | `8080` |
-| Domain | Production `https://app.kwitz.app`. Staging: a host under `splitpay.on.ihumbak.website`, e.g. `https://app-stage.splitpay.on.ihumbak.website` (DNS as for the API) |
+| Domain | None once the website runs (#108): the website on `https://kwitz.app` (staging `https://stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*` and the association files to it over the internal network (ADR-0024) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
 | Auto deploy | On |
 
 Build variables. `EXPO_PUBLIC_*` values are inlined into the bundle, so check **Build Variable** for them. A change needs a **Redeploy**, not a restart:
 
 ```
-EXPO_PUBLIC_WEB_URL=https://app-stage.splitpay.on.ihumbak.website   # required, https: the build fails otherwise
+EXPO_PUBLIC_WEB_URL=https://stage.splitpay.on.ihumbak.website       # required, https: the build fails otherwise
 EXPO_PUBLIC_API_URL=https://api-stage.splitpay.on.ihumbak.website
 EXPO_PUBLIC_APP_STORE_URL=                                         # optional, the "download the app" button
 EXPO_PUBLIC_PLAY_STORE_URL=
@@ -323,7 +324,7 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 
 - [x] App name and domain chosen: Kwitz, `kwitz.app` (ADR-0022).
 - [x] `kwitz.app` registered (DNS at OVH).
-- [ ] Set up `api.kwitz.app` and `app.kwitz.app` (the [web app](#web-app), #53): DNS, Coolify resources, `APPLE_TEAM_ID` / `ANDROID_SHA256_FINGERPRINTS`, `WEB_URL` on the API, `EXPO_PUBLIC_WEB_URL` in the release build environment. Universal links / App Links checked on devices.
+- [ ] Set up `api.kwitz.app` and `kwitz.app` (the [web app](#web-app), #53, and the website, #108): DNS, Coolify resources, `APPLE_TEAM_ID` / `ANDROID_SHA256_FINGERPRINTS`, `WEB_URL` on the API, `EXPO_PUBLIC_WEB_URL` in the release build environment. Universal links / App Links checked on devices.
 - [x] Display name, URL scheme and bundle ID in `apps/mobile/app.json` set to Kwitz / `kwitz` / `app.kwitz`.
 - [x] No app named Kwitz in the App Store or Google Play (2026-11-25).
 - [ ] Trademark check for Kwitz (EUIPO, USPTO).

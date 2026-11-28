@@ -9,7 +9,7 @@ Identifiers derived from the name:
 | What | Value |
 |---|---|
 | Display name | Kwitz |
-| Web and group links | `app.kwitz.app` |
+| Web and group links | `kwitz.app` (was `app.kwitz.app`, superseded by [ADR-0024](./0024-website-and-group-links-on-the-main-domain.md)) |
 | API | `api.kwitz.app` |
 | iOS bundle ID / Android package | `app.kwitz` |
 | URL scheme | `kwitz://` |
@@ -26,6 +26,6 @@ Identifiers derived from the name:
 - `kwitz.com` belongs to someone else; we don't depend on it and don't promise it anywhere.
 - No app is listed under "Kwitz" in the App Store or Google Play (checked 2026-11-25). Before the public launch, still check trademarks (EUIPO, USPTO) in our class.
 - Repo, package names (`@split-pay/*`), Coolify, R2 and Sentry resources keep the `split-pay` working name — they are internal and never seen by users.
-- The staging domain `splitpay.on.ihumbak.website` stays for staging only; production uses `api.kwitz.app` and `app.kwitz.app`.
+- The staging domain `splitpay.on.ihumbak.website` stays for staging only; production uses `api.kwitz.app` and `kwitz.app`.
 - On-device storage keys keep the `split-pay` / `splitpay` prefix (SQLite file names, secure-store and web storage prefixes, the background task name). They are never seen by users, and renaming them would drop existing sessions and local data.
 - The previous bundle ID `com.website.ihumbak.splitpay` and the `splitpay://` scheme were never registered in App Store Connect or Google Play Console; any development build installed under them has to be reinstalled.
