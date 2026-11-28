@@ -41,19 +41,20 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
   // Without an owner (a local group), whoever holds the phone may delete it.
   const mayDelete = !actions.ownership || (userId !== undefined && canDeleteGroup(group, group.members, userId));
   const { name } = group;
-  // A local group (ADR-0021) disappears from this phone; a synced one for everyone.
-  const deleteCopy = group.local
+  // Same predicate as `mayDelete`: an owned (synced) group disappears for every
+  // member; one without an owner (a local group, ADR-0021) from this phone only.
+  const deleteCopy = actions.ownership
     ? {
-        action: t`Usuń grupę`,
-        title: t`Usunąć grupę „${name}”?`,
-        message: t`Grupa, jej członkowie i wszystkie wpisy znikną z tego telefonu. Tego nie da się cofnąć.`,
-        confirm: t`Usuń grupę`,
-      }
-    : {
         action: t`Usuń grupę na zawsze`,
         title: t`Usunąć grupę „${name}” na zawsze?`,
         message: t`Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć.`,
         confirm: t`Usuń na zawsze`,
+      }
+    : {
+        action: t`Usuń grupę`,
+        title: t`Usunąć grupę „${name}”?`,
+        message: t`Grupa, jej członkowie i wszystkie wpisy znikną z tego telefonu. Tego nie da się cofnąć.`,
+        confirm: t`Usuń grupę`,
       };
 
   const confirmLeave = () =>
