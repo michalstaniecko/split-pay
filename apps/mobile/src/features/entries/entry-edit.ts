@@ -1,4 +1,5 @@
 import {
+  availableGroupActions,
   type CurrencyCode,
   Entry,
   type Expense,
@@ -126,16 +127,17 @@ export type EntryAction = 'edit' | 'delete' | 'history' | 'copyAmount';
  * Kopiuj kwotę) — bubbles and settlement system messages alike ("Edytuj" on
  * a settlement opens the settle sheet). An archived group is read-only: only
  * Historia and Kopiuj kwotę. Offline, the same holds for entries I didn't add (`lockedOffline`).
- * A local group (ADR-0021) has no change history.
+ * Historia only where the group has a change history (`availableGroupActions`;
+ * a local group has none, ADR-0021).
  */
 export function entryActions(
   entry: Entry,
   group: { archivedAt: string | null; local?: boolean },
   device?: { offline: boolean; userId: string | undefined },
 ): EntryAction[] {
-  if (group.local) return ['edit', 'delete', 'copyAmount'];
-  if (group.archivedAt !== null || (device && lockedOffline(entry, device))) return ['history', 'copyAmount'];
-  return ['edit', 'delete', 'history', 'copyAmount'];
+  const readOnly = group.archivedAt !== null || (device !== undefined && lockedOffline(entry, device, group));
+  const actions: EntryAction[] = readOnly ? ['history', 'copyAmount'] : ['edit', 'delete', 'history', 'copyAmount'];
+  return availableGroupActions(group).changeHistory ? actions : actions.filter((action) => action !== 'history');
 }
 
 /**

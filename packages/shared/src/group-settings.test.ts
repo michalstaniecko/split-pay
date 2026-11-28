@@ -27,9 +27,14 @@ describe('availableGroupActions', () => {
     ['foreignCurrencies', true, false],
     ['stats', true, false],
     ['leaving', true, false],
+    ['ownership', true, false],
   ] as const)('%s: synced %s, local %s', (action, synced, local) => {
     expect(availableGroupActions({ local: false })[action]).toBe(synced);
     expect(availableGroupActions({ local: true })[action]).toBe(local);
+  });
+
+  it('treats a group not marked local as synced', () => {
+    expect(availableGroupActions({})).toEqual(availableGroupActions({ local: false }));
   });
 
   it('has no action beyond the table above', () => {
@@ -40,6 +45,7 @@ describe('availableGroupActions', () => {
       'foreignCurrencies',
       'groupLink',
       'leaving',
+      'ownership',
       'payoutDetails',
       'pushSettings',
       'receiptPhotos',

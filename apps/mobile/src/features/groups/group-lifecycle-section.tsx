@@ -38,8 +38,8 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
   const remove = useDeleteGroup(group.id);
   const archived = group.archivedAt !== null;
   const actions = availableGroupActions(group);
-  // A local group has no owner: whoever holds the phone may delete it.
-  const mayDelete = group.local || (userId !== undefined && canDeleteGroup(group, group.members, userId));
+  // Without an owner (a local group), whoever holds the phone may delete it.
+  const mayDelete = !actions.ownership || (userId !== undefined && canDeleteGroup(group, group.members, userId));
   const { name } = group;
 
   const confirmLeave = () =>
