@@ -38,7 +38,7 @@ export function createLocalDatabases(files: LocalDbFiles, deviceFileName = DEVIC
     return db;
   };
 
-  const openDevice = (): Promise<LocalDb> => {
+  const deviceDbOnce = (): Promise<LocalDb> => {
     device ??= open(
       deviceFileName,
       (db) => device === db,
@@ -54,11 +54,11 @@ export function createLocalDatabases(files: LocalDbFiles, deviceFileName = DEVIC
 
     /** Opens the device database (app start, signed in or not). Idempotent. */
     openDevice(): void {
-      void openDevice().catch(() => undefined);
+      void deviceDbOnce().catch(() => undefined);
     },
 
     /** The device database (local groups); opened on first use if app start didn't. */
-    deviceDb: openDevice,
+    deviceDb: deviceDbOnce,
 
     /**
      * Points the per-user cache at the signed-in user's own file, so one

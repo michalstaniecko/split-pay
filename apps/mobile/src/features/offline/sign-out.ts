@@ -19,6 +19,6 @@ export async function mayDeleteCache({
 }): Promise<boolean> {
   if ((await unsentChanges()) === 0) return true;
   await sync().catch(() => undefined);
-  const left = await unsentChanges();
-  return left === 0 || confirmDiscard(left);
+  const stillUnsent = await unsentChanges();
+  return stillUnsent === 0 || confirmDiscard(stillUnsent);
 }

@@ -5,11 +5,11 @@ import {
   type Entry,
   isEdited,
   type LocalDate,
-  type Member,
   type MemberAmount,
   memberShare,
 } from '@split-pay/shared';
 import { activeClaims, type ClaimLike } from '../claims/claims';
+import type { GroupMembershipContext } from '../offline/local-groups';
 import { todayLocalDate } from './expense-draft';
 
 /**
@@ -17,7 +17,7 @@ import { todayLocalDate } from './expense-draft';
  * or not found); in a local group, its device member ("Ja", ADR-0021).
  */
 export function myMemberId(
-  group: { local?: boolean; deviceMemberId?: string; members: readonly Pick<Member, 'id' | 'userId'>[] },
+  group: GroupMembershipContext,
   userId: string | undefined,
 ): string | null {
   if (group.local) return group.deviceMemberId ?? null;

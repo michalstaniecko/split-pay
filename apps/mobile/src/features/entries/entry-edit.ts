@@ -1,4 +1,5 @@
 import {
+  availableGroupActions,
   type CurrencyCode,
   Entry,
   type Expense,
@@ -10,6 +11,7 @@ import {
 } from '@split-pay/shared';
 import { DetailedError } from 'hono/client';
 import { decimalSeparator } from '../../i18n/locale';
+import type { GroupMembershipContext } from '../offline/local-groups';
 import { type ExpenseForm, type ExpenseGroup, type ParsedExpenseForm, parseExpenseForm } from './expense-draft';
 import { initialPayersForm, initialSplitForm, type SplitForm } from './split-form';
 
@@ -126,16 +128,17 @@ export type EntryAction = 'edit' | 'delete' | 'history' | 'copyAmount';
  * Kopiuj kwotę) — bubbles and settlement system messages alike ("Edytuj" on
  * a settlement opens the settle sheet). An archived group is read-only: only
  * Historia and Kopiuj kwotę. Offline, the same holds for entries I didn't add (`lockedOffline`).
- * A local group (ADR-0021) has no change history.
+ * Historia only where the group has a change history (`availableGroupActions`;
+ * a local group has none, ADR-0021).
  */
 export function entryActions(
   entry: Entry,
-  group: { archivedAt: string | null; local?: boolean },
+  group: Pick<GroupMembershipContext, 'local'> & { archivedAt: string | null },
   device?: { offline: boolean; userId: string | undefined },
 ): EntryAction[] {
-  if (group.local) return ['edit', 'delete', 'copyAmount'];
-  if (group.archivedAt !== null || (device && lockedOffline(entry, device))) return ['history', 'copyAmount'];
-  return ['edit', 'delete', 'history', 'copyAmount'];
+  const readOnly = group.archivedAt !== null || (device !== undefined && lockedOffline(entry, device, group));
+  const actions: EntryAction[] = readOnly ? ['history', 'copyAmount'] : ['edit', 'delete', 'history', 'copyAmount'];
+  return availableGroupActions(group).changeHistory ? actions : actions.filter((action) => action !== 'history');
 }
 
 /**
@@ -146,7 +149,7 @@ export function entryActions(
 export function lockedOffline(
   entry: Pick<Entry, 'createdBy'>,
   device: { offline: boolean; userId: string | undefined },
-  group?: { local?: boolean },
+  group?: Pick<GroupMembershipContext, 'local'>,
 ): boolean {
   return !group?.local && device.offline && entry.createdBy !== device.userId;
 }

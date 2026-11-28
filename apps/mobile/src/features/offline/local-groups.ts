@@ -1,3 +1,4 @@
+import type { Member } from '@split-pay/shared';
 import { onlineManager } from '@tanstack/react-query';
 import type { LocalDb } from './local-db';
 import { hasLocalGroup } from './local-group-store';
@@ -9,6 +10,17 @@ import { deviceDbIfAny } from './local-session';
  * any other group the user's cache, the outbox and the API. Queries and
  * mutations branch here, once (`onGroupSource`); screens don't.
  */
+
+/**
+ * What any group — local or synced — needs wherever "me", members and entry
+ * actions are decided: the `local` flag (absent = synced), a local group's
+ * device member ("Ja") and the members. A group detail (`GroupDetail`) is one.
+ */
+export interface GroupMembershipContext<M = Pick<Member, 'id' | 'userId'>> {
+  local?: boolean;
+  deviceMemberId?: string;
+  members: readonly M[];
+}
 
 /** A group query's or mutation's two implementations, one per data source. */
 export interface GroupSource<Local, Synced> {

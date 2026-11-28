@@ -12,7 +12,7 @@ import {
   requireLocalGroup,
 } from '@/features/offline/local-group-store';
 import { groupWriteNetwork, localGroupsDb, onGroupSource, syncedWrite } from '@/features/offline/local-groups';
-import { deviceDbIfAny, localDatabases } from '@/features/offline/local-session';
+import { deviceDbIfAny, localDatabases, requireUserCache } from '@/features/offline/local-session';
 import { isGroupSynced, readGroupDetail } from '@/features/offline/local-store';
 import { attemptSync, syncGroup, syncGroupList } from '@/features/offline/sync';
 import { useLocale } from '@/i18n/locale-provider';
@@ -67,7 +67,7 @@ export const groupQuery = (groupId: string) =>
       onGroupSource(groupId, {
         local: (db) => requireLocalGroup(db, groupId),
         synced: async () => {
-          if (!localDatabases.hasUser()) throw new Error('Group not found');
+          requireUserCache();
           const syncError = await attemptSync(() => syncGroup(groupId));
           const db = await localDatabases.userDb();
           // Only the inbox row (no members yet) doesn't count as cached.

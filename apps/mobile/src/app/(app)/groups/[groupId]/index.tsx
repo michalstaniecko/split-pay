@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { availableGroupActions, type Entry, type LocalDate } from '@split-pay/shared';
+import { type Entry, type LocalDate } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
@@ -291,10 +291,8 @@ function useEntryActionHandler(group: GroupDetail) {
   const online = useIsOnline();
   const userId = authClient.useSession().data?.user.id;
   // Offline, others' entries are read-only (ADR-0005): no Edytuj / Usuń on them.
-  // A local group has no change history (ADR-0021).
-  const { changeHistory } = availableGroupActions(group);
-  const actionsFor = (entry: Entry) =>
-    entryActions(entry, group, { offline: !online, userId }).filter((action) => changeHistory || action !== 'history');
+  // entryActions also drops Historia where the group has no change history (ADR-0021).
+  const actionsFor = (entry: Entry) => entryActions(entry, group, { offline: !online, userId });
 
   const run = (entry: Entry, action: EntryAction) => {
     switch (action) {

@@ -12,7 +12,7 @@ import {
 } from '@/features/offline/local-group-store';
 import type { LocalDb } from '@/features/offline/local-db';
 import { groupWriteNetwork, localGroupsDb, onGroupSource, syncedWrite } from '@/features/offline/local-groups';
-import { localDatabases } from '@/features/offline/local-session';
+import { localDatabases, requireUserCache } from '@/features/offline/local-session';
 import { enqueueCreate, isGroupSynced, readEntries, readGroupDetail, saveEntry } from '@/features/offline/local-store';
 import {
   enqueueDelete,
@@ -44,7 +44,7 @@ export const entriesQuery = (groupId: string) =>
       onGroupSource(groupId, {
         local: (db) => readEntries(db, groupId),
         synced: async () => {
-          if (!localDatabases.hasUser()) throw new Error('Group not found');
+          requireUserCache();
           const syncError = await attemptSync(() => syncGroup(groupId));
           const db = await localDatabases.userDb();
           if (syncError && !(await isGroupSynced(db, groupId))) throw syncError;
@@ -53,6 +53,14 @@ export const entriesQuery = (groupId: string) =>
       }),
     networkMode: 'always',
   });
+
+/**
+ * The network options of an entry mutation: it writes the device database
+ * (outbox or local group), so it must also run offline. Not
+ * `groupWriteNetwork` (`offlineFirst` + one retry back online): that is for
+ * writes that call the API with no outbox behind them.
+ */
+const deviceWriteNetwork = { networkMode: 'always' } as const;
 
 /**
  * Entries written to the local group store (ADR-0021): stored for good — no
@@ -80,8 +88,7 @@ const storedLocally =
 export function useCreateEntry(groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    // Writes the device database (outbox or local group), so it must also run offline.
-    networkMode: 'always',
+    ...deviceWriteNetwork,
     mutationFn: (input: NewEntry): Promise<Entry> =>
       onGroupSource(groupId, {
         local: storedLocally((db) => addLocalEntry(db, groupId, input)),
@@ -107,15 +114,15 @@ export function useCreateEntry(groupId: string) {
   });
 }
 
+/** Results of changes made through the outbox: already stored locally, nothing to confirm. */
+const queuedResults = new WeakSet<Entry>();
+
 /**
  * Runs a change of an existing entry through the outbox when it must wait
  * (offline, or earlier changes of the entry still queued — #23): returns the
  * local result and starts sending; `null` = go straight to the API. Offline,
  * only my own entries can be changed (ADR-0005).
  */
-/** Results of changes made through the outbox: already stored locally, nothing to confirm. */
-const queuedResults = new WeakSet<Entry>();
-
 async function queuedChange(entry: Entry, change: (db: LocalDb, now: string) => Promise<Entry>) {
   const db = await localDatabases.userDb();
   const online = onlineManager.isOnline();
@@ -125,6 +132,28 @@ async function queuedChange(entry: Entry, change: (db: LocalDb, now: string) => 
   queuedResults.add(result);
   void flushNow().catch(() => undefined);
   return result;
+}
+
+/** One change of an existing entry, per place it can be written. */
+export interface EntryChange {
+  /** A local group: straight in the device database. */
+  local: (db: LocalDb) => Promise<Entry>;
+  /** A synced group that must wait (`queuedChange`): queued in the outbox. */
+  queued: (db: LocalDb, now: string) => Promise<Entry>;
+  /** A synced group otherwise: the API's copy of the changed entry. */
+  send: () => Promise<Entry>;
+}
+
+/**
+ * Changes an existing entry where its group lives (`onGroupSource`): a local
+ * group's write is stored for good (`storedLocally`); a synced group's goes
+ * through the outbox when it must wait (`queuedChange`), else to the API.
+ */
+export function changeEntry(groupId: string, entry: Entry, change: EntryChange): Promise<Entry> {
+  return onGroupSource(groupId, {
+    local: storedLocally(change.local),
+    synced: async () => (await queuedChange(entry, change.queued)) ?? change.send(),
+  });
 }
 
 /** Records a change refused as a version conflict: red "!" on the bubble (outbox state, #23 resolves it). */
@@ -167,13 +196,12 @@ function cacheEntry(queryClient: ReturnType<typeof useQueryClient>, groupId: str
 export function useEditEntry(groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    // Writes the device database (outbox or local group), so it must also run offline.
-    networkMode: 'always',
+    ...deviceWriteNetwork,
     mutationFn: ({ base, input }: { base: Entry; input: NewEntry }): Promise<Entry> =>
-      onGroupSource(groupId, {
-        local: storedLocally((db) => editLocalEntry(db, base, input)),
-        synced: async () =>
-          (await queuedChange(base, (db, now) => enqueueEdit(db, base, input, now))) ??
+      changeEntry(groupId, base, {
+        local: (db) => editLocalEntry(db, base, input),
+        queued: (db, now) => enqueueEdit(db, base, input, now),
+        send: () =>
           parseResponse(
             api.groups[':groupId'].entries[':entryId'].$put({
               param: { groupId, entryId: base.id },
@@ -213,13 +241,12 @@ export function useEditEntry(groupId: string) {
 export function useDeleteEntry(groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    // Writes the device database (outbox or local group), so it must also run offline.
-    networkMode: 'always',
+    ...deviceWriteNetwork,
     mutationFn: (entry: Entry): Promise<Entry> =>
-      onGroupSource(groupId, {
-        local: storedLocally((db) => deleteLocalEntry(db, entry)),
-        synced: async () =>
-          (await queuedChange(entry, (db, now) => enqueueDelete(db, entry, now))) ??
+      changeEntry(groupId, entry, {
+        local: (db) => deleteLocalEntry(db, entry),
+        queued: (db, now) => enqueueDelete(db, entry, now),
+        send: () =>
           parseResponse(
             api.groups[':groupId'].entries[':entryId'].$delete({
               param: { groupId, entryId: entry.id },
@@ -259,13 +286,12 @@ export function useDeleteEntry(groupId: string) {
 export function useRestoreEntry(groupId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    // Writes the device database (outbox or local group), so it must also run offline.
-    networkMode: 'always',
+    ...deviceWriteNetwork,
     mutationFn: (deleted: Entry): Promise<Entry> =>
-      onGroupSource(groupId, {
-        local: storedLocally((db) => restoreLocalEntry(db, deleted)),
-        synced: async () =>
-          (await queuedChange(deleted, (db, now) => enqueueRestore(db, deleted, now))) ??
+      changeEntry(groupId, deleted, {
+        local: (db) => restoreLocalEntry(db, deleted),
+        queued: (db, now) => enqueueRestore(db, deleted, now),
+        send: () =>
           parseResponse(
             api.groups[':groupId'].entries[':entryId'].restore.$post({
               param: { groupId, entryId: deleted.id },

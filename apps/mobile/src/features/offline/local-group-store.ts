@@ -1,4 +1,5 @@
 import {
+  type CurrencyCode,
   type Entry,
   entryFromEdit,
   entryFromNew,
@@ -349,7 +350,7 @@ async function refreshInboxRow(db: LocalDb, groupId: string, activityAt?: Date):
 export async function readLocalBalances(
   db: LocalDb,
   groupId: string,
-): Promise<SettleUp & { baseCurrency: string; simplifyDebts: boolean }> {
+): Promise<SettleUp & { baseCurrency: CurrencyCode; simplifyDebts: boolean }> {
   const group = await requireLocalGroup(db, groupId);
   const { balances, transfers } = settleUp(
     await readEntries(db, groupId),

@@ -39,14 +39,20 @@ export interface GroupActions {
   stats: boolean;
   /** Leaving the group. */
   leaving: boolean;
+  /**
+   * A group owner and the owner-only rules (deleting the group). Without one,
+   * whoever holds the phone may delete the group.
+   */
+  ownership: boolean;
 }
 
 /**
  * The actions available in a group. A local group (ADR-0021) drops everything
  * that needs the server or other people; a synced group has them all (other
- * rules, like archiving or ownership, still apply on top).
+ * rules, like being archived or who the owner is, still apply on top). A
+ * group not marked `local` is synced.
  */
-export function availableGroupActions(group: { local: boolean }): GroupActions {
+export function availableGroupActions(group: { local?: boolean }): GroupActions {
   const synced = !group.local;
   return {
     groupLink: synced,
@@ -61,5 +67,6 @@ export function availableGroupActions(group: { local: boolean }): GroupActions {
     foreignCurrencies: synced,
     stats: synced,
     leaving: synced,
+    ownership: synced,
   };
 }

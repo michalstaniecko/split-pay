@@ -34,11 +34,11 @@ const group = {
   members: [{ id: 'me', userId: 'u1' }],
 } as unknown as GroupDetail;
 
-function renderLifecycle() {
+function renderLifecycle(shown: GroupDetail = group) {
   i18n.activate('pl');
   return render(
     <I18nProvider i18n={i18n}>
-      <GroupLifecycleSection group={group} />
+      <GroupLifecycleSection group={shown} />
     </I18nProvider>,
   );
 }
@@ -60,5 +60,12 @@ describe('GroupLifecycleSection', () => {
     const html = renderLifecycle();
     balances.amount = 0;
     expect(html).toMatch(/<div role="button" style="[^"]*opacity:0.5"><span[^>]*>Opuść grupę<\/span>/);
+  });
+
+  it('a local group offers only "Usuń grupę" — to anyone, without an owner check (ADR-0021)', () => {
+    const local = { ...group, local: true, ownerMemberId: 'someone-else' } as GroupDetail;
+    const html = renderLifecycle(local);
+    expect(html.match(label('Usuń grupę'))?.[1]).toBe('#F04438');
+    expect(html).not.toMatch(/Usuń grupę na zawsze|Opuść grupę|Archiwizuj grupę/);
   });
 });
