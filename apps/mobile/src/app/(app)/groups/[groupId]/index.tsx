@@ -291,7 +291,7 @@ function useEntryActionHandler(group: GroupDetail) {
   const online = useIsOnline();
   const userId = authClient.useSession().data?.user.id;
   // Offline, others' entries are read-only (ADR-0005): no Edytuj / Usuń on them.
-  // A local group has no change history (ADR-0021).
+  // entryActions also drops Historia where the group has no change history (ADR-0021).
   const actionsFor = (entry: Entry) => entryActions(entry, group, { offline: !online, userId });
 
   const run = (entry: Entry, action: EntryAction) => {
