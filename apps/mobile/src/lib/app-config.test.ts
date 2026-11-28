@@ -21,15 +21,15 @@ afterEach(() => {
 
 describe('app config: https group links', () => {
   it('associates the web host with the app for /g/* links', () => {
-    const config = resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'https://app.kwitz.app' });
+    const config = resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'https://kwitz.app' });
 
-    expect(config.ios?.associatedDomains).toEqual(['applinks:app.kwitz.app']);
+    expect(config.ios?.associatedDomains).toEqual(['applinks:kwitz.app']);
     expect(config.ios?.bundleIdentifier).toBe('app.kwitz');
     expect(config.android?.intentFilters).toEqual([
       {
         action: 'VIEW',
         autoVerify: true,
-        data: [{ scheme: 'https', host: 'app.kwitz.app', pathPrefix: '/g/' }],
+        data: [{ scheme: 'https', host: 'kwitz.app', pathPrefix: '/g/' }],
         category: ['BROWSABLE', 'DEFAULT'],
       },
     ]);
@@ -53,7 +53,7 @@ describe('app config: no kwitz:// share links outside dev', () => {
   });
 
   it('fails a production build with a web URL that is not a URL', () => {
-    expect(() => resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'app.kwitz.app' })).toThrow(
+    expect(() => resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'kwitz.app' })).toThrow(
       /EXPO_PUBLIC_WEB_URL/,
     );
   });

@@ -15,7 +15,7 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
   if (!value) {
     if (production) {
       throw new Error(
-        'EXPO_PUBLIC_WEB_URL is required outside dev (e.g. https://app.kwitz.app): shared group links would otherwise use kwitz://.',
+        'EXPO_PUBLIC_WEB_URL is required outside dev (e.g. https://kwitz.app): shared group links would otherwise use kwitz://.',
       );
     }
     return undefined;
@@ -24,10 +24,10 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
   try {
     url = new URL(value);
   } catch {
-    throw new Error(`EXPO_PUBLIC_WEB_URL is not a URL: "${value}" (e.g. https://app.kwitz.app).`);
+    throw new Error(`EXPO_PUBLIC_WEB_URL is not a URL: "${value}" (e.g. https://kwitz.app).`);
   }
   if (production && url.protocol !== 'https:') {
-    throw new Error(`EXPO_PUBLIC_WEB_URL must be https outside dev, got "${value}" (e.g. https://app.kwitz.app).`);
+    throw new Error(`EXPO_PUBLIC_WEB_URL must be https outside dev, got "${value}" (e.g. https://kwitz.app).`);
   }
   return url;
 }
