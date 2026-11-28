@@ -54,7 +54,12 @@ export const entriesQuery = (groupId: string) =>
     networkMode: 'always',
   });
 
-/** The network options of an entry mutation: it writes the device database (outbox or local group), so it must also run offline. */
+/**
+ * The network options of an entry mutation: it writes the device database
+ * (outbox or local group), so it must also run offline. Not
+ * `groupWriteNetwork` (`offlineFirst` + one retry back online): that is for
+ * writes that call the API with no outbox behind them.
+ */
 const writesDevice = { networkMode: 'always' } as const;
 
 /**
