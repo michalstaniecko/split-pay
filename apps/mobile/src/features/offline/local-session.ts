@@ -11,6 +11,14 @@ import { deleteLocalDbFile, openLocalDb } from './open-local-db';
  */
 export const localDatabases = createLocalDatabases({ open: openLocalDb, remove: deleteLocalDbFile });
 
+/**
+ * Guards a synced group's read: it lives in the signed-in user's cache, so
+ * signed out (only local groups on the device) the group is not found.
+ */
+export function requireSignedInGroup(): void {
+  if (!localDatabases.hasUser()) throw new Error('Group not found');
+}
+
 /** The device database (local groups, kept across sign-out and account deletion) where there is one: native. The web has no local groups. */
 export function deviceDbIfAny(): Promise<LocalDb | null> {
   return Platform.OS === 'web' ? Promise.resolve(null) : localDatabases.deviceDb();
