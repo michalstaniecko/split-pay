@@ -1,4 +1,5 @@
 import { canRenameMember, type Member, MemberRename } from '@split-pay/shared';
+import type { LocalGroupContext } from '../offline/local-groups';
 import type { Named } from './member-name';
 
 export type ParsedMemberName = { ok: true; displayName: string } | { ok: false };
@@ -27,7 +28,7 @@ export interface MemberRow {
  * is no owner, and anyone can be renamed.
  */
 export function memberRows(
-  group: { ownerMemberId: string; local?: boolean; deviceMemberId?: string; members: readonly Named<Member>[] },
+  group: LocalGroupContext<Named<Member>> & { ownerMemberId: string },
   myUserId: string | undefined,
 ): MemberRow[] {
   if (group.local) {

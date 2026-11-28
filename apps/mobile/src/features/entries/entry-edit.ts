@@ -11,6 +11,7 @@ import {
 } from '@split-pay/shared';
 import { DetailedError } from 'hono/client';
 import { decimalSeparator } from '../../i18n/locale';
+import type { LocalGroupContext } from '../offline/local-groups';
 import { type ExpenseForm, type ExpenseGroup, type ParsedExpenseForm, parseExpenseForm } from './expense-draft';
 import { initialPayersForm, initialSplitForm, type SplitForm } from './split-form';
 
@@ -132,7 +133,7 @@ export type EntryAction = 'edit' | 'delete' | 'history' | 'copyAmount';
  */
 export function entryActions(
   entry: Entry,
-  group: { archivedAt: string | null; local?: boolean },
+  group: Pick<LocalGroupContext, 'local'> & { archivedAt: string | null },
   device?: { offline: boolean; userId: string | undefined },
 ): EntryAction[] {
   const readOnly = group.archivedAt !== null || (device !== undefined && lockedOffline(entry, device, group));
@@ -148,7 +149,7 @@ export function entryActions(
 export function lockedOffline(
   entry: Pick<Entry, 'createdBy'>,
   device: { offline: boolean; userId: string | undefined },
-  group?: { local?: boolean },
+  group?: Pick<LocalGroupContext, 'local'>,
 ): boolean {
   return !group?.local && device.offline && entry.createdBy !== device.userId;
 }
