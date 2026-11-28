@@ -12,11 +12,11 @@ import { deviceDbIfAny } from './local-session';
  */
 
 /**
- * What sets a local group apart wherever "me", members and entry actions are
- * decided: the `local` flag (absent = synced), its device member ("Ja") and
- * the members. A group detail (`GroupDetail`) is one.
+ * What any group — local or synced — needs wherever "me", members and entry
+ * actions are decided: the `local` flag (absent = synced), a local group's
+ * device member ("Ja") and the members. A group detail (`GroupDetail`) is one.
  */
-export interface LocalGroupContext<M = Pick<Member, 'id' | 'userId'>> {
+export interface GroupMembershipContext<M = Pick<Member, 'id' | 'userId'>> {
   local?: boolean;
   deviceMemberId?: string;
   members: readonly M[];

@@ -9,7 +9,7 @@ import {
   memberShare,
 } from '@split-pay/shared';
 import { activeClaims, type ClaimLike } from '../claims/claims';
-import type { LocalGroupContext } from '../offline/local-groups';
+import type { GroupMembershipContext } from '../offline/local-groups';
 import { todayLocalDate } from './expense-draft';
 
 /**
@@ -17,7 +17,7 @@ import { todayLocalDate } from './expense-draft';
  * or not found); in a local group, its device member ("Ja", ADR-0021).
  */
 export function myMemberId(
-  group: LocalGroupContext,
+  group: GroupMembershipContext,
   userId: string | undefined,
 ): string | null {
   if (group.local) return group.deviceMemberId ?? null;
