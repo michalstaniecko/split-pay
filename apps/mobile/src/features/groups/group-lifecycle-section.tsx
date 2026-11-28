@@ -41,6 +41,20 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
   // Without an owner (a local group), whoever holds the phone may delete it.
   const mayDelete = !actions.ownership || (userId !== undefined && canDeleteGroup(group, group.members, userId));
   const { name } = group;
+  // A local group (ADR-0021) disappears from this phone; a synced one for everyone.
+  const deleteCopy = group.local
+    ? {
+        action: t`Usuń grupę`,
+        title: t`Usunąć grupę „${name}”?`,
+        message: t`Grupa, jej członkowie i wszystkie wpisy znikną z tego telefonu. Tego nie da się cofnąć.`,
+        confirm: t`Usuń grupę`,
+      }
+    : {
+        action: t`Usuń grupę na zawsze`,
+        title: t`Usunąć grupę „${name}” na zawsze?`,
+        message: t`Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć.`,
+        confirm: t`Usuń na zawsze`,
+      };
 
   const confirmLeave = () =>
     Alert.alert(t`Opuścić grupę „${name}”?`, t`Grupa zniknie z Twojej listy. Twoje wpisy zostaną w grupie.`, [
@@ -56,24 +70,18 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
       },
     ]);
   const confirmDelete = () =>
-    Alert.alert(
-      group.local ? t`Usunąć grupę „${name}”?` : t`Usunąć grupę „${name}” na zawsze?`,
-      group.local
-        ? t`Grupa, jej członkowie i wszystkie wpisy znikną z tego telefonu. Tego nie da się cofnąć.`
-        : t`Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć.`,
-      [
-        { text: t`Anuluj`, style: 'cancel' },
-        {
-          text: group.local ? t`Usuń grupę` : t`Usuń na zawsze`,
-          style: 'destructive',
-          onPress: () =>
-            remove.mutate(undefined, {
-              onSuccess: goToInbox,
-              onError: () => Alert.alert(t`Nie udało się usunąć grupy.`),
-            }),
-        },
-      ],
-    );
+    Alert.alert(deleteCopy.title, deleteCopy.message, [
+      { text: t`Anuluj`, style: 'cancel' },
+      {
+        text: deleteCopy.confirm,
+        style: 'destructive',
+        onPress: () =>
+          remove.mutate(undefined, {
+            onSuccess: goToInbox,
+            onError: () => Alert.alert(t`Nie udało się usunąć grupy.`),
+          }),
+      },
+    ]);
 
   const balanceText = balance === null ? '' : format.amount(balance, group.baseCurrency);
   const leaveWarning =
@@ -108,7 +116,7 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
       ) : null}
       {mayDelete ? (
         <View style={styles.block}>
-          <Action label={group.local ? t`Usuń grupę` : t`Usuń grupę na zawsze`} destructive disabled={remove.isPending} onPress={confirmDelete} />
+          <Action label={deleteCopy.action} destructive disabled={remove.isPending} onPress={confirmDelete} />
         </View>
       ) : null}
     </View>
