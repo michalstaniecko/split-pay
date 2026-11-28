@@ -1,4 +1,4 @@
-# The web app (read-only web Conversation, #88), built from the repo root:
+# The web app (the group preview, served behind the website: ADR-0024), built from the repo root:
 #   docker build -f apps/mobile/Dockerfile \
 #     --build-arg EXPO_PUBLIC_WEB_URL=https://kwitz.app \
 #     --build-arg EXPO_PUBLIC_API_URL=https://api.kwitz.app .

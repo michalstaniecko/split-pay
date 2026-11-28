@@ -1,5 +1,6 @@
-# Web app server (apps/mobile/Dockerfile). TLS is terminated by the reverse proxy in
-# front (Coolify), so this listens on plain HTTP.
+# Web app server (apps/mobile/Dockerfile). It has no public domain: the website's
+# Caddy (apps/website/docker/Caddyfile) forwards an allowlist of paths here (ADR-0024),
+# so a path this serves publicly must be on that list too. Plain HTTP.
 {
 	admin off
 	auto_https off

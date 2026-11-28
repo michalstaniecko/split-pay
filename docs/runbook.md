@@ -18,7 +18,7 @@ Decisions behind this setup: [ADR-0012](adr/0012-self-hosting-on-coolify.md) (Co
 | Sign-in code emails | Zoho ZeptoMail, EU data centre | Domain `kwitz.app`, sender `no-reply@kwitz.app` |
 | Error reporting | Sentry, EU region (`de.sentry.io`), org `ihumbakwebsite` | Projects `split-pay-api`, `split-pay-mobile` |
 | Web app | Coolify, same project and environments | Not set up yet (#53). No public domain: reached through the website (#108, ADR-0024) |
-| Website | Coolify, same project and environments | Not set up yet (#108). Public entry for `https://kwitz.app`, staging `https://stage.splitpay.on.ihumbak.website` (ADR-0024) |
+| Website | Coolify, same project and environments | Not set up yet. Public entry for `https://kwitz.app`, staging `https://stage.splitpay.on.ihumbak.website`; see [Website](#website) (ADR-0024) |
 
 The working domain `splitpay.on.ihumbak.website` is for staging only. Don't send real invitations from it: group links contain the domain, so they break when it changes (ADR-0009).
 
@@ -123,7 +123,7 @@ SENTRY_ENVIRONMENT=staging
 ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; unset = codes go to the log
 ```
 
-Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project) and `WEB_URL` (the web app's origin, set once the [web app](#web-app) runs, #53). Without `ZEPTOMAIL_TOKEN`, sign-in codes appear in the app's **Logs** in Coolify.
+Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project) and `WEB_URL` (the public origin of the [website](#website), which serves group links, set once it runs). Without `ZEPTOMAIL_TOKEN`, sign-in codes appear in the app's **Logs** in Coolify.
 
 ### Web app
 
@@ -136,7 +136,7 @@ The web build of `apps/mobile` (the group preview behind group links), served by
 | Base directory | `/` |
 | Dockerfile location | `/apps/mobile/Dockerfile` |
 | Ports exposes | `8080` |
-| Domain | None once the website runs (#108): the website on `https://kwitz.app` (staging `https://stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*` and the association files to it over the internal network (ADR-0024) |
+| Domain | None once the website runs (#108): the website on `https://kwitz.app` (staging `https://stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
 | Auto deploy | On |
 
@@ -163,11 +163,11 @@ ANDROID_SHA256_FINGERPRINTS=<AA:BB:…>[,<…>]              # signing cert SHA-
 
 For Android add both the upload key's and Google Play's app signing key's fingerprint (Play Console → *App integrity*). Without the files, `https://<host>/g/<token>` still works: it opens the web view instead of the app.
 
-Then set `WEB_URL=<web app origin>` on the API application, so link previews send people to the web view.
+Then set `WEB_URL=<website origin>` (`https://stage.splitpay.on.ihumbak.website` on staging) on the API application, so link previews send people to the web view.
 
 **Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `kwitz://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
 
-Check a deployment:
+Check a deployment through the [website](#website)'s host (the web app has no domain):
 
 ```sh
 curl -sI https://<host>/.well-known/apple-app-site-association   # 200, content-type: application/json, no redirect
@@ -176,6 +176,51 @@ curl -s -A facebookexternalhit/1.1 https://<host>/g/<token>       # the Open Gra
 ```
 
 Verify on devices: Apple's CDN caches the association file (`https://app-site-association.cdn-apple.com/a/v1/<host>`), and on Android `adb shell pm get-app-links app.kwitz` should show the host as `verified`.
+
+### Website
+
+The static Astro site (`apps/website`, ADR-0024): landing page, privacy policy and terms of service, English at the root and Polish under `/pl/`. Its Caddy (`apps/website/Dockerfile`, `apps/website/docker/`) is the public entry for the domain. It forwards only `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the two association files to the [web app](#web-app) over the internal network, and serves everything else itself. Unknown paths, the app's `/sign-in` and `/groups/…` included, get the website's 404 page with status 404. A new public path of the web app must be added to the allowlist in `apps/website/docker/Caddyfile`.
+
+| Setting | Value |
+|---|---|
+| Source | `split-pay-github` → `split-pay`, branch `main` |
+| Build pack | Dockerfile |
+| Base directory | `/` |
+| Dockerfile location | `/apps/website/Dockerfile` |
+| Ports exposes | `8080` |
+| Domain | `https://stage.splitpay.on.ihumbak.website` (staging), `https://kwitz.app` (production) |
+| Network | Same *Destination* as the web app, so `SPA_URL` resolves (see [Troubleshooting](#troubleshooting)) |
+| Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
+| Auto deploy | On |
+
+Build variables (check **Build Variable**; the pages are static, so a change needs a **Redeploy**):
+
+```
+SITE_URL=https://stage.splitpay.on.ihumbak.website   # required: canonical, hreflang and Open Graph URLs
+APP_STORE_URL=                                       # optional, each store button is hidden while unset
+PLAY_STORE_URL=
+```
+
+Runtime variables (leave **Build Variable** unchecked), read by `apps/website/docker/entrypoint.sh`:
+
+```
+SPA_URL=http://<web app container name>:8080   # required: the web app on the internal network, origin only
+```
+
+The web app's container name is on its Coolify page (or `docker ps` on the VPS). Set the web app's `EXPO_PUBLIC_WEB_URL` and the API's `WEB_URL` to the website's origin.
+
+Check a deployment:
+
+```sh
+curl -s  https://<host>/ | grep -o '<title>[^<]*'                  # landing page in the HTML, no JS needed
+curl -sI https://<host>/pl/privacy                                  # 200
+curl -sI https://<host>/sign-in                                     # 404, the website's 404 page
+curl -sI https://<host>/g/<token>                                   # 200, the web app's index.html
+curl -sI https://<host>/.well-known/assetlinks.json                 # 200 and application/json (via the web app)
+curl -s -A facebookexternalhit/1.1 https://<host>/g/<token>        # the Open Graph page from the API
+```
+
+In a browser, `/g/<token>` opens the group preview, and an app route reached inside it (e.g. a sign-in redirect) reloads to `/`.
 
 ### Deploys
 

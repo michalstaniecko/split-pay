@@ -1,0 +1,121 @@
+---
+import { APP_STORE_URL, PLAY_STORE_URL } from 'astro:env/server';
+import Base from '../layouts/Base.astro';
+import type { Locale } from '../i18n/paths';
+import { sponsorUrl, strings } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = strings[locale];
+// Each store button only once its listing exists (build-time values).
+const stores = [
+  { url: APP_STORE_URL, label: s.appStore },
+  { url: PLAY_STORE_URL, label: s.playStore },
+].filter((store): store is { url: string; label: string } => !!store.url);
+---
+
+<Base locale={locale} page="home" title={s.homeTitle} description={s.homeDescription}>
+  <section class="hero">
+    <h1>Kwitz</h1>
+    <p class="pitch">{s.pitch}</p>
+  </section>
+
+  <section aria-labelledby="features">
+    <h2 id="features">{s.featuresHeading}</h2>
+    <ul class="features">
+      {
+        s.features.map((feature) => (
+          <li>
+            <h3>{feature.title}</h3>
+            <p>{feature.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="download">
+    <h2 id="download">{s.downloadHeading}</h2>
+    {
+      stores.length > 0 ? (
+        <div class="stores">
+          {stores.map((store) => (
+            <a class="store" href={store.url}>
+              {store.label}
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p>{s.comingSoon}</p>
+      )
+    }
+  </section>
+
+  <p class="sponsor">
+    {s.sponsor} <a href={sponsorUrl}>{s.sponsorLink}</a>
+  </p>
+</Base>
+
+<style>
+  .hero {
+    padding-block: 48px 32px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(48px, 10vw, 88px);
+    line-height: 1;
+    color: var(--primary);
+  }
+  .pitch {
+    margin-block: 16px 0;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 600;
+    max-inline-size: 28ch;
+  }
+  h2 {
+    font-size: 22px;
+    margin-block: 40px 16px;
+  }
+  .features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .features li {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+  }
+  .features h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+  .features p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+  .stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .store {
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: var(--radius-sm);
+    padding: 12px 20px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .sponsor {
+    margin-block-start: 40px;
+    color: var(--text-muted);
+  }
+</style>

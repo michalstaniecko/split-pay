@@ -1,12 +1,13 @@
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
-import { SplashScreen, Stack } from 'expo-router';
-import { useEffect } from 'react';
+import { SplashScreen, Stack, usePathname } from 'expo-router';
+import { type ReactNode, useEffect } from 'react';
 import { Platform } from 'react-native';
 import { useWithoutAccount } from '@/features/auth/without-account';
 import { blockedStatus } from '@/features/moderation/blocked-status-store';
 import { useSessionArea } from '@/features/moderation/use-session-area';
 import { localDatabases } from '@/features/offline/local-session';
 import { meQuery } from '@/features/profile/me-query';
+import { createWebsiteExit, isWebRoute } from '@/features/web-view/web-routes';
 import { LocaleProvider } from '@/i18n/locale-provider';
 import { authClient } from '@/lib/auth-client';
 import { setErrorReportingUser } from '@/lib/error-reporting';
@@ -15,15 +16,37 @@ import { queryClient } from '@/lib/query-client';
 void SplashScreen.preventAutoHideAsync();
 // Local groups live in the device database, signed in or not (ADR-0021); web has none.
 if (Platform.OS !== 'web') localDatabases.openDevice();
+// Created at load, so it knows which path the page was loaded at.
+const leaveForWebsite = Platform.OS === 'web' ? createWebsiteExit(window.location) : () => {};
 
 export default function RootLayout() {
   return (
     <LocaleProvider>
       <QueryClientProvider client={queryClient}>
-        <RootNavigator />
+        {Platform.OS === 'web' ? (
+          <WebRouteGuard>
+            <RootNavigator />
+          </WebRouteGuard>
+        ) : (
+          <RootNavigator />
+        )}
       </QueryClientProvider>
     </LocaleProvider>
   );
+}
+
+/**
+ * On the web only group links (`g/*`) are the app's (ADR-0024). Any other
+ * route, whether typed, navigated to in the app or a guard's redirect (e.g.
+ * to sign-in), reloads to `/`, the website. Nothing is rendered meanwhile, so
+ * no sign-in form flashes.
+ */
+function WebRouteGuard({ children }: { children: ReactNode }) {
+  const allowed = isWebRoute(usePathname());
+  useEffect(() => {
+    if (!allowed) leaveForWebsite();
+  }, [allowed]);
+  return allowed ? children : null;
 }
 
 /**
