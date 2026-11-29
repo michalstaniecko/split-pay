@@ -17,8 +17,8 @@ Decisions behind this setup: [ADR-0012](adr/0012-self-hosting-on-coolify.md) (Co
 | Database backups | Cloudflare R2, EU jurisdiction | `split-pay-backups`, written by Coolify's scheduled backups |
 | Sign-in code emails | Zoho ZeptoMail, EU data centre | Domain `kwitz.app`, sender `no-reply@kwitz.app` |
 | Error reporting | Sentry, EU region (`de.sentry.io`), org `ihumbakwebsite` | Projects `split-pay-api`, `split-pay-mobile` |
-| Web app | Coolify, same project and environments | Not set up yet (#53). No public domain: reached through the website (#108, ADR-0024) |
-| Website | Coolify, same project and environments | Not set up yet. Public entry for `https://kwitz.app`, staging `https://stage.splitpay.on.ihumbak.website`; see [Website](#website) (ADR-0024) |
+| Web app | Coolify, same project and environments | Staging runs. No public domain: reached through the website (ADR-0024) |
+| Website | Coolify, same project and environments | Staging: `https://app-stage.splitpay.on.ihumbak.website`. Production: `https://kwitz.app`, not set up yet. See [Website](#website) (ADR-0024) |
 
 The working domain `splitpay.on.ihumbak.website` is for staging only. Don't send real invitations from it: group links contain the domain, so they break when it changes (ADR-0009).
 
@@ -136,14 +136,15 @@ The web build of `apps/mobile` (the group preview behind group links), served by
 | Base directory | `/` |
 | Dockerfile location | `/apps/mobile/Dockerfile` |
 | Ports exposes | `8080` |
-| Domain | None once the website runs (#108): the website on `https://kwitz.app` (staging `https://stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024) |
+| Domain | None: the website on `https://kwitz.app` (staging `https://app-stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
+| Advanced | **Consistent Container Name** on, so the website reaches it at a fixed `http://<app uuid>:8080` (otherwise the name carries the deploy's timestamp and changes on every deploy). Deploys then stop the old container first: `/g/*` answers 502 for a few seconds |
 | Auto deploy | On |
 
 Build variables. `EXPO_PUBLIC_*` values are inlined into the bundle, so check **Build Variable** for them. A change needs a **Redeploy**, not a restart:
 
 ```
-EXPO_PUBLIC_WEB_URL=https://stage.splitpay.on.ihumbak.website       # required, https: the build fails otherwise
+EXPO_PUBLIC_WEB_URL=https://app-stage.splitpay.on.ihumbak.website       # required, https: the build fails otherwise
 EXPO_PUBLIC_API_URL=https://api-stage.splitpay.on.ihumbak.website
 EXPO_PUBLIC_APP_STORE_URL=                                         # optional, the "download the app" button
 EXPO_PUBLIC_PLAY_STORE_URL=
@@ -163,7 +164,7 @@ ANDROID_SHA256_FINGERPRINTS=<AA:BB:…>[,<…>]              # signing cert SHA-
 
 For Android add both the upload key's and Google Play's app signing key's fingerprint (Play Console → *App integrity*). Without the files, `https://<host>/g/<token>` still works: it opens the web view instead of the app.
 
-Then set `WEB_URL=<website origin>` (`https://stage.splitpay.on.ihumbak.website` on staging) on the API application, so link previews send people to the web view.
+Then set `WEB_URL=<website origin>` (`https://app-stage.splitpay.on.ihumbak.website` on staging) on the API application, so link previews send people to the web view.
 
 **Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `kwitz://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
 
@@ -188,7 +189,7 @@ The static Astro site (`apps/website`, ADR-0024): landing page, privacy policy a
 | Base directory | `/` |
 | Dockerfile location | `/apps/website/Dockerfile` |
 | Ports exposes | `8080` |
-| Domain | `https://stage.splitpay.on.ihumbak.website` (staging), `https://kwitz.app` (production) |
+| Domain | `https://app-stage.splitpay.on.ihumbak.website` (staging), `https://kwitz.app` (production) |
 | Network | Same *Destination* as the web app, so `SPA_URL` resolves (see [Troubleshooting](#troubleshooting)) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
 | Auto deploy | On |
@@ -196,7 +197,7 @@ The static Astro site (`apps/website`, ADR-0024): landing page, privacy policy a
 Build variables (check **Build Variable**; the pages are static, so a change needs a **Redeploy**):
 
 ```
-SITE_URL=https://stage.splitpay.on.ihumbak.website   # required: canonical, hreflang and Open Graph URLs
+SITE_URL=https://app-stage.splitpay.on.ihumbak.website   # required: canonical, hreflang and Open Graph URLs
 APP_STORE_URL=                                       # optional, each store button is hidden while unset
 PLAY_STORE_URL=
 ```
@@ -204,10 +205,12 @@ PLAY_STORE_URL=
 Runtime variables (leave **Build Variable** unchecked), read by `apps/website/docker/entrypoint.sh`:
 
 ```
-SPA_URL=http://<web app container name>:8080   # required: the web app on the internal network, origin only
+SPA_URL=http://<web app uuid>:8080   # required: the web app on the internal network, origin only
 ```
 
-The web app's container name is on its Coolify page (or `docker ps` on the VPS). Set the web app's `EXPO_PUBLIC_WEB_URL` and the API's `WEB_URL` to the website's origin.
+The uuid is the last segment of the web app's URL in Coolify (`…/application/<uuid>`). With *Consistent Container Name* on, `docker ps --format '{{.Names}}' | grep <uuid>` on the VPS prints just the uuid. Check from the website's **Terminal**: `wget -qO- "$SPA_URL/g/test" | head -c 200` prints the web app's HTML (`bad address` means the two are on different networks). Set the web app's `EXPO_PUBLIC_WEB_URL` and the API's `WEB_URL` to the website's origin.
+
+To move a domain from the web app to the website (as on staging), clear the web app's *Domains* and redeploy it first, then set the domain on the website and redeploy that. Two services with the same domain conflict in Coolify's proxy.
 
 Check a deployment:
 
