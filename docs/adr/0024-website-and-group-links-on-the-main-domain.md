@@ -16,7 +16,7 @@ This replaces the `app.kwitz.app` row in ADR-0022. Nothing had been shared from 
 
 ## Consequences
 
-- Group links, `EXPO_PUBLIC_WEB_URL`, the API's `WEB_URL` and the app's associated domains use `https://kwitz.app`. Staging uses `https://stage.splitpay.on.ihumbak.website` in the same layout, and `app-stage.…` goes away. Native builds must be rebuilt for the new associated host.
+- Group links, `EXPO_PUBLIC_WEB_URL`, the API's `WEB_URL` and the app's associated domains use `https://kwitz.app`. Staging keeps `https://app-stage.splitpay.on.ihumbak.website` in the same layout: the website now answers on that host and forwards group links to the web app, so staging links and the staging builds' associated domain stay valid. Production native builds must be built with `kwitz.app` as the associated host.
 - The association files limit universal links / App Links to `/g/*`, so the website on the same host still opens in the browser.
 - Any new path the SPA needs to serve publicly must be added to the website's allowlist.
 - Two Coolify services per environment (website and SPA), with the website forwarding to the SPA over the internal network. The SPA's Caddy keeps the link-preview crawler rule (`/og/<token>`) and writes the association files.
