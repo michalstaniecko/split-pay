@@ -9,6 +9,7 @@ A mobile app (iOS + Android) and web preview for splitting expenses between frie
 ```
 apps/mobile      Expo (React Native) — iOS, Android, web
 apps/api         Hono API
+apps/website     Astro — landing and legal pages (kwitz.app)
 packages/shared  types, Zod schemas, split and settlement logic
 packages/ui      design tokens and themes
 docs/            specification, ADRs and the operations runbook (docs/runbook.md)

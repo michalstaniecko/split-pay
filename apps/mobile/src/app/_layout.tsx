@@ -7,6 +7,7 @@ import { blockedStatus } from '@/features/moderation/blocked-status-store';
 import { useSessionArea } from '@/features/moderation/use-session-area';
 import { localDatabases } from '@/features/offline/local-session';
 import { meQuery } from '@/features/profile/me-query';
+import { WebRouteGuard } from '@/features/web-view/web-route-guard';
 import { LocaleProvider } from '@/i18n/locale-provider';
 import { authClient } from '@/lib/auth-client';
 import { setErrorReportingUser } from '@/lib/error-reporting';
@@ -20,7 +21,9 @@ export default function RootLayout() {
   return (
     <LocaleProvider>
       <QueryClientProvider client={queryClient}>
-        <RootNavigator />
+        <WebRouteGuard>
+          <RootNavigator />
+        </WebRouteGuard>
       </QueryClientProvider>
     </LocaleProvider>
   );

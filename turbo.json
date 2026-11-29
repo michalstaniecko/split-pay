@@ -3,7 +3,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**"]
+      "outputs": ["dist/**"],
+      "env": ["SITE_URL", "APP_STORE_URL", "PLAY_STORE_URL"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]

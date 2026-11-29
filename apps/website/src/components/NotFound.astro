@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { pagePath, type Locale } from '../i18n/paths';
+import { strings } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+}
+
+// Caddy serves it with status 404: the Polish one for unknown paths under /pl/,
+// the English one for everything else, the app's routes (/sign-in, /groups/…)
+// included, as they are not reachable on the web (ADR-0024).
+const { locale } = Astro.props;
+const s = strings[locale];
+---
+
+<Base locale={locale} title={`${s.notFoundTitle} · Kwitz`} description={s.notFoundText}>
+  <h1>{s.notFoundTitle}</h1>
+  <p>{s.notFoundText}</p>
+  <p><a class="home" href={pagePath(locale, 'home')}>{s.notFoundLink}</a></p>
+</Base>
+
+<style>
+  h1 {
+    margin-block-start: 48px;
+  }
+  .home {
+    font-weight: 600;
+  }
+</style>

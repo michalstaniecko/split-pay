@@ -5,6 +5,7 @@ An app for splitting expenses between friends. pnpm monorepo (Turborepo), TypeSc
 - Product specification: `docs/SPEC.md`. Architecture decisions: `docs/adr/`. Domain vocabulary: `GLOSSARY.md` — use these terms in code and conversation.
 - `apps/mobile` — Expo (iOS/Android/web), Expo Router, Unistyles. Details: `apps/mobile/AGENTS.md`.
 - `apps/api` — Hono, exports a typed client from `@split-pay/api/client`.
+- `apps/website` — static Astro site: landing and legal pages, EN at the root and PL under `/pl/` (ADR-0024). Copy in `src/i18n/strings.ts`, legal text in `src/content/legal/`.
 - `packages/shared` — split and settlement logic (pure functions). Every change here requires tests.
 - `packages/ui` — design tokens and themes (Fresh/Classic × light/dark).
 

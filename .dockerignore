@@ -9,3 +9,4 @@ apps/mobile/android
 **/.env
 **/.env.*
 !**/.env.example
+**/.astro

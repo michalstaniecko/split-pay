@@ -1,0 +1,141 @@
+---
+import { themes } from '@split-pay/ui';
+import { alternates, locales, pagePath, type Locale, type Page } from '../i18n/paths';
+import { sourceUrl, strings } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+  /** The page in every language; unset on the 404 page (no alternates, not indexed). */
+  page?: Page;
+  title: string;
+  description: string;
+}
+
+const { locale, page, title, description } = Astro.props;
+const s = strings[locale];
+const site = Astro.site ?? new URL('https://kwitz.app');
+const canonical = page ? new URL(pagePath(locale, page), site).href : undefined;
+const ogImage = new URL('/og.png', site).href;
+const ogLocale = { en: 'en_US', pl: 'pl_PL' } satisfies Record<Locale, string>;
+
+// Fresh light (packages/ui) as CSS variables.
+const { colors, radius } = themes.freshLight;
+const tokens = `:root{--background:${colors.background};--surface:${colors.surface};--border:${colors.border};--text:${colors.text};--text-muted:${colors.textMuted};--primary:${colors.primary};--on-primary:${colors.onPrimary};--accent:${colors.accent};--radius-sm:${radius.sm}px;--radius-md:${radius.md}px;--radius-lg:${radius.lg}px}`;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
+    {page && alternates(page, site).map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kwitz" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline set:html={tokens} />
+  </head>
+  <body>
+    <header class="header">
+      <a class="brand" href={pagePath(locale, 'home')}>Kwitz</a>
+      {
+        page && (
+          <nav class="languages" aria-label={s.switchLanguage}>
+            {locales.map((other) =>
+              other === locale ? (
+                <span aria-current="page" lang={other}>
+                  {strings[other].languageName}
+                </span>
+              ) : (
+                <a href={pagePath(other, page)} hreflang={other} lang={other}>
+                  {strings[other].languageName}
+                </a>
+              ),
+            )}
+          </nav>
+        )
+      }
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="footer">
+      <a href={pagePath(locale, 'privacy')}>{s.privacy}</a>
+      <a href={pagePath(locale, 'terms')}>{s.terms}</a>
+      <a href={sourceUrl}>{s.sourceCode}</a>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  html {
+    background: var(--background);
+    color: var(--text);
+    font-family:
+      system-ui,
+      -apple-system,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    line-height: 1.6;
+  }
+  body {
+    margin: 0 auto;
+    max-inline-size: 960px;
+    padding-inline: 24px;
+    min-block-size: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  main {
+    flex: 1;
+  }
+  a {
+    color: var(--primary);
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 24px;
+  }
+  .brand {
+    font-size: 24px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .languages {
+    display: flex;
+    gap: 16px;
+  }
+  .languages [aria-current] {
+    color: var(--text-muted);
+  }
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding-block: 32px;
+    margin-block-start: 48px;
+    border-block-start: 1px solid var(--border);
+    font-size: 14px;
+  }
+  .footer a {
+    color: var(--text-muted);
+  }
+</style>
