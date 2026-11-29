@@ -1,35 +1,5 @@
 ---
-import Base from '../layouts/Base.astro';
-import { pagePath } from '../i18n/paths';
-import { strings } from '../i18n/strings';
-
-// Served by Caddy with status 404 for every unknown path, including the app's
-// routes (/sign-in, /groups/…) that are not reachable on the web (ADR-0024).
-// One page for both languages: the path says nothing about the visitor's.
-const { en, pl } = strings;
+import NotFound from '../components/NotFound.astro';
 ---
 
-<Base locale="en" title={`${en.notFoundTitle} · Kwitz`} description={en.notFoundText}>
-  <section>
-    <h1>{en.notFoundTitle}</h1>
-    <p>{en.notFoundText}</p>
-    <p><a class="home" href={pagePath('en', 'home')}>{en.notFoundLink}</a></p>
-  </section>
-  <section lang="pl">
-    <h2>{pl.notFoundTitle}</h2>
-    <p>{pl.notFoundText}</p>
-    <p><a href={pagePath('pl', 'home')}>{pl.notFoundLink}</a></p>
-  </section>
-</Base>
-
-<style>
-  h1 {
-    margin-block-start: 48px;
-  }
-  h2 {
-    margin-block-start: 40px;
-  }
-  .home {
-    font-weight: 600;
-  }
-</style>
+<NotFound locale="en" />

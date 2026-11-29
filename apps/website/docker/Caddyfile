@@ -27,9 +27,17 @@
 		file_server
 	}
 
+	# One language per 404 page: Polish under /pl/, English for everything else.
 	handle_errors 404 {
 		root * /srv/website
-		rewrite * /404.html
-		file_server
+		@pl path /pl/*
+		handle @pl {
+			rewrite * /pl/404.html
+			file_server
+		}
+		handle {
+			rewrite * /404.html
+			file_server
+		}
 	}
 }
