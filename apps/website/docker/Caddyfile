@@ -23,6 +23,13 @@
 	handle {
 		root * /srv/website
 		header /_astro/* Cache-Control "public, max-age=31536000, immutable"
+		# `/privacy/` -> 301 `/privacy`: pages are files, so a trailing slash only
+		# fits a directory with an index (`/pl/`). Unknown paths then get the 404.
+		@slash {
+			path_regexp slash ^(.+)/$
+			not file {path}index.html
+		}
+		redir @slash {re.slash.1}{?query} 301
 		try_files {path} {path}.html {path}/index.html
 		file_server
 	}
