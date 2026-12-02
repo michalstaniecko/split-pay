@@ -283,9 +283,16 @@ const SettlementFields = z.object({
   ...MoneyFields,
   from: Id,
   to: Id,
+  /**
+   * Linked settlement (GLOSSARY, ADR-0025): the expense `from` paid back
+   * (part of) their share of, or `null`. Ledger, settle-up and stats ignore
+   * it; `paidBackStatus` reads it. Optional on input, so settlements from
+   * before it existed stay valid.
+   */
+  expenseId: Id.nullable().default(null),
 });
 
-/** Settlement: `from` handed money over to `to`. */
+/** Settlement: `from` handed money over to `to`, optionally for one expense. */
 export const Settlement = SettlementFields.refine((s) => s.from !== s.to, 'Settlement to oneself');
 export type Settlement = z.infer<typeof Settlement>;
 

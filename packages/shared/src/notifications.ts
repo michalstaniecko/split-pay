@@ -144,7 +144,7 @@ export interface PushSummary {
   count: number;
   /** The author's member name in the group; `null` = the name was removed (ADR-0019). */
   actorName: string | null;
-  /** Title of the (newest) entry; `null` for settlements. */
+  /** Title of the (newest) entry; for a settlement, of its linked expense (`null` when it has none). */
   entryTitle: string | null;
   /** Settlement amount or the nudged debt, in minor units of `currency`. */
   amount: number | null;
@@ -193,17 +193,18 @@ export function pushMessageBody(summary: PushSummary, locale: string): string {
   }
   const entryKind = s.entryKind ?? 'expense';
   if (s.kind === 'entryCreated' && entryKind === 'settlement') {
+    // A linked settlement (ADR-0025) names its expense after the amount.
+    const details = [money, s.entryTitle].filter(Boolean).map((x) => ` · ${x}`).join('');
     if (polish) {
       const nominative = { one: 'spłata', few: 'spłaty', many: 'spłat' };
       return s.count === 1
-        ? `${s.actorName}: spłata dla Ciebie${money ? ` · ${money}` : ''}`
+        ? `${s.actorName}: spłata dla Ciebie${details}`
         : `${s.actorName}: ${s.count} ${plPlural(s.count, nominative)} dla Ciebie`;
     }
-    return s.count === 1
-      ? `${s.actorName} paid you back${money ? ` · ${money}` : ''}`
-      : `${s.actorName} paid you back ${s.count} times`;
+    return s.count === 1 ? `${s.actorName} paid you back${details}` : `${s.actorName} paid you back ${s.count} times`;
   }
-  const title = s.count === 1 && s.entryTitle ? s.entryTitle : null;
+  // A settlement's title is its linked expense's, not its own: named only in the line above.
+  const title = s.count === 1 && s.entryTitle && entryKind !== 'settlement' ? s.entryTitle : null;
   if (polish) {
     const verb = plVerbs[s.kind];
     const noun = plNouns[entryKind];

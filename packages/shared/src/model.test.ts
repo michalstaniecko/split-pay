@@ -400,6 +400,15 @@ describe('NewEntry / entryFromNew', () => {
     expect(NewEntry.parse({ ...input, createdByMember: BARTEK })).not.toHaveProperty('createdByMember');
   });
 
+  it('links a settlement to one expense, or to none when the link is left out (ADR-0025)', () => {
+    const plain = { kind: 'settlement', id: uuid(902), date: '2026-07-10', amount: 500, currency: 'PLN', rateToBase: '1', from: BARTEK, to: ANIA };
+    expect(NewEntry.parse(plain)).toMatchObject({ expenseId: null });
+    expect(NewEntry.parse({ ...plain, expenseId: uuid(901) })).toMatchObject({ expenseId: uuid(901) });
+    expect(NewEntry.safeParse({ ...plain, expenseId: 'pizza' }).success).toBe(false);
+    const linked = entryFromNew({ ...plain, kind: 'settlement', expenseId: uuid(901) }, meta);
+    expect(linked.success && linked.data).toMatchObject({ kind: 'settlement', expenseId: uuid(901) });
+  });
+
   it('runs the Entry cross-field checks', () => {
     expect(entryFromNew({ ...input, payers: [{ memberId: ANIA, amount: 1 }] }, meta).success).toBe(false);
   });

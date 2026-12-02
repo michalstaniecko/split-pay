@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Change, changedEntryFields, isUndoable } from './history';
-import { ANIA, BARTEK, GROUP, expense, uuid } from './test-fixtures';
+import { ANIA, BARTEK, type Entry, GROUP, expense, settlement, uuid } from './test-fixtures';
 
 const pizza = expense({
   title: 'Pizza',
@@ -31,6 +31,13 @@ describe('changedEntryFields', () => {
       split: { mode: 'equal' as const, memberIds: [ANIA, BARTEK] },
     };
     expect(changedEntryFields(pizza, after)).toEqual(['payers']);
+  });
+
+  it('reports a settlement linked to another expense, but not a link missing from older data', () => {
+    const plain = settlement({ from: BARTEK, to: ANIA, amount: 5_000 });
+    expect(changedEntryFields(plain, { ...plain, expenseId: pizza.id })).toEqual(['expenseId']);
+    const { expenseId: _, ...fromBefore } = plain;
+    expect(changedEntryFields(fromBefore as Entry, plain)).toEqual([]);
   });
 
   it('reports a changed kind and the recipients of an income', () => {

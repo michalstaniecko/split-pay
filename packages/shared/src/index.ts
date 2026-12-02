@@ -14,6 +14,7 @@ export * from './ledger';
 export * from './model';
 export * from './money';
 export * from './notifications';
+export * from './paid-back';
 export * from './payout-details';
 export * from './photos';
 export * from './rates';
