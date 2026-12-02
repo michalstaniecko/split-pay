@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { type Entry, type Id, type NotificationEvent, notificationRecipients } from '@split-pay/shared';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { entries, groupNotificationSettings, members, notificationSettings, pushQueue } from '../db/schema';
 
@@ -58,9 +58,13 @@ async function entrySnapshot(
   };
 }
 
+/** The linked expense's title while it is live; a deleted one isn't named. */
 async function linkedExpenseTitle(db: Db, expenseId: Id | null | undefined): Promise<string | null> {
   if (!expenseId) return null;
-  const [row] = await db.select({ title: entries.title }).from(entries).where(eq(entries.id, expenseId));
+  const [row] = await db
+    .select({ title: entries.title })
+    .from(entries)
+    .where(and(eq(entries.id, expenseId), isNull(entries.deletedAt)));
   return row?.title ?? null;
 }
 

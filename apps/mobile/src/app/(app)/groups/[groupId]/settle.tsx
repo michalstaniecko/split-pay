@@ -262,7 +262,8 @@ function SettleSheetForm({
         </>
       )}
 
-      {archived ? null : (
+      {/* Open shares are in the base currency: no "Za co?" for a settlement in another one. */}
+      {archived || currency !== group.baseCurrency ? null : (
         <ForWhatField
           form={form}
           shares={openShares(others, group.baseCurrency, { from: form.from || null, to: form.to || null })}
