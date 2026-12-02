@@ -2,9 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import {
   availableGroupActions,
   defaultEntryDate,
+  type Entry,
+  type Expense,
   formatBankAccount,
   hasPayoutDetails,
+  linkedExpenseOf,
   minorUnitDigits,
+  type OpenShare,
+  openShares,
   type Settlement,
 } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
@@ -25,12 +30,16 @@ import { todayLocalDate } from '@/features/entries/expense-draft';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
 import {
   editedSettlement,
+  paidBackForm,
   parseSettleForm,
+  pickOpenShare,
   type SettleForm,
   type SettleFormField,
   settleForm,
   settleFormFromEntry,
+  withMember,
 } from '@/features/settlements/settle-form';
+import { useFormatters } from '@/i18n/use-formatters';
 import { decimalSeparator } from '@/i18n/locale';
 import { useLocale } from '@/i18n/locale-provider';
 import { LockedOfflineError, OutboxBlockedError } from '@/features/offline/offline-changes';
@@ -52,22 +61,30 @@ const COPIED_MS = 2000;
  * menu or the entry detail): prefilled from the cached entry, saved with the
  * version it was based on; a version conflict closes it and marks the message
  * with "!" (as the full form does).
+ * "Oznacz jako zwrócone" in an expense's detail opens it with `?expenseId=&from=`
+ * (ADR-0025): from that participant to the largest payer, for that expense, with
+ * what is left. Every mode has the optional "Za co?" field: none (a plain
+ * settlement) or one of the open shares, which fills from / to / amount; changing
+ * from / to so the expense no longer fits drops it. Hidden in an archived group.
  */
 export default function SettleSheet() {
   const { t } = useLingui();
   const { theme } = useUnistyles();
-  const { groupId, to, amount, entryId } = useLocalSearchParams<{
+  const { groupId, to, amount, entryId, expenseId, from } = useLocalSearchParams<{
     groupId: string;
     to?: string;
     amount?: string;
     entryId?: string;
+    expenseId?: string;
+    from?: string;
   }>();
   const group = useGroup(groupId);
-  const entries = useQuery({ ...entriesQuery(groupId), enabled: entryId !== undefined });
+  // Every mode needs the entries: "Za co?" lists the open shares.
+  const entries = useQuery(entriesQuery(groupId));
   const { data: session } = authClient.useSession();
 
   if (group.isError) return <GroupNotFound error={group.error} onRetry={() => void group.refetch()} />;
-  if (!group.data || (entryId !== undefined && entries.isPending)) {
+  if (!group.data || entries.isPending) {
     return <ActivityIndicator style={styles.loading} color={theme.colors.primary} />;
   }
   const me = myMemberId(group.data, session?.user.id);
@@ -81,12 +98,19 @@ export default function SettleSheet() {
         </View>
       );
     }
-    return <SettleSheetForm group={group.data} me={me} suggested={null} editing={entry} />;
+    return <SettleSheetForm group={group.data} entries={entries.data ?? []} me={me} suggested={null} editing={entry} />;
+  }
+  const paidBackOf = entries.data?.find((e): e is Expense => e.kind === 'expense' && e.id === expenseId);
+  if (paidBackOf && from) {
+    return (
+      <SettleSheetForm group={group.data} entries={entries.data ?? []} me={me} suggested={null} paidBack={{ expense: paidBackOf, from }} />
+    );
   }
   const suggestedAmount = Number(amount);
   return (
     <SettleSheetForm
       group={group.data}
+      entries={entries.data ?? []}
       me={me}
       suggested={
         to
@@ -99,25 +123,37 @@ export default function SettleSheet() {
 
 function SettleSheetForm({
   group,
+  entries,
   me,
   suggested,
   editing,
+  paidBack,
 }: {
   group: GroupDetail;
+  /** The group's live entries ("Za co?"). */
+  entries: readonly Entry[];
   me: string | null;
   suggested: { to: string; amount?: number } | null;
   editing?: Settlement;
+  /** Opened by "Oznacz jako zwrócone" for this expense and participant. */
+  paidBack?: { expense: Expense; from: string };
 }) {
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const { locale } = useLocale();
   const currency = editing?.currency ?? group.baseCurrency;
   const digits = minorUnitDigits(currency);
+  const separator = decimalSeparator(locale);
   const [form, setForm] = useState<SettleForm>(() =>
     editing
-      ? settleFormFromEntry(editing, decimalSeparator(locale))
-      : settleForm({ from: me, ...suggested, currency, separator: decimalSeparator(locale) }),
+      ? settleFormFromEntry(editing, separator)
+      : paidBack
+        ? paidBackForm({ expense: paidBack.expense, memberId: paidBack.from, entries, currency, separator })
+        : settleForm({ from: me, ...suggested, currency, separator }),
   );
+  // The settlement being edited is left out, so its own amount counts as open.
+  const others = editing ? entries.filter((e) => e.id !== editing.id) : entries;
+  const linkedExpense = entries.find((e): e is Expense => e.kind === 'expense' && e.id === form.expenseId);
   const [errors, setErrors] = useState<SettleFormField[]>([]);
   // One id per sheet: a retry after a lost response can't record the settlement twice.
   const [entryId] = useState(() => randomUUID());
@@ -190,7 +226,7 @@ function SettleSheetForm({
               key={member.id}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
-              onPress={() => update({ ...form, [field]: member.id }, [field])}
+              onPress={() => update(withMember(form, field, member.id, linkedExpense), [field])}
               style={[styles.chip, selected && styles.chipSelected]}>
               <Text style={styles.chipLabel}>{member.id === me ? t`${name} (Ty)` : name}</Text>
             </Pressable>
@@ -209,13 +245,32 @@ function SettleSheetForm({
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets>
-      <Text style={styles.title}>{editing ? t`Edytuj spłatę` : suggested ? t`Spłata dla: ${recipient}` : t`Inna spłata`}</Text>
+      <Text style={styles.title}>
+        {editing
+          ? t`Edytuj spłatę`
+          : paidBack
+            ? t`Oznacz jako zwrócone`
+            : suggested
+              ? t`Spłata dla: ${recipient}`
+              : t`Inna spłata`}
+      </Text>
 
       {suggested ? null : (
         <>
           {memberPicker('from', t`Kto oddaje`)}
           {memberPicker('to', t`Komu`)}
         </>
+      )}
+
+      {archived ? null : (
+        <ForWhatField
+          form={form}
+          shares={openShares(others, group.baseCurrency, { from: form.from || null, to: form.to || null })}
+          linked={form.expenseId ? linkedExpenseOf(form, entries) : null}
+          memberName={(id) => group.members.find((m) => m.id === id)?.displayName ?? '?'}
+          currency={group.baseCurrency}
+          onPick={(share) => update(pickOpenShare(form, share, currency, separator), ['from', 'to', 'amount'])}
+        />
       )}
 
       <View style={styles.field}>
@@ -254,6 +309,68 @@ function SettleSheetForm({
       )}
       <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
     </ScrollView>
+  );
+}
+
+/**
+ * "Za co?" (ADR-0025): "Bez wydatku" (a plain settlement) or one of the open
+ * shares — expense, who owes whom and what is left, newest first. A linked
+ * expense that is not open any more (paid back in full, deleted) stays listed
+ * while it is picked, so editing a settlement shows its link.
+ */
+function ForWhatField({
+  form,
+  shares,
+  linked,
+  memberName,
+  currency,
+  onPick,
+}: {
+  form: SettleForm;
+  shares: OpenShare[];
+  linked: Expense | 'deleted' | null;
+  memberName: (memberId: string) => string;
+  currency: string;
+  onPick: (share: OpenShare | null) => void;
+}) {
+  const { t } = useLingui();
+  const format = useFormatters();
+  const label = t`Za co?`;
+  const listed = shares.some((s) => s.expense.id === form.expenseId);
+  const option = (key: string, title: string, detail: string | null, selected: boolean, onPress: () => void) => (
+    <Pressable
+      key={key}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={detail ? `${title}, ${detail}` : title}
+      onPress={onPress}
+      style={[styles.option, selected && styles.chipSelected]}>
+      <Text style={styles.chipLabel}>{title}</Text>
+      {detail ? <Text style={styles.muted}>{detail}</Text> : null}
+    </Pressable>
+  );
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel={label}>
+        {option('none', t`Bez wydatku (zwykła spłata)`, null, form.expenseId === null, () => onPick(null))}
+        {form.expenseId !== null && !listed && linked !== null
+          ? option(form.expenseId, linked === 'deleted' ? t`usunięty wydatek` : linked.title, null, true, () => undefined)
+          : null}
+        {shares.map((share) => {
+          const from = memberName(share.memberId);
+          const to = memberName(share.to);
+          const left = format.amount(share.remaining, currency);
+          return option(
+            `${share.expense.id}:${share.memberId}`,
+            share.expense.title,
+            t`${from} → ${to} · zostało ${left}`,
+            form.expenseId === share.expense.id && form.from === share.memberId,
+            () => onPick(share),
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
@@ -399,6 +516,20 @@ const styles = StyleSheet.create((theme) => ({
   },
   chipSelected: {
     borderColor: theme.colors.primary,
+  },
+  options: {
+    gap: theme.space(2),
+  },
+  option: {
+    minHeight: 44,
+    justifyContent: 'center',
+    gap: theme.space(0.5),
+    paddingHorizontal: theme.space(3),
+    paddingVertical: theme.space(2),
+    borderRadius: theme.radius.md,
+    borderWidth: 2,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
   },
   chipLabel: {
     fontSize: theme.font.sizeSm,

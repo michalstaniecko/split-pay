@@ -62,6 +62,10 @@ msgstr "{date}, razem {total}"
 msgid "{first} + {others}"
 msgstr "{first} + {others}"
 
+#: src/app/(app)/groups/[groupId]/settle.tsx
+msgid "{from} → {to} · zostało {left}"
+msgstr "{from} → {to} · zostało {left}"
+
 #: src/features/balances/balances-view.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "{from} → {to}: {amount}"
@@ -201,6 +205,10 @@ msgstr "Bez twojego udziału"
 msgid "Bez upraszczania długów"
 msgstr "Bez upraszczania długów"
 
+#: src/app/(app)/groups/[groupId]/settle.tsx
+msgid "Bez wydatku (zwykła spłata)"
+msgstr "Bez wydatku (zwykła spłata)"
+
 #: src/features/web-view/public-error.tsx
 msgid "Błąd"
 msgstr "Błąd"
@@ -288,6 +296,10 @@ msgstr "Cofnij przejęcie"
 msgid "czeka na wysłanie"
 msgstr "czeka na wysłanie"
 
+#: src/features/entries/entry-detail-body.tsx
+msgid "Częściowo zwrócone · zostało {left}"
+msgstr "Częściowo zwrócone · zostało {left}"
+
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Członkowie"
 msgstr "Członkowie"
@@ -340,6 +352,10 @@ msgstr "Do oddania: {amount}"
 #: src/features/photos/photo-messages.ts
 msgid "Do tego wpisu wysłano już {perEntry} zdjęć — to limit."
 msgstr "Do tego wpisu wysłano już {perEntry} zdjęć — to limit."
+
+#: src/features/entries/entry-detail-body.tsx
+msgid "Do zwrotu"
+msgstr "Do zwrotu"
 
 #: src/features/history/describe-change.ts
 msgid "Do: {value}"
@@ -1124,6 +1140,15 @@ msgstr "Otwiera zdjęcie na pełnym ekranie"
 msgid "Otwórz w aplikacji"
 msgstr "Otwórz w aplikacji"
 
+#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/entries/entry-detail-body.tsx
+msgid "Oznacz jako zwrócone"
+msgstr "Oznacz jako zwrócone"
+
+#: src/features/entries/entry-detail-body.tsx
+msgid "Oznacz jako zwrócone: {name}"
+msgstr "Oznacz jako zwrócone: {name}"
+
 #: src/features/entries/use-entry-labels.ts
 msgid "Paliwo"
 msgstr "Paliwo"
@@ -1396,6 +1421,14 @@ msgid "Spłata {amount}. Od: {payerName}. {date}."
 msgstr "Spłata {amount}. Od: {payerName}. {date}."
 
 #: src/features/settlements/settlement-message.ts
+msgid "Spłata {spoken} za usunięty wydatek. Od: {from}. Dla: {to}. {date}."
+msgstr "Spłata {spoken} za usunięty wydatek. Od: {from}. Dla: {to}. {date}."
+
+#: src/features/settlements/settlement-message.ts
+msgid "Spłata {spoken} za: {title}. Od: {from}. Dla: {to}. {date}."
+msgstr "Spłata {spoken} za: {title}. Od: {from}. Dla: {to}. {date}."
+
+#: src/features/settlements/settlement-message.ts
 msgid "Spłata {spoken}. Od: {from}. Dla: {to}. {date}."
 msgstr "Spłata {spoken}. Od: {from}. Dla: {to}. {date}."
 
@@ -1410,6 +1443,18 @@ msgstr "Spłata: {from} → {to}"
 #: src/features/settlements/settlement-message.ts
 msgid "Spłata: {from} → {to} · {amount}"
 msgstr "Spłata: {from} → {to} · {amount}"
+
+#: src/features/settlements/settlement-message.ts
+msgid "Spłata: {from} → {to} · {amount} · {title}"
+msgstr "Spłata: {from} → {to} · {amount} · {title}"
+
+#: src/features/settlements/settlement-message.ts
+msgid "Spłata: {from} → {to} · {amount} · usunięty wydatek"
+msgstr "Spłata: {from} → {to} · {amount} · usunięty wydatek"
+
+#: src/features/web-view/group-preview-view.tsx
+msgid "Spłata: {from} → {to} · {expense}"
+msgstr "Spłata: {from} → {to} · {expense}"
 
 #: src/features/history/describe-change.ts
 msgid "spłatę {from} → {to}"
@@ -1727,6 +1772,10 @@ msgid "Usunięcie wpisu"
 msgstr "Usunięcie wpisu"
 
 #: src/features/history/describe-change.ts
+msgid "Usunięto „Za co?”"
+msgstr "Usunięto „Za co?”"
+
+#: src/features/history/describe-change.ts
 msgid "Usunięto {what}"
 msgstr "Usunięto {what}"
 
@@ -1735,9 +1784,20 @@ msgstr "Usunięto {what}"
 msgid "Usunięto: {0}"
 msgstr "Usunięto: {0}"
 
+#. placeholder {0}: titleOf(undo)
+#: src/app/(app)/groups/[groupId]/index.tsx
+msgid "Usunięto: {0}. Spłaty za ten wydatek zostają."
+msgstr "Usunięto: {0}. Spłaty za ten wydatek zostają."
+
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "usunięty"
 msgstr "usunięty"
+
+#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/entries/entry-detail-body.tsx
+#: src/features/web-view/group-preview-view.tsx
+msgid "usunięty wydatek"
+msgstr "usunięty wydatek"
 
 #: src/features/profile/delete-account-section.tsx
 msgid "Usuwanie konta…"
@@ -2022,7 +2082,12 @@ msgstr "Z kim"
 msgid "Z tym linkiem można dołączyć do grupy."
 msgstr "Z tym linkiem można dołączyć do grupy."
 
+#: src/features/entries/entry-detail-body.tsx
+msgid "Za co"
+msgstr "Za co"
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/entries/composer.tsx
 msgid "Za co?"
 msgstr "Za co?"
@@ -2210,6 +2275,10 @@ msgstr "Zmień imię"
 msgid "Zmień zdjęcie"
 msgstr "Zmień zdjęcie"
 
+#: src/features/history/describe-change.ts
+msgid "Zmieniono „Za co?”"
+msgstr "Zmieniono „Za co?”"
+
 #. placeholder {0}: format.dateTime(entry.updatedAt)
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Zmieniono {0}"
@@ -2247,3 +2316,15 @@ msgstr "Zrób zdjęcie"
 #: src/features/entries/composer.tsx
 msgid "Zrób zdjęcie, potem uzupełnij wydatek"
 msgstr "Zrób zdjęcie, potem uzupełnij wydatek"
+
+#: src/features/entries/entry-detail-body.tsx
+msgid "Zwrócone"
+msgstr "Zwrócone"
+
+#: src/features/entries/entry-detail-body.tsx
+msgid "Zwrócone · nadpłata {over}"
+msgstr "Zwrócone · nadpłata {over}"
+
+#: src/features/entries/entry-detail-body.tsx
+msgid "Zwroty"
+msgstr "Zwroty"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeBalances, dailyStats, pairwiseTransfers } from './ledger';
-import { linkFits, openShares, paidBackStatus } from './paid-back';
+import { linkedExpenseOf, linkFits, openShares, paidBackStatus } from './paid-back';
 import { ANIA, BARTEK, KASIA, TOMEK, expense, income, settlement, uuid } from './test-fixtures';
 
 /** Pizza 100,00 zł paid by Ania, split equally between Ania, Tomek, Bartek and Kasia: 25,00 zł each. */
@@ -125,6 +125,17 @@ describe('paidBackStatus', () => {
       share: 4_300,
       returned: 4_300,
     });
+  });
+});
+
+describe('linkedExpenseOf', () => {
+  it('finds the live expense a settlement pays back, or says it was deleted', () => {
+    const linked = paidBack(1, TOMEK, 2_500);
+    expect(linkedExpenseOf(linked, [pizza, linked])).toBe(pizza);
+    expect(linkedExpenseOf(linked, [{ ...pizza, deletedAt: '2026-07-15T10:00:00Z' }, linked])).toBe('deleted');
+    // Lists of live entries leave a deleted expense out altogether.
+    expect(linkedExpenseOf(linked, [linked])).toBe('deleted');
+    expect(linkedExpenseOf({ ...linked, expenseId: null }, [pizza])).toBeNull();
   });
 });
 

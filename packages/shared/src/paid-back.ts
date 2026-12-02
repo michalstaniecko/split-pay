@@ -1,6 +1,6 @@
 import { entryEffect } from './ledger';
 import { convert, type CurrencyCode } from './money';
-import type { Entry, Expense, Id } from './model';
+import type { Entry, Expense, Id, Settlement } from './model';
 
 /**
  * Paid-back status (GLOSSARY, ADR-0025): whether a participant has returned
@@ -60,6 +60,20 @@ export function paidBackStatus(
         overpaid: Math.max(back - share, 0),
       };
     });
+}
+
+/**
+ * The expense a settlement pays back (ADR-0025): the expense itself while it
+ * is live, `'deleted'` once it is gone (deleted, or missing from a list of
+ * live entries — the settlement keeps the link), `null` for a plain settlement.
+ */
+export function linkedExpenseOf(
+  settlement: Pick<Settlement, 'expenseId'>,
+  entries: readonly Entry[],
+): Expense | 'deleted' | null {
+  if (!settlement.expenseId) return null;
+  const expense = entries.find((e): e is Expense => e.kind === 'expense' && e.id === settlement.expenseId);
+  return expense && expense.deletedAt === null ? expense : 'deleted';
 }
 
 /** The payer who paid the most of an expense (the first listed on a tie): the suggested recipient. */

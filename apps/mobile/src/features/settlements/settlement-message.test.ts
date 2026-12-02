@@ -31,13 +31,14 @@ const settlement: Settlement = {
   rateToBase: '1',
   from: BARTEK,
   to: ANIA,
+  expenseId: null,
 };
 
 // Intl separates groups with (narrow) no-break spaces; normalise them.
 const plain = (s: string) => s.replace(/[  ]/g, ' ');
-const message = (locale: 'pl' | 'en', myMemberId: string | null) => {
+const message = (locale: 'pl' | 'en', myMemberId: string | null, expense: { title: string } | 'deleted' | null = null) => {
   activateLocale(locale);
-  const { text, label } = settlementMessage(settlement, { members, myMemberId, locale });
+  const { text, label } = settlementMessage(settlement, { members, myMemberId, locale, expense });
   return { text: plain(text), label: plain(label) };
 };
 
@@ -60,5 +61,17 @@ describe('settlementMessage', () => {
       text: 'Settlement: You → Ania · PLN 30.50',
       label: 'Settlement 30.50 Polish zlotys. From: You. To: Ania. July 12, 2026.',
     });
+  });
+
+  it('names the expense it pays back, or that the expense was deleted (ADR-0025)', () => {
+    expect(message('pl', null, { title: 'Pizza' })).toEqual({
+      text: 'Spłata: Bartek → Ania · 30,50 zł · Pizza',
+      label: 'Spłata 30,50 złotego polskiego za: Pizza. Od: Bartek. Dla: Ania. 12 lipca 2026.',
+    });
+    expect(message('pl', null, 'deleted').text).toBe('Spłata: Bartek → Ania · 30,50 zł · usunięty wydatek');
+    expect(message('en', null, { title: 'Pizza' }).text).toBe('Settlement: Bartek → Ania · PLN 30.50 · Pizza');
+    expect(message('en', null, 'deleted').label).toBe(
+      'Settlement 30.50 Polish zlotys for a deleted expense. From: Bartek. To: Ania. July 12, 2026.',
+    );
   });
 });

@@ -1,22 +1,33 @@
 import {
   type CurrencyCode,
-  type Settlement,
+  type Entry,
+  type Expense,
+  largestPayer,
+  linkFits,
   type LocalDate,
   type Member,
   type MinorAmount,
   minorUnitDigits,
   NewEntry,
+  type OpenShare,
+  paidBackStatus,
+  type Settlement,
 } from '@split-pay/shared';
 import { parseAmountInput } from '../entries/amount-input';
 
 /** A new settlement, as the settle sheet sends it. */
 export type NewSettlement = Extract<NewEntry, { kind: 'settlement' }>;
 
-/** The settle sheet's fields: member ids (`''` = not picked yet) and the amount as typed. */
+/**
+ * The settle sheet's fields: member ids (`''` = not picked yet), the amount
+ * as typed and "Za co?" — the expense it pays back (`null` = a plain
+ * settlement, ADR-0025).
+ */
 export interface SettleForm {
   from: string;
   to: string;
   amount: string;
+  expenseId: string | null;
 }
 
 /** Minor units → amount field text ("30,50"), by string arithmetic — no floats. */
@@ -36,6 +47,7 @@ export function settleForm(input: {
   from: string | null;
   to?: string;
   amount?: MinorAmount;
+  expenseId?: string | null;
   currency: CurrencyCode;
   separator: string;
 }): SettleForm {
@@ -43,7 +55,56 @@ export function settleForm(input: {
     from: input.from ?? '',
     to: input.to ?? '',
     amount: input.amount === undefined ? '' : amountText(input.amount, minorUnitDigits(input.currency), input.separator),
+    expenseId: input.expenseId ?? null,
   };
+}
+
+/**
+ * "Za co?": picking an open share fills from / to and the amount left to pay
+ * back (still editable); `null` ("Bez wydatku") only drops the link.
+ */
+export function pickOpenShare(form: SettleForm, share: OpenShare | null, currency: CurrencyCode, separator: string): SettleForm {
+  if (share === null) return { ...form, expenseId: null };
+  return settleForm({ from: share.memberId, to: share.to, amount: share.remaining, expenseId: share.expense.id, currency, separator });
+}
+
+/**
+ * Picks a member as `from` or `to`. The linked expense (`linked`, when the
+ * form has one) is dropped once the pair no longer fits it — the sender a
+ * payer, or the recipient not one (`linkFits`).
+ */
+export function withMember(
+  form: SettleForm,
+  field: 'from' | 'to',
+  memberId: string,
+  linked: Pick<Expense, 'payers'> | undefined,
+): SettleForm {
+  const next = { ...form, [field]: memberId };
+  return linked && !linkFits(linked, next) ? { ...next, expenseId: null } : next;
+}
+
+/**
+ * The sheet opened by "Oznacz jako zwrócone" on a participant of an expense:
+ * from that participant to the expense's largest payer, for this expense,
+ * with what they still have to pay back (empty when nothing is left).
+ */
+export function paidBackForm(input: {
+  expense: Expense;
+  memberId: string;
+  entries: readonly Entry[];
+  currency: CurrencyCode;
+  separator: string;
+}): SettleForm {
+  const status = paidBackStatus(input.expense, input.entries, input.currency).find((p) => p.memberId === input.memberId);
+  const remaining = status?.remaining ?? 0;
+  return settleForm({
+    from: input.memberId,
+    to: largestPayer(input.expense),
+    expenseId: input.expense.id,
+    ...(remaining > 0 ? { amount: remaining } : {}),
+    currency: input.currency,
+    separator: input.separator,
+  });
 }
 
 export type SettleFormField = 'from' | 'to' | 'amount';
@@ -77,14 +138,22 @@ export function parseSettleForm(
     rateToBase: '1',
     from: form.from,
     to: form.to,
+    expenseId: form.expenseId,
   });
   if (!parsed.success || parsed.data.kind !== 'settlement') return { ok: false, errors: [...FIELDS] };
   return { ok: true, value: parsed.data };
 }
 
-/** The settle sheet opened by "Edytuj" on a settlement (#10×#11): its people and amount. */
+/** The settle sheet opened by "Edytuj" on a settlement (#10×#11): its people, amount and linked expense. */
 export function settleFormFromEntry(entry: Settlement, separator: string): SettleForm {
-  return settleForm({ from: entry.from, to: entry.to, amount: entry.amount, currency: entry.currency, separator });
+  return settleForm({
+    from: entry.from,
+    to: entry.to,
+    amount: entry.amount,
+    expenseId: entry.expenseId ?? null,
+    currency: entry.currency,
+    separator,
+  });
 }
 
 /**

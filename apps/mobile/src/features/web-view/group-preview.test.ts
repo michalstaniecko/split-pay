@@ -65,6 +65,7 @@ const settlement = (date: string, createdAt: string, from: string, to: string): 
   rateToBase: '1',
   from,
   to,
+  expenseId: null,
 });
 
 const context = { members, myMemberId: null, baseCurrency: 'PLN' };
@@ -115,6 +116,15 @@ describe('groupPreview', () => {
     const preview = groupPreview([paid], context);
     expect(preview.days[0]).toMatchObject({ total: 0, rows: [{ entry: { kind: 'settlement' }, names: ['Kasia', 'Ania'], amount: 500 }] });
     expect(preview.total).toBe(0);
+  });
+
+  it('follows a linked settlement with its expense, or with "deleted" once the expense is gone (ADR-0025)', () => {
+    const pizza = expense('2026-07-10', '2026-07-10T09:00:00.000Z', [{ memberId: ANIA, amount: 900 }]);
+    const paid = { ...settlement('2026-07-11', '2026-07-11T09:00:00.000Z', KASIA, ANIA), expenseId: pizza.id } as Entry;
+    const rowOf = (entries: Entry[]) => groupPreview(entries, context).days.at(-1)!.rows[0]!;
+    expect(rowOf([pizza, paid]).expense).toMatchObject({ title: 'Pizza' });
+    expect(rowOf([paid]).expense).toBe('deleted');
+    expect(rowOf([pizza]).expense).toBeNull();
   });
 
   it('gives no share without "this is me", and with it the member’s share of each entry (0 when they have none)', () => {
