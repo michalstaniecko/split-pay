@@ -1,0 +1,467 @@
+<title>Prototyp: spłata za wydatek</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: scenario bar on top, then two columns — the group (expense detail) and the settle sheet — then messages and balances. */
+:root {
+  --bg: #f5f7f6; --surface: #ffffff; --fg: #17201d; --muted: #5d6b66; --line: #dde4e1;
+  --accent: #0f7b6c; --accent-soft: #e2f2ef;
+  --ok: #1d7a3a; --ok-soft: #e3f3e7; --warn: #a15c00; --warn-soft: #fbefdc; --bad: #b3261e; --bad-soft: #fae4e2;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111816; --surface: #19221f; --fg: #e6ece9; --muted: #9aa8a3; --line: #2b3632;
+  --accent: #4fc2b0; --accent-soft: #173430;
+  --ok: #6fd08c; --ok-soft: #173322; --warn: #f0b45a; --warn-soft: #3a2a12; --bad: #f2867e; --bad-soft: #3d1c1a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111816; --surface: #19221f; --fg: #e6ece9; --muted: #9aa8a3; --line: #2b3632;
+  --accent: #4fc2b0; --accent-soft: #173430;
+  --ok: #6fd08c; --ok-soft: #173322; --warn: #f0b45a; --warn-soft: #3a2a12; --bad: #f2867e; --bad-soft: #3d1c1a; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+h1 { font-size: 1.6rem; } h2 { font-size: 1.1rem; } h3 { font-size: .95rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.eyebrow { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.intro { display: grid; gap: 8px; max-width: 75ch; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; min-width: 0; align-content: start; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 6px 10px; }
+button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); font-weight: 600; }
+button.small { font-size: .82rem; padding: 3px 8px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+select, input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); min-width: 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.tab[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.step.done { opacity: .5; text-decoration: line-through; }
+.step.next { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.expense-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.expense-pick button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+.deleted { text-decoration: line-through; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: start; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: .75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+td.num, th.num { text-align: end; white-space: nowrap; }
+.pill { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.pill.owes { background: var(--bad-soft); color: var(--bad); }
+.pill.partly { background: var(--warn-soft); color: var(--warn); }
+.pill.paid { background: var(--ok-soft); color: var(--ok); }
+.pill.payer { background: var(--accent-soft); color: var(--accent); }
+.field { display: grid; gap: 4px; }
+.field label { font-size: .8rem; color: var(--muted); font-weight: 600; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.forlist { display: grid; gap: 4px; max-height: 220px; overflow: auto; }
+.forlist button { text-align: start; display: flex; justify-content: space-between; gap: 8px; }
+.forlist button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.msg { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+.flash { background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; font-size: .9rem; }
+.rule { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: .9rem; }
+.pos { color: var(--ok); } .neg { color: var(--bad); }
+.note { font-size: .82rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <span class="eyebrow">Prototyp · issue #114 · do wyrzucenia</span>
+    <h1>Spłata za wydatek</h1>
+    <p><strong>Pytanie:</strong> czy model „zwykła spłata z opcjonalnym odnośnikiem do jednego wydatku” wystarcza, żeby wydatek pokazywał, kto już oddał swój udział, i żeby salda nadal się zgadzały? Szczególnie przy kilku płatnikach, walucie obcej, edycji i usunięciu wydatku.</p>
+    <p class="muted">Grupa w PLN: Ania, Tomek, Bartek, Kasia. Kwoty liczone w groszach, jak w aplikacji. Wybierz scenariusz albo klikaj dowolnie.</p>
+  </header>
+
+  <section class="panel" aria-label="Scenariusze">
+    <h2>Scenariusze</h2>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <p id="scenario-text"></p>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <div id="flash" class="flash" hidden></div>
+
+  <div class="cols">
+    <section class="panel" aria-label="Szczegóły wydatku">
+      <h2>Szczegóły wydatku</h2>
+      <div class="expense-pick" id="expense-pick"></div>
+      <div id="expense-detail"></div>
+      <div>
+        <span class="eyebrow">Edycja wydatku</span>
+        <div class="steps" id="edit-actions" style="margin-top:6px"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Arkusz spłaty">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap">
+        <h2>Arkusz spłaty</h2>
+        <button id="other-settlement">Inna spłata</button>
+      </div>
+      <div id="sheet"></div>
+    </section>
+  </div>
+
+  <div class="cols">
+    <section class="panel" aria-label="Wiadomości o spłatach">
+      <h2>Rozmowa: spłaty</h2>
+      <div id="messages" style="display:grid;gap:6px"></div>
+    </section>
+    <section class="panel" aria-label="Salda">
+      <h2>Salda</h2>
+      <p class="note">Liczone jak dziś: zapłacone − skonsumowane + oddane − otrzymane. Odnośnik do wydatku nie ma tu znaczenia.</p>
+      <div id="balances"></div>
+      <div class="rule">
+        <span class="eyebrow">Reguła liczenia zwrotu</span>
+        <label><input type="radio" name="rule" value="payers" id="rule-payers"> tylko spłaty do obecnych płatników</label>
+        <label><input type="radio" name="rule" value="any" id="rule-any"> każda spłata od uczestnika z tym odnośnikiem</label>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+// ── Portable logic: pure functions over plain data, no DOM. ───────────────────
+// Amounts are integers in minor units (grosze). Rates are decimal strings, scaled by 10^4.
+const PaidBack = (() => {
+  const RATE_SCALE = 10000;
+  const rateScaled = (rate) => Math.round(Number(rate) * RATE_SCALE); // prototype only
+
+  /** Largest-remainder allocation of `total` by integer weights; deterministic order. */
+  function allocate(total, weights) {
+    const sum = weights.reduce((a, w) => a + w.weight, 0);
+    if (sum === 0) return weights.map((w) => ({ memberId: w.memberId, amount: 0 }));
+    const parts = weights.map((w) => {
+      const exact = total * w.weight;
+      return { memberId: w.memberId, amount: Math.floor(exact / sum), rem: exact % sum };
+    });
+    let left = total - parts.reduce((a, p) => a + p.amount, 0);
+    [...parts].sort((a, b) => b.rem - a.rem || (a.memberId < b.memberId ? -1 : 1))
+      .forEach((p) => { if (left > 0) { p.amount += 1; left -= 1; } });
+    return parts.map(({ memberId, amount }) => ({ memberId, amount }));
+  }
+
+  function toBase(amount, rate) {
+    const n = amount * rateScaled(rate);
+    return Math.sign(n) * Math.round(Math.abs(n) / RATE_SCALE);
+  }
+
+  /** Each participant's share of an expense, converted to the base currency with its frozen rate. */
+  function sharesInBase(expense) {
+    const shares = allocate(expense.amount, expense.splitMemberIds.map((memberId) => ({ memberId, weight: 1 })));
+    if (expense.currency === 'PLN') return shares;
+    return allocate(toBase(expense.amount, expense.rateToBase), shares.map((s) => ({ memberId: s.memberId, weight: s.amount })));
+  }
+
+  const payerIds = (expense) => expense.payers.map((p) => p.memberId);
+  const largestPayer = (expense) => [...expense.payers].sort((a, b) => b.amount - a.amount)[0].memberId;
+
+  /** Linked settlements that count towards `memberId`'s share, under the chosen rule. */
+  function countedSettlements(expense, memberId, settlements, rule) {
+    return settlements.filter((s) => s.expenseId === expense.id && s.from === memberId &&
+      (rule === 'any' || payerIds(expense).includes(s.to)));
+  }
+
+  /**
+   * Paid-back status per participant. Payers have no status. Linked settlements from
+   * someone who is no longer a participant still show up, with a share of 0.
+   */
+  function paidBackStatus(expense, settlements, rule) {
+    const shares = sharesInBase(expense);
+    const linkedFrom = new Set(settlements.filter((s) => s.expenseId === expense.id).map((s) => s.from));
+    const ids = [...new Set([...shares.map((s) => s.memberId), ...linkedFrom])];
+    return ids.map((memberId) => {
+      const share = shares.find((s) => s.memberId === memberId)?.amount ?? 0;
+      if (payerIds(expense).includes(memberId)) return { memberId, share, isPayer: true };
+      const returned = countedSettlements(expense, memberId, settlements, rule).reduce((a, s) => a + s.amount, 0);
+      const remaining = share - returned;
+      const status = returned === 0 ? (share === 0 ? 'none' : 'owes') : remaining > 0 ? 'partly' : 'paid';
+      return { memberId, share, returned, remaining, status, overpaid: remaining < 0 ? -remaining : 0 };
+    });
+  }
+
+  /** Open shares for the "Za co?" list: `from` participated, `to` paid, something is still left. */
+  function openShares(state, { from, to }) {
+    const out = [];
+    for (const e of state.expenses) {
+      if (e.deleted) continue;
+      for (const row of paidBackStatus(e, state.settlements, state.rule)) {
+        if (row.isPayer || row.remaining <= 0) continue;
+        if (from && row.memberId !== from) continue;
+        if (to && !payerIds(e).includes(to)) continue;
+        out.push({ expenseId: e.id, title: e.title, memberId: row.memberId, to: to || largestPayer(e), remaining: row.remaining });
+      }
+    }
+    return out;
+  }
+
+  /** Balances exactly as the ledger does them today; `expenseId` is ignored. */
+  function balances(state) {
+    const bal = Object.fromEntries(state.members.map((m) => [m.id, 0]));
+    for (const e of state.expenses) {
+      if (e.deleted) continue;
+      const paid = allocate(e.currency === 'PLN' ? e.amount : toBase(e.amount, e.rateToBase),
+        e.payers.map((p) => ({ memberId: p.memberId, weight: p.amount })));
+      paid.forEach((p) => { bal[p.memberId] += p.amount; });
+      sharesInBase(e).forEach((s) => { bal[s.memberId] -= s.amount; });
+    }
+    for (const s of state.settlements) { bal[s.from] += s.amount; bal[s.to] -= s.amount; }
+    return bal;
+  }
+
+  // ── Reducer ──
+  function reducer(state, action) {
+    const s = structuredClone(state);
+    const expense = (id) => s.expenses.find((e) => e.id === id);
+    switch (action.type) {
+      case 'selectExpense': s.selectedExpenseId = action.id; return s;
+      case 'openFromExpense': { // "Oznacz jako zwrócone" on a participant row
+        const e = expense(action.expenseId);
+        const row = paidBackStatus(e, s.settlements, s.rule).find((r) => r.memberId === action.memberId);
+        s.sheet = { open: true, from: action.memberId, to: largestPayer(e), expenseId: e.id, amount: Math.max(row.remaining, 0) };
+        s.flash = null; return s;
+      }
+      case 'openOther': s.sheet = { open: true, from: action.from ?? '', to: '', expenseId: null, amount: null }; s.flash = null; return s;
+      case 'setField': {
+        s.sheet[action.field] = action.value;
+        if (action.field === 'from' || action.field === 'to') { // a linked expense that no longer fits the pair is dropped
+          const e = s.sheet.expenseId && expense(s.sheet.expenseId);
+          const fits = e && (!s.sheet.from || !payerIds(e).includes(s.sheet.from)) && (!s.sheet.to || payerIds(e).includes(s.sheet.to));
+          if (!fits) s.sheet.expenseId = null;
+        }
+        return s;
+      }
+      case 'pickFor': {
+        if (action.item === null) { s.sheet.expenseId = null; return s; }
+        s.sheet.expenseId = action.item.expenseId;
+        s.sheet.from = action.item.memberId;
+        s.sheet.to = action.item.to;
+        s.sheet.amount = action.item.remaining;
+        return s;
+      }
+      case 'saveSettlement': {
+        const { from, to, amount, expenseId } = s.sheet;
+        if (!from || !to || from === to || !(amount > 0)) { s.flash = 'Uzupełnij od / do / kwotę (spłata do siebie jest niedozwolona).'; return s; }
+        s.settlements.push({ id: 'st' + (s.nextId++), from, to, amount, expenseId: expenseId ?? null });
+        s.sheet = { open: false }; s.flash = 'Zapisano spłatę.'; return s;
+      }
+      case 'deleteSettlement': s.settlements = s.settlements.filter((x) => x.id !== action.id); s.flash = 'Usunięto spłatę.'; return s;
+      case 'editExpense': Object.assign(expense(action.id), action.patch); s.flash = action.note; return s;
+      case 'setRule': s.rule = action.rule; return s;
+      default: return s;
+    }
+  }
+
+  return { allocate, sharesInBase, paidBackStatus, openShares, balances, reducer, largestPayer, payerIds };
+})();
+</script>
+
+<script>
+// ── Throwaway page shell ─────────────────────────────────────────────────────
+const MEMBERS = [{ id: 'ania', name: 'Ania' }, { id: 'tomek', name: 'Tomek' }, { id: 'bartek', name: 'Bartek' }, { id: 'kasia', name: 'Kasia' }];
+const ALL = MEMBERS.map((m) => m.id);
+const initialState = () => ({
+  members: MEMBERS,
+  expenses: [
+    { id: 'pizza', title: 'Pizza', amount: 10000, currency: 'PLN', rateToBase: '1', payers: [{ memberId: 'ania', amount: 10000 }], splitMemberIds: [...ALL], deleted: false },
+    { id: 'zakupy', title: 'Zakupy', amount: 15000, currency: 'PLN', rateToBase: '1', payers: [{ memberId: 'ania', amount: 9000 }, { memberId: 'bartek', amount: 6000 }], splitMemberIds: [...ALL], deleted: false },
+    { id: 'kolacja', title: 'Kolacja w Pradze', amount: 4000, currency: 'EUR', rateToBase: '4.3000', payers: [{ memberId: 'kasia', amount: 4000 }], splitMemberIds: [...ALL], deleted: false },
+  ],
+  settlements: [],
+  selectedExpenseId: 'pizza',
+  sheet: { open: false },
+  rule: 'any',
+  flash: null,
+  nextId: 1,
+});
+
+const name = (id) => MEMBERS.find((m) => m.id === id)?.name ?? '—';
+function money(minor, currency = 'PLN') {
+  const sign = minor < 0 ? '−' : '';
+  const abs = Math.abs(minor);
+  const whole = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${sign}${whole},${String(abs % 100).padStart(2, '0')} ${currency === 'PLN' ? 'zł' : '€'}`;
+}
+function parseAmount(text) {
+  const m = String(text).trim().replace(/\s/g, '').match(/^(\d+)(?:[.,](\d{0,2}))?$/);
+  return m ? Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0')) : null;
+}
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let state = initialState();
+let changed = new Set();
+function dispatch(action) {
+  const before = PaidBack.balances(state);
+  state = PaidBack.reducer(state, action);
+  const after = PaidBack.balances(state);
+  changed = new Set(Object.keys(after).filter((k) => after[k] !== before[k]));
+  render();
+}
+
+const STATUS_LABEL = { owes: 'Do zwrotu', partly: 'Częściowo zwrócone', paid: 'Zwrócone', none: '—' };
+
+function renderExpense() {
+  document.getElementById('expense-pick').innerHTML = state.expenses.map((e) =>
+    `<button aria-pressed="${e.id === state.selectedExpenseId}" data-select="${e.id}" class="${e.deleted ? 'deleted' : ''}">${esc(e.title)}</button>`).join('');
+  const e = state.expenses.find((x) => x.id === state.selectedExpenseId);
+  const rows = PaidBack.paidBackStatus(e, state.settlements, state.rule);
+  const amountLine = e.currency === 'PLN' ? money(e.amount) : `${money(e.amount, e.currency)} · kurs ${e.rateToBase} → ${money(PaidBack.sharesInBase(e).reduce((a, s) => a + s.amount, 0))}`;
+  document.getElementById('expense-detail').innerHTML = `
+    <div style="display:grid;gap:4px;margin-bottom:8px">
+      <h3 class="${e.deleted ? 'deleted' : ''}">${esc(e.title)} · ${amountLine}</h3>
+      <p class="muted">Płacił(a): ${e.payers.map((p) => `${name(p.memberId)} ${money(p.amount, e.currency)}`).join(', ')}
+      · podział po równo: ${e.splitMemberIds.map(name).join(', ') || 'nikt'}</p>
+      ${e.deleted ? '<p class="note">Wydatek usunięty. Powiązane spłaty zostały w grupie jako zwykłe spłaty.</p>' : ''}
+    </div>
+    <table>
+      <thead><tr><th>Uczestnik</th><th class="num">Udział</th><th class="num">Oddane</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows.map((r) => r.isPayer
+        ? `<tr><td>${name(r.memberId)}</td><td class="num">${money(r.share)}</td><td class="num">—</td><td><span class="pill payer">Płatnik</span></td><td></td></tr>`
+        : `<tr><td>${name(r.memberId)}</td><td class="num">${money(r.share)}</td><td class="num">${money(r.returned)}</td>
+            <td><span class="pill ${r.status}">${STATUS_LABEL[r.status]}</span>${r.overpaid ? `<div class="note">nadpłata ${money(r.overpaid)}</div>` : ''}${r.status === 'partly' ? `<div class="note">zostało ${money(r.remaining)}</div>` : ''}</td>
+            <td>${!e.deleted && r.remaining > 0 ? `<button class="small" data-mark="${r.memberId}">Oznacz jako zwrócone</button>` : ''}</td></tr>`).join('')}
+      </tbody>
+    </table>`;
+  const edits = {
+    pizza: [
+      ['Kwota → 120 zł', { amount: 12000, payers: [{ memberId: 'ania', amount: 12000 }] }, 'Pizza kosztuje teraz 120 zł.'],
+      ['Kwota → 80 zł', { amount: 8000, payers: [{ memberId: 'ania', amount: 8000 }] }, 'Pizza kosztuje teraz 80 zł.'],
+      ['Usuń Tomka z podziału', { splitMemberIds: ['ania', 'bartek', 'kasia'] }, 'Tomek nie jest już w podziale pizzy.'],
+      ['Płatnik → Bartek', { payers: [{ memberId: 'bartek', amount: e.amount }] }, 'Za pizzę zapłacił teraz Bartek.'],
+    ],
+    zakupy: [['Płatnicy → tylko Ania', { payers: [{ memberId: 'ania', amount: 15000 }] }, 'Zakupy opłaciła w całości Ania.']],
+    kolacja: [['Kurs → 4,50', { rateToBase: '4.5000' }, 'Kurs kolacji zmieniony na 4,50.']],
+  }[e.id] ?? [];
+  document.getElementById('edit-actions').innerHTML =
+    edits.map(([label], i) => `<button class="small" data-edit="${i}" ${e.deleted ? 'disabled' : ''}>${label}</button>`).join('') +
+    `<button class="small" data-toggle-delete>${e.deleted ? 'Przywróć wydatek' : 'Usuń wydatek'}</button>`;
+  document.getElementById('edit-actions').onclick = (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.edit !== undefined) { const [, patch, note] = edits[Number(b.dataset.edit)]; dispatch({ type: 'editExpense', id: e.id, patch, note }); }
+    if (b.hasAttribute('data-toggle-delete')) dispatch({ type: 'editExpense', id: e.id, patch: { deleted: !e.deleted }, note: e.deleted ? 'Przywrócono wydatek.' : 'Usunięto wydatek.' });
+  };
+}
+
+function renderSheet() {
+  const sh = state.sheet;
+  const el = document.getElementById('sheet');
+  if (!sh.open) { el.innerHTML = '<p class="muted">Zamknięty. Otwórz przez „Oznacz jako zwrócone” przy uczestniku albo „Inna spłata”.</p>'; return; }
+  const opts = (sel) => `<option value="">— wybierz —</option>` + MEMBERS.map((m) => `<option value="${m.id}" ${m.id === sel ? 'selected' : ''}>${m.name}</option>`).join('');
+  const list = PaidBack.openShares(state, { from: sh.from, to: sh.to });
+  const linked = sh.expenseId && state.expenses.find((e) => e.id === sh.expenseId);
+  const inList = list.some((i) => i.expenseId === sh.expenseId && i.memberId === sh.from);
+  el.innerHTML = `
+    <div class="row2">
+      <div class="field"><label for="sh-from">Od</label><select id="sh-from">${opts(sh.from)}</select></div>
+      <div class="field"><label for="sh-to">Do</label><select id="sh-to">${opts(sh.to)}</select></div>
+    </div>
+    <div class="field">
+      <label>Za co? <span class="muted" style="font-weight:400">(opcjonalnie)</span></label>
+      <div class="forlist">
+        <button aria-pressed="${!sh.expenseId}" data-pick="none"><span>Bez wydatku, zwykła spłata</span></button>
+        ${linked && !inList ? `<button aria-pressed="true" disabled><span>${esc(linked.title)}</span><span class="muted">już wybrany</span></button>` : ''}
+        ${list.map((i, k) => `<button aria-pressed="${i.expenseId === sh.expenseId && i.memberId === sh.from}" data-pick="${k}">
+            <span>${name(i.memberId)} · ${esc(i.title)}</span><span class="muted">${money(i.remaining)}</span></button>`).join('')}
+        ${list.length === 0 ? '<p class="note">Brak otwartych udziałów dla tej pary.</p>' : ''}
+      </div>
+    </div>
+    <div class="field"><label for="sh-amount">Kwota (PLN, waluta bazowa)</label>
+      <input id="sh-amount" inputmode="decimal" value="${sh.amount == null ? '' : money(sh.amount).replace(/ zł$/, '').replace(/ /g, '')}"></div>
+    <div class="steps"><button class="primary" id="sh-save">Zapisz spłatę</button><button id="sh-cancel">Anuluj</button></div>`;
+  el.querySelector('#sh-from').onchange = (ev) => dispatch({ type: 'setField', field: 'from', value: ev.target.value });
+  el.querySelector('#sh-to').onchange = (ev) => dispatch({ type: 'setField', field: 'to', value: ev.target.value });
+  el.querySelector('#sh-amount').onchange = (ev) => dispatch({ type: 'setField', field: 'amount', value: parseAmount(ev.target.value) });
+  el.querySelector('.forlist').onclick = (ev) => {
+    const b = ev.target.closest('button[data-pick]'); if (!b) return;
+    dispatch({ type: 'pickFor', item: b.dataset.pick === 'none' ? null : list[Number(b.dataset.pick)] });
+  };
+  el.querySelector('#sh-save').onclick = () => dispatch({ type: 'saveSettlement' });
+  el.querySelector('#sh-cancel').onclick = () => { state.sheet = { open: false }; render(); };
+}
+
+function renderMessages() {
+  const el = document.getElementById('messages');
+  if (state.settlements.length === 0) { el.innerHTML = '<p class="muted">Brak spłat.</p>'; return; }
+  el.innerHTML = state.settlements.map((s) => {
+    const e = s.expenseId && state.expenses.find((x) => x.id === s.expenseId);
+    const suffix = e ? ` · ${e.deleted ? `<span class="deleted">${esc(e.title)}</span> <span class="note">(usunięty)</span>` : esc(e.title)}` : '';
+    return `<div class="msg"><span>${name(s.from)} → ${name(s.to)}: <strong>${money(s.amount)}</strong>${suffix}</span>
+      <button class="small" data-del="${s.id}">Usuń</button></div>`;
+  }).join('');
+  el.onclick = (ev) => { const b = ev.target.closest('[data-del]'); if (b) dispatch({ type: 'deleteSettlement', id: b.dataset.del }); };
+}
+
+function renderBalances() {
+  const bal = PaidBack.balances(state);
+  document.getElementById('balances').innerHTML = `<table><thead><tr><th>Członek</th><th class="num">Saldo</th></tr></thead><tbody>
+    ${MEMBERS.map((m) => `<tr><td>${m.name}${changed.has(m.id) ? ' <span class="pill payer">zmiana</span>' : ''}</td>
+      <td class="num ${bal[m.id] > 0 ? 'pos' : bal[m.id] < 0 ? 'neg' : ''}">${money(bal[m.id])}</td></tr>`).join('')}
+  </tbody></table>`;
+  document.getElementById('rule-payers').checked = state.rule === 'payers';
+  document.getElementById('rule-any').checked = state.rule === 'any';
+}
+
+function render() {
+  renderExpense(); renderSheet(); renderMessages(); renderBalances();
+  const f = document.getElementById('flash'); f.hidden = !state.flash; f.textContent = state.flash ?? '';
+  renderScenario();
+}
+
+document.getElementById('expense-pick').onclick = (ev) => { const b = ev.target.closest('[data-select]'); if (b) dispatch({ type: 'selectExpense', id: b.dataset.select }); };
+document.getElementById('expense-detail').onclick = (ev) => { const b = ev.target.closest('[data-mark]'); if (b) dispatch({ type: 'openFromExpense', expenseId: state.selectedExpenseId, memberId: b.dataset.mark }); };
+document.getElementById('other-settlement').onclick = () => dispatch({ type: 'openOther', from: 'tomek' });
+document.querySelectorAll('input[name="rule"]').forEach((r) => { r.onchange = () => dispatch({ type: 'setRule', rule: r.value }); });
+
+// ── Guided scenarios ──
+const A = (type, extra = {}) => ({ type, ...extra });
+const SCENARIOS = [
+  { title: 'Zwrot za pizzę', text: 'Ania zapłaciła 100 zł za pizzę dla czterech osób. Tomek oddaje swoje 25 zł. Zobacz status przy Tomku i salda Tomka oraz Ani.',
+    steps: [['Otwórz pizzę', [A('selectExpense', { id: 'pizza' })]], ['Tomek: Oznacz jako zwrócone', [A('openFromExpense', { expenseId: 'pizza', memberId: 'tomek' })]], ['Zapisz spłatę', [A('saveSettlement')]]] },
+  { title: 'Częściowo, potem reszta', text: 'Tomek oddaje najpierw 10 zł, potem resztę. Druga spłata podpowiada już tylko 15 zł.',
+    steps: [['Otwórz pizzę', [A('selectExpense', { id: 'pizza' })]], ['Tomek: Oznacz jako zwrócone', [A('openFromExpense', { expenseId: 'pizza', memberId: 'tomek' })]], ['Zmień kwotę na 10 zł', [A('setField', { field: 'amount', value: 1000 })]], ['Zapisz', [A('saveSettlement')]], ['Tomek: Oznacz jako zwrócone', [A('openFromExpense', { expenseId: 'pizza', memberId: 'tomek' })]], ['Zapisz resztę', [A('saveSettlement')]]] },
+  { title: 'Z „Inna spłata”', text: 'Bartek otwiera „Inna spłata”. Lista „Za co?” pokazuje jego otwarte udziały. Wybór kolacji sam ustawia odbiorcę (Kasia) i kwotę w złotych.',
+    steps: [['Inna spłata od Bartka', [A('openOther', { from: 'bartek' })]], ['Wybierz kolację z listy', [(s) => ({ type: 'pickFor', item: PaidBack.openShares(s, { from: 'bartek' }).find((i) => i.expenseId === 'kolacja') })]], ['Zapisz', [A('saveSettlement')]], ['Pokaż kolację', [A('selectExpense', { id: 'kolacja' })]]] },
+  { title: 'Kilku płatników', text: 'Zakupy za 150 zł: Ania zapłaciła 90 zł, Bartek 60 zł. Tomek oddaje 37,50 zł Bartkowi. Status liczy się z całego udziału, bez względu na to, któremu płatnikowi Tomek oddał. Sprawdź salda Ani i Bartka.',
+    steps: [['Otwórz zakupy', [A('selectExpense', { id: 'zakupy' })]], ['Tomek: Oznacz jako zwrócone', [A('openFromExpense', { expenseId: 'zakupy', memberId: 'tomek' })]], ['Zmień odbiorcę na Bartka', [A('setField', { field: 'to', value: 'bartek' })]], ['Zapisz', [A('saveSettlement')]]] },
+  { title: 'Edycja po zwrocie', text: 'Tomek oddał 25 zł, a potem ktoś zmienia pizzę. Status liczy się na nowo: przy 120 zł jest częściowo zwrócone, przy 80 zł jest nadpłata, a po usunięciu Tomka z podziału jego udział wynosi 0.',
+    steps: [['Tomek oddaje za pizzę', [A('selectExpense', { id: 'pizza' }), A('openFromExpense', { expenseId: 'pizza', memberId: 'tomek' }), A('saveSettlement')]],
+      ['Pizza → 120 zł', [A('editExpense', { id: 'pizza', patch: { amount: 12000, payers: [{ memberId: 'ania', amount: 12000 }] }, note: 'Pizza kosztuje teraz 120 zł.' })]],
+      ['Pizza → 80 zł', [A('editExpense', { id: 'pizza', patch: { amount: 8000, payers: [{ memberId: 'ania', amount: 8000 }] }, note: 'Pizza kosztuje teraz 80 zł.' })]],
+      ['Usuń Tomka z podziału', [A('editExpense', { id: 'pizza', patch: { splitMemberIds: ['ania', 'bartek', 'kasia'] }, note: 'Tomek nie jest już w podziale pizzy.' })]]] },
+  { title: 'Zmiana płatnika', text: 'Tomek oddał Ani za pizzę, a potem ktoś poprawia płatnika na Bartka. Przy przyjętej regule (każda spłata z odnośnikiem) Tomek dalej ma „Zwrócone”. Dla porównania przełącz na regułę odrzuconą.',
+    steps: [['Tomek oddaje Ani', [A('selectExpense', { id: 'pizza' }), A('openFromExpense', { expenseId: 'pizza', memberId: 'tomek' }), A('saveSettlement')]],
+      ['Płatnik pizzy → Bartek', [A('editExpense', { id: 'pizza', patch: { payers: [{ memberId: 'bartek', amount: 10000 }] }, note: 'Za pizzę zapłacił teraz Bartek.' })]],
+      ['Odrzucona reguła: tylko do obecnych płatników', [A('setRule', { rule: 'payers' })]]] },
+  { title: 'Usunięcie wydatku', text: 'Tomek oddał za pizzę, a potem pizza zostaje usunięta. Spłata zostaje jako zwykła spłata, a wiadomość pokazuje usunięty wydatek. Zwróć uwagę na saldo Tomka: oddał 25 zł za coś, czego już nie ma.',
+    steps: [['Tomek oddaje za pizzę', [A('selectExpense', { id: 'pizza' }), A('openFromExpense', { expenseId: 'pizza', memberId: 'tomek' }), A('saveSettlement')]],
+      ['Usuń pizzę', [A('editExpense', { id: 'pizza', patch: { deleted: true }, note: 'Usunięto wydatek.' })]],
+      ['Przywróć pizzę', [A('editExpense', { id: 'pizza', patch: { deleted: false }, note: 'Przywrócono wydatek.' })]]] },
+];
+let scenario = 0, stepIdx = 0;
+function startScenario(i) { scenario = i; stepIdx = 0; state = initialState(); changed = new Set(); render(); }
+function renderScenario() {
+  const sc = SCENARIOS[scenario];
+  document.getElementById('tabs').innerHTML = SCENARIOS.map((x, i) => `<button class="tab" role="tab" aria-selected="${i === scenario}" data-tab="${i}">${x.title}</button>`).join('');
+  document.getElementById('scenario-text').textContent = sc.text;
+  document.getElementById('steps').innerHTML = sc.steps.map(([label], i) =>
+    `<button class="step ${i < stepIdx ? 'done' : i === stepIdx ? 'next' : ''}" data-step="${i}" ${i !== stepIdx ? 'disabled' : ''}>${i + 1}. ${label}</button>`).join('') +
+    `<button class="small" data-reset>Od nowa</button>`;
+}
+document.getElementById('tabs').onclick = (ev) => { const b = ev.target.closest('[data-tab]'); if (b) startScenario(Number(b.dataset.tab)); };
+document.getElementById('steps').onclick = (ev) => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.hasAttribute('data-reset')) return startScenario(scenario);
+  const [, actions] = SCENARIOS[scenario].steps[Number(b.dataset.step)];
+  stepIdx += 1;
+  const before = PaidBack.balances(state);
+  for (const a of actions) state = PaidBack.reducer(state, typeof a === 'function' ? a(state) : a);
+  const after = PaidBack.balances(state);
+  changed = new Set(Object.keys(after).filter((k) => after[k] !== before[k]));
+  render();
+};
+render();
+</script>
