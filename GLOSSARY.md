@@ -99,6 +99,14 @@ _Avoid_: Negative expense, refund (as a type)
 A transfer of money from one member to another to even out balances. It may be in a foreign currency, with a frozen rate like any other entry.
 _Avoid_: Payment, transfer (as a type)
 
+**Linked settlement** (PL: Spłata za wydatek):
+A settlement tied to one expense, recording that a participant paid back (part of) their share of it to a payer. It is still an ordinary settlement in balances and the settle-up. At most one expense per settlement.
+_Avoid_: Refund, repayment (as a separate type)
+
+**Paid-back status** (PL: Zwrócone / Częściowo zwrócone / Do zwrotu):
+Whether a participant has returned their share of an expense, derived from all their linked settlements to that expense, whoever received them: paid back, partly paid back, or owes. It follows later edits of the expense; paying back more than the share is still "paid back". The payers' own shares have none.
+_Avoid_: Paid flag, settled (for a single share)
+
 **Payer** (PL: Płatnik):
 A member who paid (all or part of) an expense.
 _Avoid_: Buyer, purchaser
