@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { type Entry, type Id, type NotificationEvent, notificationRecipients } from '@split-pay/shared';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db/client';
-import { groupNotificationSettings, members, notificationSettings, pushQueue } from '../db/schema';
+import { entries, groupNotificationSettings, members, notificationSettings, pushQueue } from '../db/schema';
 
 type QueueInsert = typeof pushQueue.$inferInsert;
 
@@ -41,14 +41,27 @@ async function mutedUsers(db: Db, groupId: Id, userIds: Id[]): Promise<Set<Id>> 
   return new Set([...global, ...perGroup].map((r) => r.userId));
 }
 
-function entrySnapshot(entry: Entry): Pick<QueueInsert, 'entryId' | 'entryKind' | 'entryTitle' | 'amount' | 'currency'> {
+/**
+ * What a push remembers of an entry. A settlement's title is its linked
+ * expense's (ADR-0025), `null` when it has none.
+ */
+async function entrySnapshot(
+  db: Db,
+  entry: Entry,
+): Promise<Pick<QueueInsert, 'entryId' | 'entryKind' | 'entryTitle' | 'amount' | 'currency'>> {
   return {
     entryId: entry.id,
     entryKind: entry.kind,
-    entryTitle: entry.kind === 'settlement' ? null : entry.title,
+    entryTitle: entry.kind === 'settlement' ? await linkedExpenseTitle(db, entry.expenseId) : entry.title,
     amount: entry.amount,
     currency: entry.currency,
   };
+}
+
+async function linkedExpenseTitle(db: Db, expenseId: Id | null | undefined): Promise<string | null> {
+  if (!expenseId) return null;
+  const [row] = await db.select({ title: entries.title }).from(entries).where(eq(entries.id, expenseId));
+  return row?.title ?? null;
 }
 
 /**
@@ -78,8 +91,8 @@ export async function enqueueNotification(db: Db, input: NotifyInput): Promise<v
     groupId: input.groupId,
     actorUserId: input.actorUserId,
     actorName,
-    ...(event.type === 'entryCreated' || event.type === 'entryDeleted' ? entrySnapshot(event.entry) : {}),
-    ...(event.type === 'entryEdited' ? entrySnapshot(event.after) : {}),
+    ...(event.type === 'entryCreated' || event.type === 'entryDeleted' ? await entrySnapshot(db, event.entry) : {}),
+    ...(event.type === 'entryEdited' ? await entrySnapshot(db, event.after) : {}),
     ...(input.amount !== undefined ? { amount: input.amount, currency: input.currency ?? null } : {}),
     memberName: input.memberName ?? null,
   };

@@ -14,7 +14,7 @@ import { groups } from './groups';
  * Kind-specific columns are null for the other kinds:
  * - expense: title, category, split, payers, receiptPhotoId
  * - income: title, category, split, recipients, receiptPhotoId
- * - settlement: fromMemberId, toMemberId
+ * - settlement: fromMemberId, toMemberId, expenseId
  * Member ids inside jsonb are not foreign keys; the API checks them with
  * `validateEntryInGroup`.
  */
@@ -52,6 +52,11 @@ export const entries = pgTable(
     fromMemberId: uuid(),
     toMemberId: uuid(),
     receiptPhotoId: uuid(),
+    /**
+     * Linked settlement (ADR-0025): the expense of this group it pays back a
+     * share of. No FK — entries are only soft-deleted, and the API checks it.
+     */
+    expenseId: uuid(),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp({ withTimezone: true })
       .defaultNow()

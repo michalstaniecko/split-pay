@@ -205,6 +205,7 @@ describe('push notifications', () => {
       rateToBase: '1',
       from: bartekId,
       to: aniaId,
+      expenseId: null,
     });
     await register(await signIn('ania@example.com'), 'ExponentPushToken[ania]', 'pl');
 
@@ -214,6 +215,28 @@ describe('push notifications', () => {
       ['ExponentPushToken[ania]', 'bartek: spłata dla Ciebie · 30,00 zł'],
     ]);
     expect(silent(sent).map((m) => m.data)).toEqual([{ type: 'sync', groupId }]);
+  });
+
+  it('a settlement for an expense names the expense (ADR-0025)', async () => {
+    const { ania, bartek, aniaId, bartekId, expense, add } = await setup();
+    const pizza = await add(ania, expense(aniaId, [aniaId, bartekId]));
+    await add(bartek, {
+      kind: 'settlement',
+      id: randomUUID(),
+      date: '2026-07-11',
+      amount: 2275,
+      currency: 'PLN',
+      rateToBase: '1',
+      from: bartekId,
+      to: aniaId,
+      expenseId: pizza.id,
+    });
+    await register(ania, 'ExponentPushToken[ania]', 'pl');
+
+    const { sent, sender } = fakeSender();
+    await dispatchPushes(testDb.db, sender, { now: later() });
+    const toAnia = visible(sent).filter((m) => m.to === 'ExponentPushToken[ania]');
+    expect(toAnia.map((m) => plain(m.body))).toEqual(['bartek: spłata dla Ciebie · 22,75 zł · Pizza']);
   });
 
   it('an author whose member name was removed reads "Deleted user" in each recipient’s language (ADR-0019)', async () => {
