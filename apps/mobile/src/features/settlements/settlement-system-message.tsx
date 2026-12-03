@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { isEdited, type Member, type Settlement } from '@split-pay/shared';
+import { isEdited, type Settlement } from '@split-pay/shared';
 import { Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Icon } from '@/components/icon';
