@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { formatAmount, formatDate, type Member, type Settlement } from '@split-pay/shared';
+import { formatAmount, formatDate, type Settlement } from '@split-pay/shared';
 
 /**
  * A settlement as a Conversation system message (ADR-0017), in the active UI

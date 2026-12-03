@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import type { Member, SplitMode } from '@split-pay/shared';
 import type { Named } from '@/features/groups/member-name';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { TextInput } from '@/components/text-input';
 import { useFormatters } from '@/i18n/use-formatters';
 import { cleanAmountInput } from './amount-input';
 import {

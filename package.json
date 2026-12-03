@@ -11,6 +11,7 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "lint": "turbo run lint",
     "mobile": "pnpm --filter @split-pay/mobile start",
     "i18n:extract": "pnpm --filter @split-pay/mobile i18n:extract",
     "api": "pnpm --filter @split-pay/api dev",
