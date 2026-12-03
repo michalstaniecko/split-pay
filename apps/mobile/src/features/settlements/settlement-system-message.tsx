@@ -11,8 +11,8 @@ import { settlementMessage } from './settlement-message';
 
 /**
  * A settlement in the Conversation (ADR-0017): a centred system message
- * (settlement icon, "Spłata: Bartek → Ania · 30,50 zł") instead of a bubble, so it can't be
- * mistaken for an expense. Tap opens the entry detail.
+ * (settlement icon, "Spłata: Bartek → Ania · 30,50 zł", plus "· Pizza" for a linked settlement)
+ * instead of a bubble, so it can't be mistaken for an expense. Tap opens the entry detail.
  * Long-press opens the same entry actions as a bubble (#11; `entryActions`),
  * also offered as accessibility actions. Edited settlements say "edytowano";
  * a change rejected as a version conflict shows a red "!" after the pill.
@@ -22,6 +22,7 @@ export function SettlementSystemMessage({
   entry,
   members,
   myMemberId,
+  expense = null,
   highlighted,
   onPress,
   actions = [],
@@ -35,6 +36,8 @@ export function SettlementSystemMessage({
   entry: Settlement;
   members: readonly { id: string; displayName: string }[];
   myMemberId: string | null;
+  /** The expense it pays back (`linkedExpenseOf`, ADR-0025). */
+  expense?: { title: string } | 'deleted' | null;
   highlighted: boolean;
   onPress: () => void;
   /** Accessibility actions (the long-press menu's items). */
@@ -54,7 +57,7 @@ export function SettlementSystemMessage({
   const { theme } = useUnistyles();
   const { locale } = useLocale();
   const actionLabels = useEntryActionLabels();
-  const { text, label } = settlementMessage(entry, { members, myMemberId, locale });
+  const { text, label } = settlementMessage(entry, { members, myMemberId, locale, expense });
   const title = t`Spłata`;
   const edited = isEdited(entry) ? t`edytowano` : null;
   return (

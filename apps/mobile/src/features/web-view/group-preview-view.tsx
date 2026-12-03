@@ -251,7 +251,9 @@ function EntryRow({
   if (entry.kind === 'settlement') {
     const [from, to] = names;
     icon = 'settlement';
-    title = t`Spłata: ${from} → ${to}`;
+    // A linked settlement names the expense it pays back (ADR-0025).
+    const expense = row.expense === 'deleted' ? t`usunięty wydatek` : (row.expense?.title ?? null);
+    title = expense === null ? t`Spłata: ${from} → ${to}` : t`Spłata: ${from} → ${to} · ${expense}`;
     detail = null;
     who = '';
   } else {

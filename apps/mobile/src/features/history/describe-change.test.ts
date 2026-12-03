@@ -80,6 +80,17 @@ describe('describeChange', () => {
     );
   });
 
+  it('says when an edit links a settlement to an expense or drops the link (ADR-0025)', () => {
+    const plainSettlement = { ...pizza, kind: 'settlement', from: BARTEK, to: ANIA, expenseId: null } as unknown as Settlement;
+    const linked = { ...plainSettlement, version: 2, expenseId: pizza.id };
+    expect(describe_('pl', { kind: 'entry.edit', targetId: pizza.id, before: plainSettlement, after: linked }).details).toEqual([
+      'Zmieniono „Za co?”',
+    ]);
+    expect(describe_('en', { kind: 'entry.edit', targetId: pizza.id, before: linked, after: plainSettlement }).details).toEqual([
+      'Removed “What for?”',
+    ]);
+  });
+
   it('lists what an edit changed, before → after', () => {
     const after: Expense = {
       ...pizza,

@@ -91,11 +91,14 @@ export const ENTRY_FIELDS = [
   'split',
   'from',
   'to',
+  'expenseId',
   'receiptPhotoId',
 ] as const;
 export type EntryField = (typeof ENTRY_FIELDS)[number];
 
-const field = (entry: Entry, key: EntryField): unknown => (entry as Record<string, unknown>)[key];
+/** A settlement stored before `expenseId` existed has no link: the same as `null`. */
+const field = (entry: Entry, key: EntryField): unknown =>
+  key === 'expenseId' && entry.kind === 'settlement' ? (entry.expenseId ?? null) : (entry as Record<string, unknown>)[key];
 
 /**
  * The entered fields that differ between two versions of an entry (an

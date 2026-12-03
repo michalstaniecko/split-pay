@@ -1,4 +1,4 @@
-import type { CurrencyCode, Entry, LocalDate } from '@split-pay/shared';
+import { type CurrencyCode, type Entry, type Expense, linkedExpenseOf, type LocalDate } from '@split-pay/shared';
 import { conversationItems } from '../entries/conversation';
 
 /**
@@ -8,10 +8,13 @@ import { conversationItems } from '../entries/conversation';
  * the entry's own amount when it is in a foreign currency. `myShare`: the
  * "this is me" member's share in the base currency ("Twój udział"; 0 when
  * they have none, negative for an income), `null` without "this is me".
+ * `expense`: the expense a linked settlement pays back, `'deleted'` once it is
+ * gone (ADR-0025); `null` for everything else.
  */
 export interface PreviewRow {
   entry: Entry;
   names: string[];
+  expense: Expense | 'deleted' | null;
   amount: number;
   original: { amount: number; currency: CurrencyCode } | null;
   myShare: number | null;
@@ -52,6 +55,7 @@ export function groupPreview(
     days[days.length - 1]!.rows.push({
       entry,
       names: entry.kind === 'settlement' ? [name(entry.from), name(entry.to)] : item.payerNames,
+      expense: entry.kind === 'settlement' ? linkedExpenseOf(entry, entries) : null,
       amount: item.baseAmount ?? entry.amount,
       original: item.baseAmount === null ? null : { amount: entry.amount, currency: entry.currency },
       myShare: item.myShare,

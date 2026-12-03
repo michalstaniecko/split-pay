@@ -193,6 +193,11 @@ function entryEditDetails(before: Entry, after: Entry, context: ChangeDescriptio
       lines.push(t`Do: ${value}`);
     }
   }
+  // "Za co?" of a settlement (ADR-0025).
+  if (changed.has('expenseId')) {
+    const linked = after.kind === 'settlement' && after.expenseId;
+    lines.push(linked ? t`Zmieniono „Za co?”` : t`Usunięto „Za co?”`);
+  }
   if (changed.has('receiptPhotoId')) lines.push(t`Zmieniono zdjęcie paragonu`);
   return lines;
 }

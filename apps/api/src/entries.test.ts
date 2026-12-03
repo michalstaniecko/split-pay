@@ -123,6 +123,7 @@ describe('entries', () => {
       rateToBase: '4.2715',
       from: tomek.id,
       to: me,
+      expenseId: null,
     };
     const split = { mode: 'commonPlusPersonal', commonMemberIds: [me, tomek.id], personal: [{ memberId: tomek.id, amount: 400 }] };
     const foreign = expense({ currency: 'EUR', rateToBase: '4.2715', split });

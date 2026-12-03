@@ -85,6 +85,7 @@ export const settlement = (fields: Partial<Settlement> & Pick<Settlement, 'amoun
   date: '2026-07-14',
   currency: 'PLN',
   rateToBase: '1',
+  expenseId: null,
   ...fields,
 });
 

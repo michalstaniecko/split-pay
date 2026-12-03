@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { type Entry, type LocalDate } from '@split-pay/shared';
+import { type Entry, linkedExpenseOf, type LocalDate } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
@@ -185,7 +185,7 @@ function Conversation({
   );
   const jumpToDay = (index: number) => void listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0 });
 
-  const actions = useEntryActionHandler(group);
+  const actions = useEntryActionHandler(group, entries);
   const conflicts = useEntryConflicts(group.id);
   const outbox = useOutboxState(group.id);
   // Receipt thumbnails and payer avatars (#26); without them bubbles show initials only.
@@ -231,6 +231,7 @@ function Conversation({
                 entry={item.entry}
                 members={group.members}
                 myMemberId={me}
+                expense={linkedExpenseOf(item.entry, entries)}
                 highlighted={item.entry.id === highlightId}
                 onPress={() => openEntry(item.entry.id)}
                 onLongPress={() => actions.openMenu(item.entry)}
@@ -275,12 +276,13 @@ function Conversation({
  * The long-press menu of bubbles and settlement messages and what its actions
  * do: "Edytuj" opens the full form for the entry (the settle sheet for a
  * settlement), "Usuń" soft-deletes it and offers "Cofnij" in a
- * snackbar, "Kopiuj kwotę" copies the bare amount. `elements` (menu +
+ * snackbar (which says when the deleted expense's linked settlements stay, ADR-0025),
+ * "Kopiuj kwotę" copies the bare amount. `elements` (menu +
  * snackbar) go below the list. "Historia" opens the entry's change history (#20).
  * In an archived group only Historia and Kopiuj kwotę are offered (`entryActions`); offline, the same
  * for entries someone else added. Offline edits and deletions of my entries go through the outbox (#23).
  */
-function useEntryActionHandler(group: GroupDetail) {
+function useEntryActionHandler(group: GroupDetail, entries: readonly Entry[]) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const [menuEntry, setMenuEntry] = useState<Entry | null>(null);
@@ -322,11 +324,18 @@ function useEntryActionHandler(group: GroupDetail) {
   };
 
   const titleOf = (entry: Entry) => (entry.kind === 'settlement' ? t`Spłata` : entry.title);
+  // Deleting an expense keeps the settlements that pay it back (ADR-0025).
+  const hasLinkedSettlements = (deleted: Entry) =>
+    deleted.kind === 'expense' && entries.some((e) => e.kind === 'settlement' && e.expenseId === deleted.id);
   const elements = (
     <>
       {undo ? (
         <UndoSnackbar
-          message={t`Usunięto: ${titleOf(undo)}`}
+          message={
+            hasLinkedSettlements(undo)
+              ? t`Usunięto: ${titleOf(undo)}. Spłaty za ten wydatek zostają.`
+              : t`Usunięto: ${titleOf(undo)}`
+          }
           busy={restoreEntry.isPending}
           onHide={hideUndo}
           onUndo={() =>

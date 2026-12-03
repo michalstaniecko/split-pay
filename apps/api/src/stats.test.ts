@@ -81,7 +81,7 @@ describe('group stats', () => {
       split: { mode: 'equal', memberIds: [ania, tomek] },
     } as NewEntry);
     // Day 3: Tomek settles up — not spending, so not in stats.
-    await create({ kind: 'settlement', id: randomUUID(), date: '2026-07-12', amount: 5_000, currency: 'PLN', rateToBase: '1', from: tomek, to: ania });
+    await create({ kind: 'settlement', id: randomUUID(), date: '2026-07-12', amount: 5_000, currency: 'PLN', rateToBase: '1', from: tomek, to: ania, expenseId: null });
 
     const body = await parseResponse(stats());
     const row = (memberId: string, paid: number, consumed: number) => ({ memberId, paid, consumed });

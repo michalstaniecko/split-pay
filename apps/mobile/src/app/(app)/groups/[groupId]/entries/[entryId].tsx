@@ -22,6 +22,8 @@ import { closeSheet } from '@/lib/close-sheet';
  * entry shows its amount, the base amount and the frozen rate. "Edytuj" (#11)
  * replaces the sheet with the full form in edit mode (the settle sheet for a
  * settlement).
+ * An expense lists each participant's paid-back status with "Oznacz jako
+ * zwrócone" (ADR-0025); a settlement, the expense it pays back.
  * "edytowano" opens the entry's change history (#20).
  * The receipt photo (#26) opens a full-screen viewer.
  * A local group (ADR-0021) has neither: "edytowano" is plain text there.
@@ -46,10 +48,10 @@ export default function EntryDetailSheet() {
       </View>
     );
   }
-  return <EntryDetail group={group.data} entry={entry} />;
+  return <EntryDetail group={group.data} entry={entry} entries={entries.data ?? []} />;
 }
 
-function EntryDetail({ group, entry }: { group: GroupDetail; entry: Entry }) {
+function EntryDetail({ group, entry, entries }: { group: GroupDetail; entry: Entry; entries: Entry[] }) {
   const { t } = useLingui();
   const format = useFormatters();
   const name = (memberId: string) => group.members.find((m) => m.id === memberId)?.displayName ?? '?';
@@ -67,6 +69,17 @@ function EntryDetail({ group, entry }: { group: GroupDetail; entry: Entry }) {
         entry={entry}
         baseCurrency={group.baseCurrency}
         memberName={name}
+        entries={entries}
+        // "Oznacz jako zwrócone" (ADR-0025) opens the settle sheet for this share; not in an archived group.
+        onMarkPaidBack={
+          group.archivedAt === null
+            ? (memberId) =>
+                router.replace({
+                  pathname: '/groups/[groupId]/settle',
+                  params: { groupId: group.id, expenseId: entry.id, from: memberId },
+                })
+            : undefined
+        }
         receiptPhoto={
           actions.receiptPhotos && entry.kind !== 'settlement' && entry.receiptPhotoId !== null ? (
             <ReceiptPhoto groupId={group.id} entryId={entry.id} />

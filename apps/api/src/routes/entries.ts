@@ -46,7 +46,7 @@ export function toEntryDto(row: EntryRow): Entry {
     rateToBase: row.rateToBase,
   };
   if (row.kind === 'settlement') {
-    return { kind: 'settlement', ...meta, from: row.fromMemberId!, to: row.toMemberId! };
+    return { kind: 'settlement', ...meta, from: row.fromMemberId!, to: row.toMemberId!, expenseId: row.expenseId };
   }
   const fields = {
     ...meta,
@@ -77,7 +77,9 @@ export function toEntryRow(entry: Entry): EntryInsert {
     updatedAt: new Date(entry.updatedAt),
     deletedAt: entry.deletedAt ? new Date(entry.deletedAt) : null,
   };
-  if (entry.kind === 'settlement') return { ...base, fromMemberId: entry.from, toMemberId: entry.to };
+  if (entry.kind === 'settlement') {
+    return { ...base, fromMemberId: entry.from, toMemberId: entry.to, expenseId: entry.expenseId ?? null };
+  }
   return {
     ...base,
     title: entry.title,
@@ -126,6 +128,7 @@ export async function createEntry(
   const issues = validateEntryInGroup(parsed.data, context.group, context.members);
   if (issues.length > 0) return { status: 'invalid', issues };
   if (!(await receiptIsUsable(tx, parsed.data, context.group.id))) return { status: 'invalid', issues: [unknownReceipt] };
+  if (!(await linkedExpenseIsKnown(tx, parsed.data, context.group.id))) return { status: 'invalid', issues: [unknownExpense] };
 
   const [created] = await tx.insert(entries).values(toEntryRow(parsed.data)).onConflictDoNothing().returning();
   // Lost a race with the same id: report it like a repeated create.
@@ -154,6 +157,22 @@ async function receiptIsUsable(tx: Tx, entry: Entry, groupId: Id, current?: Entr
   if (entry.kind === 'settlement' || entry.receiptPhotoId === null) return true;
   if (current && current.kind !== 'settlement' && current.receiptPhotoId === entry.receiptPhotoId) return true;
   return attachReceipt(tx, groupId, entry.receiptPhotoId);
+}
+
+const unknownExpense = 'expenseId: not an expense of this group';
+
+/**
+ * A linked settlement (ADR-0025) must point to an expense of this group —
+ * deleted ones included, since a settlement keeps the link to a deleted
+ * expense and may still be edited.
+ */
+async function linkedExpenseIsKnown(tx: Tx, entry: Entry, groupId: Id): Promise<boolean> {
+  if (entry.kind !== 'settlement' || !entry.expenseId) return true;
+  const [row] = await tx
+    .select({ id: entries.id })
+    .from(entries)
+    .where(and(eq(entries.id, entry.expenseId), eq(entries.groupId, groupId), eq(entries.kind, 'expense')));
+  return row !== undefined;
 }
 
 /** The most recently added live entry of each group — the inbox preview. */
@@ -394,6 +413,9 @@ export async function editEntry(
   if (!(await receiptIsUsable(tx, parsed.data, context.group.id, current))) {
     return { status: 'invalid', issues: [unknownReceipt] };
   }
+  if (!(await linkedExpenseIsKnown(tx, parsed.data, context.group.id))) {
+    return { status: 'invalid', issues: [unknownExpense] };
+  }
 
   // Every kind-specific column is rewritten, so a changed kind leaves no stale values behind.
   const { id: _id, groupId: _groupId, createdBy: _by, createdByMember: _byMember, createdAt: _at, ...changes } =
@@ -409,6 +431,7 @@ export async function editEntry(
       fromMemberId: null,
       toMemberId: null,
       receiptPhotoId: null,
+      expenseId: null,
       ...changes,
     })
     .where(and(eq(entries.id, current.id), eq(entries.version, baseVersion), isNull(entries.deletedAt)))

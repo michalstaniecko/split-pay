@@ -216,7 +216,7 @@ describe('entryActions', () => {
   });
 
   it('offers the same actions on a settlement (Edytuj opens the settle sheet)', () => {
-    const settlement = { ...pizza, kind: 'settlement' as const, from: ANIA, to: BARTEK };
+    const settlement = { ...pizza, kind: 'settlement' as const, from: ANIA, to: BARTEK, expenseId: null };
     expect(entryActions(settlement, open)).toEqual(['edit', 'delete', 'history', 'copyAmount']);
     expect(entryActions(settlement, { archivedAt: '2026-08-01T00:00:00.000Z' })).toEqual(['history', 'copyAmount']);
   });

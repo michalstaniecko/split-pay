@@ -194,6 +194,14 @@ describe('pushMessageBody', () => {
     expect(plain(pushMessageBody(msg, 'en'))).toBe('Kasia paid you back · PLN 45.50');
   });
 
+  it('a settlement in my favour for an expense names the expense (ADR-0025)', () => {
+    const msg = { ...base, kind: 'entryCreated' as const, entryKind: 'settlement' as const, entryTitle: 'Pizza', count: 1 };
+    expect(plain(pushMessageBody(msg, 'pl'))).toBe('Kasia: spłata dla Ciebie · 45,50 zł · Pizza');
+    expect(plain(pushMessageBody(msg, 'en'))).toBe('Kasia paid you back · PLN 45.50 · Pizza');
+    expect(plain(pushMessageBody({ ...msg, count: 2 }, 'pl'))).toBe('Kasia: 2 spłaty dla Ciebie');
+    expect(plain(pushMessageBody({ ...msg, kind: 'entryEdited' }, 'pl'))).toBe('Kasia: zmieniono spłatę');
+  });
+
   it('a nudge and a claim', () => {
     const nudge = { ...base, kind: 'nudge' as const, entryKind: null, entryTitle: null, count: 1 };
     expect(plain(pushMessageBody(nudge, 'pl'))).toBe('Kasia przypomina o zwrocie 45,50 zł');

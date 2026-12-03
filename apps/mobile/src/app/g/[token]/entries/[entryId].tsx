@@ -41,7 +41,7 @@ export default function PublicEntryDetailScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.column}>
           {entry ? (
-            <EntryDetail data={group.data} entry={entry} />
+            <EntryDetail data={group.data} entry={entry} entries={entries.data} />
           ) : (
             <Text style={styles.value}>{t`Tego wpisu już nie ma.`}</Text>
           )}
@@ -53,7 +53,7 @@ export default function PublicEntryDetailScreen() {
   );
 }
 
-function EntryDetail({ data, entry }: { data: PublicGroup; entry: PublicEntry }) {
+function EntryDetail({ data, entry, entries }: { data: PublicGroup; entry: PublicEntry; entries: PublicEntry[] }) {
   const { t } = useLingui();
   const format = useFormatters();
   const name = (memberId: string | null) => data.members.find((m) => m.id === memberId)?.displayName;
@@ -62,7 +62,13 @@ function EntryDetail({ data, entry }: { data: PublicGroup; entry: PublicEntry })
   return (
     <>
       <View style={styles.card}>
-        <EntryDetailBody entry={entry} baseCurrency={data.group.baseCurrency} memberName={(id) => name(id) ?? '?'} />
+        {/* Paid-back statuses read-only (ADR-0025): the web has no "Oznacz jako zwrócone". */}
+        <EntryDetailBody
+          entry={entry}
+          entries={entries}
+          baseCurrency={data.group.baseCurrency}
+          memberName={(id) => name(id) ?? '?'}
+        />
       </View>
       <View style={styles.metaBlock}>
         <Text style={styles.meta}>{t`Dodano: ${addedBy}, ${format.dateTime(entry.createdAt)}`}</Text>

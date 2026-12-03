@@ -23,12 +23,13 @@ describe('settlements', () => {
     const tomek = await parseResponse(
       client(ania).groups[':groupId'].members.$post({ param: { groupId }, json: { id: randomUUID(), displayName: 'Tomek' } }),
     );
+    const fuelId = randomUUID();
     await parseResponse(
       client(ania).groups[':groupId'].entries.$post({
         param: { groupId },
         json: {
           kind: 'expense',
-          id: randomUUID(),
+          id: fuelId,
           date: '2026-07-11',
           title: 'Paliwo',
           amount: 9_000,
@@ -41,12 +42,12 @@ describe('settlements', () => {
         },
       }),
     );
-    const settle = (from: string, to: string, amount: number, session = bartek) => {
-      const entry: NewEntry = { kind: 'settlement', id: randomUUID(), date: '2026-07-12', amount, currency: 'PLN', rateToBase: '1', from, to };
+    const settle = (from: string, to: string, amount: number, session = bartek, expenseId: string | null = null) => {
+      const entry: NewEntry = { kind: 'settlement', id: randomUUID(), date: '2026-07-12', amount, currency: 'PLN', rateToBase: '1', from, to, expenseId };
       return client(session).groups[':groupId'].entries.$post({ param: { groupId }, json: entry });
     };
     const balances = () => parseResponse(client(ania).groups[':groupId'].balances.$get({ param: { groupId } }));
-    return { ania, bartek, groupId, aniaId, bartekId, tomekId: tomek.id, settle, balances };
+    return { ania, bartek, groupId, aniaId, bartekId, tomekId: tomek.id, fuelId, settle, balances };
   }
 
   it('settling the suggested transfer brings the payer’s balance to zero', async () => {
@@ -103,6 +104,7 @@ describe('settlements', () => {
       rateToBase: '1',
       from,
       to: aniaId,
+      expenseId: null,
     });
     const put = (session: typeof ania, baseVersion: number, entry: NewEntry) =>
       client(session).groups[':groupId'].entries[':entryId'].$put({
@@ -118,5 +120,46 @@ describe('settlements', () => {
     const stale = await put(bartek, 1, as(bartekId, 2_000));
     expect(stale.status).toBe(409);
     expect(await stale.json()).toMatchObject({ error: 'version_conflict', entry: { version: 2, amount: 1_000 } });
+  });
+
+  it('links a settlement to an expense: stored, returned, and removed by an edit (ADR-0025)', async () => {
+    const { groupId, ania, aniaId, bartekId, fuelId, settle, balances } = await setup();
+    const before = await balances();
+    const res = await settle(bartekId, aniaId, 3_000, undefined, fuelId);
+    expect(res.status).toBe(201);
+    const created = (await res.json()) as { id: string };
+    expect(created).toMatchObject({ kind: 'settlement', expenseId: fuelId });
+    const listed = await parseResponse(client(ania).groups[':groupId'].entries.$get({ param: { groupId } }));
+    expect(listed.find((e) => e.id === created.id)).toMatchObject({ expenseId: fuelId });
+    // An ordinary settlement for the balances.
+    expect((await balances()).balances).toContainEqual({ memberId: bartekId, amount: 0 });
+    expect(before.balances).toContainEqual({ memberId: bartekId, amount: -3_000 });
+
+    const unlink = await client(ania).groups[':groupId'].entries[':entryId'].$put({
+      param: { groupId, entryId: created.id },
+      json: {
+        baseVersion: 1,
+        entry: { kind: 'settlement', id: created.id, date: '2026-07-12', amount: 3_000, currency: 'PLN', rateToBase: '1', from: bartekId, to: aniaId },
+      },
+    });
+    expect(unlink.status).toBe(200);
+    expect(await unlink.json()).toMatchObject({ expenseId: null, version: 2 });
+  });
+
+  it('keeps a settlement without a link (older clients) unlinked', async () => {
+    const { groupId, bartek, aniaId, bartekId } = await setup();
+    const res = await client(bartek).groups[':groupId'].entries.$post({
+      param: { groupId },
+      json: { kind: 'settlement', id: randomUUID(), date: '2026-07-12', amount: 100, currency: 'PLN', rateToBase: '1', from: bartekId, to: aniaId },
+    });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({ expenseId: null });
+  });
+
+  it('rejects a link to something that is not an expense of this group', async () => {
+    const { aniaId, bartekId, settle } = await setup();
+    expect((await settle(bartekId, aniaId, 100, undefined, randomUUID())).status).toBe(400);
+    const other = (await (await settle(bartekId, aniaId, 100)).json()) as { id: string };
+    expect((await settle(bartekId, aniaId, 100, undefined, other.id)).status).toBe(400);
   });
 });
