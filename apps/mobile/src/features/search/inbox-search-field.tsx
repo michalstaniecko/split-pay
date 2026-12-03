@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { TextInput } from '@/components/text-input';
 import { Icon } from '@/components/icon';
 
 /** The inbox's search field ("Szukaj grup i wydatków", SPEC "Inbox"). */

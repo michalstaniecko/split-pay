@@ -2,8 +2,9 @@ import { useLingui } from '@lingui/react/macro';
 import type { PayoutDetails } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import {
   type PayoutDetailsField,
