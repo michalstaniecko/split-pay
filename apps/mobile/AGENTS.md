@@ -43,6 +43,30 @@ Lingui, Polish source language, catalogs in `src/locales/{pl,en}/messages.po`. W
 
 Per `docs/adr/0015-local-mobile-builds-linux-only-ci.md`, native builds run **locally** on the developer's Mac (`npx expo run:ios|android`, or `npx eas-cli@latest build --local`), never in EAS cloud builds or GitHub Actions. EAS Update (OTA) is fine. Use `pnpm`, not npm/bun — this app lives in a pnpm monorepo (`nodeLinker: hoisted` in `pnpm-workspace.yaml`).
 
+Release builds take their environment from the gitignored `.env.production.local` (production, `kwitz.app`; keep staging values in `.env.staging.local` and copy them over to build for staging). `expo prebuild` does **not** read `.env*` files, even with `NODE_ENV=production`, and the associated domains are generated from `EXPO_PUBLIC_WEB_URL` at prebuild time. Load the file into the shell first and check the result:
+
+```sh
+cd apps/mobile
+set -a; . ./.env.production.local; set +a; export NODE_ENV=production
+npx expo prebuild --clean
+grep -A3 associated-domains ios/Kwitz/Kwitz.entitlements                  # applinks:kwitz.app
+grep -A6 'autoVerify' android/app/src/main/AndroidManifest.xml | grep host # kwitz.app
+npx expo run:ios --device --configuration Release                         # same shell
+```
+
+Without this the build still succeeds, but has no `applinks:` entitlement and no verified `/g/*` intent filter, so group links open in the browser instead of the app.
+
+To ship to TestFlight, bump `ios.buildNumber` in `app.json` first (App Store Connect rejects a build number it has already seen for the version), prebuild as above, then archive and upload with Xcode's signed-in account (team `8A9ZJPAGY8`) from the same shell:
+
+```sh
+xcodebuild -workspace ios/Kwitz.xcworkspace -scheme Kwitz -configuration Release \
+  -destination 'generic/platform=iOS' -archivePath /tmp/Kwitz.xcarchive -allowProvisioningUpdates archive
+xcodebuild -exportArchive -archivePath /tmp/Kwitz.xcarchive -exportOptionsPlist ExportOptions.plist \
+  -exportPath /tmp/kwitz-export -allowProvisioningUpdates   # "Upload succeeded" = in App Store Connect
+```
+
+`ExportOptions.plist` (keep it outside the repo): `method` `app-store-connect`, `destination` `upload`, `teamID` `8A9ZJPAGY8`, `signingStyle` `automatic`. `ITSAppUsesNonExemptEncryption: false` in `app.json` skips the export compliance question.
+
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
