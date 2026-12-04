@@ -1,9 +1,15 @@
 import sys; sys.path.insert(0, '.')
 from geo import *
 
-def symbol(gap=64, B=56, br=14, ang=-15, cx=120, cy=150, caps='round'):
+def symbol(gap=64, B=56, br=14, ang=-15, cx=120, cy=150, caps='round', top=False, sv=32, sh=30):
+    """Open square loop + tilted block. top=True puts the gap in the top bar
+    (the block drops in from above). sv/sh: loop thickness of the verticals /
+    horizontals (32/30 = master pen)."""
+    if top:
+        loop, block = symbol(gap, B, br, -ang, cx, 240 - cy, caps, False, sv, sh)
+        return flipped(loop), flipped(block)
     outer = rrect(32, 32, 208, 208, 16)
-    inner = poly([(64, 62), (176, 62), (176, 178), (64, 178)])
+    inner = poly([(32 + sv, 32 + sh), (208 - sv, 32 + sh), (208 - sv, 208 - sh), (32 + sv, 208 - sh)])
     loop = diff(outer, inner)
     if caps == 'round':
         cut = poly([(120 - gap/2 - 15, 170), (120 + gap/2 + 15, 170), (120 + gap/2 + 15, 220), (120 - gap/2 - 15, 220)])
@@ -13,6 +19,10 @@ def symbol(gap=64, B=56, br=14, ang=-15, cx=120, cy=150, caps='round'):
         loop = diff(loop, cut)
     block = rotated(rrect(cx - B/2, cy - B/2, cx + B/2, cy + B/2, br), ang, cx, cy)
     return loop, block
+
+def flipped(path):
+    """Mirror top-to-bottom inside the 240 box."""
+    return rotated_t(path, lambda p: (p[0], 240 - p[1]))
 
 def svg(paths, vb='0 0 240 240', fills=('#000', '#000')):
     body = ''.join(f'<path fill="{f}" d="{d(p)}"/>' for p, f in zip(paths, fills))

@@ -1,4 +1,4 @@
-"""Write the final master set (version v4 geometry) without version suffix."""
+"""Write the final master set (v5 symbol: gap on top; v4 wordmark) without version suffix."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo import *
@@ -7,7 +7,7 @@ from word import wordmark
 from build import write, VIOLET, LIME, INK, WHITE
 
 out = sys.argv[1]
-SYM = dict(caps='butt', B=60, gap=64, cy=136, br=8)
+SYM = dict(caps='butt', B=60, gap=64, cy=104, br=8, top=True)   # v5: gap on top, block drops in
 WORD = dict(d=56, e=80, sp={'Kw': 12})
 GAP = 64
 loop, block = symbol(**SYM)
