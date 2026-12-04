@@ -84,9 +84,31 @@ Files in `final/wordmark-options/`: `<id>-wordmark.svg`, `<id>-lockup-colour.svg
 | B-26 | 26 | low-middle | Recommended: lighter, the w has one quiet detail of its own, holds at 24 px on white and ink, pairs with the master symbol without a symbol change. |
 | B-22 | 22 | low-middle | Good if the human wants clearly light; then pair with `symbol-26`. |
 
+## Wordmark round 3: typeface candidates (options, not yet master)
+
+Human feedback on round 2: the custom geometric lettering "somehow looks bad"; look for a real typeface. Symbol unchanged (v5). `final/source/fonts_compare.py <fonts-dir> final/wordmark-options` (needs uharfbuzz, skia-pathops, fontTools, Pillow, resvg) sets `Kwitz` with HarfBuzz (the font's own GPOS kerning), outlines it with skia-pathops (overlaps removed, plain `<path>` only, no `<text>`, no font dependency) and writes `final/wordmark-options/fonts/<id>-wordmark.svg`, `-lockup-colour.svg` (violet symbol, ink text) and `-lockup-reversed.svg` (white + lime symbol, white text, for `#1A1033`), plus `final/wordmark-options/fonts-compare.png` (large, native 32 px and 24 px cap height, white and ink).
+
+- **Scale:** K cap height = symbol height (176 units: cap line 32, baseline 208 on the 240 grid); symbol → K gap 64, as in the existing lockup.
+- **Weight:** the `wght` axis is bisected per family so the `l` stem measures 26 grid units (symbol pen 32; round 2's preferred B-26 weight). This lands between Regular and SemiBold depending on the family.
+- **Optical kerning** on top of the font's kerning, in grid units: Bricolage t–z −4; Red Hat K–w −2, t–z −6; Gabarito t–z −4; Instrument K–w −6, t–z −4; Nunito K–w −6, t–z −6; Fraunces none.
+- **Customisation ideas** (extra rows): Bricolage with the i dot replaced by a miniature of the symbol's block (rounded square, −15°, 0.9 × dot width); Red Hat Display with the t crossbar run on into the z's top bar (t–z linked).
+
+Sources: all fonts from `github.com/google/fonts` at commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`, `ofl/<family>/`, with each family's `OFL.txt` saved next to the font file. Licence: SIL Open Font License 1.1 for all; none declares a Reserved Font Name. The OFL permits use in a logo; the master would contain only outlines, so no font file is embedded or distributed. Font files are not in the repo.
+
+| Id | Family (upstream, copyright) | Axes used | Character | Verdict |
+|---|---|---|---|---|
+| `bricolage-26` | Bricolage Grotesque (ateliertriay/bricolage, 2022) | wght 435, opsz 96, wdth 100 | Grotesque with a curved, calligraphic K leg and ink-trapped w | Most ownable; friendly and confident, the curved K softens the hard symbol. Recommended. |
+| `redhat-26` | Red Hat Display (RedHatOfficial/RedHatFont, 2024) | wght 615 | Open humanist-geometric | Clearest and calmest; strong runner-up. |
+| `gabarito-26` | Gabarito (naipefoundry/gabarito, 2023) | wght 415 | Friendly geometric | Pairs well with the square symbol; less distinctive. |
+| `instrument-26` | Instrument Sans (Instrument/instrument-sans, 2022) | wght 515, wdth 100 | Crisp neo-grotesque | Precise, slightly cool for "friendly". |
+| `nunito-26` | Nunito (googlefonts/nunito, 2014) | wght 620 | Rounded terminals | Echoes the symbol's rounded corners; borders on soft/childish and is widely used. |
+| `fraunces-26` | Fraunces (undercasetype/Fraunces, 2018) | wght 425, opsz 72, SOFT 100, WONK 0 | Soft serif | Most different from the category; contrasts with the monoline symbol. |
+
+Shortlisted but dropped after the first render: Sora, Figtree, Commissioner (close to Gabarito / Red Hat, less character) and Unbounded (wide and techy, too loud).
+
 ## Typeface and licence
 
-No typeface was used. The wordmark is custom lettering drawn for Kwitz from stroked line segments (`final/source/word.py`), owned with the rest of the project. No font licence applies; there is nothing to embed.
+Until a round-3 option is chosen, no typeface is used in the master. The wordmark is custom lettering drawn for Kwitz from stroked line segments (`final/source/word.py`), owned with the rest of the project. No font licence applies; there is nothing to embed.
 
 ## Open issues
 
