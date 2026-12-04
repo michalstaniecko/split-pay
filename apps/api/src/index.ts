@@ -26,7 +26,15 @@ const errorReporter = startSentry(process.env);
 // OTP emails (#32, ADR-0023): ZEPTOMAIL_TOKEN sends through ZeptoMail (EU). Unset = codes go to
 // the log with a startup warning; in production (SENTRY_ENVIRONMENT=production) the start fails
 // instead (#117). ZEPTOMAIL_API_URL (default https://api.zeptomail.eu) and EMAIL_FROM are optional.
-const { otpSender, warning: otpWarning } = otpSenderFromEnv(process.env, devOtpSender);
+let otpChoice: ReturnType<typeof otpSenderFromEnv>;
+try {
+  otpChoice = otpSenderFromEnv(process.env, devOtpSender);
+} catch (error) {
+  // Message only, no stack trace: it is a configuration error, not a bug.
+  console.error(`[otp] ${error instanceof Error ? error.message : String(error)}, not starting`);
+  process.exit(1);
+}
+const { otpSender, warning: otpWarning } = otpChoice;
 if (otpWarning) console.warn(otpWarning);
 
 const port = Number(process.env.PORT ?? 3000);
