@@ -120,10 +120,10 @@ ADMIN_EMAILS=<admin emails, comma-separated>
 S3_*                                            # see Cloudflare R2
 SENTRY_DSN=<DSN of split-pay-api>
 SENTRY_ENVIRONMENT=staging
-ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; unset = codes go to the log
+ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
 ```
 
-Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project) and `WEB_URL` (the public origin of the [website](#website), which serves group links, set once it runs). Without `ZEPTOMAIL_TOKEN`, sign-in codes appear in the app's **Logs** in Coolify.
+Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project) and `WEB_URL` (the public origin of the [website](#website), which serves group links, set once it runs). Without `ZEPTOMAIL_TOKEN`, staging logs `[otp] ZEPTOMAIL_TOKEN not set` at startup and sign-in codes appear in the app's **Logs** in Coolify. Production refuses to start without it (see [ZeptoMail](#zeptomail)).
 
 ### Web app
 
@@ -240,6 +240,7 @@ In a browser, `/g/<token>` opens the group preview, and an app route reached ins
 | `getaddrinfo EAI_AGAIN <host>` without a space | The app and the database are on different Docker networks: check the database's *Destination*, or enable *Connect to Predefined Network* in the app |
 | `wget: can't connect to remote host (127.0.0.1)` in the health check | The API didn't start: read the container logs above it |
 | Photo routes answer 503 | `S3_*` not set |
+| `Missing environment variable ZEPTOMAIL_TOKEN` at startup | `SENTRY_ENVIRONMENT=production` without `ZEPTOMAIL_TOKEN`: set it and **Restart** |
 
 ## Backups
 
@@ -314,7 +315,7 @@ Sign-in codes are emailed through Zoho ZeptoMail's HTTP API (ADR-0023), EU data 
 
 | Variable | Value |
 |---|---|
-| `ZEPTOMAIL_TOKEN` | Send Mail token (with or without the `Zoho-enczapikey ` prefix). Unset = codes go to the log |
+| `ZEPTOMAIL_TOKEN` | Send Mail token (with or without the `Zoho-enczapikey ` prefix). Required in production: with `SENTRY_ENVIRONMENT=production` and no token the API refuses to start (`Missing environment variable ZEPTOMAIL_TOKEN`), so Coolify keeps the old container (see [Deploys](#deploys)). Elsewhere, unset = codes go to the log and the API prints `[otp] ZEPTOMAIL_TOKEN not set` at startup (#117) |
 | `ZEPTOMAIL_API_URL` | Optional. Base URL, default `https://api.zeptomail.eu`. Set it only if the console shows another host |
 | `EMAIL_FROM` | Optional. Default `Kwitz <no-reply@kwitz.app>`. Must be on a verified domain |
 

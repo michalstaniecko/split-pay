@@ -85,7 +85,7 @@ export function zeptoMailOtpSender(options: {
 
 /**
  * `zeptoMailOtpSender` from `ZEPTOMAIL_*` / `EMAIL_FROM` environment variables, or
- * `undefined` without `ZEPTOMAIL_TOKEN` (the API then writes codes to the log).
+ * `undefined` without `ZEPTOMAIL_TOKEN` (see `otpSenderFromEnv` for what the API does then).
  */
 export function zeptoMailOtpSenderFromEnv(env: Record<string, string | undefined>): OtpSender | undefined {
   if (!env.ZEPTOMAIL_TOKEN) return undefined;
