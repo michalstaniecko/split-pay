@@ -2,15 +2,17 @@
   "expo": {
     "name": "Kwitz",
     "slug": "kwitz",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "kwitz",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
+      "buildNumber": "2",
       "infoPlist": {
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false
       },
       "bundleIdentifier": "app.kwitz",
       "appleTeamId": "8A9ZJPAGY8"
@@ -21,6 +23,7 @@
     },
     "android": {
       "package": "app.kwitz",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
