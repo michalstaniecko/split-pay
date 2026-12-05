@@ -139,11 +139,11 @@ ADMIN_EMAILS=<admin emails, comma-separated>
 S3_*                                            # see Cloudflare R2
 SENTRY_DSN=<DSN of split-pay-api>
 SENTRY_ENVIRONMENT=staging
-ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; unset = codes go to the log
+ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
 WEB_URL=https://app-stage.splitpay.on.ihumbak.website   # the website's origin; link previews send people there
 ```
 
-Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project). Without `ZEPTOMAIL_TOKEN`, sign-in codes appear in the app's **Logs** in Coolify, silently, even on production (#117).
+Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project). Without `ZEPTOMAIL_TOKEN`, staging logs `[otp] ZEPTOMAIL_TOKEN not set` at startup and sign-in codes appear in the app's **Logs** in Coolify. Production refuses to start without it (see [ZeptoMail](#zeptomail)).
 
 ### Web app
 
@@ -261,7 +261,8 @@ In a browser, `/g/<token>` opens the group preview, and an app route reached ins
 | `password authentication failed for user …` | The password in `DATABASE_URL` differs from the database user's: check it as in [PostgreSQL](#postgresql) |
 | `wget: can't connect to remote host (127.0.0.1)` in the health check | The API didn't start: read the container logs above it |
 | Photo routes answer 503 | `S3_*` not set |
-| Sign-in codes appear in the API log instead of email | `ZEPTOMAIL_TOKEN` unset, or set without a **Restart** afterwards (#117) |
+| Sign-in codes appear in the API log instead of email | `ZEPTOMAIL_TOKEN` unset (outside production), or set without a **Restart** afterwards (#117) |
+| `Missing environment variable ZEPTOMAIL_TOKEN` at startup | `SENTRY_ENVIRONMENT=production` without `ZEPTOMAIL_TOKEN`: set it and **Restart** |
 | Sentry `ZeptoMail request failed (ERR_INVALID_URL)` | `ZEPTOMAIL_API_URL` is not a full URL (e.g. the bare host from the console, or a leading space): use `https://…`, or unset it for the default |
 
 ## Backups
@@ -342,7 +343,7 @@ Check the records with `dig +short TXT kwitz.app @oxygen.ns.hetzner.com` (SPF) a
 
 | Variable | Value |
 |---|---|
-| `ZEPTOMAIL_TOKEN` | Send Mail token (with or without the `Zoho-enczapikey ` prefix). Unset = codes go to the log |
+| `ZEPTOMAIL_TOKEN` | Send Mail token (with or without the `Zoho-enczapikey ` prefix). Required in production: with `SENTRY_ENVIRONMENT=production` and no token the API refuses to start (`Missing environment variable ZEPTOMAIL_TOKEN`), so Coolify keeps the old container (see [Deploys](#deploys)). Elsewhere, unset = codes go to the log and the API prints `[otp] ZEPTOMAIL_TOKEN not set` at startup (#117) |
 | `ZEPTOMAIL_API_URL` | Optional. Base URL with `https://`, default `https://api.zeptomail.eu`. Set it only if the console shows another host |
 | `EMAIL_FROM` | Optional. Default `Kwitz <no-reply@kwitz.app>`. Must be on a verified domain |
 
@@ -414,12 +415,12 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 - [x] Display name, URL scheme and bundle ID in `apps/mobile/app.json` set to Kwitz / `kwitz` / `app.kwitz`.
 - [x] No app named Kwitz in the App Store or Google Play (2026-11-25).
 - [ ] Trademark check for Kwitz (EUIPO, USPTO).
-- [x] `production` environment in Coolify: database `splitpay_production`, the API app with production secrets, `S3_BUCKET=split-pay-prod`, `SENTRY_ENVIRONMENT=production`.
+- [x] `production` environment in Coolify: database `splitpay_production`, the API app with production secrets, `S3_BUCKET=split-pay-prod`, `SENTRY_ENVIRONMENT=production`, `ZEPTOMAIL_TOKEN` (the API refuses to start without it, #117).
 - [x] `splitpay_production` added to the backup schedule, and a restore test done (2026-12-04).
 - [ ] Backup schedule switched to daily.
 - [x] `ZEPTOMAIL_TOKEN` set on production and codes checked (2026-12-04).
 - [ ] SPF, DKIM, DMARC and bounce records for `kwitz.app` in Hetzner DNS, verified in ZeptoMail (#32).
-- [ ] The API refuses to start on production without `ZEPTOMAIL_TOKEN` (#117).
+- [x] The API refuses to start on production without `ZEPTOMAIL_TOKEN` (#117).
 - [x] First production iOS build in TestFlight: `0.1.0 (2)` (2026-12-04).
 - [ ] Push credentials (`PUSH_SENDER=expo`).
 - [ ] Photo uploads work on R2 (#63).
