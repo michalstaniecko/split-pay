@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+
+# fonts downloaded by final/source/fetch_fonts.py (not committed)
+final/source/fonts/
+.venv/

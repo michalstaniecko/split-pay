@@ -28,6 +28,9 @@ BLOCK = ('M106.51 138.67C102.25 139.82 97.86 137.28 96.72 133.01L85.33 90.51C84.
          'C155.82 121.75 153.28 126.14 149.01 127.28Z')   # v5 master, archive/master/symbol-colour-v5.svg
 CAP, BASE, GAP = 176, 208, 64
 TEXT = 'Kwitz'
+# Default <fonts-dir> for kwitz.py / export.py: $BRAND_FONTS_DIR, else ./fonts next to this file
+# (filled by fetch_fonts.py, gitignored).
+FONTS_DIR = os.environ.get('BRAND_FONTS_DIR') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts')
 
 # id: (family, folder, fixed axes, stem target in grid units, kerning tweaks {pair index: units})
 # pair index 0 = K-w, 1 = w-i, 2 = i-t, 3 = t-z; positive opens, negative tightens.

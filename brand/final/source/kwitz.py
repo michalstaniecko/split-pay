@@ -1,11 +1,12 @@
 """Kwitz master set v7: the single generator for every master in final/master.
 
-  python kwitz.py <fonts-dir> ../master
+  python kwitz.py [<fonts-dir>] ../master
 
 One parameter table (below) drives the symbol, wordmark, lockups L1 / L3 / L4, app icon and
 favicon, so a change to the symbol (for example its gap) reaches every file. Needs uharfbuzz,
 skia-pathops and fontTools; <fonts-dir> is the google/fonts download described in
-provenance.md (font files are not in the repo). Outputs are plain <path>/<rect> SVGs.
+provenance.md (font files are not in the repo); it defaults to $BRAND_FONTS_DIR, else ./fonts
+as filled by fetch_fonts.py. Outputs are plain <path>/<rect> SVGs.
 
 Grid: the 240-unit symbol box, symbol art 176 (cap height), cap line 32, baseline 208.
 Every master's viewBox is its trim box (the artwork's ink bounds, no padding); clear space
@@ -21,7 +22,7 @@ sys.path.insert(0, HERE)
 import pathops
 from pathops import LineCap, LineJoin
 from fontTools.pens.transformPen import TransformPen
-from fonts_compare import hb, load, make_font, cap_top, x_height, find_wght, rect, CAP, BASE
+from fonts_compare import FONTS_DIR, hb, load, make_font, cap_top, x_height, find_wght, rect, CAP, BASE
 from geo import rrect, poly, diff, rotated, rotated_t, d as svgd
 
 VIOLET, LIME, INK, WHITE, PALE = '#7C3AED', '#C6F432', '#1A1033', '#FFFFFF', '#F4F0FF'
@@ -262,6 +263,7 @@ def build(fonts_dir, out, v=WORD, sym_only=False):
 
 
 if __name__ == '__main__':
-    info = build(sys.argv[1], sys.argv[2])
+    args = sys.argv[1:]
+    info = build(args[0], args[1]) if len(args) > 1 else build(FONTS_DIR, args[0])
     for k, v in info.items():
         print(k, v)

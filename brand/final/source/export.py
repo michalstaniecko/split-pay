@@ -1,6 +1,8 @@
 """Kwitz export v7: every delivered file in final/export, from kwitz.py's geometry.
 
-  python export.py <fonts-dir> <final-dir> [--svgo "<svgo command>"]
+  python export.py [<fonts-dir>] <final-dir> [--svgo "<svgo command>"]
+
+<fonts-dir> defaults to $BRAND_FONTS_DIR, else ./fonts as filled by fetch_fonts.py.
 
 <final-dir> is brand/final. The script rebuilds the masters with kwitz.build() into a temp
 folder (identical to final/master), then writes final/export/:
@@ -28,7 +30,7 @@ from PIL import Image
 import kwitz as K
 from kwitz import VIOLET, LIME, INK, WHITE, PALE, SYM, L4, ICON
 from geo import rrect, d as svgd
-from fonts_compare import load, make_font, rect
+from fonts_compare import FONTS_DIR, load, make_font, rect
 
 NIGHT = '#110A22'      # Fresh dark background (dark icon, dark splash)
 CANVAS = '#FAF8FF'     # Fresh light background (manifest background_color)
@@ -240,12 +242,15 @@ def tagline(website_strings):
 # ---- main ----------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('fonts'); ap.add_argument('final')
+    ap.add_argument('dirs', nargs='+', metavar='[fonts] final', help='[<fonts-dir>] <final-dir>')
     ap.add_argument('--svgo', default=None, help='SVGO 4 command, e.g. "npx svgo"')
     ap.add_argument('--strings', default=None, help='apps/website/src/i18n/strings.ts (taglines)')
     ap.add_argument('--proof', default=None, help="the logo-design skill's proof_sheet.py")
     ap.add_argument('--ictool', default=None, help="Icon Composer's ictool (renders Kwitz.icon previews)")
     a = ap.parse_args()
+    if len(a.dirs) > 2:
+        ap.error('expected [<fonts-dir>] <final-dir>')
+    a.fonts, a.final = a.dirs if len(a.dirs) == 2 else (FONTS_DIR, a.dirs[0])
     final = os.path.abspath(a.final)
     X = os.path.join(final, 'export')
     if os.path.isdir(X):   # regenerate everything; INTEGRATION.md is hand-written, keep it

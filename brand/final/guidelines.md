@@ -76,7 +76,7 @@ The wordmark is set in **Bricolage Grotesque** (Ateliertriay, 2022), SIL Open Fo
 
 ## Exported files
 
-All from `python source/export.py <fonts-dir> . --strings <apps/website/src/i18n/strings.ts> --svgo "npx svgo" --proof <proof_sheet.py> --ictool <ictool>` (see `../provenance.md`). Wiring into the apps: `export/INTEGRATION.md`.
+All from `python source/export.py <fonts-dir> . --strings <apps/website/src/i18n/strings.ts> --svgo "npx svgo" --proof <proof_sheet.py> --ictool <ictool>` (see `../provenance.md`; step-by-step rebuild, pinned Python deps and the font download: `../README.md`). Wiring into the apps: `export/INTEGRATION.md`.
 
 | Folder | Contents |
 |---|---|
