@@ -15,11 +15,14 @@ import { startRateJob } from './rates/sync';
 import { startPhotoRetentionJob } from './storage/retention';
 import { s3StorageFromEnv } from './storage/s3';
 
-const requireEnv = (name: string): string => {
-  const value = process.env[name];
-  if (!value) throw new Error(`Missing environment variable ${name} (see apps/api/.env.example)`);
-  return value;
-};
+// Configuration errors stop the start with one line and no stack trace: they are not bugs.
+function refuseToStart(message: string): never {
+  console.error(`${message}, not starting`);
+  process.exit(1);
+}
+
+const requireEnv = (name: string): string =>
+  process.env[name] || refuseToStart(`[env] Missing environment variable ${name} (see apps/api/.env.example)`);
 
 // Error reporting (#64): Sentry only when SENTRY_DSN is set; SENTRY_ENVIRONMENT=staging|production.
 const errorReporter = startSentry(process.env);
@@ -30,9 +33,7 @@ let otpChoice: ReturnType<typeof otpSenderFromEnv>;
 try {
   otpChoice = otpSenderFromEnv(process.env, devOtpSender);
 } catch (error) {
-  // Message only, no stack trace: it is a configuration error, not a bug.
-  console.error(`[otp] ${error instanceof Error ? error.message : String(error)}, not starting`);
-  process.exit(1);
+  refuseToStart(`[otp] ${error instanceof Error ? error.message : String(error)}`);
 }
 const { otpSender, warning: otpWarning } = otpChoice;
 if (otpWarning) console.warn(otpWarning);
