@@ -7,7 +7,7 @@ import { createDb } from './db/client';
 import { migrateDatabase } from './db/migrate';
 import { startSentry } from './error-reporting';
 import { parseAdminEmails } from './middleware/require-admin';
-import { zeptoMailOtpSenderFromEnv } from './otp-email/zeptomail';
+import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
 import { frankfurterRateSource } from './rates/source';
@@ -15,14 +15,28 @@ import { startRateJob } from './rates/sync';
 import { startPhotoRetentionJob } from './storage/retention';
 import { s3StorageFromEnv } from './storage/s3';
 
-const requireEnv = (name: string): string => {
-  const value = process.env[name];
-  if (!value) throw new Error(`Missing environment variable ${name} (see apps/api/.env.example)`);
-  return value;
-};
+// Configuration errors stop the start with one line and no stack trace: they are not bugs.
+function refuseToStart(message: string): never {
+  console.error(`${message}, not starting`);
+  process.exit(1);
+}
+
+const requireEnv = (name: string): string =>
+  process.env[name] || refuseToStart(`[env] Missing environment variable ${name} (see apps/api/.env.example)`);
 
 // Error reporting (#64): Sentry only when SENTRY_DSN is set; SENTRY_ENVIRONMENT=staging|production.
 const errorReporter = startSentry(process.env);
+// OTP emails (#32, ADR-0023): ZEPTOMAIL_TOKEN sends through ZeptoMail (EU). Unset = codes go to
+// the log with a startup warning; in production (SENTRY_ENVIRONMENT=production) the start fails
+// instead (#117). ZEPTOMAIL_API_URL (default https://api.zeptomail.eu) and EMAIL_FROM are optional.
+let otpChoice: ReturnType<typeof otpSenderFromEnv>;
+try {
+  otpChoice = otpSenderFromEnv(process.env, devOtpSender);
+} catch (error) {
+  refuseToStart(`[otp] ${error instanceof Error ? error.message : String(error)}`);
+}
+const { otpSender, warning: otpWarning } = otpChoice;
+if (otpWarning) console.warn(otpWarning);
 
 const port = Number(process.env.PORT ?? 3000);
 const { db, pool } = createDb(requireEnv('DATABASE_URL'));
@@ -34,11 +48,9 @@ try {
   console.error('[db] migration failed, not starting', error);
   process.exit(1);
 }
-// OTP emails (#32, ADR-0023): ZEPTOMAIL_TOKEN sends through ZeptoMail (EU); unset = codes go
-// to the log. ZEPTOMAIL_API_URL (default https://api.zeptomail.eu) and EMAIL_FROM are optional.
 const auth = createAuth({
   db,
-  otpSender: zeptoMailOtpSenderFromEnv(process.env) ?? devOtpSender,
+  otpSender,
   // Failed deliveries go to Sentry tagged `job: otp-email`; the error carries no email, code or token.
   onOtpError: (error) => errorReporter?.captureJob(error, 'otp-email'),
   baseURL: requireEnv('BETTER_AUTH_URL'),
