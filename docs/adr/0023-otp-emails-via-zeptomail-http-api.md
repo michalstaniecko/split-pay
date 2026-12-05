@@ -1,6 +1,6 @@
 # OTP emails via Zoho ZeptoMail's HTTP API
 
-Sign-in codes (email OTP, no passwords) are delivered by **Zoho ZeptoMail**, EU data centre, through its **HTTP Send Mail API** (`POST /v1.1/email`, `Authorization: Zoho-enczapikey <token>`) called with plain `fetch`. The sender (`zeptoMailOtpSender`) implements the `OtpSender` port (`apps/api/src/otp-email/message.ts`), which `apps/api/src/auth.ts` uses. Without `ZEPTOMAIL_TOKEN` the API keeps the development sender, which writes codes to the log.
+Sign-in codes (email OTP, no passwords) are delivered by **Zoho ZeptoMail**, EU data centre, through its **HTTP Send Mail API** (`POST /v1.1/email`, `Authorization: Zoho-enczapikey <token>`) called with plain `fetch`. The sender (`zeptoMailOtpSender`) implements the `OtpSender` port (`apps/api/src/otp-email/message.ts`), which `apps/api/src/auth.ts` uses. Without `ZEPTOMAIL_TOKEN` the API keeps the development sender, which writes codes to the log, and prints a startup warning. In production (`SENTRY_ENVIRONMENT=production`) it refuses to start instead, so sign-in codes and email addresses never end up in production logs (#117).
 
 The SPEC originally asked for "transactional SMTP with a free plan". The product owner already has a ZeptoMail account with purchased credits, so the free-plan criterion no longer applies. ZeptoMail is built for transactional mail only, has an EU data centre, and is billed per email with no monthly fee, which suits the low volume of sign-in codes.
 
@@ -18,4 +18,5 @@ Emails are written in Polish or English. The user may not exist yet when a code 
 - Zoho (ZeptoMail) is a processor of email addresses for sign-in codes, data in the EU. The privacy policy lists it.
 - The domain `kwitz.app` must be verified in ZeptoMail (SPF + DKIM), and the Mail Agent needs a bounce address (`docs/runbook.md`).
 - Delivery stays fire-and-forget so response time does not reveal whether an address exists. Failures are logged and reported to Sentry (`job: otp-email`) without the email, the code, the token or the provider's response body.
+- `ZEPTOMAIL_TOKEN` is a required production secret: a production deploy without it fails at startup, and Coolify keeps the previous container. The choice of sender lives in `otpSenderFromEnv` (`apps/api/src/otp-email/sender-from-env.ts`).
 - Changing the provider means a new `OtpSender` implementation and a different env variable; the auth flow and templates stay.

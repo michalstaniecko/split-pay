@@ -377,7 +377,7 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 - [x] Display name, URL scheme and bundle ID in `apps/mobile/app.json` set to Kwitz / `kwitz` / `app.kwitz`.
 - [x] No app named Kwitz in the App Store or Google Play (2026-11-25).
 - [ ] Trademark check for Kwitz (EUIPO, USPTO).
-- [ ] `production` environment in Coolify: database `splitpay_production`, the API app with production secrets, `S3_BUCKET=split-pay-prod`, `SENTRY_ENVIRONMENT=production`.
+- [ ] `production` environment in Coolify: database `splitpay_production`, the API app with production secrets, `S3_BUCKET=split-pay-prod`, `SENTRY_ENVIRONMENT=production`, `ZEPTOMAIL_TOKEN` (the API refuses to start without it, #117).
 - [ ] `splitpay_production` added to the backup schedule, and a restore test done.
 - [ ] `kwitz.app` verified in ZeptoMail (SPF, DKIM), bounce address set, `ZEPTOMAIL_TOKEN` set and codes checked (#32).
 - [ ] Push credentials (`PUSH_SENDER=expo`).
