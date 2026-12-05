@@ -8,6 +8,8 @@ Hand-coded SVG. No image model, no font file. Geometry is written as integer con
 
 Rebuild: `python final/source/final.py final/master` (needs `skia-pathops`). `build.py <dir> -vN '<json params>'` regenerates any numbered version. Wordmark round 2: `python final/source/opts.py final/wordmark-options` (also needs Pillow and `resvg`).
 
+**Current set (v6):** `python final/source/master_v6.py <fonts-dir> final/master` writes the wordmark and lockups (symbol, app icon and favicon still come from `final.py`); `colourways.py <fonts-dir> final/colourways` writes the two-tone study; `mockups.py final/master final/mockups/kwitz-mockups.png` the mockups. Variation sets: `final/variations/tuning/tuning.py`, `final/source/glyphs_variations.py`, `final/source/lockups_variations.py`. Needs uharfbuzz, skia-pathops, fontTools, Pillow, resvg; `<fonts-dir>` is the google/fonts download described under round 3 (font files are not in the repo).
+
 ## Construction
 
 One grid for everything: the 240-unit symbol box. The lockup puts symbol and wordmark on that grid at the same scale, so they share the pen without any scaling.
@@ -34,6 +36,8 @@ Violet `#7C3AED`, lime `#C6F432`, ink `#1A1033` (Fresh theme tokens). Violet + l
 
 Lime is never used on white (≈1.3:1); the light colourway is violet-only.
 
+v6 wordmark colours: the i-dot block is a separate layer in the accent (G1): violet on white next to ink text (3.16:1 against the ink letters), lime on dark; black/white only in the one-colour files. The L4 badge (`lockup-badge-*`) keeps the app-icon tile (violet, white loop, lime block) and uses the same text/dot colours as `-colour` / `-reversed`.
+
 ## Versions
 
 Earlier versions are kept as `final/master/*-vN.svg` with proof sheets in `final/proof/` (`*-v4-proof.png` = gap-at-bottom set; unsuffixed = current).
@@ -48,11 +52,13 @@ Earlier versions are kept as `final/master/*-vN.svg` with proof sheets in `final
 | app-icon v1 → v4 | Glyph 62 % → 54 % of the canvas | In the round avatar mockup the loop corners nearly touched the circle. |
 | v5 | Symbol flipped: gap in the top bar, block mirrored to (120, 104), same −15° tilt and clearances as v3/v4 | Human feedback: with the gap at the bottom the block read as falling *out* (the culture watch item). With the gap on top it drops *in* and closes the loop. Block positions 96–130 were compared: lower (120–130) reads as already resting in a cup, 96 crowds the gap ends at 32 px; 104 keeps the v3 clearance and still reads as arriving. Wordmark unchanged (v4). |
 
-Current masters: symbol, app icon, favicon and the symbol in every lockup are v5 (gap on top); `wordmark*.svg` is still the v4 wordmark (byte-identical to `wordmark-v4.svg`) until the human picks a round-2 option.
+| v6 | Wordmark = Bricolage Grotesque, tuning T1 + glyph option G1 (human pick), with t–z kerning −7 → −5. Lockups rebuilt: L1 horizontal, L3 stacked, new L4 badge. Symbol unchanged (v5). | At 28 px cap height the t's foot touched the z's bottom bar (minimum outline distance 8.2 units against 14–17 for the other pairs); −5 gives 10.2 units and a clean pixel gap, and the large-size t–z relation is unchanged. |
+
+Current masters: symbol, app icon and favicon are v5 (gap on top); `wordmark*.svg` and `lockup-*.svg` are v6. Kept: the v4 wordmark as `wordmark*-v4.svg`, the v5-symbol + v4-wordmark lockups as `lockup-*-v5.svg` (proofs `proof/lockup-*-v5-*.png`), the old mockup as `mockups/kwitz-mockups-v4.png`, the unrefined T1 as `variations/tuning/T1-*`.
 
 ## Proof results (final)
 
-Sheets: `final/proof/symbol-proof.png`, `lockup-horizontal-proof.png`, `lockup-stacked-proof.png`, `app-icon-proof.png`, `favicon-proof.png`, `lineup-mono.png`. Mockups: `final/mockups/kwitz-mockups.png`.
+Sheets: `final/proof/symbol-proof.png`, `lockup-horizontal-proof.png`, `lockup-stacked-proof.png`, `app-icon-proof.png`, `favicon-proof.png`, `lineup-mono.png`. Mockups: `final/mockups/kwitz-mockups.png` (v6 wordmark, v5 symbol, one-colour violet on light; v4 kept as `kwitz-mockups-v4.png`).
 
 | Test | Result | Notes |
 |---|---|---|
@@ -106,15 +112,37 @@ Sources: all fonts from `github.com/google/fonts` at commit `4662aa00aa3cbe69de1
 
 Shortlisted but dropped after the first render: Sora, Figtree, Commissioner (close to Gabarito / Red Hat, less character) and Unbounded (wide and techy, too loud).
 
+## Wordmark round 4: master v6 (T1 + G1)
+
+Human pick: Bricolage Grotesque, tuning **T1** (`final/variations/tuning/notes.md`) + glyph option **G1** accent dot (`final/variations/glyphs/notes.md`); lockup **L1** as the main horizontal lockup, **L3** stacked and **L4** badge as secondary (`final/variations/lockups/notes.md`). Source: `final/source/wordmark_t1.py` (T1 setting, copied from `tuning.py`) and `master_v6.py`.
+
+- **Setting:** opsz 96, wdth 100, wght 435 (stem 26), track 0; kerning on top of GPOS: K–w −2, w–i −1, i–t +2, t–z **−5** (T1 had −7). The i dot is the symbol's block: side 1.1 × stem (28.6), corner radius side × 8/60, tilt −15°, centred on the stem axis, 14 clear of the stem top (block top at y 21.9, ~10 above the cap line).
+- **Optical check:** at 500 px and at 28/32 px cap height (native, 6× zoom), white and ink. Minimum outline distances K–w 15.5, w–i 14.3, i–t 17.0, t–z 8.2 → 10.2 after the fix. Block centring, size (same mass as the font's round dot) and gap were checked and left as T1: the block stays a separate 3–4 px mark at 28 px.
+- **Lockups:** L1 symbol height = cap height on the baseline, gap 1.5 S (48); L3 symbol 1.5 × cap height centred on the word, 1.25 S′ (60) to the cap line; L4 app-icon tile 240 centred on the cap band, gap 2 S of the glyph. Master viewBoxes carry a 16-unit margin; the clear-space rule stays 2 S. Align by the cap band, not by the dot block.
+- **Proof:** `final/proof/lockup-horizontal-proof.png`, `lockup-stacked-proof.png`, `lockup-badge-proof.png`. Sizes: the sheet's square tiles shrink the lockup to its width, so legibility was judged on separate 28/32/40 px-tall renders: legible, i-dot block separate, from 28 px tall; contexts: `-colour` is for light backgrounds only (ink text vanishes on black and violet; use `-reversed`/`-white`, checked); mono and blur σ 3 pass; masks do not apply to lockups. Spelling K-w-i-t-z checked in every render.
+
+## Two-tone symbol on white (study, not adopted)
+
+Question: on white, can the block differ from the frame, as on dark (white frame + lime block)? Files in `final/colourways/`: `<id>-symbol.svg`, `<id>-lockup.svg` (L1, ink text, i-dot = block colour), `compare.png` (symbol 256/64/32/16 px, greyscale, lockup 112/40 px; dark reference row). Contrast is the WCAG 2 ratio; non-text graphics need ≥ 3:1 (WCAG 1.4.11).
+
+| Id | Frame | Block | Block vs white | Block vs frame | Verdict |
+|---|---|---|---|---|---|
+| ref | violet `#7C3AED` (5.70) | violet | 5.70 | 1.00 | Current master; calm, the block reads only by shape. |
+| a | ink `#1A1033` (18.0) | violet | 5.70 | 3.16 | Best two-tone: block clearly separate at every size and in greyscale, i-dot matches the block, frame matches the text. Costs: the mark turns dark and serious, violet shrinks to an accent, and it needs the reversed version on dark/violet (proof: `colourways/a-symbol-proof.png`, frame vanishes on black, block lost on violet). |
+| b | violet (5.70) | ink | 18.0 | 3.16 | Holds as a symbol, but the ink i-dot is the same colour as the text (1.00:1), so G1's accent dot is lost; the heavy dark block looks like a hole. |
+| c | violet (5.70) | lime `#C6F432` | **1.28** | 4.45 | Fails: the block is visible only because the violet frame surrounds it; at 16–32 px and as the i-dot it almost disappears into white. |
+| d | violet (5.70) | chartreuse `#7EA10D` | 3.00 | 1.90 | Derived: OKLCH hue of the brand lime (123°), lightness lowered at max chroma until 3.0:1 on white; stays yellow-green, clear of money-green (~145°+). Holds on white, but reads olive/khaki rather than lime, is a second "lime" to manage, and merges with the frame in greyscale (1.90). |
+
+Recommendation: keep one-colour violet on white as the default; if the human wants the dark-mode two-tone feel on white, (a) is the only option that holds. Mockups use the one-colour violet.
+
 ## Typeface and licence
 
-Until a round-3 option is chosen, no typeface is used in the master. The wordmark is custom lettering drawn for Kwitz from stroked line segments (`final/source/word.py`), owned with the rest of the project. No font licence applies; there is nothing to embed.
+The v6 wordmark is set in **Bricolage Grotesque** (ateliertriay/bricolage, 2022, SIL Open Font License 1.1, no Reserved Font Name), from `github.com/google/fonts` commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`, `ofl/bricolagegrotesque/`. The master contains only outlines (no `<text>`, no embedded font), and the i dot is replaced by the symbol's block. The earlier custom lettering (`word.py`, `word2.py`; masters `*-v1`–`*-v4`) needs no licence.
 
 ## Open issues
 
-- Human choice of the round-2 wordmark option (then rebuild `wordmark*` and lockups from `word2.py`, re-run the lockup proofs and mockups).
+- Human decision on a two-tone symbol on white (see the colourway study; default stays one-colour violet).
 - Human judgement on the container/bracket reading of the v5 symbol.
-- `final/mockups/kwitz-mockups.png` still shows v4 (gap at the bottom); regenerate after the wordmark is chosen.
 - Line-up with real competitor marks (stand-ins only so far).
 - Step 6: Android adaptive foreground (glyph ≤ ~44 %), monochrome layer, iOS layered icon, OG image, PNG/ICO exports.
-- Minimum sizes to put in the guidelines: lockup ≥ 28 px tall, favicon crop for ≤ 32 px.
+- Minimum sizes to put in the guidelines: L1 lockup ≥ 28 px tall, L3 ≥ 64 px, L4 ≥ 32 px, favicon crop for ≤ 32 px.

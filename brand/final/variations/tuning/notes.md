@@ -1,0 +1,10 @@
+# Wordmark tuning: Bricolage Grotesque, i dot = symbol block
+
+Generator: `tuning.py <fonts-dir>` (reuses `../../source/fonts_compare.py`; fonts from google/fonts as in provenance, not in the repo). Cap height = symbol height (176), symbol to K gap 64. Kerning is in grid units on top of the font's GPOS kerning, pairs K-w, w-i, i-t, t-z; optical balance checked with a capped-depth white-area measure over the x-height zone (printed by the script) and by eye at 110 px. The block is the symbol's rounded square (corner radius side x 8/60), centred on the i stem axis and placed by its gap to the stem top, not by its top. Dot colour: accent (violet #7C3AED on white, lime #C6F432 on #1A1033); the sheet's "mono dot" column shows why: at 28 px an ink/white block merges into the letter mass, the accent one stays a separate mark. Ink/white dot only for one-colour reproduction.
+
+- **T1, baseline cleaned:** opsz 96, wdth 100, wght 435 (stem 26), track 0, kern -2/-1/+2/-7, block 1.10 x stem (28.6), tilt -15, gap 14 (top 21, about 11 above the cap line, like the font's own dot). The original setting with the t-z hole closed, i-t opened for the t crossbar, and a gap that holds at 28 px (2.2 px).
+- **T2, heavier:** opsz 60, wdth 100, wght 500 (stem 29), track -2, kern -2/-1/+2/-7, block 1.05 x stem (30.5), tilt -15, gap 15. Closest to the symbol's pen (32); lower optical size opens the spacing and sturdies the details, so it is the most robust at 28 px; reads more confident, slightly less refined.
+- **T3, lighter and narrower:** opsz 72, wdth 88, wght 380 (stem 23), track 0, kern -2/-1/+2/-6, block 1.25 x stem (28.9), tilt -15, gap 15. Compact and elegant (about 14 % narrower than T1); the block is enlarged relative to the thin stem so it survives; the symbol looks heavy beside it.
+- **T4, big raised block:** as T1 but block 1.40 x stem (36.4), gap 14, top 11.5. The block reads unmistakably as the symbol's block, even at 28 px, but floats well above the cap line like a flag; louder, more playful.
+
+Pick: T1 for balance, T2 if small-size robustness and parity with the symbol's weight matter most.
