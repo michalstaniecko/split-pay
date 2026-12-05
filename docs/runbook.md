@@ -10,15 +10,18 @@ Decisions behind this setup: [ADR-0012](adr/0012-self-hosting-on-coolify.md) (Co
 
 | What | Where | Notes |
 |---|---|---|
-| API (staging) | Coolify on the Hetzner VPS, project `split-pay`, environment `staging` | `https://api-stage.splitpay.on.ihumbak.website`, built from `main` |
-| API (production) | Same Coolify project, environment `production` | Not set up yet: waits for the final app name and domain (SPEC, open tasks) |
-| PostgreSQL 18 | Coolify resource `split-pay-postgres` (one instance) | One database per environment: `splitpay_staging`, later `splitpay_production` |
+| API (staging) | Coolify on the Hetzner VPS, project `split-pay`, environment `staging` | `https://api-stage.splitpay.on.ihumbak.website`, built from `main`, auto deploy |
+| API (production) | Same Coolify project, environment `production` | `https://api.kwitz.app`, built from `main`, **deployed by hand** (see [Deploys](#deploys)) |
+| PostgreSQL 18 | Coolify resource `split-pay-postgres` (one instance) | One database per environment: `splitpay_staging`, `splitpay_production` |
+| DNS | Hetzner DNS (`hydrogen`/`oxygen.ns.hetzner.com`) | `kwitz.app` and `api.kwitz.app`: `A` records to the VPS, no `AAAA`. The domain is registered at OVH, but its zone lives at Hetzner |
 | Photo buckets | Cloudflare R2, EU jurisdiction | `split-pay-stage`, `split-pay-prod` |
 | Database backups | Cloudflare R2, EU jurisdiction | `split-pay-backups`, written by Coolify's scheduled backups |
 | Sign-in code emails | Zoho ZeptoMail, EU data centre | Domain `kwitz.app`, sender `no-reply@kwitz.app` |
 | Error reporting | Sentry, EU region (`de.sentry.io`), org `ihumbakwebsite` | Projects `split-pay-api`, `split-pay-mobile` |
-| Web app | Coolify, same project and environments | Staging runs. No public domain: reached through the website (ADR-0024) |
-| Website | Coolify, same project and environments | Staging: `https://app-stage.splitpay.on.ihumbak.website`. Production: `https://kwitz.app`, not set up yet. See [Website](#website) (ADR-0024) |
+| Web app | Coolify, same project and environments | No public domain: reached through the website (ADR-0024) |
+| Website | Coolify, same project and environments | Staging: `https://app-stage.splitpay.on.ihumbak.website`. Production: `https://kwitz.app`. See [Website](#website) (ADR-0024) |
+
+Production went live on 2026-12-04. Its database started as a copy of `splitpay_staging`, with sessions, verifications and push tokens deleted, and its two photo objects copied by hand from `split-pay-stage` to `split-pay-prod` (see [Seed production from staging](#seed-production-from-staging)).
 
 The working domain `splitpay.on.ihumbak.website` is for staging only. Don't send real invitations from it: group links contain the domain, so they break when it changes (ADR-0009).
 
@@ -94,7 +97,23 @@ The API only talks to storage through the S3 port, so moving is a copy plus an e
   CREATE DATABASE splitpay_production OWNER splitpay_production;
   ```
 
-  Use `-hex` passwords: base64 can contain `/`, `+` and `=`, which break `DATABASE_URL`.
+  Use `-hex` passwords: base64 can contain `/`, `+` and `=`, which break `DATABASE_URL`. Put the real password between the quotes: to change it later, `ALTER USER splitpay_production WITH PASSWORD '<new>';`.
+
+- To check a `DATABASE_URL` before deploying, run `psql "<url>" -c 'select current_user'` in the resource's **Terminal** with the internal hostname, not `localhost` (inside the container `localhost` connects without a password, so it proves nothing).
+
+#### Seed production from staging
+
+Done once, on 2026-12-04, before production had users. Stop the production API first, then in the resource's **Terminal**:
+
+```sh
+psql -U postgres -c 'DROP DATABASE splitpay_production;'
+psql -U postgres -c 'CREATE DATABASE splitpay_production OWNER splitpay_production;'
+pg_dump -U postgres -Fc splitpay_staging \
+  | pg_restore -U postgres --no-owner --no-acl --role=splitpay_production -d splitpay_production --exit-on-error
+psql -U postgres -d splitpay_production -c 'DELETE FROM "session"; DELETE FROM verification; DELETE FROM push_tokens; DELETE FROM push_queue;'
+```
+
+`--role` makes `splitpay_production` the owner of the restored objects, so the API can run later migrations. The `DELETE`s drop what belongs to staging devices. Photo rows only point at objects: copy the objects of verified rows (`select object_key from photos where verified_at is not null`) from `split-pay-stage` to `split-pay-prod` under the same key. Never do this once production has its own data.
 
 ### API application
 
@@ -105,11 +124,11 @@ The API only talks to storage through the S3 port, so moving is a copy plus an e
 | Base directory | `/` (the image is built from the repo root) |
 | Dockerfile location | `/apps/api/Dockerfile` |
 | Ports exposes | `3000` |
-| Domain | `https://api-stage.splitpay.on.ihumbak.website` (DNS `A` record to the VPS, *DNS only* if proxied by Cloudflare) |
+| Domain | Staging `https://api-stage.splitpay.on.ihumbak.website`, production `https://api.kwitz.app` (DNS `A` record to the VPS) |
 | Health check | `GET /health` on port 3000 (the image also has its own `HEALTHCHECK`) |
-| Auto deploy | On |
+| Auto deploy | Staging on. Production **Manual deployments only** (*Advanced → Deployment → Auto deploy*) |
 
-Environment variables. All of them are runtime only, so leave **Build Variable** unchecked:
+Environment variables. All of them are runtime only, so leave **Build Variable** unchecked. Coolify keeps leading and trailing spaces in values, and a stray space breaks `DATABASE_URL` (see [Troubleshooting](#troubleshooting)). Staging values shown; production uses `splitpay_production`, `https://api.kwitz.app`, its own `BETTER_AUTH_SECRET`, `S3_BUCKET=split-pay-prod` with the `split-pay-prod-api` token, `SENTRY_ENVIRONMENT=production`, its own ZeptoMail token and `WEB_URL=https://kwitz.app`:
 
 ```
 PORT=3000
@@ -121,9 +140,10 @@ S3_*                                            # see Cloudflare R2
 SENTRY_DSN=<DSN of split-pay-api>
 SENTRY_ENVIRONMENT=staging
 ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
+WEB_URL=https://app-stage.splitpay.on.ihumbak.website   # the website's origin; link previews send people there
 ```
 
-Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project) and `WEB_URL` (the public origin of the [website](#website), which serves group links, set once it runs). Without `ZEPTOMAIL_TOKEN`, staging logs `[otp] ZEPTOMAIL_TOKEN not set` at startup and sign-in codes appear in the app's **Logs** in Coolify. Production refuses to start without it (see [ZeptoMail](#zeptomail)).
+Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project). Without `ZEPTOMAIL_TOKEN`, staging logs `[otp] ZEPTOMAIL_TOKEN not set` at startup and sign-in codes appear in the app's **Logs** in Coolify. Production refuses to start without it (see [ZeptoMail](#zeptomail)).
 
 ### Web app
 
@@ -134,14 +154,14 @@ The web build of `apps/mobile` (the group preview behind group links), served by
 | Source | `split-pay-github` → `split-pay`, branch `main` |
 | Build pack | Dockerfile |
 | Base directory | `/` |
-| Dockerfile location | `/apps/mobile/Dockerfile` |
+| Dockerfile location | `/apps/mobile/Dockerfile` (not the website's: a build that runs `--filter @split-pay/website` and stops on `SITE_URL` has the wrong one) |
 | Ports exposes | `8080` |
-| Domain | None: the website on `https://kwitz.app` (staging `https://app-stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024) |
+| Domain | None, and clear the `…sslip.io` one Coolify fills in. The website on `https://kwitz.app` (staging `https://app-stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
 | Advanced | **Consistent Container Name** on, so the website reaches it at a fixed `http://<app uuid>:8080` (otherwise the name carries the deploy's timestamp and changes on every deploy). Deploys then stop the old container first: `/g/*` answers 502 for a few seconds |
-| Auto deploy | On |
+| Auto deploy | Staging on, production manual |
 
-Build variables. `EXPO_PUBLIC_*` values are inlined into the bundle, so check **Build Variable** for them. A change needs a **Redeploy**, not a restart:
+Build variables. `EXPO_PUBLIC_*` values are inlined into the bundle, so check **Build Variable** for them. A change needs a **Redeploy**, not a restart. Staging values shown; production uses `https://kwitz.app`, `https://api.kwitz.app` and `production`:
 
 ```
 EXPO_PUBLIC_WEB_URL=https://app-stage.splitpay.on.ihumbak.website       # required, https: the build fails otherwise
@@ -156,7 +176,7 @@ Runtime variables (leave **Build Variable** unchecked), read by `apps/mobile/doc
 
 ```
 API_URL=https://api-stage.splitpay.on.ihumbak.website   # required, origin only (no path): previews are proxied to <API_URL>/og/<token>
-APPLE_TEAM_ID=<Apple Developer Team ID>                  # unset = no apple-app-site-association (404)
+APPLE_TEAM_ID=8A9ZJPAGY8                                 # unset = no apple-app-site-association (404)
 ANDROID_SHA256_FINGERPRINTS=<AA:BB:…>[,<…>]              # signing cert SHA-256, comma-separated; unset = no assetlinks.json (404)
 # APPLE_BUNDLE_ID=app.kwitz                              # defaults
 # ANDROID_PACKAGE=app.kwitz
@@ -166,7 +186,7 @@ For Android add both the upload key's and Google Play's app signing key's finger
 
 Then set `WEB_URL=<website origin>` (`https://app-stage.splitpay.on.ihumbak.website` on staging) on the API application, so link previews send people to the web view.
 
-**Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `kwitz://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
+**Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `kwitz://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Release builds read it from `apps/mobile/.env.production.local`, which has to be loaded into the shell before `expo prebuild` (prebuild ignores `.env*` files): see *Building* in `apps/mobile/AGENTS.md`. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
 
 Check a deployment through the [website](#website)'s host (the web app has no domain):
 
@@ -192,9 +212,9 @@ The static Astro site (`apps/website`, ADR-0024): landing page, privacy policy a
 | Domain | `https://app-stage.splitpay.on.ihumbak.website` (staging), `https://kwitz.app` (production) |
 | Network | Same *Destination* as the web app, so `SPA_URL` resolves (see [Troubleshooting](#troubleshooting)) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
-| Auto deploy | On |
+| Auto deploy | Staging on, production manual |
 
-Build variables (check **Build Variable**; the pages are static, so a change needs a **Redeploy**):
+Build variables (check **Build Variable**; the pages are static, so a change needs a **Redeploy**). Production: `SITE_URL=https://kwitz.app`:
 
 ```
 SITE_URL=https://app-stage.splitpay.on.ihumbak.website   # required: canonical, hreflang and Open Graph URLs
@@ -208,7 +228,7 @@ Runtime variables (leave **Build Variable** unchecked), read by `apps/website/do
 SPA_URL=http://<web app uuid>:8080   # required: the web app on the internal network, origin only
 ```
 
-The uuid is the last segment of the web app's URL in Coolify (`…/application/<uuid>`). With *Consistent Container Name* on, `docker ps --format '{{.Names}}' | grep <uuid>` on the VPS prints just the uuid. Check from the website's **Terminal**: `wget -qO- "$SPA_URL/g/test" | head -c 200` prints the web app's HTML (`bad address` means the two are on different networks). Set the web app's `EXPO_PUBLIC_WEB_URL` and the API's `WEB_URL` to the website's origin.
+The uuid is the last segment of the web app's URL in Coolify (`…/application/<uuid>`); the deployment log shows it too, as the image name (`Image not found (<uuid>:<commit>)`). With *Consistent Container Name* on, `docker ps --format '{{.Names}}' | grep <uuid>` on the VPS prints just the uuid. Check from the website's **Terminal**: `wget -qO- "$SPA_URL/g/test" | head -c 200` prints the web app's HTML (`bad address` means the two are on different networks). Set the web app's `EXPO_PUBLIC_WEB_URL` and the API's `WEB_URL` to the website's origin.
 
 To move a domain from the web app to the website (as on staging), clear the web app's *Domains* and redeploy it first, then set the domain on the website and redeploy that. Two services with the same domain conflict in Coolify's proxy.
 
@@ -227,7 +247,7 @@ In a browser, `/g/<token>` opens the group preview, and an app route reached ins
 
 ### Deploys
 
-- A merge to `main` triggers a deploy through the GitHub App webhook. **Deploy** in Coolify does the same by hand.
+- A merge to `main` deploys **staging** through the GitHub App webhook. **Production** apps are set to *Manual deployments only*: once staging looks right, press **Deploy** on the production API, web app and website (API first when a release has migrations).
 - On startup the API applies pending migrations under a Postgres advisory lock, then starts serving (#64).
 - If startup fails (for example a broken `DATABASE_URL` or a failing migration), the new container never becomes healthy. Coolify then **keeps the old container running** and logs `New container is not healthy, rolling back`. Read the *Container logs* part of the deployment log.
 - Environment variables are read at startup only, so after changing one, use **Restart** (or **Redeploy**).
@@ -237,17 +257,20 @@ In a browser, `/g/<token>` opens the group preview, and an app route reached ins
 | Symptom | Cause |
 |---|---|
 | `[db] migration failed, not starting … getaddrinfo EAI_AGAIN ' <host>'` (note the space) | A stray space or newline in `DATABASE_URL` |
-| `getaddrinfo EAI_AGAIN <host>` without a space | The app and the database are on different Docker networks: check the database's *Destination*, or enable *Connect to Predefined Network* in the app |
+| `getaddrinfo EAI_AGAIN <host>` without a space | The app and the database are on different Docker networks: give both the same *Destination*. Dockerfile apps join their destination's network on their own; *Connect To Predefined Network* exists only for Docker Compose resources and services |
+| `password authentication failed for user …` | The password in `DATABASE_URL` differs from the database user's: check it as in [PostgreSQL](#postgresql) |
 | `wget: can't connect to remote host (127.0.0.1)` in the health check | The API didn't start: read the container logs above it |
 | Photo routes answer 503 | `S3_*` not set |
+| Sign-in codes appear in the API log instead of email | `ZEPTOMAIL_TOKEN` unset (outside production), or set without a **Restart** afterwards (#117) |
 | `Missing environment variable ZEPTOMAIL_TOKEN` at startup | `SENTRY_ENVIRONMENT=production` without `ZEPTOMAIL_TOKEN`: set it and **Restart** |
+| Sentry `ZeptoMail request failed (ERR_INVALID_URL)` | `ZEPTOMAIL_API_URL` is not a full URL (e.g. the bare host from the console, or a leading space): use `https://…`, or unset it for the default |
 
 ## Backups
 
 ### Setup
 
 - Coolify **Storages → `r2-backups`**: the `split-pay-backups` bucket with the backup token. The endpoint is the `.eu.` one and the region is `auto`.
-- `split-pay-postgres` → **Backups**: daily at `0 3 * * *` (server time), saved to S3 storage `r2-backups`. When production exists, add `splitpay_production` to the backed-up databases. Retention is set in the same screen, locally and in S3.
+- `split-pay-postgres` → **Backups**: `splitpay_staging,splitpay_production`, saved to S3 storage `r2-backups`. Until the public launch the schedule is every third day, `0 0 */3 * *` (server time; day-of-month steps, so the gap is shorter across a month end). **At launch, switch it to daily** (`0 3 * * *`). Retention is set in the same screen, locally and in S3.
 - Backups are `pg_dump` custom-format files (`.dmp`) stored at:
 
   ```
@@ -298,6 +321,7 @@ To recover a real environment, restore into an **empty** database created as in 
 | Date | Backup | Result |
 |---|---|---|
 | 2026-11-25 | `splitpay_staging` | `pg_restore` exit 0; 14/14 migrations, 21 tables, 7449 `ecb_rates` rows (2025-11-25 to 2026-11-25) |
+| 2026-12-04 | `splitpay_production` (first backup, right after seeding from staging) | `pg_restore` exit 0; 16 migrations, 21 tables, 2 users, 4 groups, 13 entries, 2 photos, 0 sessions, 7652 `ecb_rates` rows (2025-11-25 to 2026-12-04) |
 
 Repeat the test after big schema changes and at least before the public launch. Add a row to this table each time.
 
@@ -307,21 +331,33 @@ Sign-in codes are emailed through Zoho ZeptoMail's HTTP API (ADR-0023), EU data 
 
 ### Setup
 
-1. ZeptoMail console (EU account, `zeptomail.zoho.eu`) → **Domains** → add `kwitz.app`. Add the SPF and DKIM records it shows at the DNS provider (OVH) and wait until both are verified.
-2. **Mail Agents** → the agent for Kwitz → set a **bounce address** (a subdomain of `kwitz.app`, with the CNAME record ZeptoMail shows).
-3. Same agent → **SMTP/API** → **API** → copy the **Send Mail token**, and check the API host shown there. Save the token in the password manager.
+1. ZeptoMail console (EU account, `zeptomail.zoho.eu`) → **Domains** → add `kwitz.app`. Add the SPF and DKIM records it shows in **Hetzner DNS** (the zone moved there from OVH) and wait until both are verified. Add a DMARC record too (`_dmarc` `TXT` `v=DMARC1; p=none;` to start), which Gmail and Yahoo expect.
+2. **Mail Agents** → one agent per environment (a token per environment, see [Secrets](#secrets)) → set a **bounce address** (a subdomain of `kwitz.app`, with the CNAME record ZeptoMail shows).
+3. Same agent → **SMTP/API** → **API** (not SMTP: the API calls the HTTP API, ADR-0023) → copy the **Send Mail token**, and check the API host shown there. Save the token in the password manager.
+
+Check the records with `dig +short TXT kwitz.app @oxygen.ns.hetzner.com` (SPF) and `dig +short TXT _dmarc.kwitz.app @oxygen.ns.hetzner.com`.
+
+> Known gap (2026-12-04): production sends codes and they arrive, but the Hetzner zone has no SPF, DKIM, DMARC or bounce records yet. Add them before the public launch.
 
 ### API environment variables
 
 | Variable | Value |
 |---|---|
 | `ZEPTOMAIL_TOKEN` | Send Mail token (with or without the `Zoho-enczapikey ` prefix). Required in production: with `SENTRY_ENVIRONMENT=production` and no token the API refuses to start (`Missing environment variable ZEPTOMAIL_TOKEN`), so Coolify keeps the old container (see [Deploys](#deploys)). Elsewhere, unset = codes go to the log and the API prints `[otp] ZEPTOMAIL_TOKEN not set` at startup (#117) |
-| `ZEPTOMAIL_API_URL` | Optional. Base URL, default `https://api.zeptomail.eu`. Set it only if the console shows another host |
+| `ZEPTOMAIL_API_URL` | Optional. Base URL with `https://`, default `https://api.zeptomail.eu`. Set it only if the console shows another host |
 | `EMAIL_FROM` | Optional. Default `Kwitz <no-reply@kwitz.app>`. Must be on a verified domain |
 
 ### Check that codes arrive
 
-Request a sign-in code in the app for a mailbox you can read. The email arrives within a minute in the app's language (Polish or English). If it doesn't: the API log shows `[otp] delivery failed`, and Sentry has an issue tagged `job: otp-email` with the HTTP status (401 = wrong token or host, 4xx with a verified domain = check `EMAIL_FROM`). ZeptoMail → **Reports / Logs** shows bounces.
+Request a sign-in code in the app for a mailbox you can read, or without the app:
+
+```sh
+curl -s -X POST https://api.kwitz.app/api/auth/email-otp/send-verification-otp \
+  -H 'content-type: application/json' -H 'accept-language: pl' \
+  -d '{"email":"<your mailbox>","type":"sign-in"}'
+```
+
+The answer is always `{"success":true}`, whether or not the email went out (the API doesn't wait for delivery). The email arrives within a minute in the app's language (Polish or English). If it doesn't: the API log shows `[otp] delivery failed`, and Sentry has an issue tagged `job: otp-email` with the HTTP status (401 = wrong token or host, 4xx with a verified domain = check `EMAIL_FROM`). ZeptoMail → **Reports / Logs** shows bounces.
 
 To check a token or a newly verified domain without the app, run the live test from `apps/api` with the variables in `.env`. It sends one Polish and one English email:
 
@@ -372,13 +408,19 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 ## Before production
 
 - [x] App name and domain chosen: Kwitz, `kwitz.app` (ADR-0022).
-- [x] `kwitz.app` registered (DNS at OVH).
-- [ ] Set up `api.kwitz.app` and `kwitz.app` (the [web app](#web-app), #53, and the website, #108): DNS, Coolify resources, `APPLE_TEAM_ID` / `ANDROID_SHA256_FINGERPRINTS`, `WEB_URL` on the API, `EXPO_PUBLIC_WEB_URL` in the release build environment. Universal links / App Links checked on devices.
+- [x] `kwitz.app` registered at OVH, zone in Hetzner DNS.
+- [x] `api.kwitz.app` and `kwitz.app` set up (2026-12-04): DNS, Coolify resources, `APPLE_TEAM_ID`, `WEB_URL` on the API, `EXPO_PUBLIC_WEB_URL` in the release build environment (`apps/mobile/.env.production.local`). Apple's CDN serves the association file for `kwitz.app`.
+- [ ] Universal links checked on an iPhone with a production build.
+- [ ] `ANDROID_SHA256_FINGERPRINTS` on the production web app (upload key and Play app signing key) and App Links checked on a device (needs the Play Console app).
 - [x] Display name, URL scheme and bundle ID in `apps/mobile/app.json` set to Kwitz / `kwitz` / `app.kwitz`.
 - [x] No app named Kwitz in the App Store or Google Play (2026-11-25).
 - [ ] Trademark check for Kwitz (EUIPO, USPTO).
-- [ ] `production` environment in Coolify: database `splitpay_production`, the API app with production secrets, `S3_BUCKET=split-pay-prod`, `SENTRY_ENVIRONMENT=production`, `ZEPTOMAIL_TOKEN` (the API refuses to start without it, #117).
-- [ ] `splitpay_production` added to the backup schedule, and a restore test done.
-- [ ] `kwitz.app` verified in ZeptoMail (SPF, DKIM), bounce address set, `ZEPTOMAIL_TOKEN` set and codes checked (#32).
+- [x] `production` environment in Coolify: database `splitpay_production`, the API app with production secrets, `S3_BUCKET=split-pay-prod`, `SENTRY_ENVIRONMENT=production`, `ZEPTOMAIL_TOKEN` (the API refuses to start without it, #117).
+- [x] `splitpay_production` added to the backup schedule, and a restore test done (2026-12-04).
+- [ ] Backup schedule switched to daily.
+- [x] `ZEPTOMAIL_TOKEN` set on production and codes checked (2026-12-04).
+- [ ] SPF, DKIM, DMARC and bounce records for `kwitz.app` in Hetzner DNS, verified in ZeptoMail (#32).
+- [x] The API refuses to start on production without `ZEPTOMAIL_TOKEN` (#117).
+- [x] First production iOS build in TestFlight: `0.1.0 (2)` (2026-12-04).
 - [ ] Push credentials (`PUSH_SENDER=expo`).
 - [ ] Photo uploads work on R2 (#63).
