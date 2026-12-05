@@ -11,7 +11,7 @@ export function SponsorLink() {
   const { t } = useLingui();
   return (
     <Text style={styles.link} accessibilityRole="link" onPress={() => void openURL(sponsorsUrl)}>
-      {t`Wesprzyj Kwitz na GitHub Sponsors`}
+      {t`Wesprzyj Rimbli na GitHub Sponsors`}
     </Text>
   );
 }

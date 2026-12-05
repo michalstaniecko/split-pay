@@ -6,13 +6,13 @@
 #
 #   API_URL                      origin of apps/api (no path), for link previews (/og/:token); required
 #   APPLE_TEAM_ID                Apple Developer Team ID
-#   APPLE_BUNDLE_ID              default app.kwitz
-#   ANDROID_PACKAGE              default app.kwitz
+#   APPLE_BUNDLE_ID              default app.rimbli
+#   ANDROID_PACKAGE              default app.rimbli
 #   ANDROID_SHA256_FINGERPRINTS  signing certificate SHA-256 fingerprint(s), comma-separated
 set -eu
 
 if [ -z "${API_URL:-}" ]; then
-  echo "web: API_URL is required (origin of the API, e.g. https://api.kwitz.app)" >&2
+  echo "web: API_URL is required (origin of the API, e.g. https://api.rimbli.app)" >&2
   exit 1
 fi
 # Caddy's reverse_proxy takes an origin only: drop a trailing slash.
@@ -23,8 +23,8 @@ dir=/srv/assoc/.well-known
 mkdir -p "$dir"
 rm -f "$dir/apple-app-site-association" "$dir/assetlinks.json"
 
-bundle_id="${APPLE_BUNDLE_ID:-app.kwitz}"
-package="${ANDROID_PACKAGE:-app.kwitz}"
+bundle_id="${APPLE_BUNDLE_ID:-app.rimbli}"
+package="${ANDROID_PACKAGE:-app.rimbli}"
 
 if [ -n "${APPLE_TEAM_ID:-}" ]; then
   printf '{"applinks":{"details":[{"appIDs":["%s.%s"],"components":[{"/":"/g/*"}]}]}}\n' \

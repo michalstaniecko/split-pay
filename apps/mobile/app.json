@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Kwitz",
-    "slug": "kwitz",
+    "name": "Rimbli",
+    "slug": "rimbli",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kwitz",
+    "scheme": "rimbli",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
@@ -14,7 +14,7 @@
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false
       },
-      "bundleIdentifier": "app.kwitz",
+      "bundleIdentifier": "app.rimbli",
       "appleTeamId": "8A9ZJPAGY8"
     },
     "locales": {
@@ -22,7 +22,7 @@
       "en": "./app-locales/en.json"
     },
     "android": {
-      "package": "app.kwitz",
+      "package": "app.rimbli",
       "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
@@ -64,8 +64,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Kwitz uses the camera to photograph receipts and your profile picture.",
-          "photosPermission": "Kwitz lets you pick a receipt photo or a profile picture from your library.",
+          "cameraPermission": "Rimbli uses the camera to photograph receipts and your profile picture.",
+          "photosPermission": "Rimbli lets you pick a receipt photo or a profile picture from your library.",
           "microphonePermission": false
         }
       ]

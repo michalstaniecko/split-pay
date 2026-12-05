@@ -17,10 +17,10 @@ describe('pagePath', () => {
 
 describe('alternates', () => {
   it('lists every language and English as x-default, as absolute URLs', () => {
-    expect(alternates('privacy', new URL('https://kwitz.app'))).toEqual([
-      { hreflang: 'en', href: 'https://kwitz.app/privacy' },
-      { hreflang: 'pl', href: 'https://kwitz.app/pl/privacy' },
-      { hreflang: 'x-default', href: 'https://kwitz.app/privacy' },
+    expect(alternates('privacy', new URL('https://rimbli.app'))).toEqual([
+      { hreflang: 'en', href: 'https://rimbli.app/privacy' },
+      { hreflang: 'pl', href: 'https://rimbli.app/pl/privacy' },
+      { hreflang: 'x-default', href: 'https://rimbli.app/privacy' },
     ]);
   });
 

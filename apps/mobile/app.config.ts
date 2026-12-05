@@ -5,8 +5,8 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * (`<web>/g/<token>`). This is the one place that enforces it: production exports
  * (`expo export` for web and EAS Update, release bundles via `export:embed`; Expo CLI
  * runs them with NODE_ENV=production) fail unless it is an https URL, so they never
- * share `kwitz://g/<token>` (opens only where the app is installed) or a dev URL such
- * as `http://localhost:8081`. Dev may leave it empty (links use `kwitz://`) or point it
+ * share `rimbli://g/<token>` (opens only where the app is installed) or a dev URL such
+ * as `http://localhost:8081`. Dev may leave it empty (links use `rimbli://`) or point it
  * at the Metro web view.
  */
 function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
@@ -15,7 +15,7 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
   if (!value) {
     if (production) {
       throw new Error(
-        'EXPO_PUBLIC_WEB_URL is required outside dev (e.g. https://kwitz.app): shared group links would otherwise use kwitz://.',
+        'EXPO_PUBLIC_WEB_URL is required outside dev (e.g. https://rimbli.app): shared group links would otherwise use rimbli://.',
       );
     }
     return undefined;
@@ -24,10 +24,10 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
   try {
     url = new URL(value);
   } catch {
-    throw new Error(`EXPO_PUBLIC_WEB_URL is not a URL: "${value}" (e.g. https://kwitz.app).`);
+    throw new Error(`EXPO_PUBLIC_WEB_URL is not a URL: "${value}" (e.g. https://rimbli.app).`);
   }
   if (production && url.protocol !== 'https:') {
-    throw new Error(`EXPO_PUBLIC_WEB_URL must be https outside dev, got "${value}" (e.g. https://kwitz.app).`);
+    throw new Error(`EXPO_PUBLIC_WEB_URL must be https outside dev, got "${value}" (e.g. https://rimbli.app).`);
   }
   return url;
 }
@@ -51,8 +51,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const associatedHost = webUrl?.protocol === 'https:' ? webUrl.host : undefined;
   return {
     ...config,
-    name: config.name ?? 'Kwitz',
-    slug: config.slug ?? 'kwitz',
+    name: config.name ?? 'Rimbli',
+    slug: config.slug ?? 'rimbli',
     ios: {
       ...config.ios,
       ...(associatedHost ? { associatedDomains: [`applinks:${associatedHost}`] } : {}),

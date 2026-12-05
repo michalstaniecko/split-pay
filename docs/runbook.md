@@ -11,17 +11,17 @@ Decisions behind this setup: [ADR-0012](adr/0012-self-hosting-on-coolify.md) (Co
 | What | Where | Notes |
 |---|---|---|
 | API (staging) | Coolify on the Hetzner VPS, project `split-pay`, environment `staging` | `https://api-stage.splitpay.on.ihumbak.website`, built from `main`, auto deploy |
-| API (production) | Same Coolify project, environment `production` | `https://api.kwitz.app`, built from `main`, **deployed by hand** (see [Deploys](#deploys)) |
+| API (production) | Same Coolify project, environment `production` | `https://api.rimbli.app`, built from `main`, **deployed by hand** (see [Deploys](#deploys)) |
 | PostgreSQL 18 | Coolify resource `split-pay-postgres` (one instance) | One database per environment: `splitpay_staging`, `splitpay_production` |
-| DNS | Hetzner DNS (`hydrogen`/`oxygen.ns.hetzner.com`) | `kwitz.app` and `api.kwitz.app`: `A` records to the VPS, no `AAAA`. The domain is registered at OVH, but its zone lives at Hetzner |
+| DNS | Hetzner DNS (`hydrogen`/`oxygen.ns.hetzner.com`) | `rimbli.app` and `api.rimbli.app`: `A` records to the VPS, no `AAAA`. Register `rimbli.app` anywhere, but keep its zone at Hetzner (the old `kwitz.app` was registered at OVH with its zone at Hetzner) |
 | Photo buckets | Cloudflare R2, EU jurisdiction | `split-pay-stage`, `split-pay-prod` |
 | Database backups | Cloudflare R2, EU jurisdiction | `split-pay-backups`, written by Coolify's scheduled backups |
-| Sign-in code emails | Zoho ZeptoMail, EU data centre | Domain `kwitz.app`, sender `no-reply@kwitz.app` |
+| Sign-in code emails | Zoho ZeptoMail, EU data centre | Domain `rimbli.app`, sender `no-reply@rimbli.app` |
 | Error reporting | Sentry, EU region (`de.sentry.io`), org `ihumbakwebsite` | Projects `split-pay-api`, `split-pay-mobile` |
 | Web app | Coolify, same project and environments | No public domain: reached through the website (ADR-0024) |
-| Website | Coolify, same project and environments | Staging: `https://app-stage.splitpay.on.ihumbak.website`. Production: `https://kwitz.app`. See [Website](#website) (ADR-0024) |
+| Website | Coolify, same project and environments | Staging: `https://app-stage.splitpay.on.ihumbak.website`. Production: `https://rimbli.app`. See [Website](#website) (ADR-0024) |
 
-Production went live on 2026-12-04. Its database started as a copy of `splitpay_staging`, with sessions, verifications and push tokens deleted, and its two photo objects copied by hand from `split-pay-stage` to `split-pay-prod` (see [Seed production from staging](#seed-production-from-staging)).
+Production went live on 2026-12-04 on `kwitz.app`; with the rename to Rimbli (ADR-0026, #124) it moves to `rimbli.app`, and the setup below describes the new domain. Its database started as a copy of `splitpay_staging`, with sessions, verifications and push tokens deleted, and its two photo objects copied by hand from `split-pay-stage` to `split-pay-prod` (see [Seed production from staging](#seed-production-from-staging)).
 
 The working domain `splitpay.on.ihumbak.website` is for staging only. Don't send real invitations from it: group links contain the domain, so they break when it changes (ADR-0009).
 
@@ -124,11 +124,11 @@ psql -U postgres -d splitpay_production -c 'DELETE FROM "session"; DELETE FROM v
 | Base directory | `/` (the image is built from the repo root) |
 | Dockerfile location | `/apps/api/Dockerfile` |
 | Ports exposes | `3000` |
-| Domain | Staging `https://api-stage.splitpay.on.ihumbak.website`, production `https://api.kwitz.app` (DNS `A` record to the VPS) |
+| Domain | Staging `https://api-stage.splitpay.on.ihumbak.website`, production `https://api.rimbli.app` (DNS `A` record to the VPS) |
 | Health check | `GET /health` on port 3000 (the image also has its own `HEALTHCHECK`) |
 | Auto deploy | Staging on. Production **Manual deployments only** (*Advanced → Deployment → Auto deploy*) |
 
-Environment variables. All of them are runtime only, so leave **Build Variable** unchecked. Coolify keeps leading and trailing spaces in values, and a stray space breaks `DATABASE_URL` (see [Troubleshooting](#troubleshooting)). Staging values shown; production uses `splitpay_production`, `https://api.kwitz.app`, its own `BETTER_AUTH_SECRET`, `S3_BUCKET=split-pay-prod` with the `split-pay-prod-api` token, `SENTRY_ENVIRONMENT=production`, its own ZeptoMail token and `WEB_URL=https://kwitz.app`:
+Environment variables. All of them are runtime only, so leave **Build Variable** unchecked. Coolify keeps leading and trailing spaces in values, and a stray space breaks `DATABASE_URL` (see [Troubleshooting](#troubleshooting)). Staging values shown; production uses `splitpay_production`, `https://api.rimbli.app`, its own `BETTER_AUTH_SECRET`, `S3_BUCKET=split-pay-prod` with the `split-pay-prod-api` token, `SENTRY_ENVIRONMENT=production`, its own ZeptoMail token and `WEB_URL=https://rimbli.app`:
 
 ```
 PORT=3000
@@ -156,12 +156,12 @@ The web build of `apps/mobile` (the group preview behind group links), served by
 | Base directory | `/` |
 | Dockerfile location | `/apps/mobile/Dockerfile` (not the website's: a build that runs `--filter @split-pay/website` and stops on `SITE_URL` has the wrong one) |
 | Ports exposes | `8080` |
-| Domain | None, and clear the `…sslip.io` one Coolify fills in. The website on `https://kwitz.app` (staging `https://app-stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024) |
+| Domain | None, and clear the `…sslip.io` one Coolify fills in. The website on `https://rimbli.app` (staging `https://app-stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
 | Advanced | **Consistent Container Name** on, so the website reaches it at a fixed `http://<app uuid>:8080` (otherwise the name carries the deploy's timestamp and changes on every deploy). Deploys then stop the old container first: `/g/*` answers 502 for a few seconds |
 | Auto deploy | Staging on, production manual |
 
-Build variables. `EXPO_PUBLIC_*` values are inlined into the bundle, so check **Build Variable** for them. A change needs a **Redeploy**, not a restart. Staging values shown; production uses `https://kwitz.app`, `https://api.kwitz.app` and `production`:
+Build variables. `EXPO_PUBLIC_*` values are inlined into the bundle, so check **Build Variable** for them. A change needs a **Redeploy**, not a restart. Staging values shown; production uses `https://rimbli.app`, `https://api.rimbli.app` and `production`:
 
 ```
 EXPO_PUBLIC_WEB_URL=https://app-stage.splitpay.on.ihumbak.website       # required, https: the build fails otherwise
@@ -178,15 +178,15 @@ Runtime variables (leave **Build Variable** unchecked), read by `apps/mobile/doc
 API_URL=https://api-stage.splitpay.on.ihumbak.website   # required, origin only (no path): previews are proxied to <API_URL>/og/<token>
 APPLE_TEAM_ID=8A9ZJPAGY8                                 # unset = no apple-app-site-association (404)
 ANDROID_SHA256_FINGERPRINTS=<AA:BB:…>[,<…>]              # signing cert SHA-256, comma-separated; unset = no assetlinks.json (404)
-# APPLE_BUNDLE_ID=app.kwitz                              # defaults
-# ANDROID_PACKAGE=app.kwitz
+# APPLE_BUNDLE_ID=app.rimbli                             # defaults
+# ANDROID_PACKAGE=app.rimbli
 ```
 
 For Android add both the upload key's and Google Play's app signing key's fingerprint (Play Console → *App integrity*). Without the files, `https://<host>/g/<token>` still works: it opens the web view instead of the app.
 
 Then set `WEB_URL=<website origin>` (`https://app-stage.splitpay.on.ihumbak.website` on staging) on the API application, so link previews send people to the web view.
 
-**Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `kwitz://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Release builds read it from `apps/mobile/.env.production.local`, which has to be loaded into the shell before `expo prebuild` (prebuild ignores `.env*` files): see *Building* in `apps/mobile/AGENTS.md`. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
+**Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `rimbli://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Release builds read it from `apps/mobile/.env.production.local`, which has to be loaded into the shell before `expo prebuild` (prebuild ignores `.env*` files): see *Building* in `apps/mobile/AGENTS.md`. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
 
 Check a deployment through the [website](#website)'s host (the web app has no domain):
 
@@ -196,7 +196,7 @@ curl -s  https://<host>/.well-known/assetlinks.json
 curl -s -A facebookexternalhit/1.1 https://<host>/g/<token>       # the Open Graph page from the API
 ```
 
-Verify on devices: Apple's CDN caches the association file (`https://app-site-association.cdn-apple.com/a/v1/<host>`), and on Android `adb shell pm get-app-links app.kwitz` should show the host as `verified`.
+Verify on devices: Apple's CDN caches the association file (`https://app-site-association.cdn-apple.com/a/v1/<host>`), and on Android `adb shell pm get-app-links app.rimbli` should show the host as `verified`.
 
 ### Website
 
@@ -209,12 +209,12 @@ The static Astro site (`apps/website`, ADR-0024): landing page, privacy policy a
 | Base directory | `/` |
 | Dockerfile location | `/apps/website/Dockerfile` |
 | Ports exposes | `8080` |
-| Domain | `https://app-stage.splitpay.on.ihumbak.website` (staging), `https://kwitz.app` (production) |
+| Domain | `https://app-stage.splitpay.on.ihumbak.website` (staging), `https://rimbli.app` (production) |
 | Network | Same *Destination* as the web app, so `SPA_URL` resolves (see [Troubleshooting](#troubleshooting)) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
 | Auto deploy | Staging on, production manual |
 
-Build variables (check **Build Variable**; the pages are static, so a change needs a **Redeploy**). Production: `SITE_URL=https://kwitz.app`:
+Build variables (check **Build Variable**; the pages are static, so a change needs a **Redeploy**). Production: `SITE_URL=https://rimbli.app`:
 
 ```
 SITE_URL=https://app-stage.splitpay.on.ihumbak.website   # required: canonical, hreflang and Open Graph URLs
@@ -331,11 +331,11 @@ Sign-in codes are emailed through Zoho ZeptoMail's HTTP API (ADR-0023), EU data 
 
 ### Setup
 
-1. ZeptoMail console (EU account, `zeptomail.zoho.eu`) → **Domains** → add `kwitz.app`. Add the SPF and DKIM records it shows in **Hetzner DNS** (the zone moved there from OVH) and wait until both are verified. Add a DMARC record too (`_dmarc` `TXT` `v=DMARC1; p=none;` to start), which Gmail and Yahoo expect.
-2. **Mail Agents** → one agent per environment (a token per environment, see [Secrets](#secrets)) → set a **bounce address** (a subdomain of `kwitz.app`, with the CNAME record ZeptoMail shows).
+1. ZeptoMail console (EU account, `zeptomail.zoho.eu`) → **Domains** → add `rimbli.app`. Add the SPF and DKIM records it shows in **Hetzner DNS** (the zone lives there) and wait until both are verified. Add a DMARC record too (`_dmarc` `TXT` `v=DMARC1; p=none;` to start), which Gmail and Yahoo expect.
+2. **Mail Agents** → one agent per environment (a token per environment, see [Secrets](#secrets)) → set a **bounce address** (a subdomain of `rimbli.app`, with the CNAME record ZeptoMail shows).
 3. Same agent → **SMTP/API** → **API** (not SMTP: the API calls the HTTP API, ADR-0023) → copy the **Send Mail token**, and check the API host shown there. Save the token in the password manager.
 
-Check the records with `dig +short TXT kwitz.app @oxygen.ns.hetzner.com` (SPF) and `dig +short TXT _dmarc.kwitz.app @oxygen.ns.hetzner.com`.
+Check the records with `dig +short TXT rimbli.app @oxygen.ns.hetzner.com` (SPF) and `dig +short TXT _dmarc.rimbli.app @oxygen.ns.hetzner.com`.
 
 > Known gap (2026-12-04): production sends codes and they arrive, but the Hetzner zone has no SPF, DKIM, DMARC or bounce records yet. Add them before the public launch.
 
@@ -345,14 +345,14 @@ Check the records with `dig +short TXT kwitz.app @oxygen.ns.hetzner.com` (SPF) a
 |---|---|
 | `ZEPTOMAIL_TOKEN` | Send Mail token (with or without the `Zoho-enczapikey ` prefix). Required in production: with `SENTRY_ENVIRONMENT=production` and no token the API refuses to start (`Missing environment variable ZEPTOMAIL_TOKEN`), so Coolify keeps the old container (see [Deploys](#deploys)). Elsewhere, unset = codes go to the log and the API prints `[otp] ZEPTOMAIL_TOKEN not set` at startup (#117) |
 | `ZEPTOMAIL_API_URL` | Optional. Base URL with `https://`, default `https://api.zeptomail.eu`. Set it only if the console shows another host |
-| `EMAIL_FROM` | Optional. Default `Kwitz <no-reply@kwitz.app>`. Must be on a verified domain |
+| `EMAIL_FROM` | Optional. Default `Rimbli <no-reply@rimbli.app>`. Must be on a verified domain |
 
 ### Check that codes arrive
 
 Request a sign-in code in the app for a mailbox you can read, or without the app:
 
 ```sh
-curl -s -X POST https://api.kwitz.app/api/auth/email-otp/send-verification-otp \
+curl -s -X POST https://api.rimbli.app/api/auth/email-otp/send-verification-otp \
   -H 'content-type: application/json' -H 'accept-language: pl' \
   -d '{"email":"<your mailbox>","type":"sign-in"}'
 ```
@@ -407,20 +407,22 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 
 ## Before production
 
-- [x] App name and domain chosen: Kwitz, `kwitz.app` (ADR-0022).
-- [x] `kwitz.app` registered at OVH, zone in Hetzner DNS.
-- [x] `api.kwitz.app` and `kwitz.app` set up (2026-12-04): DNS, Coolify resources, `APPLE_TEAM_ID`, `WEB_URL` on the API, `EXPO_PUBLIC_WEB_URL` in the release build environment (`apps/mobile/.env.production.local`). Apple's CDN serves the association file for `kwitz.app`.
+- [x] App name and domain chosen: Rimbli, `rimbli.app` (ADR-0026, supersedes Kwitz / `kwitz.app` from ADR-0022).
+- [ ] `rimbli.app` (and `rimbli.com`) registered, zone in Hetzner DNS. History: `kwitz.app` was registered at OVH with its zone in Hetzner DNS.
+- [ ] `api.rimbli.app` and `rimbli.app` set up: DNS, Coolify resources, `APPLE_TEAM_ID`, `WEB_URL` on the API, `EXPO_PUBLIC_WEB_URL` in the release build environment (`apps/mobile/.env.production.local`), and Apple's CDN serving the association file for `rimbli.app`. History: the same was done for `api.rimbli.app` and `kwitz.app` on 2026-12-04; the Rimbli setup replaces it.
+- [ ] Decide what `kwitz.app` does after the move: redirect to `rimbli.app` while old links are in use, then lapse or keep (#124).
 - [ ] Universal links checked on an iPhone with a production build.
 - [ ] `ANDROID_SHA256_FINGERPRINTS` on the production web app (upload key and Play app signing key) and App Links checked on a device (needs the Play Console app).
-- [x] Display name, URL scheme and bundle ID in `apps/mobile/app.json` set to Kwitz / `kwitz` / `app.kwitz`.
-- [x] No app named Kwitz in the App Store or Google Play (2026-11-25).
-- [ ] Trademark check for Kwitz (EUIPO, USPTO).
+- [x] Display name, URL scheme and bundle ID in `apps/mobile/app.json` set to Rimbli / `rimbli` / `app.rimbli` (#124; were Kwitz / `kwitz` / `app.kwitz`).
+- [x] Name screening for Rimbli (2026-12-05, ADR-0026). History: Kwitz was dropped after its screen found similar-sounding expense-splitting apps (#123).
+- [ ] TMview search for RIMBLI and trademark attorney clearance (classes 9 and 42), see #124.
 - [x] `production` environment in Coolify: database `splitpay_production`, the API app with production secrets, `S3_BUCKET=split-pay-prod`, `SENTRY_ENVIRONMENT=production`, `ZEPTOMAIL_TOKEN` (the API refuses to start without it, #117).
 - [x] `splitpay_production` added to the backup schedule, and a restore test done (2026-12-04).
 - [ ] Backup schedule switched to daily.
 - [x] `ZEPTOMAIL_TOKEN` set on production and codes checked (2026-12-04).
-- [ ] SPF, DKIM, DMARC and bounce records for `kwitz.app` in Hetzner DNS, verified in ZeptoMail (#32).
+- [ ] `rimbli.app` added to ZeptoMail, with SPF, DKIM, DMARC and bounce records in Hetzner DNS, verified (#32, #124).
 - [x] The API refuses to start on production without `ZEPTOMAIL_TOKEN` (#117).
-- [x] First production iOS build in TestFlight: `0.1.0 (2)` (2026-12-04).
+- [x] First production iOS build in TestFlight: `0.1.0 (2)` (2026-12-04), on the Kwitz App Store Connect record `app.kwitz`. That record is replaced by a new one for `app.rimbli` and retired (ADR-0026).
+- [ ] App Store Connect record for `app.rimbli` (new App ID with Associated Domains and push) and its first TestFlight build.
 - [ ] Push credentials (`PUSH_SENDER=expo`).
 - [ ] Photo uploads work on R2 (#63).

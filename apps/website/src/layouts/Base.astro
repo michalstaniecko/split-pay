@@ -13,7 +13,7 @@ interface Props {
 
 const { locale, page, title, description } = Astro.props;
 const s = strings[locale];
-const site = Astro.site ?? new URL('https://kwitz.app');
+const site = Astro.site ?? new URL('https://rimbli.app');
 const canonical = page ? new URL(pagePath(locale, page), site).href : undefined;
 const ogImage = new URL('/og.png', site).href;
 const ogLocale = { en: 'en_US', pl: 'pl_PL' } satisfies Record<Locale, string>;
@@ -34,7 +34,7 @@ const tokens = `:root{--background:${colors.background};--surface:${colors.surfa
     {canonical ? <link rel="canonical" href={canonical} /> : <meta name="robots" content="noindex" />}
     {page && alternates(page, site).map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Kwitz" />
+    <meta property="og:site_name" content="Rimbli" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
@@ -47,7 +47,7 @@ const tokens = `:root{--background:${colors.background};--surface:${colors.surfa
   </head>
   <body>
     <header class="header">
-      <a class="brand" href={pagePath(locale, 'home')}>Kwitz</a>
+      <a class="brand" href={pagePath(locale, 'home')}>Rimbli</a>
       {
         page && (
           <nav class="languages" aria-label={s.switchLanguage}>

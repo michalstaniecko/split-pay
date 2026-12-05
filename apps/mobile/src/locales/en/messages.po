@@ -89,8 +89,8 @@ msgid "{name} (Ty)"
 msgstr "{name} (you)"
 
 #: src/features/claims/personal-claim-link-button.tsx
-msgid "{name}, to Twój link do grupy „{groupName}” w Kwitz: {url}"
-msgstr "{name}, here is your link to the “{groupName}” group in Kwitz: {url}"
+msgid "{name}, to Twój link do grupy „{groupName}” w Rimbli: {url}"
+msgstr "{name}, here is your link to the “{groupName}” group in Rimbli: {url}"
 
 #: src/features/balances/balance-label.ts
 msgid "{name}: do oddania {amount}"
@@ -406,8 +406,8 @@ msgid "Dołącz do grupy"
 msgstr "Join group"
 
 #: src/features/group-link/group-link-section.tsx
-msgid "Dołącz do grupy „{groupName}” w Kwitz: {url}"
-msgstr "Join “{groupName}” on Kwitz: {url}"
+msgid "Dołącz do grupy „{groupName}” w Rimbli: {url}"
+msgstr "Join “{groupName}” on Rimbli: {url}"
 
 #: src/app/g/[token]/index.tsx
 msgid "Dołącz jako nowa osoba"
@@ -736,10 +736,6 @@ msgstr "Rate: {value}"
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Kurs: 1 {0} = ? {1}"
 msgstr "Rate: 1 {0} = ? {1}"
-
-#: src/features/profile/about-section.tsx
-msgid "Kwitz, wersja {version}"
-msgstr "Kwitz, version {version}"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
@@ -1353,6 +1349,10 @@ msgstr "Total: {totalText}"
 msgid "Resztę dzielą po równo"
 msgstr "The rest is split equally between"
 
+#: src/features/profile/about-section.tsx
+msgid "Rimbli, wersja {version}"
+msgstr "Rimbli, version {version}"
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Rodzaj wpisu"
 msgstr "Entry type"
@@ -1841,8 +1841,8 @@ msgid "Waluta bazowa"
 msgstr "Base currency"
 
 #: src/features/web-view/sponsor-link.web.tsx
-msgid "Wesprzyj Kwitz na GitHub Sponsors"
-msgstr "Support Kwitz on GitHub Sponsors"
+msgid "Wesprzyj Rimbli na GitHub Sponsors"
+msgstr "Support Rimbli on GitHub Sponsors"
 
 #: src/features/profile/payout-details-section.tsx
 msgid "Widzą je tylko osoby z Twoich grup, gdy mają Ci oddać pieniądze."
