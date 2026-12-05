@@ -217,6 +217,10 @@ Full record: [`legal/screen.md`](legal/screen.md) (2026-12-05). **Not legal advi
 - **IP position:** trademark is the protection that matters; expect little or no copyright for a simple geometric mark and an outlined public typeface (Bricolage Grotesque, OFL 1.1, no Reserved Font Name). The geometry was written as code by an agent from the human's choices, with no image model; a US filing must disclose AI-generated content. The agent does not call the mark clear or safe.
 - **Manual steps for the owner** (M1–M7 in `screen.md`): reverse image search with the symbol PNG; word and figurative searches in TMview/EUIPO, USPTO and WIPO for KWITZ and its variants (especially QUITT, KWIT, KWITSY) in classes 9/36/42; record first-use evidence for Kwitz; a launch-day store check in PL/EN/DE; and a trademark attorney before the first public store release, since `app.kwitz` and `kwitz.app` are hard to change afterwards (ADR-0022). A human designer pass is also recommended.
 
+## Name search (step 7b)
+
+The similarity screen above led to dropping the name Kwitz. The search for a replacement (three longlist rounds, quick screens A–G, deep screens of Rondli, Lindy and Rimbli) is summarised for the owner in [`legal/name-candidates.md`](legal/name-candidates.md) (2026-12-05): comparison, reserve list, lessons learned and consolidated manual steps. **Not legal advice**; no name is cleared.
+
 ## Final state
 
 - **Symbol:** v5 geometry (rounded-square frame open at the top, block tilted −15° dropping in) with the v7 refinements: gap 72, L1 symbol at 1.1 × cap height, app-icon glyph lifted 3/240, irradiation inset on white-on-dark files, trim-box viewBoxes.
