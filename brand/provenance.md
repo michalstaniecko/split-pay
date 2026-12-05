@@ -176,12 +176,37 @@ Recommendation: keep one-colour violet on white as the default; if the human wan
 
 The v6 wordmark is set in **Bricolage Grotesque** (ateliertriay/bricolage, 2022, SIL Open Font License 1.1, no Reserved Font Name), from `github.com/google/fonts` commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`, `ofl/bricolagegrotesque/`. The master contains only outlines (no `<text>`, no embedded font), and the i dot is replaced by the symbol's block. The earlier custom lettering (`word.py`, `word2.py`; masters `*-v1`–`*-v4`) needs no licence.
 
+## Export (step 6, v7 signed off)
+
+Human sign-off on master v7 with the current (narrower) w. `final/source/export.py` writes everything in `final/export/` from `kwitz.py`'s geometry. It calls `kwitz.build()` into a temp folder, and the output is byte-identical to `final/master` (checked).
+
+Rebuild: `python final/source/export.py <fonts-dir> final --strings apps/website/src/i18n/strings.ts --svgo "npx svgo" --proof ~/.claude/skills/logo-design/scripts/proof_sheet.py --ictool "/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"`. Tools: SVGO 4.1.0 (preset-default with `cleanupIds` off and `keepRoleAttr`, so `role="img"` and the `<title>` id stay), resvg, Pillow, Xcode's `ictool` 27.2. `INTEGRATION.md` is hand-written, and the script keeps it.
+
+- **Pixel favicons (review P1-1):** drawn on the pixel grid in code (`frame_cells()`).
+  - **16 px:** frame 1..15, walls and bars 3, gap 6 (5..11; the v7 gap is 0.41 of the frame, so 6 rather than the review's 4, which was sized for the v5 gap of 64), 1-px corner cuts, and an axis-aligned 4 px block.
+  - **32 px:** frame 2..30, walls and bars 5, gap 12, a 3-px corner stair, and a 9.5 px block at −15° (spans 11.6 px, so it fits through the 12 px gap).
+  - **Other formats:** `favicon.ico` carries the exact 16/32 drawings (checked frame by frame) plus a 48 from the master. `favicon.svg` switches between the 16 drawing, the 32 drawing and the master by rendered size, using media queries inside the SVG. Verified in headless Chrome at 16–64 px, light/dark, 1×/2×.
+- **Android (P1-2):** the glyph is 48 dp on the 108 dp canvas, lifted to the optical centre in the same proportion as the app icon. Its outline reaches 32.93 dp from the centre, against a 33 dp safe radius (the script asserts this). Monochrome is the same geometry in white. Vector drawables are emitted too.
+- **iOS:** the app icon's glyph is 54 % of the tile, lifted 3/240.
+  - **Flat PNGs:** light (violet), dark (`#110A22`, pale frame, lime block) and tinted (black, white frame, grey block). All three are opaque RGB.
+  - **`Kwitz.icon`:** one group with frame and block layers, plus a dark specialisation (night fill, pale frame). Translucency is left to the system: with the template's 0.5 translucency, the frame's lower half faded into the violet. Renditions are in `final/proof/export/ios-icon-composer-renditions.png`.
+- **Web:**
+  - **Maskable:** the glyph reaches 37.0 % of the canvas, inside the 40 % limit.
+  - **Other icons:** `any` icons use the rounded tile; apple-touch is the opaque full-bleed icon; the monochrome icon is alpha-only.
+- **Other images:**
+  - **OG 1200×630 (EN, PL):** the taglines are the `pitch` strings from `apps/website/src/i18n/strings.ts`, set in Bricolage Grotesque (opsz 36, wght 520) and outlined.
+  - **Play feature graphic 1024×500:** the reversed L1 lockup on violet, with no text.
+  - **Splash:** the reversed symbol, which works on both the violet and the night background.
+- **Proof** (`final/proof/export/*-proof.png`): every exported icon source was run through `proof_sheet.py` and viewed. All pass. The expected non-passes are as before: full-bleed icons give solid mono tiles; transparent white layers (adaptive foreground/monochrome, splash) vanish on the white context tile; lime is never shown on white in a deliverable.
+- **Deviations:**
+  - The Android glyph is 48 dp, the bottom of the 48–66 dp range. It can't be larger because the square's corners would leave the 66 dp circle.
+  - No vector PDF: print is out of scope.
+  - The iOS dark/tinted PNGs are opaque, not transparent-background. The `.icon` document is the primary iOS path.
+
 ## Open issues
 
 - Human decision on a two-tone symbol on white (see the colourway study; default stays one-colour violet).
 - Human judgement on the container/bracket reading of the v5 symbol.
 - Line-up with real competitor marks (stand-ins only so far).
-- Step 6: Android adaptive foreground (glyph ≤ ~44 %), monochrome layer, iOS layered icon, OG image, PNG/ICO exports.
-- Export step (review P1): pixel-drawn `favicon-16/32.svg` + `.ico`, Android adaptive foreground at 44 % + monochrome, iOS dark/tinted icons, web manifest icons. Generate them from `kwitz.py`'s `symbol()` so the 72 gap carries over.
-- Human pick between the master w and the alternative w (`final/review/w-compare.png`); default stays the master.
 - The colourway study (`final/colourways/`) and the variation sets still show the v5/v6 symbol (gap 64); they are explorations and were not rebuilt.
+- Wiring the export into `apps/mobile` and `apps/website` (`final/export/INTEGRATION.md`); open `Kwitz.icon` once in Icon Composer and check it on a device before release.
