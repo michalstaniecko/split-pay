@@ -203,10 +203,33 @@ Rebuild: `python final/source/export.py <fonts-dir> final --strings apps/website
   - No vector PDF: print is out of scope.
   - The iOS dark/tinted PNGs are opaque, not transparent-background. The `.icon` document is the primary iOS path.
 
+## Similarity screen (step 7)
+
+Full record: [`legal/screen.md`](legal/screen.md) (2026-12-05). **Not legal advice**, and not a clearance.
+
+- **Sources:** all five were addressed, but only the web and app-store search (5) ran directly. TMview/EUIPO (covers UPRP), USPTO and the WIPO Global Brand Database are JavaScript apps or behind a CAPTCHA, so they were covered **indirectly** through indexed mirror and gazette pages (Justia, Markinton, Trademarkdir, Trademark Elite, UK Trade Mark Journal, CIPO, INPI). Reverse image search needs an upload, so the agent did not run it; look-alike marks were searched by description instead.
+- **Classes and jurisdictions:** Nice 9, 36, 42; EU, PL, US, international.
+- **Notable hits:**
+  - **High (use, same category, no registration found):** Quitt – shared expenses (Tomorrow GmbH, DE), Quitts: Split Bills & Settle (Google Play), Kwitsy (Kramatics LLC). All are expense-splitting apps whose names sound like or contain "kwits".
+  - **Medium (registered, class 9):** KWIT word and logo marks of KWIT SAS (quit-smoking app; US 6298202 and 88821232, EUIPO and FR per the owner). One letter from KWITZ, and `kwit.app` against `kwitz.app`.
+  - **Medium (figurative):** Square's "Jewel" (Block, Inc.), a famous payments mark: a square inside a rounded square. Kwitz differs by the open top, the tilted off-centre block and the colours.
+  - Everything else is low (dead, different class or a different word). No mark or app named Kwitz was found.
+- **IP position:** trademark is the protection that matters; expect little or no copyright for a simple geometric mark and an outlined public typeface (Bricolage Grotesque, OFL 1.1, no Reserved Font Name). The geometry was written as code by an agent from the human's choices, with no image model; a US filing must disclose AI-generated content. The agent does not call the mark clear or safe.
+- **Manual steps for the owner** (M1–M7 in `screen.md`): reverse image search with the symbol PNG; word and figurative searches in TMview/EUIPO, USPTO and WIPO for KWITZ and its variants (especially QUITT, KWIT, KWITSY) in classes 9/36/42; record first-use evidence for Kwitz; a launch-day store check in PL/EN/DE; and a trademark attorney before the first public store release, since `app.kwitz` and `kwitz.app` are hard to change afterwards (ADR-0022). A human designer pass is also recommended.
+
+## Final state
+
+- **Symbol:** v5 geometry (rounded-square frame open at the top, block tilted −15° dropping in) with the v7 refinements: gap 72, L1 symbol at 1.1 × cap height, app-icon glyph lifted 3/240, irradiation inset on white-on-dark files, trim-box viewBoxes.
+- **Wordmark:** Bricolage Grotesque, tuning T1 + glyph option G1 (the symbol's block as the i-dot), as refined in v7 (t–z kern −1, i-dot radius 5.0, dot top aligned to the symbol top). The master's narrow w is kept; the wide w (`final/variations/w-wide/`) stays an option only.
+- **Lockups:** L1 horizontal (main), L3 stacked, L4 badge.
+- **Colours:** violet `#7C3AED`, ink `#1A1033`, lime `#C6F432` (never on white). On dark: white frame + lime block (`-reversed`); the dark app icon (on night `#110A22`) and the dark favicon use a pale `#F4F0FF` frame with the lime block. One-colour violet is the default on white; the two-tone study was not adopted.
+- **Where things live:** masters in `final/master/` (generator `final/source/kwitz.py`), usage rules in `final/guidelines.md`, platform deliverables in `final/export/` (generator `final/source/export.py`, wiring in `final/export/INTEGRATION.md`), proof sheets in `final/proof/` and `final/proof/export/`, the similarity screen in `legal/screen.md`, earlier versions in `final/archive/`.
+
 ## Open issues
 
 - Human decision on a two-tone symbol on white (see the colourway study; default stays one-colour violet).
 - Human judgement on the container/bracket reading of the v5 symbol.
 - Line-up with real competitor marks (stand-ins only so far).
 - The colourway study (`final/colourways/`) and the variation sets still show the v5/v6 symbol (gap 64); they are explorations and were not rebuilt.
+- Similarity screen manual steps M1–M7 (`legal/screen.md`), ending with a trademark attorney before the first public store release.
 - Wiring the export into `apps/mobile` and `apps/website` (`final/export/INTEGRATION.md`); open `Kwitz.icon` once in Icon Composer and check it on a device before release.
