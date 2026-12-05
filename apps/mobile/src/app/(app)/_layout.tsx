@@ -31,7 +31,7 @@ export default function AppLayout() {
           headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.colors.background },
         }}>
-        <Stack.Screen name="index" options={{ title: 'Kwitz', headerRight: () => <InboxHeaderButtons /> }} />
+        <Stack.Screen name="index" options={{ title: 'Rimbli', headerRight: () => <InboxHeaderButtons /> }} />
         <Stack.Screen
           name="new"
           options={{
@@ -53,7 +53,7 @@ export default function AppLayout() {
             headerShown: false,
           }}
         />
-        {/* Chevron only (no "Kwitz" beside it); the back title stays as the accessible name. */}
+        {/* Chevron only (no "Rimbli" beside it); the back title stays as the accessible name. */}
         <Stack.Screen
           name="groups/[groupId]/index"
           options={{ title: '', headerBackButtonDisplayMode: 'minimal', headerBackTitle: t`Wstecz` }}

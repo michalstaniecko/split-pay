@@ -1,6 +1,6 @@
 ---
 title: Privacy policy
-description: How Kwitz handles your data.
+description: How Rimbli handles your data.
 updated: 2026-11-28
 ---
 

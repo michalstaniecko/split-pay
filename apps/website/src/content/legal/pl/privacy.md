@@ -1,6 +1,6 @@
 ---
 title: Polityka prywatności
-description: Jak Kwitz przetwarza Twoje dane.
+description: Jak Rimbli przetwarza Twoje dane.
 updated: 2026-11-28
 ---
 

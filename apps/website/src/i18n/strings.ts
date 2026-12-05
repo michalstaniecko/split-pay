@@ -8,9 +8,9 @@ export const strings = {
   en: {
     languageName: 'English',
     switchLanguage: 'Language',
-    homeTitle: 'Kwitz: split expenses with friends',
+    homeTitle: 'Rimbli: split expenses with friends',
     homeDescription:
-      'Split trips, shared flats and one-off bills with friends. Kwitz works out who pays back whom, and it is free.',
+      'Split trips, shared flats and one-off bills with friends. Rimbli works out who pays back whom, and it is free.',
     pitch: 'Split expenses with friends, from one dinner to a two-week trip.',
     featuresHeading: 'What it does',
     features: [
@@ -24,7 +24,7 @@ export const strings = {
       },
       {
         title: 'Settle-up',
-        text: 'Kwitz works out the fewest transfers that bring everyone to zero.',
+        text: 'Rimbli works out the fewest transfers that bring everyone to zero.',
       },
       {
         title: 'Works without an account',
@@ -35,7 +35,7 @@ export const strings = {
     appStore: 'Download on the App Store',
     playStore: 'Get it on Google Play',
     comingSoon: 'Coming soon to the App Store and Google Play.',
-    sponsor: 'Kwitz is free, with no ads. If you like it, support it on GitHub Sponsors.',
+    sponsor: 'Rimbli is free, with no ads. If you like it, support it on GitHub Sponsors.',
     sponsorLink: 'GitHub Sponsors',
     privacy: 'Privacy policy',
     terms: 'Terms of service',
@@ -48,9 +48,9 @@ export const strings = {
   pl: {
     languageName: 'Polski',
     switchLanguage: 'Język',
-    homeTitle: 'Kwitz: dziel wydatki ze znajomymi',
+    homeTitle: 'Rimbli: dziel wydatki ze znajomymi',
     homeDescription:
-      'Dziel koszty wyjazdów, wspólnego mieszkania i jednorazowych rachunków. Kwitz wyliczy, kto komu ile oddaje, za darmo.',
+      'Dziel koszty wyjazdów, wspólnego mieszkania i jednorazowych rachunków. Rimbli wyliczy, kto komu ile oddaje, za darmo.',
     pitch: 'Dziel wydatki ze znajomymi, od jednej kolacji po dwutygodniowy wyjazd.',
     featuresHeading: 'Co potrafi',
     features: [
@@ -64,7 +64,7 @@ export const strings = {
       },
       {
         title: 'Rozliczenie',
-        text: 'Kwitz wylicza najmniej przelewów, po których wszyscy są kwita.',
+        text: 'Rimbli wylicza najmniej przelewów, po których wszyscy są kwita.',
       },
       {
         title: 'Działa bez konta',
@@ -75,7 +75,7 @@ export const strings = {
     appStore: 'Pobierz z App Store',
     playStore: 'Pobierz z Google Play',
     comingSoon: 'Wkrótce w App Store i Google Play.',
-    sponsor: 'Kwitz jest darmowy i bez reklam. Jeśli Ci się podoba, wesprzyj go przez GitHub Sponsors.',
+    sponsor: 'Rimbli jest darmowy i bez reklam. Jeśli Ci się podoba, wesprzyj go przez GitHub Sponsors.',
     sponsorLink: 'GitHub Sponsors',
     privacy: 'Polityka prywatności',
     terms: 'Regulamin',

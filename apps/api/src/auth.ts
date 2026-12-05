@@ -59,8 +59,8 @@ export const createAuth = (deps: AuthDeps) =>
         }
       }),
     },
-    // `kwitz://` is the app scheme (app.json); expo() adds exp:// in development.
-    trustedOrigins: ['kwitz://', ...(deps.trustedOrigins ?? [])],
+    // `rimbli://` is the app scheme (app.json); expo() adds exp:// in development.
+    trustedOrigins: ['rimbli://', ...(deps.trustedOrigins ?? [])],
     plugins: [
       emailOTP({
         otpLength: 6,

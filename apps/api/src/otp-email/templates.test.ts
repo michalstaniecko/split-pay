@@ -5,7 +5,7 @@ describe('OTP email templates', () => {
   it('puts the sign-in code in the English subject, HTML and text', () => {
     const email = otpEmail({ type: 'sign-in', otp: '123456', locale: 'en', validForMinutes: 5 });
 
-    expect(email.subject).toBe('Your Kwitz sign-in code: 123456');
+    expect(email.subject).toBe('Your Rimbli sign-in code: 123456');
     expect(email.html).toContain('123456');
     expect(email.text).toContain('123456');
     expect(email.text).toContain('5 minutes');
@@ -15,7 +15,7 @@ describe('OTP email templates', () => {
   it('writes Polish when the locale is pl', () => {
     const email = otpEmail({ type: 'sign-in', otp: '654321', locale: 'pl', validForMinutes: 5 });
 
-    expect(email.subject).toBe('Twój kod logowania do Kwitz: 654321');
+    expect(email.subject).toBe('Twój kod logowania do Rimbli: 654321');
     expect(email.text).toContain('654321');
     expect(email.text).toContain('5 minut');
     expect(email.text).toContain('Jeśli to nie Ty, zignoruj tę wiadomość.');
@@ -26,8 +26,8 @@ describe('OTP email templates', () => {
     const verify = otpEmail({ type: 'email-verification', otp: '111222', locale: 'en', validForMinutes: 5 });
     const change = otpEmail({ type: 'change-email', otp: '111222', locale: 'pl', validForMinutes: 5 });
 
-    expect(verify.subject).toBe('Your Kwitz verification code: 111222');
-    expect(change.subject).toBe('Twój kod zmiany adresu e-mail w Kwitz: 111222');
+    expect(verify.subject).toBe('Your Rimbli verification code: 111222');
+    expect(change.subject).toBe('Twój kod zmiany adresu e-mail w Rimbli: 111222');
     expect(verify.text).toContain('111222');
   });
 

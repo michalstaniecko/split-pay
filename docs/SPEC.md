@@ -1,6 +1,6 @@
-# Kwitz — product specification
+# Rimbli — product specification
 
-> The app is called **Kwitz**, domain `kwitz.app` ([ADR-0022](./adr/0022-app-name-kwitz-and-domain-kwitz-app.md)). `split-pay` remains the repo and internal working name.
+> The app is called **Rimbli**, domain `rimbli.app` ([ADR-0026](./adr/0026-app-name-rimbli-and-domain-rimbli-app.md), which superseded ADR-0022). `split-pay` remains the repo and internal working name.
 > Domain vocabulary: [GLOSSARY.md](../GLOSSARY.md). Key architecture decisions: [docs/adr/](./adr/).
 
 ## Goal
@@ -139,7 +139,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
 
 ## Web interface
 
-- `kwitz.app` serves two things ([ADR-0024](./adr/0024-website-and-group-links-on-the-main-domain.md)):
+- `rimbli.app` serves two things ([ADR-0024](./adr/0024-website-and-group-links-on-the-main-domain.md)):
   - **The website**: a static Astro site (`apps/website`) with the landing page, privacy policy and terms of service. English at the root (`/`, `/privacy`, `/terms`), Polish under `/pl/`, linked with `hreflang`, with no language redirect. It is crawlable, with title, description and Open Graph meta. The landing page has a one-line pitch, a few feature points, App Store / Google Play buttons (hidden when their URL is not configured), the GitHub Sponsors link and legal links in the footer.
   - **The group preview** at `/g/<token>`: the same Expo app with a web target (Expo Router), in SPA mode (`web.output: "single"`). Unistyles does not work with static rendering without additional SSR configuration, and the SPA needs no SEO. The website forwards only `/g/*`, the SPA's assets and the association files to it.
 - **No sign-in on the web.** The app's other routes cannot be reached: the server serves the website's 404 page for them, and inside the SPA any route other than `g/*` reloads to `/`.
@@ -337,7 +337,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 
 ## Open tasks
 
-- [x] **App name and domain** — **Kwitz**, `kwitz.app`: `kwitz.app` (website + group links, [ADR-0024](./adr/0024-website-and-group-links-on-the-main-domain.md)), `api.kwitz.app` (API), bundle ID `app.kwitz` ([ADR-0022](./adr/0022-app-name-kwitz-and-domain-kwitz-app.md)).
+- [x] **App name and domain** — **Rimbli**, `rimbli.app`: `rimbli.app` (website + group links, [ADR-0024](./adr/0024-website-and-group-links-on-the-main-domain.md)), `api.rimbli.app` (API), bundle ID `app.rimbli` ([ADR-0026](./adr/0026-app-name-rimbli-and-domain-rimbli-app.md), superseding the Kwitz name from ADR-0022).
 - [ ] **PhotoDNA application** — at the public store launch.
 - [x] Choose i18next vs Lingui — **Lingui** (#4).
 - [x] Choose a provider for OTP emails — **Zoho ZeptoMail** (EU), HTTP API ([ADR-0023](./adr/0023-otp-emails-via-zeptomail-http-api.md), #32).
