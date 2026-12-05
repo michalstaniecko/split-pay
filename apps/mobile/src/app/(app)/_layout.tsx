@@ -6,6 +6,7 @@ import { usePendingJoin } from '@/features/group-link/use-pending-join';
 import { usePushNotifications } from '@/features/notifications/push';
 import { useOfflineSync } from '@/features/offline/use-offline-sync';
 import { authClient } from '@/lib/auth-client';
+import { screenshotState } from '@/features/screenshots/screenshot-link';
 
 /** Deep links (group link → Conversation) keep the inbox underneath, so "back" leads home. */
 export const unstable_settings = { anchor: 'index' };
@@ -70,13 +71,14 @@ export default function AppLayout() {
         />
         <Stack.Screen
           name="groups/[groupId]/entries/[entryId]"
-          options={{
+          // TEMPORARY (store screenshots): ?detent=<fraction> on the deep link sets the first detent.
+          options={() => ({
             title: t`Wpis`,
             presentation: 'formSheet',
-            sheetAllowedDetents: [0.6, 1],
+            sheetAllowedDetents: [screenshotState.sheetDetent ?? 0.6, 1],
             sheetGrabberVisible: true,
             headerShown: false,
-          }}
+          })}
         />
         <Stack.Screen
           name="groups/[groupId]/balances"
@@ -90,13 +92,14 @@ export default function AppLayout() {
         />
         <Stack.Screen
           name="groups/[groupId]/settle"
-          options={{
+          // TEMPORARY (store screenshots): ?detent=<fraction> on the deep link sets the first detent.
+          options={() => ({
             title: t`Oddaj`,
             presentation: 'formSheet',
-            sheetAllowedDetents: [0.6, 1],
+            sheetAllowedDetents: [screenshotState.sheetDetent ?? 0.6, 1],
             sheetGrabberVisible: true,
             headerShown: false,
-          }}
+          })}
         />
         <Stack.Screen name="groups/[groupId]/info" options={{ title: t`Informacje o grupie` }} />
         {/*

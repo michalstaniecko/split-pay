@@ -3,8 +3,8 @@ import { availableGroupActions, Category, LocalDate, minorUnitDigits } from '@sp
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
@@ -55,6 +55,7 @@ import { ReceiptField } from '@/features/photos/receipt-field';
 import { useFormatters } from '@/i18n/use-formatters';
 import { authClient } from '@/lib/auth-client';
 import { closeSheet } from '@/lib/close-sheet';
+import { screenshotState } from '@/features/screenshots/screenshot-link';
 
 /**
  * The full expense form ("+" in the composer), prefilled from the composer's
@@ -93,6 +94,7 @@ export default function ExpenseFormSheet() {
 }
 
 function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: FormEntry }) {
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const labels = useEntryLabels();
@@ -245,6 +247,14 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
     // No KeyboardAvoidingView: in an iOS form sheet it left the sheet blank whenever the form
     // rendered on the first frame (group already cached, e.g. opened from the Conversation).
     <ScrollView
+      // TEMPORARY (store screenshots): ?scroll=<dp> on the deep link scrolls the form.
+      onContentSizeChange={(_, height) => {
+        if (screenshotState.formScrollY > 0 && height > screenshotState.formScrollY) {
+          const y = screenshotState.formScrollY;
+          setTimeout(() => scrollRef.current?.scrollTo({ y, animated: false }), 300);
+        }
+      }}
+      ref={scrollRef}
       style={styles.flex}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"

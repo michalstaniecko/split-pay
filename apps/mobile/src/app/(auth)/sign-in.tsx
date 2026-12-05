@@ -21,7 +21,7 @@ type Step = { name: 'email' } | { name: 'code'; email: string };
 export default function SignInScreen() {
   const { t, i18n } = useLingui();
   const { theme } = useUnistyles();
-  const { reason } = useLocalSearchParams<{ reason?: string }>();
+  const { reason, email: linkEmail, otp: linkOtp } = useLocalSearchParams<{ reason?: string; email?: string; otp?: string }>();
   const [step, setStep] = useState<Step>({ name: 'email' });
   const [emailInput, setEmailInput] = useState('');
   const [otp, setOtp] = useState('');
@@ -74,6 +74,14 @@ export default function SignInScreen() {
     // A blocked account signs in too; the root layout then shows only "Konto zablokowane" (#48).
     if (signInError) setError(t`Nieprawidłowy lub wygasły kod.`);
   };
+
+  // TEMPORARY (store screenshots): kwitz://sign-in?email=… sends the code, …&otp=… signs in.
+  useEffect(() => {
+    if (!linkEmail) return;
+    if (linkOtp) void submitCode(linkEmail, linkOtp);
+    else void sendCode(linkEmail);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkEmail, linkOtp]);
 
   const codeSentHint = (email: string) => t`Wpisz kod wysłany na ${email}.`;
 
