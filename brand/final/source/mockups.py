@@ -1,15 +1,17 @@
 """Straight-on mockups of the current masters: site header (light / dark), home-screen icon,
 browser-tab favicon (light / dark), round avatar.
 
-  python mockups.py ../master ../mockups/kwitz-mockups.png
+  python mockups.py ../master ../mockups/rimbli-mockups.png [<name> <domain>]
 
-Uses lockup-horizontal-colour / -reversed (L1), app-icon.svg and favicon.svg (v7 masters from kwitz.py;
+<name> and <domain> default to Rimbli / rimbli.app (the domain and handle are illustrative).
+Uses lockup-horizontal-colour / -reversed (L1, from rimbli.py), app-icon.svg and favicon.svg (from kwitz.py;
 the favicon is violet on light tabs and uses its prefers-color-scheme:dark branch on dark tabs). Needs Pillow and resvg. UI chrome text is Helvetica (mockup only).
 """
-import sys, os, subprocess, tempfile
+import sys, os, re, subprocess, tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 M, OUT = sys.argv[1], sys.argv[2]
+NAME, DOMAIN = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else ('Rimbli', 'rimbli.app')
 TMP = tempfile.mkdtemp()
 VIOLET, LIME, INK = '#7C3AED', '#C6F432', '#1A1033'
 HV = '/System/Library/Fonts/Helvetica.ttc'
@@ -40,8 +42,10 @@ d = ImageDraw.Draw(img)
 lab = lambda x, y, t: d.text((x, y), t, fill='#555', font=f(15))
 
 # site header, light and dark
-lab(40, 28, 'Site header (kwitz.app), light and dark')
-LOCK_H = 39   # trim-box height 193.6 units for a 176-unit cap: cap height 35 px (as in the v6 mockup)
+lab(40, 28, f'Site header ({DOMAIN}), light and dark')
+# L1 at cap height 35 px (as in the approved v6 mockup): trim-box height in px for a 176-unit cap
+_vb = re.search(r'viewBox="([^"]+)"', open(f'{M}/lockup-horizontal-colour.svg').read()).group(1).split()
+LOCK_H = round(35 * float(_vb[3]) / 176)
 for y0, bg, way, nav, pill, ptxt in ((56, '#FAF8FF', 'colour', INK, VIOLET, '#FFFFFF'),
                                      (270, '#110A22', 'reversed', '#FFFFFF', LIME, INK)):
     d.rectangle([40, y0, 880, y0 + 72], fill=bg)
@@ -64,7 +68,7 @@ for yy in range(300):
 m = Image.new('L', hs.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, 419, 299], 36, fill=255)
 img.paste(hs, (940, 56), m)
 apps = [('Notes', '#D9B44A'), ('Settings', '#C9CBD1'), ('Phone', '#34B356'), ('Music', '#E5645A'),
-        ('Weather', '#53B5E0'), ('Kwitz', None), ('Wallet', '#222226'), ('Podcasts', '#9C4FC9')]
+        ('Weather', '#53B5E0'), (NAME, None), ('Wallet', '#222226'), ('Podcasts', '#9C4FC9')]
 icon = masked(svg(f'{M}/app-icon.svg', w=60), 14)
 for i, (name, c) in enumerate(apps):
     x, y = 974 + (i % 4) * 98, 86 + (i // 4) * 100
@@ -79,12 +83,12 @@ lab(40, 408, 'Browser tab favicon (16 px native), light and dark')
 fav = open(f'{M}/favicon.svg').read()
 open(f'{TMP}/fav-dark.svg', 'w').write(fav.replace('.f,.b{fill:#7C3AED}', '.f{fill:#F4F0FF}.b{fill:#C6F432}'))
 fl, fdk = svg(f'{M}/favicon.svg', w=16), svg(f'{TMP}/fav-dark.svg', w=16)
-for y0, bar, tab, txt, url, sub, fv, addr in ((436, '#DEE1E6', '#FFFFFF', '#222', '#FFFFFF', '#555', fl, 'kwitz.app'),
-                                              (536, '#202124', '#35363A', '#E8EAED', '#35363A', '#9AA0A6', fdk, 'kwitz.app/g/...')):
+for y0, bar, tab, txt, url, sub, fv, addr in ((436, '#DEE1E6', '#FFFFFF', '#222', '#FFFFFF', '#555', fl, DOMAIN),
+                                              (536, '#202124', '#35363A', '#E8EAED', '#35363A', '#9AA0A6', fdk, f'{DOMAIN}/g/...')):
     d.rectangle([40, y0, 880, y0 + 44], fill=bar)
     d.rounded_rectangle([50, y0 + 6, 298, y0 + 50], 8, fill=tab)
     img.paste(fv, (62, y0 + 18), fv)
-    d.text((88, y0 + 18), 'Kwitz · Split expenses with friends', fill=txt, font=f(13))
+    d.text((88, y0 + 18), f'{NAME} · Split expenses with friends', fill=txt, font=f(13))
     d.text((322, y0 + 18), 'Inbox', fill='#777' if bar == '#DEE1E6' else '#9AA0A6', font=f(13))
     d.rectangle([40, y0 + 44, 880, y0 + 80], fill=url)
     d.text((60, y0 + 55), addr, fill=sub, font=f(13))
@@ -97,8 +101,8 @@ for i, (fv, bg) in enumerate(((fl, '#FFFFFF'), (fdk, '#35363A'))):
 lab(940, 408, 'Round avatar (96 px), social profile')
 d.rounded_rectangle([940, 436, 1360, 596], 12, fill='#FFFFFF')
 av = circle(svg(f'{M}/app-icon.svg', w=96)); img.paste(av, (964, 468), av)
-d.text((1080, 490), 'Kwitz', fill='#111', font=f(20, 1))
-d.text((1080, 520), '@kwitzapp', fill='#888', font=f(14))
+d.text((1080, 490), NAME, fill='#111', font=f(20, 1))
+d.text((1080, 520), f'@{NAME.lower()}app', fill='#888', font=f(14))
 d.text((1080, 548), 'Fewest transfers until everyone is even.', fill='#222', font=f(14))
 lab(964, 624, 'Small avatar (32 px)')
 sa = circle(svg(f'{M}/app-icon.svg', w=32)); img.paste(sa, (964, 646), sa)

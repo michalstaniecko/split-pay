@@ -1,6 +1,10 @@
 """Kwitz master set v7: the single generator for every master in final/master.
 
-  python kwitz.py [<fonts-dir>] ../master
+  python kwitz.py [<fonts-dir>] ../master && python rimbli.py [<fonts-dir>] ../master
+
+Since the rename to Rimbli, only this script's symbol, app-icon and favicon files are current
+masters; rimbli.py then overwrites the wordmark and lockups (the Kwitz ones are archived in
+../archive/kwitz/). Run both, in this order, to rebuild final/master.
 
 One parameter table (below) drives the symbol, wordmark, lockups L1 / L3 / L4, app icon and
 favicon, so a change to the symbol (for example its gap) reaches every file. Needs uharfbuzz,

@@ -221,6 +221,17 @@ Full record: [`legal/screen.md`](legal/screen.md) (2026-12-05). **Not legal advi
 
 The similarity screen above led to dropping the name Kwitz. The search for a replacement (three longlist rounds, quick screens A–G, deep screens of Rondli, Lindy and Rimbli) is summarised for the owner in [`legal/name-candidates.md`](legal/name-candidates.md) (2026-12-05): comparison, reserve list, lessons learned and consolidated manual steps. **Not legal advice**; no name is cleared.
 
+## Rimbli wordmark (step 8)
+
+2026-12-05, issue #122. The name is Rimbli and the wordmark is Saira; the symbol is unchanged.
+
+- **Generator:** `final/source/rimbli.py` writes the wordmark and the L1/L3/L4 lockups to `final/master/`, in four colourways each (`-colour`, one-colour, `-white`, `-reversed`; the badge now has one-colour and white versions with the glyph knocked out of the tile). It reuses `kwitz.py`'s symbol, inset, trim box and lockup parameters. Rebuild with `kwitz.py` then `rimbli.py` (the result matches `final/master/` byte for byte). The Kwitz wordmark and lockup masters and their proofs are in `final/archive/kwitz/`.
+- **Font:** Saira `[wdth,wght]` from google/fonts commit `4662aa00aa3cbe69de11428b65ead922c2ab9683` (the same commit as Bricolage), fetched by `fetch_fonts.py` with a SHA-256 check. wdth 100, wght 480 (the l stem is 25.9 units against the symbol's 26).
+- **Dots:** the last i has the symbol's block (side 1.1 × stem, radius 5, −15°) in the accent colour. The first i has a square, untilted dot (stem-wide, radius 1.5) in the text colour, centred on the same line. The block-dot's top sits on the b/l ascender line (17.9). Saira's ascenders rise above the L1 symbol's top (23.2), so the Kwitz rule of aligning the dot with the symbol top would have put the dot below the ascenders.
+- **Optical kerning** on top of Saira's GPOS kerning: R–i −4 (the R's open leg leaves extra white), b–l +2 (Saira's flat-sided bowl reads as a stem). Ink gaps at mid x-height: 57.8 / 41.1 / 41.3 / 37.9 / 41.1. Nothing touches down to 16 px.
+- **Proof:** `final/proof/{wordmark,lockup-horizontal,lockup-horizontal-reversed,lockup-stacked,lockup-badge}-proof.png` and `rimbli-sizes.png`, which shows renders 16–96 px tall. Every render spells R-i-m-b-l-i. Sizes, mono and blur σ 3 pass. `-colour` is for light backgrounds only, as before. Mockups: `final/mockups/rimbli-mockups.png` (`mockups.py`; `rimbli.app` and `@rimbliapp` are placeholders).
+- **Not yet done:** `export.py`, the guidelines and the README still describe Kwitz.
+
 ## Final state
 
 - **Symbol:** v5 geometry (rounded-square frame open at the top, block tilted −15° dropping in) with the v7 refinements: gap 72, L1 symbol at 1.1 × cap height, app-icon glyph lifted 3/240, irradiation inset on white-on-dark files, trim-box viewBoxes.
