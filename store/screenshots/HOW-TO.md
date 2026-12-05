@@ -74,3 +74,49 @@ Dark mode note: the status bar follows the *system* appearance, so the simulator
 
 Known quirks seen in the app (not caused by the screenshot setup): the balances sheet's first row sits slightly
 under the sheet title; the conversation opens scrolled to the bottom with the topmost bubble under a date pill.
+
+## Android (Google Play phone)
+
+`android-phone/` — emulator AVD `Medium_Phone_API_36.0` (Pixel-class, 1080×2400, 420 dpi, gesture navigation,
+`en-US`). PNG, no alpha, same deep links as iOS.
+
+### Build
+
+- `apps/mobile/.env` is left untouched; the emulator URL is passed on the command line (process env wins over
+  `.env`). From `apps/mobile/android`:
+  `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000 EXPO_PUBLIC_WEB_URL=https://kwitz.app SENTRY_DISABLE_AUTO_UPLOAD=true NODE_ENV=production ./gradlew app:assembleRelease -PreactNativeArchitectures=arm64-v8a`
+  (first build ~13 min), then `adb install -r app/build/outputs/apk/release/app-release.apk`. Release is signed with
+  the debug keystore from the prebuilt `android/`.
+- Native tweak (in gitignored `android/`, temporary): `android:usesCleartextTraffic="true"` on `<application>` in
+  `app/src/main/AndroidManifest.xml`, so the release build may call `http://10.0.2.2:3000`.
+
+### Emulator
+
+```sh
+emulator -avd Medium_Phone_API_36.0 -no-snapshot-save &
+adb shell settings put global sysui_demo_allowed 1
+d() { adb shell am broadcast -a com.android.systemui.demo -e command "$@"; }
+d enter; d clock -e hhmm 0941; d battery -e level 100 -e plugged false
+d network -e wifi show -e level 4 -e fully true; d network -e mobile hide
+d notifications -e visible false
+```
+
+### Sign-in and shots
+
+Deep links: `adb shell am start -a android.intent.action.VIEW -d '"<url>"' app.kwitz` (the inner double quotes keep
+`&` away from the device shell). Sign-in is the same two links as on iOS. Before each shot the app is force-stopped
+and relaunched, then the links are opened ~3 s apart; capture with `android-shot.sh <file>` (`adb exec-out screencap`
++ PNG→JPEG→PNG via `sips` to drop alpha).
+
+```sh
+nav() { adb shell am force-stop app.kwitz; adb shell monkey -p app.kwitz -c android.intent.category.LAUNCHER 1; sleep 4
+        for url in "$@"; do adb shell am start -a android.intent.action.VIEW -d "\"$url\"" app.kwitz; sleep 3; done; sleep 2; }
+```
+
+Same table as iOS, with these differences:
+
+- 03-expense-form: `scroll=340` (Title at the top, split preview and "Add photo" visible).
+- 05-settle and 06-entry-detail: after the links, `adb shell input swipe 540 1900 540 1650 800` expands the sheet to
+  full height, so the whole form (Airbnb row, €60.00 amount, Save) / the whole entry (Paid back rows, Edit) is visible.
+- 08-conversation-dark: `adb shell cmd uimode night yes` instead of `simctl ui … appearance dark`; afterwards
+  `night no` + `nav "kwitz://?theme=fresh-light"`.
