@@ -1,4 +1,7 @@
-"""Master set v6: v5 symbol + Bricolage wordmark (T1 + G1, t-z refined), lockups L1 / L3 / L4.
+"""Historical: superseded by kwitz.py (v7), which writes every current master; do not point this at
+final/master. Still imported by colourways.py and the variation scripts.
+
+Master set v6: v5 symbol + Bricolage wordmark (T1 + G1, t-z refined), lockups L1 / L3 / L4.
 
   python master_v6.py <fonts-dir> ../master
 

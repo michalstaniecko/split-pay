@@ -6,9 +6,9 @@ Steps 4–5 of the logo-design process: construction and proof loop. Input: `bri
 
 Hand-coded SVG. No image model, no font file. Geometry is written as integer construction points in Python (`final/source/*.py`) and turned into filled outlines with skia-pathops (stroke → outline, boolean union/difference), so every master is plain `<path fill>` with no strokes, no `<text>` and no font dependency. Rendered with `resvg`; judged only from the renders.
 
-Rebuild: `python final/source/final.py final/master` (needs `skia-pathops`). `build.py <dir> -vN '<json params>'` regenerates any numbered version. Wordmark round 2: `python final/source/opts.py final/wordmark-options` (also needs Pillow and `resvg`).
+Rebuild (v1–v5, historical): `final.py` and `build.py <dir> -vN '<json params>'`; their outputs now live in `final/archive/master/`. Wordmark round 2: `python final/source/opts.py final/wordmark-options` (also needs Pillow and `resvg`).
 
-**Current set (v6):** `python final/source/master_v6.py <fonts-dir> final/master` writes the wordmark and lockups (symbol, app icon and favicon still come from `final.py`); `colourways.py <fonts-dir> final/colourways` writes the two-tone study; `mockups.py final/master final/mockups/kwitz-mockups.png` the mockups. Variation sets: `final/variations/tuning/tuning.py`, `final/source/glyphs_variations.py`, `final/source/lockups_variations.py`. Needs uharfbuzz, skia-pathops, fontTools, Pillow, resvg; `<fonts-dir>` is the google/fonts download described under round 3 (font files are not in the repo).
+**Current set (v7):** `python final/source/kwitz.py <fonts-dir> final/master` is the single generator for every master: symbol, wordmark, lockups L1/L3/L4, app icon and favicon. `master_v6.py` (v6) is kept only because the study scripts import it. Also: `clearspace.py final/master final/clear-space.png`; `w_alt.py <fonts-dir> final` (alternative w option and `final/review/w-compare.png`); `colourways.py <fonts-dir> final/colourways` writes the two-tone study; `mockups.py final/master final/mockups/kwitz-mockups.png` the mockups. Variation sets: `final/variations/tuning/tuning.py`, `final/source/glyphs_variations.py`, `final/source/lockups_variations.py`. Needs uharfbuzz, skia-pathops, fontTools, Pillow, resvg; `<fonts-dir>` is the google/fonts download described under round 3 (font files are not in the repo).
 
 ## Construction
 
@@ -40,7 +40,7 @@ v6 wordmark colours: the i-dot block is a separate layer in the accent (G1): vio
 
 ## Versions
 
-Earlier versions are kept as `final/master/*-vN.svg` with proof sheets in `final/proof/` (`*-v4-proof.png` = gap-at-bottom set; unsuffixed = current).
+Earlier versions are kept in `final/archive/`: masters `archive/master/*-vN.svg`, proof sheets `archive/proof/*-vN-*.png` (`*-v4-*` = gap-at-bottom set), mockups `archive/mockups/kwitz-mockups-v4.png` / `-v6.png`. The v6 set (v5 symbol + v6 wordmark, the masters before v7) is archived as `*-v6.svg`. `final/master/` holds only the current, unsuffixed files.
 
 | Version | Edit | Fixed |
 |---|---|---|
@@ -51,10 +51,47 @@ Earlier versions are kept as `final/master/*-vN.svg` with proof sheets in `final
 | v4 | w: outer arms 56, central X 80 (was 64/64); K–w kerning 18 → 12 | The w-cross was faint at lockup sizes; a wider X keeps its counters open. Symbol unchanged (v4 symbol = v3). |
 | app-icon v1 → v4 | Glyph 62 % → 54 % of the canvas | In the round avatar mockup the loop corners nearly touched the circle. |
 | v5 | Symbol flipped: gap in the top bar, block mirrored to (120, 104), same −15° tilt and clearances as v3/v4 | Human feedback: with the gap at the bottom the block read as falling *out* (the culture watch item). With the gap on top it drops *in* and closes the loop. Block positions 96–130 were compared: lower (120–130) reads as already resting in a cup, 96 crowds the gap ends at 32 px; 104 keeps the v3 clearance and still reads as arriving. Wordmark unchanged (v4). |
-
 | v6 | Wordmark = Bricolage Grotesque, tuning T1 + glyph option G1 (human pick), with t–z kerning −7 → −5. Lockups rebuilt: L1 horizontal, L3 stacked, new L4 badge. Symbol unchanged (v5). | At 28 px cap height the t's foot touched the z's bottom bar (minimum outline distance 8.2 units against 14–17 for the other pairs); −5 gives 10.2 units and a clean pixel gap, and the large-size t–z relation is unchanged. |
 
-Current masters: symbol, app icon and favicon are v5 (gap on top); `wordmark*.svg` and `lockup-*.svg` are v6. Kept: the v4 wordmark as `wordmark*-v4.svg`, the v5-symbol + v4-wordmark lockups as `lockup-*-v5.svg` (proofs `proof/lockup-*-v5-*.png`), the old mockup as `mockups/kwitz-mockups-v4.png`, the unrefined T1 as `variations/tuning/T1-*`.
+| v7 | Execution review (`final/review/review.md`) P2 + P3 applied, one generator (`kwitz.py`); see "v7: execution polish" below | All P2/P3 findings; P1 (pixel favicons, platform icon set) left for the export step. |
+
+Current masters: all v7 (`final/master/`, from `kwitz.py`). Archived: the v4 wordmark (`archive/master/wordmark*-v4.svg`), the v5-symbol + v4-wordmark lockups (`archive/master/lockup-*-v5.svg`, proofs `archive/proof/lockup-*-v5-*.png`), the v6 set (`archive/master/*-v6.svg`), the old mockups (`archive/mockups/`); the unrefined T1 stays in `variations/tuning/T1-*`.
+
+## v7: execution polish
+
+Input: `final/review/review.md` (independent execution review of v6). Every master is now written by `final/source/kwitz.py` from one parameter table. Per review item:
+
+| Item | Change | Result |
+|---|---|---|
+| P2-1 t–z | Kern −5 → **−1** | Minimum outline distances K–w 15.4, w–i 14.3, i–t 17.0, t–z **14.2** (was 10.2): the crossbar and the z top bar no longer read as one bar at 28–40 px. |
+| P2-2 top gap | Gap 64 → **72** (stubs end at 84 / 156, return 20) in every file built from the symbol: symbol, L1, L3 (×1.5 → 108), L4 badge and app icon (×0.736 → 53), favicon | The −15° block spans 69.9, so it now visibly fits through the opening. It still separates at 32 px. |
+| P2-3 lockup gap | L1 symbol → K 48 → **56** | Reads as symbol + name, not as `[▪]Kwitz`. |
+| P2-4 irradiation | White shapes in `-reversed` / `-white` (symbol, wordmark, L1, L3; the badge's text) inset **0.75** per side, as pathops outline − miter stroke 1.5 | Lime block, lime i-dot, the app icon and the badge's white-on-violet glyph are unchanged. In the dark header mockup the weight now matches the light one. |
+| P2-5 clear space | **Trim-box approach**: every viewBox = the artwork's ink bounds (no padding); clear space G = the width of the symbol's opening (0.41 × symbol height) on all sides, documented in `final/guidelines.md` with `final/clear-space.png` | Why not bake the margin in: the right margin depends on the context (header padding, store artwork, print). Padding inside the file makes CSS/Figma sizing and baseline alignment off by an invisible amount (a "32 px" logo would be 20 px of ink). A trim box sizes exactly, and G is shown in the diagram. The app icon (full bleed) and the favicon (4-unit crop for tabs) keep their own boxes. |
+| P2-5 archive + guidelines | 47 `-vN` masters + their proofs moved to `final/archive/`, current v6 set archived as `-v6`; `final/guidelines.md` written (variants, clear space, minimum sizes, colours with contrast, misuse, file index) | Minimum sizes re-tested on v7 (trim-box heights): L1 ≥ 24 px (cap ≈ 22 px; at 22 px it still reads, but the i-dot and the gap between the t and the z are down to 1–2 px), L3 ≥ 64, L4 ≥ 32, symbol ≥ 24. |
+| P3-1 symbol scale in L1 | L1 symbol **1.1 × cap height** (193.6), centred on the cap band (y 23.2..216.8), pens kept at 32/30 (frame radius 16), block 66 r 8.8, gap 79.2 | The two halves balance better (the review's lockup-gap-scale row 3). |
+| P3-2 i-dot | Corner radius 3.81 → **5.0** (0.175 × side); top aligned to the L1 symbol top (y **23.2**, was 21.9), stem clearance 14.1 | The dot now reads as the same rounded block as the symbol's, and the dot top and the symbol top share one line. |
+| P3-3 app-icon centring | Glyph lifted **3** units on the 240 tile (frame 52.2..181.8); same for the L4 tile | Measured mass centroid of the glyph: (119.95, 120.03), was y 122.9. |
+| P3-4 stacked gap | Symbol base → cap line 60 → **80** | i-dot clearance under the symbol: 70 (was 49.9). |
+| P3-5 dark favicon | Dark branch: frame `#F4F0FF` + block `#C6F432` (was all `#A78BFA`) | Matches the dark header and the planned app-icon-dark. On a `#35363A` tab: 10.8:1 frame, 9.4:1 block. |
+| P3-6 SVG hygiene | `role="img"` + `<title>Kwitz</title>` + `aria-labelledby` (unique id per file); one-colour files use `fill="currentColor"` (`-white` sets `color="#FFFFFF"` on the root); app icon background is a plain `<rect>`; badge tile a `<rect rx>`; one generator, so the app icon and badge block coordinates can no longer drift | Verified with resvg: `currentColor` + root `color` renders white. |
+
+No P3 item looked worse when rendered, so none was skipped. P1-1 (pixel-drawn 16/32 px favicons) and P1-2 (Android adaptive/monochrome, iOS dark/tinted, web manifest icons) are for the export step.
+
+Proofs (v7): `final/proof/symbol-proof.png`, `lockup-horizontal-proof.png`, `lockup-stacked-proof.png`, `lockup-badge-proof.png`, `app-icon-proof.png`, `favicon-proof.png`, run with `--bg "#7C3AED"` on the `-colour` files. Sizes, mono and blur pass as in v6. The block now visibly fits through the opening, and the 16 px renders are unchanged in kind (pixel favicons are P1). As before, the colour files vanish on black/violet (use `-reversed`). The brand-bg and mask tiles of the violet symbol and favicon are violet on violet, and the masks row applies only to the app icon, which passes. Because of the trim box, the symbol and favicon fill their 256 px proof tile edge to edge. Mockups: `final/mockups/kwitz-mockups.png` (L1 at cap 35 px, as in the approved v6 mockup).
+
+## Alternative w (option, not master)
+
+At about 30 px cap height the master w's diagonals step visibly. This is not an outline defect. Its stroke centrelines are 13–15° off vertical (14.4 / 13.7 / 13.1 / 15.0), so each edge moves only about 0.25 px per pixel row. `final/source/w_alt.py` builds an option with less steep diagonals. It uses Bricolage's own w at a lighter weight (wght **288**), stretched horizontally ×**1.35**. The stretch opens the angles (tan a' = 1.35 tan a), and the lighter weight is bisected so the mean perpendicular stroke thickness stays the master's (22.7 against 22.6 units). The terminals, the ink traps and the lowered middle apex are the font's own. K–w is re-kerned −2 → −2.7 and w–i stays −1, so the minimum outline distances equal the master's (15.4 / 14.3).
+
+Files: `final/variations/w-wide/{wordmark-colour,lockup-horizontal-colour,lockup-horizontal-reversed}.svg`, comparison `final/review/w-compare.png` (L1 at cap 30 px with 8× nearest-neighbour crops on light and dark, at cap 60 px, and large).
+
+| | Stroke angles | Edge shift at cap 30 px (measured, 8 edges) | 1 px step every | w width | Word width |
+|---|---|---|---|---|---|
+| Master | 13.1–15.0° | 0.236–0.285 px/row, mean **0.253** | 4.0 rows | 199 u | 591 u |
+| Alternative | 19.1–21.6° | 0.341–0.406 px/row, mean **0.370** | 2.7 rows | 263 u | 655 u (+11 %) |
+
+Verdict: the alternative steps more finely (about 1.5× the shift per row). At 1× it looks somewhat smoother, but the difference is small once antialiased. The costs are visible at 2× and large: the w becomes the widest letter by far, so the word's rhythm turns uneven (K-**w**-i-t-z), and with the font's lowered middle apex the wide w starts to read as "vv". The lighter master also opens the ink traps. Recommendation: keep the master w; the stepping is the normal behaviour of a near-vertical diagonal at that size.
 
 ## Proof results (final)
 
@@ -145,4 +182,6 @@ The v6 wordmark is set in **Bricolage Grotesque** (ateliertriay/bricolage, 2022,
 - Human judgement on the container/bracket reading of the v5 symbol.
 - Line-up with real competitor marks (stand-ins only so far).
 - Step 6: Android adaptive foreground (glyph ≤ ~44 %), monochrome layer, iOS layered icon, OG image, PNG/ICO exports.
-- Minimum sizes to put in the guidelines: L1 lockup ≥ 28 px tall, L3 ≥ 64 px, L4 ≥ 32 px, favicon crop for ≤ 32 px.
+- Export step (review P1): pixel-drawn `favicon-16/32.svg` + `.ico`, Android adaptive foreground at 44 % + monochrome, iOS dark/tinted icons, web manifest icons. Generate them from `kwitz.py`'s `symbol()` so the 72 gap carries over.
+- Human pick between the master w and the alternative w (`final/review/w-compare.png`); default stays the master.
+- The colourway study (`final/colourways/`) and the variation sets still show the v5/v6 symbol (gap 64); they are explorations and were not rebuilt.

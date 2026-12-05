@@ -1,4 +1,5 @@
-"""Write the final master set (v5 symbol: gap on top; v4 wordmark) without version suffix."""
+"""Historical (v5 symbol + v4 wordmark). Superseded by kwitz.py, which writes every current master;
+do not point this at final/master (it would overwrite v7 with v5 files)."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo import *

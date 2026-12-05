@@ -1,4 +1,4 @@
-"""Build Kwitz masters for a given version into brand/final/master."""
+"""Historical: built the numbered v1-v4 masters (now in final/archive/master). Current masters: kwitz.py."""
 import sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from geo import *

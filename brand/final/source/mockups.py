@@ -3,8 +3,8 @@ browser-tab favicon (light / dark), round avatar.
 
   python mockups.py ../master ../mockups/kwitz-mockups.png
 
-Uses lockup-horizontal-colour / -reversed (L1, wordmark v6), app-icon.svg and favicon.svg (v5 symbol,
-one-colour violet on light). Needs Pillow and resvg. UI chrome text is Helvetica (mockup only).
+Uses lockup-horizontal-colour / -reversed (L1), app-icon.svg and favicon.svg (v7 masters from kwitz.py;
+the favicon is violet on light tabs and uses its prefers-color-scheme:dark branch on dark tabs). Needs Pillow and resvg. UI chrome text is Helvetica (mockup only).
 """
 import sys, os, subprocess, tempfile
 from PIL import Image, ImageDraw, ImageFont
@@ -41,7 +41,7 @@ lab = lambda x, y, t: d.text((x, y), t, fill='#555', font=f(15))
 
 # site header, light and dark
 lab(40, 28, 'Site header (kwitz.app), light and dark')
-LOCK_H = 44   # lockup height incl. its 16-unit margin: cap height about 30 px
+LOCK_H = 39   # trim-box height 193.6 units for a 176-unit cap: cap height 35 px (as in the v6 mockup)
 for y0, bg, way, nav, pill, ptxt in ((56, '#FAF8FF', 'colour', INK, VIOLET, '#FFFFFF'),
                                      (270, '#110A22', 'reversed', '#FFFFFF', LIME, INK)):
     d.rectangle([40, y0, 880, y0 + 72], fill=bg)
@@ -77,7 +77,7 @@ for i, (name, c) in enumerate(apps):
 # browser tabs
 lab(40, 408, 'Browser tab favicon (16 px native), light and dark')
 fav = open(f'{M}/favicon.svg').read()
-open(f'{TMP}/fav-dark.svg', 'w').write(fav.replace('path{fill:#7C3AED}', 'path{fill:#A78BFA}'))
+open(f'{TMP}/fav-dark.svg', 'w').write(fav.replace('.f,.b{fill:#7C3AED}', '.f{fill:#F4F0FF}.b{fill:#C6F432}'))
 fl, fdk = svg(f'{M}/favicon.svg', w=16), svg(f'{TMP}/fav-dark.svg', w=16)
 for y0, bar, tab, txt, url, sub, fv, addr in ((436, '#DEE1E6', '#FFFFFF', '#222', '#FFFFFF', '#555', fl, 'kwitz.app'),
                                               (536, '#202124', '#35363A', '#E8EAED', '#35363A', '#9AA0A6', fdk, 'kwitz.app/g/...')):
