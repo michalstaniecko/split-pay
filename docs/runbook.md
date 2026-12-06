@@ -365,6 +365,14 @@ Check the records with `dig +short TXT tabwick.app @oxygen.ns.hetzner.com` (SPF)
 | `ZEPTOMAIL_TOKEN` | Send Mail token (with or without the `Zoho-enczapikey ` prefix). Required in production: with `SENTRY_ENVIRONMENT=production` and no token the API refuses to start (`Missing environment variable ZEPTOMAIL_TOKEN`), so Coolify keeps the old container (see [Deploys](#deploys)). Elsewhere, unset = codes go to the log and the API prints `[otp] ZEPTOMAIL_TOKEN not set` at startup (#117) |
 | `ZEPTOMAIL_API_URL` | Optional. Base URL with `https://`, default `https://api.zeptomail.eu`. Set it only if the console shows another host |
 | `EMAIL_FROM` | Optional. Default `Tabwick <no-reply@tabwick.app>`. Must be on a verified domain |
+| `REVIEW_ACCOUNT_EMAIL` | Optional, production only, for store review (#120). Sign-in email of the store reviewer account. Codes requested for it are never emailed. Set together with `REVIEW_ACCOUNT_OTP` |
+| `REVIEW_ACCOUNT_OTP` | Optional, production only, for store review. Exactly 6 digits: the sign-in code for `REVIEW_ACCOUNT_EMAIL`. Only one of the two set, or a code that isn't 6 digits, stops the start (`[env] REVIEW_ACCOUNT_…`). Both unset = off. Keep it in the password manager |
+
+### Store reviewer account
+
+Google Play and App Store reviewers can't read a sign-in code sent to our inbox, so production has a fixed account with a fixed code (#120). The reviewer requests a code for `REVIEW_ACCOUNT_EMAIL` in the app as usual, then enters `REVIEW_ACCOUNT_OTP`. It is an ordinary account: the code still expires and allows 3 attempts per request, blocking applies, and if the reviewer deletes it the next sign-in creates a fresh one. Set the same email and code in **Play Console → App content → App access** and **App Store Connect → App Review Information → Sign-in required**. Don't set the variables on staging.
+
+**Rotate the code:** change `REVIEW_ACCOUNT_OTP` in Coolify, **Restart**, then update the code in Play Console and App Store Connect. A review in progress uses the old code, so rotate between reviews.
 
 ### Check that codes arrive
 

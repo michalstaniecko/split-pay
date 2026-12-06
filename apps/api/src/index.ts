@@ -7,6 +7,7 @@ import { createDb } from './db/client';
 import { migrateDatabase } from './db/migrate';
 import { startSentry } from './error-reporting';
 import { parseAdminEmails } from './middleware/require-admin';
+import { reviewAccountFromEnv, type ReviewAccount } from './review-account';
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
@@ -37,6 +38,14 @@ try {
 }
 const { otpSender, warning: otpWarning } = otpChoice;
 if (otpWarning) console.warn(otpWarning);
+// Store reviewer account (#120): REVIEW_ACCOUNT_EMAIL + REVIEW_ACCOUNT_OTP (6 digits), set on
+// production only for store review. Both unset = off; only one set or a bad code stops the start.
+let reviewAccount: ReviewAccount | undefined;
+try {
+  reviewAccount = reviewAccountFromEnv(process.env);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
+}
 
 const port = Number(process.env.PORT ?? 3000);
 const { db, pool } = createDb(requireEnv('DATABASE_URL'));
@@ -55,6 +64,7 @@ const auth = createAuth({
   onOtpError: (error) => errorReporter?.captureJob(error, 'otp-email'),
   baseURL: requireEnv('BETTER_AUTH_URL'),
   secret: requireEnv('BETTER_AUTH_SECRET'),
+  ...(reviewAccount ? { reviewAccount } : {}),
 });
 // FEATURE_FLAGS: JSON, e.g. {"ads":true}. Unknown or invalid flags fall back to off.
 const flags = parseFeatureFlagsJson(process.env.FEATURE_FLAGS);

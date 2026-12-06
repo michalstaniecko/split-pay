@@ -9,6 +9,7 @@ import { OTP_EXPIRES_IN_SECONDS, type OtpSender } from './otp-email/message';
 import type { Db } from './db/client';
 import * as authSchema from './db/auth-schema';
 import { blockedSessionMayUseAuth } from './blocked-session';
+import { isReviewAccountEmail, type ReviewAccount } from './review-account';
 import { isAccountBlocked } from './routes/moderation';
 
 /** Development sender: writes the code to the API log. */
@@ -31,6 +32,11 @@ export interface AuthDeps {
   /** BETTER_AUTH_SECRET, 32+ characters. */
   secret: string;
   trustedOrigins?: string[];
+  /**
+   * Store reviewer account (#120): sign-in codes for this email are always `otp` and no
+   * email is sent. Unset = every address gets a random emailed code.
+   */
+  reviewAccount?: ReviewAccount;
 }
 
 /** Better Auth with email OTP only — no passwords (SPEC: Auth). */
@@ -66,7 +72,13 @@ export const createAuth = (deps: AuthDeps) =>
         otpLength: 6,
         expiresIn: OTP_EXPIRES_IN_SECONDS,
         allowedAttempts: 3,
+        // The review account's sign-in code is static (#120); `undefined` = Better Auth's
+        // random generator. Stored and verified like any code, so expiry and attempts apply.
+        generateOTP: ({ email, type }) =>
+          type === 'sign-in' && isReviewAccountEmail(deps.reviewAccount, email) ? deps.reviewAccount?.otp : undefined,
         async sendVerificationOTP({ email, otp, type }, ctx) {
+          // The reviewer already knows the code; nothing is sent or logged.
+          if (type === 'sign-in' && isReviewAccountEmail(deps.reviewAccount, email)) return;
           const locale = otpLocaleFromHeader((ctx?.headers ?? ctx?.request?.headers)?.get('accept-language'));
           // Not awaited on purpose: response time must not reveal delivery (Better Auth docs).
           void deps.otpSender.send({ email, otp, type, locale }).catch((error: unknown) => {

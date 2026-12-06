@@ -4,6 +4,7 @@ import { createApp } from '../src/app';
 import { createAuth } from '../src/auth';
 import { createApiClient } from '../src/client';
 import type { OtpMessage, OtpSender } from '../src/otp-email/message';
+import type { ReviewAccount } from '../src/review-account';
 import { memoryStorage, type MemoryStorage } from '../src/storage/object-storage';
 import { testDb } from './db';
 
@@ -21,11 +22,12 @@ export function createTestApp(
     adminEmails?: string[];
     otpSender?: OtpSender;
     onOtpError?: (error: unknown) => void;
+    reviewAccount?: ReviewAccount;
   } = {},
 ) {
   // Photos go to an in-memory bucket (ADR-0006); `storage.objects` shows what is stored.
   // `storage: null` = photos not configured.
-  const { storage = memoryStorage(), otpSender: customOtpSender, onOtpError, ...appOptions } = options;
+  const { storage = memoryStorage(), otpSender: customOtpSender, onOtpError, reviewAccount, ...appOptions } = options;
   const sentOtps: SentOtp[] = [];
   const otpSender: OtpSender = customOtpSender ?? {
     async send(message) {
@@ -36,6 +38,7 @@ export function createTestApp(
     db: testDb.db,
     otpSender,
     ...(onOtpError ? { onOtpError } : {}),
+    ...(reviewAccount ? { reviewAccount } : {}),
     baseURL: 'http://localhost:3000',
     secret: 'test-secret-test-secret-test-secret!!',
   });
