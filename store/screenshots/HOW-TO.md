@@ -54,7 +54,7 @@ Before each shot the app is relaunched (sheets otherwise stack), then the URLs a
 then ~2 s wait and `ios-shot.sh <udid> <file>` (`simctl io screenshot` + PNG→JPEG→PNG via `sips` to drop alpha).
 
 ```sh
-nav() { u=$1; shift; xcrun simctl terminate $u app.tabwick; xcrun simctl launch $u app.tabwick; sleep 3
+nav() { u=$1; shift; xcrun simctl terminate $u app.tabwick; xcrun simctl launch $u app.tabwick; sleep 6
         for url in "$@"; do xcrun simctl openurl $u "$url"; sleep 3; done; sleep 2; }
 L=9b0ee42a-fd75-4d9e-a128-9aad345725f9   # Lisbon Trip 🇵🇹 (group ids come from the seeded DB)
 F=1acd52dd-a3f3-47e4-a315-0f985103d938   # Flatmates
@@ -75,8 +75,12 @@ AIRBNB=3f9059ba-35c4-4e17-bf09-fff028369916; SAM=d1f6475b-48f6-48d3-8f55-92a210e
 Dark mode note: the status bar follows the *system* appearance, so the simulator itself must be in dark mode
 (Android: `adb shell cmd uimode night yes`).
 
-Known quirks seen in the app (not caused by the screenshot setup): the balances sheet's first row sits slightly
-under the sheet title; the conversation opens scrolled to the bottom with the topmost bubble under a date pill.
+Expected in the shots (normal app behaviour, not the screenshot setup): the conversation opens scrolled to the
+bottom, so the topmost visible bubble can sit under the sticky date header (pill); the stats table is wider than
+the screen and scrolls horizontally by design, so its last columns run off the edge.
+
+Before each run, wait until the app is fully started: if the deep links fire too early the sheet opens over the
+inbox instead of the conversation. Check the background screen behind every sheet (04–06).
 
 ## Android (Google Play phone)
 
