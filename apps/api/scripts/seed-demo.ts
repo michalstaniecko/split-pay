@@ -42,7 +42,7 @@ let cookie = '';
 async function call<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await app.request(path, {
     method,
-    headers: { 'content-type': 'application/json', origin: 'kwitz://', ...(cookie ? { cookie } : {}) },
+    headers: { 'content-type': 'application/json', origin: 'tabwick://', ...(cookie ? { cookie } : {}) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   if (res.status >= 300) throw new Error(`${method} ${path} → ${res.status} ${await res.text()}`);

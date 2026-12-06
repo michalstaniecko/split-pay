@@ -75,7 +75,7 @@ export default function SignInScreen() {
     if (signInError) setError(t`Nieprawidłowy lub wygasły kod.`);
   };
 
-  // TEMPORARY (store screenshots): kwitz://sign-in?email=… sends the code, …&otp=… signs in.
+  // TEMPORARY (store screenshots): tabwick://sign-in?email=… sends the code, …&otp=… signs in.
   useEffect(() => {
     if (!linkEmail) return;
     if (linkOtp) void submitCode(linkEmail, linkOtp);
