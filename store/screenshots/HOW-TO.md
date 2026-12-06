@@ -20,7 +20,7 @@ automation — so the same steps work on Android (`adb shell am start -a android
 - `apps/mobile/src/app/(app)/groups/[groupId]/expense-form.tsx` — reads `scroll` (above).
 - `apps/mobile/src/app/(app)/_layout.tsx` — entry / settle sheets read `detent` (above).
 - `apps/mobile/.env` (gitignored): `EXPO_PUBLIC_WEB_URL=https://tabwick.app` (Release bundles require https),
-  `EXPO_PUBLIC_API_URL=http://localhost:3000` (Android emulator: `http://10.0.2.2:3000`). No ATS change was needed
+  `EXPO_PUBLIC_API_URL=http://localhost:3001` (Android emulator: `http://10.0.2.2:3001`). No ATS change was needed
   (`NSAllowsLocalNetworking` already allows localhost).
 
 ## Setup
@@ -28,7 +28,7 @@ automation — so the same steps work on Android (`adb shell am start -a android
 0. After the rename to Tabwick (scheme `tabwick://`, id `app.tabwick`) the old `app.kwitz` build is a separate app:
    uninstall it first (`xcrun simctl uninstall <udid> app.kwitz`, `adb uninstall app.kwitz`) and redo step 4.
    Group/entry/member ids below are from the last seed; re-running `scripts/seed-demo.ts` changes them.
-1. API running on :3000 against the seeded DB (`splitpay_screenshots`), log in `apps/api/api.log` (OTP codes are
+1. API running on :3001 against the seeded DB (`splitpay_screenshots`), log in `apps/api/api.log` (OTP codes are
    logged there: `[otp] sign-in code (en) for alex@example.com: 123456`).
 2. Simulators in English: `xcrun simctl spawn <udid> defaults write -g AppleLanguages -array en-US` (+ `AppleLocale en_US`), reboot sim.
 3. Release build (no dev menu / LogBox): `cd apps/mobile && npx expo run:ios --configuration Release --device <udid>`;
@@ -87,11 +87,11 @@ under the sheet title; the conversation opens scrolled to the bottom with the to
 
 - `apps/mobile/.env` is left untouched; the emulator URL is passed on the command line (process env wins over
   `.env`). From `apps/mobile/android`:
-  `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000 EXPO_PUBLIC_WEB_URL=https://tabwick.app SENTRY_DISABLE_AUTO_UPLOAD=true NODE_ENV=production ./gradlew app:assembleRelease -PreactNativeArchitectures=arm64-v8a`
+  `EXPO_PUBLIC_API_URL=http://10.0.2.2:3001 EXPO_PUBLIC_WEB_URL=https://tabwick.app SENTRY_DISABLE_AUTO_UPLOAD=true NODE_ENV=production ./gradlew app:assembleRelease -PreactNativeArchitectures=arm64-v8a`
   (first build ~13 min), then `adb install -r app/build/outputs/apk/release/app-release.apk`. Release is signed with
   the debug keystore from the prebuilt `android/`.
 - Native tweak (in gitignored `android/`, temporary): `android:usesCleartextTraffic="true"` on `<application>` in
-  `app/src/main/AndroidManifest.xml`, so the release build may call `http://10.0.2.2:3000`.
+  `app/src/main/AndroidManifest.xml`, so the release build may call `http://10.0.2.2:3001`.
 
 ### Emulator
 
@@ -117,6 +117,9 @@ nav() { adb shell am force-stop app.tabwick; adb shell monkey -p app.tabwick -c 
 ```
 
 Same table as iOS, with these differences:
+
+- Right after a cold emulator boot the app is slow: the first conversation / expense-form shots caught a spinner.
+  Retake them with longer waits (5 s after launch, 4 s between links, 6 s before the capture). Look at every PNG.
 
 - 03-expense-form: `scroll=340` (Title at the top, split preview and "Add photo" visible).
 - 05-settle and 06-entry-detail: after the links, `adb shell input swipe 540 1900 540 1650 800` expands the sheet to
