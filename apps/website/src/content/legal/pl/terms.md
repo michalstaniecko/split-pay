@@ -1,6 +1,6 @@
 ---
 title: Regulamin
-description: Zasady korzystania z Kwitz.
+description: Zasady korzystania z Tabwick.
 updated: 2026-11-28
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-28
 
 ## Usługa
 
-Treść zastępcza: czym jest Kwitz i kto go udostępnia.
+Treść zastępcza: czym jest Tabwick i kto go udostępnia.
 
 ## Twoje konto
 

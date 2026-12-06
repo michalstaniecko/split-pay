@@ -9,7 +9,7 @@ export interface LocalDbFiles {
 }
 
 /*
- * File names keep the internal `split-pay` prefix, not the app name Kwitz
+ * File names keep the internal `split-pay` prefix, not the app name Tabwick
  * (ADR-0022): users never see them, and renaming a file orphans the data in
  * it (a user's unsent outbox, or local groups that exist only on this phone).
  */

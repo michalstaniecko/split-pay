@@ -45,7 +45,7 @@ export async function registerForPush(locale: string): Promise<void> {
   }
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'Kwitz',
+      name: 'Tabwick',
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

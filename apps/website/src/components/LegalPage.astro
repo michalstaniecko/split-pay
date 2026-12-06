@@ -16,7 +16,7 @@ const { Content } = await render(entry);
 const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(entry.data.updated);
 ---
 
-<Base locale={locale} page={page} title={`${entry.data.title} · Kwitz`} description={entry.data.description}>
+<Base locale={locale} page={page} title={`${entry.data.title} · Tabwick`} description={entry.data.description}>
   <article>
     <h1>{entry.data.title}</h1>
     <p class="updated">{strings[locale].lastUpdated}: <time datetime={entry.data.updated.toISOString().slice(0, 10)}>{updated}</time></p>

@@ -16,23 +16,23 @@ interface Copy {
 const copy: Record<OtpLocale, Copy> = {
   en: {
     subject: {
-      'sign-in': (otp) => `Your Kwitz sign-in code: ${otp}`,
-      'email-verification': (otp) => `Your Kwitz verification code: ${otp}`,
-      'forget-password': (otp) => `Your Kwitz account recovery code: ${otp}`,
-      'change-email': (otp) => `Your Kwitz email change code: ${otp}`,
+      'sign-in': (otp) => `Your Tabwick sign-in code: ${otp}`,
+      'email-verification': (otp) => `Your Tabwick verification code: ${otp}`,
+      'forget-password': (otp) => `Your Tabwick account recovery code: ${otp}`,
+      'change-email': (otp) => `Your Tabwick email change code: ${otp}`,
     },
-    intro: 'Enter this code in the Kwitz app:',
+    intro: 'Enter this code in the Tabwick app:',
     validity: (minutes) => `The code is valid for ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
     notYou: "If this wasn't you, ignore this email.",
   },
   pl: {
     subject: {
-      'sign-in': (otp) => `Twój kod logowania do Kwitz: ${otp}`,
-      'email-verification': (otp) => `Twój kod weryfikacyjny Kwitz: ${otp}`,
-      'forget-password': (otp) => `Twój kod odzyskiwania konta Kwitz: ${otp}`,
-      'change-email': (otp) => `Twój kod zmiany adresu e-mail w Kwitz: ${otp}`,
+      'sign-in': (otp) => `Twój kod logowania do Tabwick: ${otp}`,
+      'email-verification': (otp) => `Twój kod weryfikacyjny Tabwick: ${otp}`,
+      'forget-password': (otp) => `Twój kod odzyskiwania konta Tabwick: ${otp}`,
+      'change-email': (otp) => `Twój kod zmiany adresu e-mail w Tabwick: ${otp}`,
     },
-    intro: 'Wpisz ten kod w aplikacji Kwitz:',
+    intro: 'Wpisz ten kod w aplikacji Tabwick:',
     validity: (minutes) => `Kod jest ważny przez ${minutes} ${polishMinutes(minutes)}.`,
     notYou: 'Jeśli to nie Ty, zignoruj tę wiadomość.',
   },

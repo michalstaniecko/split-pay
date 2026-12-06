@@ -32,9 +32,9 @@ describe('zeptoMailOtpSender', () => {
     expect(headers.get('authorization')).toBe('Zoho-enczapikey secret-token');
     expect(headers.get('content-type')).toBe('application/json');
     const body = JSON.parse(String(call!.init.body));
-    expect(body.from).toEqual({ address: 'no-reply@kwitz.app', name: 'Kwitz' });
+    expect(body.from).toEqual({ address: 'no-reply@tabwick.app', name: 'Tabwick' });
     expect(body.to).toEqual([{ email_address: { address: 'ania@example.com' } }]);
-    expect(body.subject).toBe('Your Kwitz sign-in code: 123456');
+    expect(body.subject).toBe('Your Tabwick sign-in code: 123456');
     expect(body.htmlbody).toContain('123456');
     expect(body.textbody).toContain('123456');
     expect(body.textbody).toContain('5 minutes');
@@ -45,7 +45,7 @@ describe('zeptoMailOtpSender', () => {
     const sender = zeptoMailOtpSender({
       token: 'Zoho-enczapikey secret-token',
       apiUrl: 'https://api.zeptomail.example/',
-      from: 'Kwitz Staging <stage@kwitz.app>',
+      from: 'Tabwick Staging <stage@tabwick.app>',
       fetch,
     });
 
@@ -56,8 +56,8 @@ describe('zeptoMailOtpSender', () => {
     // A token pasted with its scheme from the console is not doubled.
     expect(new Headers(call!.init.headers).get('authorization')).toBe('Zoho-enczapikey secret-token');
     const body = JSON.parse(String(call!.init.body));
-    expect(body.from).toEqual({ address: 'stage@kwitz.app', name: 'Kwitz Staging' });
-    expect(body.subject).toBe('Twój kod logowania do Kwitz: 123456');
+    expect(body.from).toEqual({ address: 'stage@tabwick.app', name: 'Tabwick Staging' });
+    expect(body.subject).toBe('Twój kod logowania do Tabwick: 123456');
   });
 
   it('rejects a non-2xx response without the email, code, token or response body', async () => {
@@ -96,7 +96,7 @@ describe('zeptoMailOtpSender', () => {
 describe('zeptoMailOtpSenderFromEnv', () => {
   it('is undefined without ZEPTOMAIL_TOKEN, so codes go to the log', () => {
     expect(zeptoMailOtpSenderFromEnv({})).toBeUndefined();
-    expect(zeptoMailOtpSenderFromEnv({ ZEPTOMAIL_TOKEN: '', EMAIL_FROM: 'Kwitz <no-reply@kwitz.app>' })).toBeUndefined();
+    expect(zeptoMailOtpSenderFromEnv({ ZEPTOMAIL_TOKEN: '', EMAIL_FROM: 'Tabwick <no-reply@tabwick.app>' })).toBeUndefined();
   });
 
   it('builds a sender from the token, treating empty optional variables as unset', () => {
@@ -110,14 +110,14 @@ describe('zeptoMailOtpSenderFromEnv', () => {
 
 describe('parseEmailFrom', () => {
   it('reads a display name and address', () => {
-    expect(parseEmailFrom('Kwitz <no-reply@kwitz.app>')).toEqual({ name: 'Kwitz', address: 'no-reply@kwitz.app' });
+    expect(parseEmailFrom('Tabwick <no-reply@tabwick.app>')).toEqual({ name: 'Tabwick', address: 'no-reply@tabwick.app' });
   });
 
   it('reads a bare address', () => {
-    expect(parseEmailFrom('no-reply@kwitz.app')).toEqual({ address: 'no-reply@kwitz.app' });
+    expect(parseEmailFrom('no-reply@tabwick.app')).toEqual({ address: 'no-reply@tabwick.app' });
   });
 
   it('rejects something that is not an address', () => {
-    expect(() => parseEmailFrom('Kwitz')).toThrow();
+    expect(() => parseEmailFrom('Tabwick')).toThrow();
   });
 });

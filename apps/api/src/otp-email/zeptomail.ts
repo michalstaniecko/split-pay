@@ -7,7 +7,7 @@ import { otpEmail } from './templates';
  */
 
 const DEFAULT_ZEPTOMAIL_API_URL = 'https://api.zeptomail.eu';
-const DEFAULT_EMAIL_FROM = 'Kwitz <no-reply@kwitz.app>';
+const DEFAULT_EMAIL_FROM = 'Tabwick <no-reply@tabwick.app>';
 
 const TOKEN_SCHEME = 'Zoho-enczapikey';
 
@@ -40,7 +40,7 @@ export function zeptoMailOtpSender(options: {
   token: string;
   /** Base URL; default `https://api.zeptomail.eu`. */
   apiUrl?: string | undefined;
-  /** Default `Kwitz <no-reply@kwitz.app>`. */
+  /** Default `Tabwick <no-reply@tabwick.app>`. */
   from?: string | undefined;
   fetch?: typeof fetch;
 }): OtpSender {
