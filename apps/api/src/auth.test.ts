@@ -1,6 +1,10 @@
+import { eq } from 'drizzle-orm';
+import { parseResponse } from 'hono/client';
 import { describe, expect, it, vi } from 'vitest';
-import { createTestApp } from '../test/app';
+import { createTestApp, sessionCookie } from '../test/app';
+import { testDb } from '../test/db';
 import { devOtpSender } from './auth';
+import { verification } from './db/auth-schema';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -95,6 +99,131 @@ describe('email OTP sign-in', () => {
 
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(res.headers.getSetCookie()).toEqual([]);
+  });
+});
+
+describe('store reviewer account (#120)', () => {
+  const REVIEW = { email: 'review@tabwick.app', otp: '024680' };
+  const ADMIN = 'moderator@example.com';
+  const identifier = `sign-in-otp-${REVIEW.email}`;
+
+  async function requestReviewCode(app: ReturnType<typeof createTestApp>, email: string = REVIEW.email) {
+    const res = await app.app.request('/api/auth/email-otp/send-verification-otp', app.json({ email, type: 'sign-in' }));
+    await new Promise((resolve) => setImmediate(resolve));
+    return res;
+  }
+
+  const signInWith = (app: ReturnType<typeof createTestApp>, otp: string) =>
+    app.app.request('/api/auth/sign-in/email-otp', app.json({ email: REVIEW.email, otp }));
+
+  it('stores the static code for the review email (any case) and sends no email', async () => {
+    const test = createTestApp({ reviewAccount: REVIEW });
+
+    const res = await requestReviewCode(test, 'Review@Tabwick.APP');
+
+    expect(res.status).toBe(200);
+    expect(test.sentOtps).toEqual([]);
+    const rows = await testDb.db.select().from(verification).where(eq(verification.identifier, identifier));
+    expect(rows.map((r) => r.value)).toEqual([`${REVIEW.otp}:0`]);
+  });
+
+  it('signs the reviewer in with the static code, creating the user on first use', async () => {
+    const test = createTestApp({ reviewAccount: REVIEW });
+    await requestReviewCode(test);
+
+    const res = await signInWith(test, REVIEW.otp);
+
+    expect(res.status).toBe(200);
+    const { user } = (await res.json()) as { user: { id: string; email: string } };
+    expect(user).toMatchObject({ email: REVIEW.email, id: expect.stringMatching(UUID) });
+    const session = await test.app.request('/api/auth/get-session', { headers: { cookie: sessionCookie(res) } });
+    expect(await session.json()).toMatchObject({ user: { id: user.id, email: REVIEW.email } });
+  });
+
+  it('still emails a random code to every other address', async () => {
+    const { requestOtp, sentOtps } = createTestApp({ reviewAccount: REVIEW });
+
+    const otp = await requestOtp('ania@example.com');
+
+    expect(otp).toMatch(/^\d{6}$/);
+    expect(sentOtps).toEqual([{ email: 'ania@example.com', otp, type: 'sign-in', locale: 'en' }]);
+  });
+
+  it('treats the review email like any other address when the feature is off', async () => {
+    const test = createTestApp();
+
+    const otp = await test.requestOtp(REVIEW.email);
+
+    expect(test.sentOtps).toEqual([{ email: REVIEW.email, otp, type: 'sign-in', locale: 'en' }]);
+    const rows = await testDb.db.select().from(verification).where(eq(verification.identifier, identifier));
+    expect(rows.map((r) => r.value)).toEqual([`${otp}:0`]);
+  });
+
+  it('lets the static code expire like any code', async () => {
+    const test = createTestApp({ reviewAccount: REVIEW });
+    await requestReviewCode(test);
+    await testDb.db
+      .update(verification)
+      .set({ expiresAt: new Date(Date.now() - 1000) })
+      .where(eq(verification.identifier, identifier));
+
+    const res = await signInWith(test, REVIEW.otp);
+
+    expect(res.status).toBe(400);
+    expect(res.headers.getSetCookie()).toEqual([]);
+  });
+
+  it('allows 3 attempts per code, then requires a new request', async () => {
+    const test = createTestApp({ reviewAccount: REVIEW });
+    await requestReviewCode(test);
+
+    for (let i = 0; i < 3; i++) expect((await signInWith(test, '111111')).status).toBe(400);
+    const blocked = await signInWith(test, REVIEW.otp);
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toMatchObject({ code: 'TOO_MANY_ATTEMPTS' });
+
+    await requestReviewCode(test);
+    expect((await signInWith(test, REVIEW.otp)).status).toBe(200);
+  });
+
+  it('never logs, reports or returns the code', async () => {
+    const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) =>
+      vi.spyOn(console, level).mockImplementation(() => {}),
+    );
+    try {
+      const reported: unknown[] = [];
+      const test = createTestApp({ reviewAccount: REVIEW, onOtpError: (error) => reported.push(error) });
+
+      const sent = await requestReviewCode(test);
+      const signedIn = await signInWith(test, REVIEW.otp);
+
+      const bodies = [await sent.text(), await signedIn.text()];
+      for (const body of bodies) expect(body).not.toContain(REVIEW.otp);
+      const logged = spies.flatMap((spy) => spy.mock.calls.flat().map(String));
+      for (const line of logged) expect(line).not.toContain(REVIEW.otp);
+      expect(reported).toEqual([]);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+
+  it('keeps blocking: a blocked review account gets ACCOUNT_BLOCKED after signing in', async () => {
+    const test = createTestApp({ reviewAccount: REVIEW, adminEmails: [ADMIN] });
+    await requestReviewCode(test);
+    const first = await signInWith(test, REVIEW.otp);
+    const { user } = (await first.json()) as { user: { id: string } };
+    const admin = await test.signIn(ADMIN);
+    await parseResponse(
+      test.client(admin).admin.users[':userId'].block.$post({ param: { userId: user.id }, json: { reason: 'abuse' } }),
+    );
+
+    await requestReviewCode(test);
+    const again = await signInWith(test, REVIEW.otp);
+    expect(again.status).toBe(200);
+    const groups = await test.client({ cookie: sessionCookie(again) }).groups.$get();
+
+    expect(groups.status).toBe(403);
+    expect(await groups.json()).toEqual({ error: 'account_blocked' });
   });
 });
 
