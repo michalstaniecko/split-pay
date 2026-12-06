@@ -133,7 +133,7 @@ footer{color:var(--mut);font-size:14px}
 </div>
 </header>
 <nav class="nav scroll" aria-label="Sections">
-<a href="#where">What goes where</a><a href="#order">Order and captions</a><a href="#checklist">Checklist</a><a href="#video">Video storyboard</a><a href="#export">Export and upload</a><a href="#preview">App Preview</a><a href="#locales">Locales</a><a href="#retakes">Optional retakes</a><a href="#sources">Sources</a>
+<a href="#where">What goes where</a><a href="#order">Order and captions</a><a href="#checklist">Checklist</a><a href="#video">Video storyboard</a><a href="#export">Export and upload</a><a href="#preview">App Preview</a><a href="#locales">Locales</a><a href="#retakes">Known glitches</a><a href="#sources">Sources</a>
 </nav>
 
 <section class="band" id="where">
@@ -239,15 +239,15 @@ footer{color:var(--mut);font-size:14px}
 
 <section class="band alt" id="retakes">
 <div class="in">
-<h2>Optional retakes after three small fixes</h2>
-<p>These app glitches are still visible in the retaken Tabwick shots. None blocks submission; fix and retake if time allows, then re-render the videos, since the same frames appear in them.</p>
+<h2>Known glitches: none needs a retake</h2>
+<p>Three things looked like glitches in earlier shots. One is fixed and retaken; the other two are intended behaviour. The screenshots and both videos are current.</p>
 <div class="scroll">
 <table class="stack">
-<thead><tr><th>Glitch</th><th>Where</th><th>Affects</th></tr></thead>
+<thead><tr><th>Seen in the shots</th><th>Where</th><th>Status</th><th>Affects</th></tr></thead>
 <tbody>
-<tr><td>Sticky date pill overlaps the top bubble</td><td>Conversation (Lisbon Trip; Flatmates dark)</td><td class="num">02, 08</td></tr>
-<tr><td>First balances row sits slightly under the "Balances" title</td><td>Balances sheet</td><td class="num">04</td></tr>
-<tr><td>Days × people table shows only two people; other columns are cut off</td><td>Stats</td><td class="num">07</td></tr>
+<tr><td>First balances row sat slightly under the "Balances" title</td><td>Balances sheet</td><td>Fixed in PR #129; 04 retaken on all platforms (and 08 on iPhone 6.9"), videos re-rendered</td><td class="num">04</td></tr>
+<tr><td>Date pill over the top bubble</td><td>Conversation (Lisbon Trip; Flatmates dark)</td><td>Normal sticky-header behaviour; no retake</td><td class="num">02, 08</td></tr>
+<tr><td>Days × people table shows two people at a time</td><td>Stats</td><td>Scrolls horizontally by design; no retake</td><td class="num">07</td></tr>
 </tbody>
 </table>
 </div>
@@ -309,7 +309,6 @@ const CHECKS = [
   ['Upload store/video/tabwick-promo-1920x1080.mp4 to YouTube as unlisted', 'Monetisation off, embedding on, not age-restricted'],
   ['Paste the YouTube URL into the Play listing', 'Main store listing › Video'],
   ['Optional: App Preview tabwick-app-preview-886x1920.mp4', 'Rendered draft is ready; real simulator footage is safer'],
-  ['Optional: fix the three glitches and retake', 'See Optional retakes'],
   ['Later: Polish screenshots and listing', 'Retake with lang=pl']
 ];
 let ticks = {};
