@@ -267,13 +267,28 @@ The similarity screen above led to dropping the name Kwitz. The search for a rep
 - **Proofs re-rendered:** `final/proof/{wordmark,lockup-horizontal,lockup-horizontal-reversed,lockup-stacked,lockup-badge}-proof.png`, `final/proof/tabwick-sizes.png`, `final/mockups/tabwick-mockups.png`. Pass on the same rows as step 8b; the reversed file on white is blank by design, and the badge's mono row still fills the tile solid (proof-script artefact).
 - **Rebuild:** `kwitz.py` then `tabwick.py` still reproduces `final/master/` byte for byte.
 
+## Tabwick export and docs (step 9)
+
+2026-12-06. The brand package now says Tabwick throughout.
+
+- **Masters:** `tabwick.py` also renames the accessible name (`<title>` and its id) of `kwitz.py`'s name-independent masters (symbol in four colourways, app icon, favicon) from Kwitz to Tabwick; their artwork is unchanged. `tabwick.py` writes all four badge colourways, so `export.py` no longer builds the one-colour badges itself.
+- **Export:** `export.py` builds the masters as the rebuild does (`kwitz.build()`, then `tabwick.build()`), names the files `tabwick-*` (`export/logo/`, `ios/Tabwick.icon`), and sets `Tabwick` in every `<title>` and in `site.webmanifest`. The OG images (EN, PL) carry the reversed L1, the website's `pitch` strings from `apps/website/src/i18n/strings.ts` and a domain line (`--domain`, default `tabwick.app`, a placeholder), all set in Saira (wdth 100, wght 500 for the pitch, 560 for the domain) instead of Bricolage Grotesque. Saira's all-off-curve contours (the o) come out of pathops as TrueType splines with implied points, which `geo.moved` and `geo.d` cannot take, so the OG text is drawn through a pen that turns each quadratic into an exact cubic.
+- **Files:** 168 in `final/export/` (167 generated plus the hand-written `INTEGRATION.md`), none with `kwitz` in its name or content. Icon artwork is byte-identical to the Kwitz export (PNG renders unchanged); only titles and ids changed.
+- **Reproducible:** `kwitz.py`, `tabwick.py` and `export.py` (with SVGO 4.1.0) into an empty folder reproduce `final/master/` and `final/export/` byte for byte, PNGs and `favicon.ico` included.
+- **Proofs:** `final/proof/export/*-proof.png` (15 exported icons) and `ios-icon-composer-renditions.png`, re-rendered. Pass, as before: the white-only files (monochrome layers, splash, reversed icons) are blank on the white tile by design.
+- **Kept:** the generator name `kwitz.py` (the exploration and variation scripts import it), the clear-space and colour rules.
+- **Legal:** `legal/screen-rimbli.md`, the step-7 similarity screen for Rimbli, is committed as a superseded record. Tabwick has a deep name screen (`legal/deep-screen-tabwick.md`) but has **not** yet had the step-7 similarity screen (name, figurative mark and Saira wordmark together).
+
 ## Final state
 
+- **Name:** Tabwick (capital T, the rest lowercase). Earlier names: Kwitz, then Rimbli (archived).
 - **Symbol:** v5 geometry (rounded-square frame open at the top, block tilted −15° dropping in) with the v7 refinements: gap 72, L1 symbol at 1.1 × cap height, app-icon glyph lifted 3/240, irradiation inset on white-on-dark files, trim-box viewBoxes.
-- **Wordmark:** Bricolage Grotesque, tuning T1 + glyph option G1 (the symbol's block as the i-dot), as refined in v7 (t–z kern −1, i-dot radius 5.0, dot top aligned to the symbol top). The master's narrow w is kept; the wide w (`final/variations/w-wide/`) stays an option only.
+- **Wordmark:** Tabwick in **Saira** (Omnibus-Type, SIL OFL 1.1, no Reserved Font Name; `github.com/google/fonts` commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`, `ofl/saira/`, SHA-256 checked by `fetch_fonts.py`), wdth 100, wght 480, outlined. Optical kerning T–a −22, w–i −2, c–k −2. The i carries the symbol's block as its dot (1.1 × stem, radius 5, −15°, accent colour), its top on the T's cap line, 12.9 units clear of the stem.
 - **Lockups:** L1 horizontal (main), L3 stacked, L4 badge.
+- **Minimum sizes** (trim-box height): wordmark and L1 20 px, L4 24 px, L3 56 px, symbol 24 px; below them the symbol alone, and favicons and tiny UI always use the symbol or the pixel favicons.
 - **Colours:** violet `#7C3AED`, ink `#1A1033`, lime `#C6F432` (never on white). On dark: white frame + lime block (`-reversed`); the dark app icon (on night `#110A22`) and the dark favicon use a pale `#F4F0FF` frame with the lime block. One-colour violet is the default on white; the two-tone study was not adopted.
-- **Where things live:** masters in `final/master/` (generator `final/source/kwitz.py`), usage rules in `final/guidelines.md`, platform deliverables in `final/export/` (generator `final/source/export.py`, wiring in `final/export/INTEGRATION.md`), proof sheets in `final/proof/` and `final/proof/export/`, the similarity screen in `legal/screen.md`, earlier versions in `final/archive/`.
+- **Where things live:** masters in `final/master/` (generators `final/source/kwitz.py`, then `final/source/tabwick.py`), usage rules in `final/guidelines.md`, platform deliverables in `final/export/` (generator `final/source/export.py`, wiring in `final/export/INTEGRATION.md`), proof sheets in `final/proof/` (small sizes: `tabwick-sizes.png` from `sizes.py`) and `final/proof/export/`, mockups in `final/mockups/tabwick-mockups.png`, earlier versions in `final/archive/`.
+- **Legal:** the similarity screens on file are superseded: `legal/screen.md` (Kwitz) and `legal/screen-rimbli.md` (Rimbli). Tabwick has a deep name screen (`legal/deep-screen-tabwick.md`) but no step-7 similarity screen yet.
 
 ## Open issues
 
@@ -281,5 +296,6 @@ The similarity screen above led to dropping the name Kwitz. The search for a rep
 - Human judgement on the container/bracket reading of the v5 symbol.
 - Line-up with real competitor marks (stand-ins only so far).
 - The colourway study (`final/colourways/`) and the variation sets still show the v5/v6 symbol (gap 64); they are explorations and were not rebuilt.
-- Similarity screen manual steps M1–M7 (`legal/screen.md`), ending with a trademark attorney before the first public store release.
-- Wiring the export into `apps/mobile` and `apps/website` (`final/export/INTEGRATION.md`); open `Kwitz.icon` once in Icon Composer and check it on a device before release.
+- The step-7 similarity screen for Tabwick (name, mark and Saira wordmark), then its manual steps (as M1–M7 in `legal/screen.md`), ending with a trademark attorney before the first public store release.
+- The real domain: `tabwick.app` on the OG images and mockups is a placeholder (`tabwick.com` is held by someone else, see `legal/deep-screen-tabwick.md`).
+- Wiring the export into `apps/mobile` and `apps/website` (`final/export/INTEGRATION.md`); open `Tabwick.icon` once in Icon Composer and check it on a device before release.

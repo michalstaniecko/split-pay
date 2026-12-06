@@ -2,9 +2,10 @@
 
   python fetch_fonts.py [<fonts-dir>]
 
-Writes <fonts-dir>/saira/Saira[wdth,wght].ttf (the Tabwick wordmark, tabwick.py; also the archived rimbli.py),
+Writes <fonts-dir>/saira/Saira[wdth,wght].ttf (the Tabwick wordmark and the OG images, tabwick.py /
+export.py; also the archived rimbli.py),
 <fonts-dir>/bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf (the archived Kwitz
-wordmark and the OG images, kwitz.py / export.py) and each family's OFL.txt (default
+wordmark, which kwitz.py still sets before tabwick.py overwrites it; the OG images now use Saira) and each family's OFL.txt (default
 <fonts-dir>: ./fonts next to this script, gitignored) and checks their SHA-256.
 Font files are never committed (provenance.md, legal/screen.md). The round-3 font comparison
 used other families from the same commit.

@@ -1,4 +1,4 @@
-# Python dependencies of the brand build scripts (kwitz.py, export.py and the study scripts).
+# Python dependencies of the brand build scripts (kwitz.py, tabwick.py, export.py and the study scripts).
 # Pinned from the venv the v7 set was built with. Python 3.
 # External tools (not pip): resvg 0.49, optionally SVGO 4.1.0 (`npx svgo@4.1.0`) and
 # Xcode's Icon Composer ictool; see ../../README.md.

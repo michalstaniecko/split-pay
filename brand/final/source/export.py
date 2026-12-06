@@ -1,22 +1,27 @@
-"""Kwitz export v7: every delivered file in final/export, from kwitz.py's geometry.
+"""Tabwick export: every delivered file in final/export, from the master geometry.
 
-  python export.py [<fonts-dir>] <final-dir> [--svgo "<svgo command>"]
+  python export.py [<fonts-dir>] <final-dir> [--strings <strings.ts>] [--domain tabwick.app]
+                   [--svgo "<svgo command>"] [--proof <proof_sheet.py>] [--ictool <ictool>]
 
 <fonts-dir> defaults to $BRAND_FONTS_DIR, else ./fonts as filled by fetch_fonts.py.
 
-<final-dir> is brand/final. The script rebuilds the masters with kwitz.build() into a temp
-folder (identical to final/master), then writes final/export/:
+<final-dir> is brand/final. The script rebuilds the masters into a temp folder exactly as
+final/master is built (kwitz.build() for the symbol, app icon and favicon, then
+tabwick.build() for the Tabwick wordmark and lockups), then writes final/export/:
 
-  logo/      every variant x colourway as SVG, plus PNG 1x/2x/3x in logo/png/
-  ios/       1024 icons (light / dark / tinted) and the Icon Composer document Kwitz.icon
+  logo/      every variant x colourway as SVG (tabwick-<variant>-<colourway>.svg), plus PNG
+             1x/2x/3x in logo/png/
+  ios/       1024 icons (light / dark / tinted) and the Icon Composer document Tabwick.icon
   android/   adaptive layers (108 dp: foreground, background, monochrome) as SVG, PNG and
              vector drawables, legacy icon, Play icon 512, Play feature graphic 1024x500
   splash/    splash image for expo-splash-screen
   web/       favicon.ico / .svg / PNGs, apple-touch-icon, manifest icons, site.webmanifest
-  website/   Open Graph images (EN, PL) and the header lockups
+  website/   Open Graph images (EN, PL: lockup, the website's pitch as tagline, the domain,
+             set in Saira like the wordmark) and the header lockups
   social/    square avatars
 
-Needs uharfbuzz, skia-pathops, fontTools, Pillow and resvg (as kwitz.py), and optionally
+The domain on the OG images is a placeholder (default tabwick.app) until the real one is
+registered. Needs uharfbuzz, skia-pathops, fontTools, Pillow and resvg (as kwitz.py), and optionally
 SVGO 4 (`--svgo "npx svgo"`); SVGO runs on the vector deliverables, with cleanupIds off so
 the <title> id that aria-labelledby points at survives. Everything is plain <path>/<rect>.
 """
@@ -26,8 +31,10 @@ sys.path.insert(0, HERE)
 import pathops
 import uharfbuzz as hb
 from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.basePen import BasePen
 from PIL import Image
 import kwitz as K
+import tabwick
 from kwitz import VIOLET, LIME, INK, WHITE, PALE, SYM, L4, ICON
 from geo import rrect, d as svgd
 from fonts_compare import FONTS_DIR, load, make_font, rect
@@ -36,6 +43,8 @@ NIGHT = '#110A22'      # Fresh dark background (dark icon, dark splash)
 CANVAS = '#FAF8FF'     # Fresh light background (manifest background_color)
 TINT_BLOCK = '#C8C8C8'  # tinted icon: grey block under a white frame (luminance only)
 XMLNS = 'xmlns="http://www.w3.org/2000/svg"'
+NAME = tabwick.TEXT   # 'Tabwick'
+SLUG = NAME.lower()   # file-name prefix
 
 # master name -> export name; master suffix -> colourway
 VARIANTS = {'lockup-horizontal': 'horizontal', 'lockup-stacked': 'stacked', 'lockup-badge': 'badge',
@@ -69,9 +78,9 @@ def put(path, text):
 
 
 def doc(name, vb, body, root=''):
-    tid = f'kwitz-{name}-title'
+    tid = f'tabwick-{name}-title'
     return (f'<svg {XMLNS} viewBox="{vb}" role="img" aria-labelledby="{tid}"{root}>'
-            f'<title id="{tid}">Kwitz</title>{body}</svg>\n')
+            f'<title id="{tid}">{NAME}</title>{body}</svg>\n')
 
 
 def render(svg, png, w=None, h=None, opaque=False, mode=None):
@@ -202,10 +211,28 @@ def icon_svg(name, T, bg, frame_fill, block_fill, size_frac=ICON['glyph'], tile_
 
 
 # ---- type for the OG image -----------------------------------------------------------------
-def tagline_paths(fonts_dir, text, size, max_w, wght=520, opsz=36):
-    """Tagline set in Bricolage Grotesque, outlined, greedy-wrapped; (lines, widths)."""
-    _, face, tt = load('bricolagegrotesque', fonts_dir)
-    f = make_font(face, {'opsz': opsz, 'wdth': 100}, wght)
+class Explicit(BasePen):
+    """Relays to another pen with every quadratic as an exact cubic. pathops would merge
+    quadratics back into TrueType splines with implied on-curve points (None for an
+    all-off-curve contour, as in Saira's o), which geo.moved and geo.d cannot take."""
+    def __init__(self, out):
+        super().__init__(None); self.out = out
+    def _moveTo(self, p): self.out.moveTo(p)
+    def _lineTo(self, p): self.out.lineTo(p)
+    def _curveToOne(self, a, b, c): self.out.curveTo(a, b, c)
+    def _qCurveToOne(self, a, b):
+        p = self._getCurrentPoint()
+        self.out.curveTo((p[0] + 2 / 3 * (a[0] - p[0]), p[1] + 2 / 3 * (a[1] - p[1])),
+                         (b[0] + 2 / 3 * (a[0] - b[0]), b[1] + 2 / 3 * (a[1] - b[1])), b)
+    def _closePath(self): self.out.closePath()
+    def _endPath(self): self.out.endPath()
+
+
+def tagline_paths(fonts_dir, text, size, max_w, wght=500):
+    """Text set in Saira (the wordmark's typeface, wdth 100), outlined, greedy-wrapped;
+    [(path, width)] per line."""
+    _, face, tt = load('saira', fonts_dir)
+    f = make_font(face, {'wdth': 100}, wght)
     s = size / face.upem
 
     def shape(t):
@@ -227,7 +254,7 @@ def tagline_paths(fonts_dir, text, size, max_w, wght=520, opsz=36):
     for t in lines:
         buf, x, p = shape(t), 0, pathops.Path()
         for inf, pos in zip(buf.glyph_infos, buf.glyph_positions):
-            f.draw_glyph_with_pen(inf.codepoint, TransformPen(p.getPen(), (s, 0, 0, -s, x + pos.x_offset * s, 0)))
+            f.draw_glyph_with_pen(inf.codepoint, TransformPen(Explicit(p.getPen()), (s, 0, 0, -s, x + pos.x_offset * s, 0)))
             x += pos.x_advance * s
         out.append((pathops.simplify(p), x))
     return out
@@ -246,7 +273,8 @@ def main():
     ap.add_argument('--svgo', default=None, help='SVGO 4 command, e.g. "npx svgo"')
     ap.add_argument('--strings', default=None, help='apps/website/src/i18n/strings.ts (taglines)')
     ap.add_argument('--proof', default=None, help="the logo-design skill's proof_sheet.py")
-    ap.add_argument('--ictool', default=None, help="Icon Composer's ictool (renders Kwitz.icon previews)")
+    ap.add_argument('--domain', default='tabwick.app', help='domain on the OG images (placeholder)')
+    ap.add_argument('--ictool', default=None, help="Icon Composer's ictool (renders Tabwick.icon previews)")
     a = ap.parse_args()
     if len(a.dirs) > 2:
         ap.error('expected [<fonts-dir>] <final-dir>')
@@ -258,7 +286,8 @@ def main():
             if e != 'INTEGRATION.md':
                 q = os.path.join(X, e); shutil.rmtree(q) if os.path.isdir(q) else os.remove(q)
     tmp = tempfile.mkdtemp()
-    K.build(a.fonts, tmp)
+    K.build(a.fonts, tmp)          # symbol, app icon, favicon (and the archived Kwitz word files)
+    tabwick.build(a.fonts, tmp)    # overwrites the wordmark and lockups with Tabwick's
     m = {f[:-4]: open(os.path.join(tmp, f)).read() for f in os.listdir(tmp)}
     svgs = []   # vector deliverables for SVGO
 
@@ -267,32 +296,13 @@ def main():
     for mname, ename in VARIANTS.items():
         for suf, way in WAYS.items():
             key = mname + suf
-            if key not in m:   # badge one-colour: tile with the glyph knocked out, see below
-                continue
-            p = os.path.join(L, f'kwitz-{ename}-{way}.svg'); put(p, m[key]); svgs.append(p)
-    # badge black / white: one colour, glyph knocked out of the tile, word beside it
-    T = L4['tile']; ty = 120 - T / 2; k = L4['glyph'] * T / SYM['box']
-    lp, bk = K.icon_glyph(T, L4['glyph'], L4['lift'], 0, ty)
-    tile = pathops.op(pathops.op(rrect(0, ty, T, ty + T, 0.225 * T), lp, pathops.PathOp.DIFFERENCE),
-                      bk, pathops.PathOp.DIFFERENCE)
-    _, colour_body = inner(m['lockup-badge-colour'])
-    vb, _ = inner(m['lockup-badge-colour'])
-    word_d = re.findall(r'<path fill="[^"]+" d="([^"]+)"/>', colour_body)[-2:]
-    word, dot = word_d
-    for way, root, thin in (('black', '', False), ('white', ' color="#FFFFFF"', True)):
-        tw = word
-        if thin:   # same irradiation inset as the other white files
-            _, rev = inner(m['lockup-badge-reversed']); tw = re.findall(r'd="([^"]+)"', rev)[-2]
-        body = (f'<path fill="currentColor" d="{svgd(tile)}"/><path fill="currentColor" d="{tw}"/>'
-                f'<path fill="currentColor" d="{dot}"/>')
-        p = os.path.join(L, f'kwitz-badge-{way}.svg')
-        put(p, doc(f'badge-{way}', ' '.join(f'{v:g}' for v in vb), body, root)); svgs.append(p)
+            p = os.path.join(L, f'{SLUG}-{ename}-{way}.svg'); put(p, m[key]); svgs.append(p)
     # favicon / app-icon glyph: the pixel drawings, in every colourway
     for n in (16, 32):
         for way, (fr, bl, root) in {'colour': (VIOLET, VIOLET, ''), 'black': ('currentColor', 'currentColor', ''),
                                    'white': ('currentColor', 'currentColor', ' color="#FFFFFF"'),
                                    'reversed': (PALE, LIME, '')}.items():
-            put(os.path.join(L, f'kwitz-favicon-{n}-{way}.svg'), favicon_svg(n, fr, bl, root))
+            put(os.path.join(L, f'{SLUG}-favicon-{n}-{way}.svg'), favicon_svg(n, fr, bl, root))
 
     # -- web (Expo web export and the website share this set) ---------------------------------
     W = mkdir(X, 'web')
@@ -324,7 +334,7 @@ def main():
     rmask = max_radius([lpw, bkw], (512, 512)) / 1024
     assert rmask < 0.40, f'maskable: glyph reaches {rmask:.3f} of the canvas'
     manifest = {
-        'name': 'Kwitz', 'short_name': 'Kwitz', 'start_url': '/', 'display': 'standalone',
+        'name': NAME, 'short_name': NAME, 'start_url': '/', 'display': 'standalone',
         'theme_color': VIOLET, 'background_color': CANVAS,
         'icons': [
             {'src': '/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'},
@@ -343,7 +353,7 @@ def main():
         render(p, os.path.join(I, f'icon-{name}-1024.png'), 1024, 1024, opaque=True)
     # Icon Composer document: full-bleed fill + one group with two layers (frame, block), each
     # layer an SVG on the 1024 canvas; dark appearance: night fill, pale frame.
-    IC = mkdir(I, 'Kwitz.icon', 'Assets')
+    IC = mkdir(I, f'{NAME}.icon', 'Assets')
     lpi, bki = glyph(1024, ICON['glyph'] * 1024)
     put(os.path.join(IC, 'frame.svg'), f'<svg {XMLNS} viewBox="0 0 1024 1024"><path fill="{WHITE}" d="{svgd(lpi)}"/></svg>\n')
     put(os.path.join(IC, 'block.svg'), f'<svg {XMLNS} viewBox="0 0 1024 1024"><path fill="{LIME}" d="{svgd(bki)}"/></svg>\n')
@@ -363,7 +373,7 @@ def main():
         }],
         'supported-platforms': {'circles': ['watchOS'], 'squares': 'shared'},
     }
-    put(os.path.join(I, 'Kwitz.icon', 'icon.json'), json.dumps(icon_json, indent=2) + '\n')
+    put(os.path.join(I, f'{NAME}.icon', 'icon.json'), json.dumps(icon_json, indent=2) + '\n')
 
     # -- Android -------------------------------------------------------------------------------
     A = mkdir(X, 'android')
@@ -426,6 +436,8 @@ def main():
         for pth_, lw in lines:
             body += f'<path fill="{WHITE}" d="{svgd(K.moved(pth_, (1200 - lw) / 2, y))}"/>'
             y += 62
+        (dom, dw), = tagline_paths(a.fonts, a.domain, 30, 1200, wght=560)
+        body += f'<path fill="{LIME}" d="{svgd(K.moved(dom, (1200 - dw) / 2, 572))}"/>'
         put(os.path.join(WS, 'src', f'og-{lang}.svg'), doc(f'og-{lang}', '0 0 1200 630', body))
         render(os.path.join(WS, 'src', f'og-{lang}.svg'), os.path.join(WS, f'og-{lang}.png'), 1200, 630, opaque=True)
 
@@ -444,12 +456,12 @@ def main():
                  "removeUnknownsAndDefaults: { keepRoleAttr: true } } } }] };\n")
         subprocess.run(a.svgo.split() + ['--config', cfg, '--quiet'] + sorted(set(svgs)), check=True)
     for way in ('colour', 'reversed'):   # header lockups, after SVGO
-        shutil.copy(os.path.join(L, f'kwitz-horizontal-{way}.svg'), os.path.join(WS, f'logo-{way}.svg'))
+        shutil.copy(os.path.join(L, f'{SLUG}-horizontal-{way}.svg'), os.path.join(WS, f'logo-{way}.svg'))
     P = mkdir(L, 'png')
     for f in sorted(os.listdir(L)):
         if not f.endswith('.svg'):
             continue
-        base = f[:-4]; var = re.match(r'kwitz-(favicon-\d+|[a-z]+)-', base).group(1)
+        base = f[:-4]; var = re.match(rf'{SLUG}-(favicon-\d+|[a-z]+)-', base).group(1)
         for s in (1, 2, 3):
             render(os.path.join(L, f), os.path.join(P, f'{base}{"" if s == 1 else f"@{s}x"}.png'), h=PNG_1X[var] * s)
     # no embedded rasters in any delivered vector
@@ -477,8 +489,8 @@ def main():
     if a.ictool:
         ims = []
         for r in ('Default', 'Dark', 'ClearLight', 'ClearDark', 'TintedLight', 'TintedDark'):
-            o = os.path.join(tempfile.gettempdir(), f'kwitz-icon-{r}.png')
-            subprocess.run([a.ictool, os.path.join(I, 'Kwitz.icon'), '--export-image', '--output-file', o,
+            o = os.path.join(tempfile.gettempdir(), f'{SLUG}-icon-{r}.png')
+            subprocess.run([a.ictool, os.path.join(I, f'{NAME}.icon'), '--export-image', '--output-file', o,
                             '--platform', 'iOS', '--rendition', r, '--width', '256', '--height', '256',
                             '--scale', '1', '--tint-color', '0.6', '--tint-strength', '0.75'],
                            check=True, stdout=subprocess.DEVNULL)

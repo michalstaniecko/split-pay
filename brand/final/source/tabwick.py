@@ -3,7 +3,9 @@
   python kwitz.py [<fonts-dir>] ../master && python tabwick.py [<fonts-dir>] ../master
 
 Run order: kwitz.py first (symbol, app icon, favicon; it also writes the archived Kwitz
-wordmark and lockups), then tabwick.py, which overwrites the wordmark and lockups. rimbli.py
+wordmark and lockups), then tabwick.py, which overwrites the wordmark and lockups and renames
+the accessible name (<title>, its id) of kwitz.py's symbol, app-icon and favicon masters to
+Tabwick (their artwork is name-independent and unchanged). rimbli.py
 (the previous name, archived in ../archive/rimbli/) is no longer part of the rebuild.
 
 Writes wordmark, lockup-horizontal (L1, main), lockup-stacked (L3) and lockup-badge (L4), each
@@ -109,7 +111,23 @@ def svg_doc(name, box, body, root=''):
             f'<title id="{tid}">{TEXT}</title>{body}</svg>\n')
 
 
+NAME_FREE = [f'symbol{s}' for s in ('', '-colour', '-reversed', '-white')] + ['app-icon', 'favicon']
+
+
+def retitle(out):
+    """kwitz.py's name-independent masters, accessible name Kwitz -> Tabwick."""
+    for name in NAME_FREE:
+        p = os.path.join(out, name + '.svg')
+        t = open(p).read()
+        if f'>{TEXT}</title>' in t:   # already done (tabwick.py run twice)
+            continue
+        assert t.count(f'kwitz-{name}-title') == 2 and t.count('>Kwitz</title>') == 1, p
+        t = t.replace(f'kwitz-{name}-title', f'tabwick-{name}-title').replace('>Kwitz</title>', f'>{TEXT}</title>')
+        open(p, 'w').write(t)
+
+
 def build(fonts_dir, out, v=WORD):
+    retitle(out)
     word, dot, info, _ = set_word(fonts_dir, v)   # block-dot top on the cap line
     for name, parts in layouts(word, dot, info).items():
         box = bbox([p for _, p in parts])     # trim box from the full-weight artwork
