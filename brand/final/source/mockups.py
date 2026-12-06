@@ -1,17 +1,17 @@
 """Straight-on mockups of the current masters: site header (light / dark), home-screen icon,
 browser-tab favicon (light / dark), round avatar.
 
-  python mockups.py ../master ../mockups/rimbli-mockups.png [<name> <domain>]
+  python mockups.py ../master ../mockups/tabwick-mockups.png [<name> <domain>]
 
-<name> and <domain> default to Rimbli / rimbli.app (the domain and handle are illustrative).
-Uses lockup-horizontal-colour / -reversed (L1, from rimbli.py), app-icon.svg and favicon.svg (from kwitz.py;
+<name> and <domain> default to Tabwick / tabwick.app (the domain and handle are placeholders).
+Uses lockup-horizontal-colour / -reversed (L1, from tabwick.py), app-icon.svg and favicon.svg (from kwitz.py;
 the favicon is violet on light tabs and uses its prefers-color-scheme:dark branch on dark tabs). Needs Pillow and resvg. UI chrome text is Helvetica (mockup only).
 """
 import sys, os, re, subprocess, tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 M, OUT = sys.argv[1], sys.argv[2]
-NAME, DOMAIN = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else ('Rimbli', 'rimbli.app')
+NAME, DOMAIN = (sys.argv[3], sys.argv[4]) if len(sys.argv) > 4 else ('Tabwick', 'tabwick.app')
 TMP = tempfile.mkdtemp()
 VIOLET, LIME, INK = '#7C3AED', '#C6F432', '#1A1033'
 HV = '/System/Library/Fonts/Helvetica.ttc'

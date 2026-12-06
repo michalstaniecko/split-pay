@@ -225,7 +225,7 @@ The similarity screen above led to dropping the name Kwitz. The search for a rep
 
 ## Rimbli wordmark (step 8)
 
-**Superseded (2026-12-06):** the name is now Tabwick (see Name search above); a Tabwick wordmark is still to be made.
+**Superseded (2026-12-06):** the name is now Tabwick (see Name search above). The Tabwick wordmark below replaces this one; the Rimbli masters and proofs are in `final/archive/rimbli/`.
 
 2026-12-05, issue #122. The name is Rimbli and the wordmark is Saira; the symbol is unchanged.
 
@@ -235,6 +235,27 @@ The similarity screen above led to dropping the name Kwitz. The search for a rep
 - **Optical kerning** on top of Saira's GPOS kerning: R–i −4 (the R's open leg leaves extra white), b–l +2 (Saira's flat-sided bowl reads as a stem). Ink gaps at mid x-height: 57.8 / 41.1 / 41.3 / 37.9 / 41.1. Nothing touches down to 16 px.
 - **Proof:** `final/proof/{wordmark,lockup-horizontal,lockup-horizontal-reversed,lockup-stacked,lockup-badge}-proof.png` and `rimbli-sizes.png`, which shows renders 16–96 px tall. Every render spells R-i-m-b-l-i. Sizes, mono and blur σ 3 pass. `-colour` is for light backgrounds only, as before. Mockups: `final/mockups/rimbli-mockups.png` (`mockups.py`; `rimbli.app` and `@rimbliapp` are placeholders).
 - **Not yet done:** `export.py`, the guidelines and the README still describe Kwitz.
+
+## Tabwick wordmark (step 8b)
+
+2026-12-06. The owner picked the final name **Tabwick** (capital T, the rest lowercase). The wordmark keeps Rimbli's approved direction, Saira wght 480, outlined. The symbol, app icon and favicon are unchanged.
+
+- **Generator:** `final/source/tabwick.py` is parameterised from `rimbli.py` and imports its helpers. It writes the wordmark and the L1/L3/L4 lockups to `final/master/`, each in four colourways: `-colour`, one-colour, `-white` and `-reversed`.
+  - **Rebuild order:** run `kwitz.py`, then `tabwick.py`. The output matches `final/master/` byte for byte (checked). `rimbli.py` is no longer part of the rebuild.
+  - **Archive:** the Rimbli wordmark and lockup masters, their proofs and `rimbli-sizes.png` are in `final/archive/rimbli/`.
+- **Font:** Saira `[wdth,wght]` from the same pinned commit (`fetch_fonts.py`, SHA-256), at wdth 100 and wght 480. The stem is 25.9 units, against the symbol's verticals of 32 and horizontals of 30. Saira holds up for Tabwick: the squarish bowls of a, b and c and the straight w and k fit the symbol's rounded square, and no glyph needed changing.
+- **Dot:** the single i carries the symbol's block: side 1.1 × stem (28.5), radius 5, tilted −15°, in the accent colour. Its top sits on the b/k ascender line (y 17.9), which is the Rimbli rule. That line is 14 units above the T's cap line, and so above the L1 symbol's top (23.2). The dot clears the i stem by 27.0 units.
+- **Optical kerning** on top of Saira's GPOS kerning:
+  - **T–a −22:** Saira does not kern this pair. Unkerned, the a sat 19.6 units clear of the bar's end and left a hole; −22 tucks it 2.4 units under the bar. −16, −22 and −28 were compared in renders.
+  - **w–i −2:** the w's open top leaves extra white.
+  - **c–k −2:** the c's open side reads as a wide gap.
+  - **a–b, b–w and i–c are unchanged:** they already match the stem-to-stem rhythm.
+- **Gaps:** ink gaps at mid x-height for T–a / a–b / b–w / w–i / i–c / c–k, before → after: 79.6/41.4/39.7/47.5/35.9/96.8 → 57.6/41.4/39.7/45.5/35.9/94.8. T–a runs to the T's stem. c–k runs to the c's back, because the c is open towards the k; its outline distance is 32.6 → 30.6. Minimum outline distances are 23.7/41.4/37.2/25.7/35.9/30.6. Nothing touches down to 16 px.
+- **Proof:** `final/proof/{wordmark,lockup-horizontal,lockup-horizontal-reversed,lockup-stacked,lockup-badge}-proof.png` and `tabwick-sizes.png`. The sizes sheet shows renders 16–96 px tall and is written by the new `final/source/sizes.py`. Every render spells T-a-b-w-i-c-k.
+  - **Pass:** sizes, mono, blur σ 3, and the reversed version on black, grey and violet.
+  - **Weak:** the block-dot is only a speck about 1 px across in 16 px lockups. `-colour` is for light backgrounds only, as before. In the badge's mono row the tile goes solid, because the proof script fills the whole file; the real one-colour badge knocks the glyph out of the tile.
+- **Mockups:** `final/mockups/tabwick-mockups.png`, made with `mockups.py`, which now defaults to Tabwick. `tabwick.app` and `@tabwickapp` are placeholders.
+- **Not yet done:** `export.py`, the guidelines, the README and `INTEGRATION.md` still describe Kwitz. The "Final state" section below has not been updated.
 
 ## Final state
 

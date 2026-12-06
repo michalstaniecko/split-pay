@@ -1,4 +1,5 @@
-"""Rimbli wordmark and lockups: the name-dependent masters in final/master.
+"""Rimbli wordmark and lockups (archived: the name is now Tabwick, see tabwick.py, which imports
+helpers from here; the Rimbli masters are in ../archive/rimbli/).
 
   python rimbli.py [<fonts-dir>] ../master
 

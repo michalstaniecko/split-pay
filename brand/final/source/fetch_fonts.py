@@ -2,7 +2,7 @@
 
   python fetch_fonts.py [<fonts-dir>]
 
-Writes <fonts-dir>/saira/Saira[wdth,wght].ttf (the Rimbli wordmark, rimbli.py),
+Writes <fonts-dir>/saira/Saira[wdth,wght].ttf (the Tabwick wordmark, tabwick.py; also the archived rimbli.py),
 <fonts-dir>/bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf (the archived Kwitz
 wordmark and the OG images, kwitz.py / export.py) and each family's OFL.txt (default
 <fonts-dir>: ./fonts next to this script, gitignored) and checks their SHA-256.
