@@ -16,7 +16,7 @@ Emails are written in Polish or English. The user may not exist yet when a code 
 ## Consequences
 
 - Zoho (ZeptoMail) is a processor of email addresses for sign-in codes, data in the EU. The privacy policy lists it.
-- The domain `kwitz.app` must be verified in ZeptoMail (SPF + DKIM), and the Mail Agent needs a bounce address (`docs/runbook.md`).
+- The domain `tabwick.app` must be verified in ZeptoMail (SPF + DKIM), and the Mail Agent needs a bounce address (`docs/runbook.md`).
 - Delivery stays fire-and-forget so response time does not reveal whether an address exists. Failures are logged and reported to Sentry (`job: otp-email`) without the email, the code, the token or the provider's response body.
 - `ZEPTOMAIL_TOKEN` is a required production secret: a production deploy without it fails at startup, and Coolify keeps the previous container. The choice of sender lives in `otpSenderFromEnv` (`apps/api/src/otp-email/sender-from-env.ts`).
 - Changing the provider means a new `OtpSender` implementation and a different env variable; the auth flow and templates stay.

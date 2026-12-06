@@ -1,6 +1,6 @@
-# Kwitz
+# Tabwick
 
-> Repo and internal working name: `split-pay`. See [ADR-0022](docs/adr/0022-app-name-kwitz-and-domain-kwitz-app.md).
+> Repo and internal working name: `split-pay`. See [ADR-0022](docs/adr/0022-app-name-tabwick-and-domain-tabwick-app.md).
 
 A mobile app (iOS + Android) and web preview for splitting expenses between friends — from a single bill to a multi-day trip.
 
@@ -9,7 +9,7 @@ A mobile app (iOS + Android) and web preview for splitting expenses between frie
 ```
 apps/mobile      Expo (React Native) — iOS, Android, web
 apps/api         Hono API
-apps/website     Astro — landing and legal pages (kwitz.app)
+apps/website     Astro — landing and legal pages (tabwick.app)
 packages/shared  types, Zod schemas, split and settlement logic
 packages/ui      design tokens and themes
 docs/            specification, ADRs and the operations runbook (docs/runbook.md)
