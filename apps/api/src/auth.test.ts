@@ -178,7 +178,9 @@ describe('store reviewer account (#120)', () => {
     await requestReviewCode(test);
 
     for (let i = 0; i < 3; i++) expect((await signInWith(test, '111111')).status).toBe(400);
-    expect((await signInWith(test, REVIEW.otp)).status).toBeGreaterThanOrEqual(400);
+    const blocked = await signInWith(test, REVIEW.otp);
+    expect(blocked.status).toBe(403);
+    expect(await blocked.json()).toMatchObject({ code: 'TOO_MANY_ATTEMPTS' });
 
     await requestReviewCode(test);
     expect((await signInWith(test, REVIEW.otp)).status).toBe(200);
@@ -188,18 +190,21 @@ describe('store reviewer account (#120)', () => {
     const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((level) =>
       vi.spyOn(console, level).mockImplementation(() => {}),
     );
-    const reported: unknown[] = [];
-    const test = createTestApp({ reviewAccount: REVIEW, onOtpError: (error) => reported.push(error) });
+    try {
+      const reported: unknown[] = [];
+      const test = createTestApp({ reviewAccount: REVIEW, onOtpError: (error) => reported.push(error) });
 
-    const sent = await requestReviewCode(test);
-    const signedIn = await signInWith(test, REVIEW.otp);
+      const sent = await requestReviewCode(test);
+      const signedIn = await signInWith(test, REVIEW.otp);
 
-    const bodies = [await sent.text(), await signedIn.text()];
-    for (const body of bodies) expect(body).not.toContain(REVIEW.otp);
-    const logged = spies.flatMap((spy) => spy.mock.calls.flat().map(String));
-    for (const line of logged) expect(line).not.toContain(REVIEW.otp);
-    expect(reported).toEqual([]);
-    for (const spy of spies) spy.mockRestore();
+      const bodies = [await sent.text(), await signedIn.text()];
+      for (const body of bodies) expect(body).not.toContain(REVIEW.otp);
+      const logged = spies.flatMap((spy) => spy.mock.calls.flat().map(String));
+      for (const line of logged) expect(line).not.toContain(REVIEW.otp);
+      expect(reported).toEqual([]);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
   });
 
   it('keeps blocking: a blocked review account gets ACCOUNT_BLOCKED after signing in', async () => {
@@ -214,6 +219,7 @@ describe('store reviewer account (#120)', () => {
 
     await requestReviewCode(test);
     const again = await signInWith(test, REVIEW.otp);
+    expect(again.status).toBe(200);
     const groups = await test.client({ cookie: sessionCookie(again) }).groups.$get();
 
     expect(groups.status).toBe(403);
