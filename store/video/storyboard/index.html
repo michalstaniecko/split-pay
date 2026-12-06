@@ -201,7 +201,7 @@ footer{color:var(--mut);font-size:14px}
 <section class="band" id="export">
 <div class="in">
 <h2>Upload in four steps; the MP4 is already rendered</h2>
-<div class="note"><b>Final file.</b> <code>store/video/tabwick-promo-1920x1080.mp4</code> (locally: <code>/Volumes/Dev/Projects/Ihumbak/split-pay/split-pay_screenshots/store/video/</code>, 4.8 MB, 1920×1080, 29.1 s; H.264 High, yuv420p, 30 fps, silent AAC, faststart) is rendered frame by frame from this page by <code>store/video/render.mjs</code> in headless Chromium, so no frames drop. Re-render with <code>node store/video/render.mjs</code> after changing the storyboard. The <b>Record video</b> button above is only a fallback.</div>
+<div class="note"><b>Final file.</b> <code>store/video/tabwick-promo-1920x1080.mp4</code> (locally: <code>/Volumes/Dev/Projects/Ihumbak/split-pay/split-pay_screenshots/store/video/</code>, 5.5 MB, 1920×1080, 29.1 s; H.264 High, yuv420p, 30 fps, silent AAC, faststart) is rendered frame by frame from this page by <code>store/video/render.mjs</code> in headless Chromium, so no frames drop. Re-render with <code>node store/video/render.mjs</code> after changing the storyboard. The <b>Record video</b> button above is only a fallback.</div>
 <ol class="steps">
 <li>Take <code>store/video/tabwick-promo-1920x1080.mp4</code>. Optional: mix in music first (command below; the video stream is copied, not re-encoded).</li>
 <li>Upload to YouTube as <b>Unlisted</b>. Turn monetisation off, do not mark it age-restricted, leave embedding allowed (Details › Show more › Allow embedding).</li>
@@ -280,11 +280,11 @@ const ORDER = ['02-conversation','03-expense-form','04-balances','05-settle','06
 const SC = [
   {k:'intro', d:3.4, s:'01-inbox', h:'Tabwick', sub:'Split expenses with friends', m:'Violet splash field, Tabwick lockup scales in, inbox phone rises from 1.2 s'},
   {d:3.6, s:'01-inbox', h:'All your groups, any currency', sub:'Trips, flats and dinners side by side', m:'Phone slides up, caption fades in'},
-  {d:3.8, s:'02-conversation', h:'Add expenses like chat messages', sub:'Amount, what for, send', m:'Slow zoom into the bubbles', z:[1,1.14], fy:[.45,.5]},
-  {d:3.6, s:'03-expense-form', h:'Split equally, by amounts or shares', sub:'Or common plus personal items', m:'Zoomed pan from split modes down to the preview', z:[1.25,1.25], fy:[.5,.75]},
-  {d:3.6, s:'04-balances', h:'See who owes whom', sub:'Debts simplified to the fewest transfers', m:'Zoom into the balances sheet', z:[1.05,1.22], fy:[.55,.55]},
-  {d:4.0, s:'05-settle', s2:'06-entry-detail', h:'Mark debts as paid back', sub:'Linked to the expense, partial payments too', m:'Two phones: settle form, entry detail slides in tilted'},
-  {d:3.4, s:'07-stats', h:'Know where the money went', sub:'Per day, per person, per category', m:'Zoomed pan down the stats', z:[1.2,1.2], fy:[.3,.62]},
+  {d:3.8, s:'02-conversation', h:'Add expenses like chat messages', sub:'Amount, what for, send', m:'Gentle push on the whole phone, bubbles stay full width', push:[1,1.06], ay:.5},
+  {d:3.6, s:'03-expense-form', h:'Split equally, by amounts or shares', sub:'Or common plus personal items', m:'Gentle push towards split modes and the per-person preview, full screen visible', push:[1,1.1], ay:.72},
+  {d:3.6, s:'04-balances', h:'See who owes whom', sub:'Debts simplified to the fewest transfers', m:'Gentle push towards the balances sheet, full screen visible', push:[1,1.08], ay:.6},
+  {d:4.0, s:'05-settle', s2:'06-entry-detail', h:'Mark debts as paid back', sub:'Linked to the expense, partial payments too', m:'Two phones: settle form, entry detail slides in tilted (portrait: entry detail slides in and replaces the settle form at 1.4 s, so neither is covered)'},
+  {d:3.4, s:'07-stats', h:'Know where the money went', sub:'Per day, per person, per category', m:'Gentle push on the whole stats screen', push:[1,1.08], ay:.5},
   {d:3.2, s:'08-conversation-dark', h:'Easy on the eyes at night', sub:'Light and dark themes', m:'Background turns night violet, phone rises', dark:1},
   {k:'end', d:3.7, s:'04-balances', h:'Tabwick', sub:'tabwick.app', m:'End card: Tabwick lockup, tabwick.app, "Now on Google Play", three fanned phones'}
 ];
@@ -458,14 +458,20 @@ function drawScene(i, lt, W, H) {
   const sh = port ? H * 0.6 : H * 0.84;
   const rise = ease(lt / 0.7), oy = (1 - rise) * (port ? H * 0.25 : H * 0.3);
   const pr = Math.max(0, Math.min(1, lt / s.d));
-  const z = s.z ? lerp(s.z[0], s.z[1], ease(pr * 1.1)) : 1;
-  const fy = s.fy ? lerp(s.fy[0], s.fy[1], ease(pr * 1.1)) : 0.5;
-  if (s.s2) {
+  /* Push: scale the whole phone (never crop the screenshot), anchored at screen height ay so
+     that region stays put; the full screen width is always visible. */
+  const k = s.push ? lerp(s.push[0], s.push[1], ease(pr * 1.1)) : 1;
+  const ay = s.ay == null ? 0.5 : s.ay;
+  if (s.s2 && port) {
+    const p2 = ease((lt - 1.4) / 0.6);
+    if (p2 < 1) phone(shot(s.s), pcx - p2 * W, pcy + oy, sh, 1, 0.5, 0, dark);
+    if (p2 > 0) phone(shot(s.s2), pcx + (1 - p2) * W, pcy + oy, sh, 1, 0.5, 0, dark);
+  } else if (s.s2) {
     const off = port ? W * 0.17 : H * 0.2, p2 = ease((lt - 0.6) / 0.7);
     phone(shot(s.s), pcx - off, pcy + oy, sh * 0.94, 1, 0.5, -0.03, dark);
     if (p2 > 0) phone(shot(s.s2), pcx + off + (1 - p2) * (port ? W * 0.6 : 500), pcy + 30, sh * 0.94, 1, 0.5, 0.05 * p2, dark);
   } else {
-    phone(shot(s.s), pcx, pcy + oy, sh, z, fy, 0, dark);
+    phone(shot(s.s), pcx, pcy + oy + (ay - 0.5) * sh * (1 - k), sh * k, 1, 0.5, 0, dark);
   }
 }
 function render(t) {
