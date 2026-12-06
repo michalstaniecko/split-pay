@@ -221,7 +221,11 @@ Full record: [`legal/screen.md`](legal/screen.md) (2026-12-05). **Not legal advi
 
 The similarity screen above led to dropping the name Kwitz. The search for a replacement (three longlist rounds, quick screens A–G, deep screens of Rondli, Lindy and Rimbli) is summarised for the owner in [`legal/name-candidates.md`](legal/name-candidates.md) (2026-12-05): comparison, reserve list, lessons learned and consolidated manual steps. **Not legal advice**; no name is cleared.
 
+**Addendum (2026-12-06): the name is Tabwick (`tabwick.app`).** Rounds H–O ([`legal/quick-screen-H.md`](legal/quick-screen-H.md) … [`legal/quick-screen-O.md`](legal/quick-screen-O.md)) and nine further deep screens (`legal/deep-screen-{tabwick,heisan,sumkin,klossi,flotsy,tolsy,squarsies,chipino,pibon}.md`) followed. The owner chose **Tabwick**: the lowest conflict risk of all candidates ([`legal/deep-screen-tabwick.md`](legal/deep-screen-tabwick.md)), a meaningful name (*tab* = the shared bill, *-wick* = an English place-name ending) and an `i` for the block i-dot. **Rimbli is superseded**, including the Rimbli wordmark below. No own trademark filing; iHumbak is the publisher only; store subtitle "Tabwick – Bill Splitter". Decision, caveats and owner to-dos: [`legal/name-candidates.md`](legal/name-candidates.md#decision-2026-12-06-tabwick); round summary in its section 7.
+
 ## Rimbli wordmark (step 8)
+
+**Superseded (2026-12-06):** the name is now Tabwick (see Name search above); a Tabwick wordmark is still to be made.
 
 2026-12-05, issue #122. The name is Rimbli and the wordmark is Saira; the symbol is unchanged.
 
