@@ -257,6 +257,16 @@ The similarity screen above led to dropping the name Kwitz. The search for a rep
 - **Mockups:** `final/mockups/tabwick-mockups.png`, made with `mockups.py`, which now defaults to Tabwick. `tabwick.app` and `@tabwickapp` are placeholders.
 - **Not yet done:** `export.py`, the guidelines, the README and `INTEGRATION.md` still describe Kwitz. The "Final state" section below has not been updated.
 
+## Tabwick dot on the cap line (step 8c)
+
+2026-12-06. Owner review of the step 8b wordmark, two decisions:
+
+- **T–a kerning:** stays at −22.
+- **Block-dot:** its top now sits on the T's cap line (y 32), no longer on the b/k ascender line (y 17.9). Size (28.5, 1.1 × stem), radius 5 and −15° tilt are unchanged. The dot spans y 32.0–64.6 and clears the i stem (top 77.5) by 12.9 units. That is about 2 px in a wordmark or horizontal lockup 32 px tall: two clean background rows between the dot and the stem in the native render, on white and on night. The gap reads, so neither it nor the alignment was adjusted. The trim boxes keep their heights, because the b and k ascenders still set the wordmark's top.
+- **Minimum sizes:** below the size where the dot stops reading, the lockups give way to the symbol alone. `final/source/sizes.py` now renders 16/20/24/28/32/40 px for L1, 16/20/24/32 for the wordmark, 16/20/24/32/48 for the badge and 40/48/56/64/96 for L3. The dot is lost at 16 px (wordmark, L1) and at 40–48 px (L3, where the word is about a third of the height), and reads from 20 px (wordmark, L1) and 56 px (L3). The thresholds go in `final/guidelines.md` as heights of the trim box: wordmark and L1 20 px, L4 badge 24 px (same word height), L3 56 px. Below them, and for favicons and tiny UI, use the symbol (or the pixel favicon drawings).
+- **Proofs re-rendered:** `final/proof/{wordmark,lockup-horizontal,lockup-horizontal-reversed,lockup-stacked,lockup-badge}-proof.png`, `final/proof/tabwick-sizes.png`, `final/mockups/tabwick-mockups.png`. Pass on the same rows as step 8b; the reversed file on white is blank by design, and the badge's mono row still fills the tile solid (proof-script artefact).
+- **Rebuild:** `kwitz.py` then `tabwick.py` still reproduces `final/master/` byte for byte.
+
 ## Final state
 
 - **Symbol:** v5 geometry (rounded-square frame open at the top, block tilted −15° dropping in) with the v7 refinements: gap 72, L1 symbol at 1.1 × cap height, app-icon glyph lifted 3/240, irradiation inset on white-on-dark files, trim-box viewBoxes.

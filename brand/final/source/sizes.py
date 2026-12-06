@@ -10,11 +10,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 M, OUT = sys.argv[1], sys.argv[2]
 TMP = tempfile.mkdtemp()
-ROWS = [('lockup-horizontal-colour', (16, 24, 28, 32, 40), '#FFFFFF'),
-        ('lockup-horizontal-reversed', (16, 24, 28, 32, 40), '#110A22'),
-        ('wordmark-colour', (16, 24, 32), '#FFFFFF'),
-        ('lockup-badge-colour', (24, 32, 48), '#FFFFFF'),
-        ('lockup-stacked-colour', (64, 96), '#FFFFFF')]
+ROWS = [('lockup-horizontal-colour', (16, 20, 24, 28, 32, 40), '#FFFFFF'),
+        ('lockup-horizontal-reversed', (16, 20, 24, 28, 32, 40), '#110A22'),
+        ('wordmark-colour', (16, 20, 24, 32), '#FFFFFF'),
+        ('lockup-badge-colour', (16, 20, 24, 32, 48), '#FFFFFF'),
+        ('lockup-stacked-colour', (40, 48, 56, 64, 96), '#FFFFFF')]
 Z, PAD, X0 = 3, 4, 16
 font = ImageFont.truetype('/System/Library/Fonts/Helvetica.ttc', 14)
 

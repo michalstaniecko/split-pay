@@ -15,8 +15,8 @@ it defaults to $BRAND_FONTS_DIR, else ./fonts. Needs uharfbuzz, skia-pathops and
 Wordmark: Saira (SIL OFL 1.1), wdth 100, wght found so that the stem is 26 grid units at the
 176-unit cap height (480); outlined, Saira's GPOS kerning plus the optical KERN below.
 The single i carries the symbol's block in miniature as its dot (tilted -15, accent colour),
-its top on the b/k ascender line (Saira sets it 14 units above the cap line, so above the L1
-symbol's top), the same rule as Rimbli.
+its top on the T's cap line (owner decision, step 8b review; Rimbli used the b/l ascender
+line, 14 units higher).
 """
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,7 +39,7 @@ TEXT = 'Tabwick'
 # the c's open side reads as a wide gap. a-b, b-w and i-c already match the stem-to-stem rhythm.
 WORD = dict(font='saira', wdth=100, stem=26, kern={0: -22, 3: -2, 5: -2},
             dot=dict(scale=1.1, radius=5.0, tilt=-15))      # block-dot on the i (as Kwitz G1)
-BLOCK_I, ASC_I = 4, 2                                        # the i; the b, whose ascender sets the dot top
+BLOCK_I, CAP_I = 4, 0                                        # the i; the T, whose cap line sets the dot top
 
 
 def set_word(fonts_dir, v=WORD, dot_top=None):
@@ -63,7 +63,7 @@ def set_word(fonts_dir, v=WORD, dot_top=None):
     sb = stem_slice(glyphs[BLOCK_I], xh); sw = sb[2] - sb[0]
     dv = v['dot']; side = sw * dv['scale']
     dot = rounded_square((sb[0] + sb[2]) / 2, 0, side, dv['radius'], dv['tilt'])
-    top = dot_top if dot_top is not None else glyphs[ASC_I].bounds[1]   # the b's ascender line
+    top = dot_top if dot_top is not None else glyphs[CAP_I].bounds[1]   # the T's cap line
     dot = moved(dot, 0, top - dot.bounds[1])
     word = pathops.Path()
     for g in glyphs:
@@ -110,7 +110,7 @@ def svg_doc(name, box, body, root=''):
 
 
 def build(fonts_dir, out, v=WORD):
-    word, dot, info, _ = set_word(fonts_dir, v)   # block-dot top on the ascender line
+    word, dot, info, _ = set_word(fonts_dir, v)   # block-dot top on the cap line
     for name, parts in layouts(word, dot, info).items():
         box = bbox([p for _, p in parts])     # trim box from the full-weight artwork
         for suf, (fills, root) in WAYS.items():
