@@ -1,20 +1,20 @@
 {
   "expo": {
-    "name": "Kwitz",
-    "slug": "kwitz",
+    "name": "Tabwick",
+    "slug": "tabwick",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "kwitz",
+    "scheme": "tabwick",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/tabwick.icon",
       "buildNumber": "2",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false
       },
-      "bundleIdentifier": "app.kwitz",
+      "bundleIdentifier": "app.tabwick",
       "appleTeamId": "8A9ZJPAGY8"
     },
     "locales": {
@@ -22,10 +22,11 @@
       "en": "./app-locales/en.json"
     },
     "android": {
-      "package": "app.kwitz",
+      "package": "app.tabwick",
       "versionCode": 1,
+      "icon": "./assets/images/android-icon-legacy.png",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#7C3AED",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -41,9 +42,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#7C3AED",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 76,
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#110A22"
+          }
         }
       ],
       "react-native-edge-to-edge",
@@ -64,8 +69,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Kwitz uses the camera to photograph receipts and your profile picture.",
-          "photosPermission": "Kwitz lets you pick a receipt photo or a profile picture from your library.",
+          "cameraPermission": "Tabwick uses the camera to photograph receipts and your profile picture.",
+          "photosPermission": "Tabwick lets you pick a receipt photo or a profile picture from your library.",
           "microphonePermission": false
         }
       ]

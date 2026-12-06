@@ -130,7 +130,7 @@ describe('protected routes', () => {
     const { app, json, signIn } = createTestApp();
     const { cookie } = await signIn('ania@example.com');
 
-    const out = await app.request('/api/auth/sign-out', json({}, { cookie, 'expo-origin': 'kwitz://' }));
+    const out = await app.request('/api/auth/sign-out', json({}, { cookie, 'expo-origin': 'tabwick://' }));
     expect(out.status).toBe(200);
 
     const res = await app.request('/me', { headers: { cookie } });
@@ -143,7 +143,7 @@ describe('requests from the mobile app', () => {
     const { app, json, signIn } = createTestApp();
     const { cookie } = await signIn('ania@example.com');
 
-    const res = await app.request('/api/auth/sign-out', json({}, { cookie, 'expo-origin': 'kwitz://' }));
+    const res = await app.request('/api/auth/sign-out', json({}, { cookie, 'expo-origin': 'tabwick://' }));
 
     expect(res.status).toBe(200);
   });

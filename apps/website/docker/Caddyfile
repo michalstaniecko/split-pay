@@ -1,4 +1,4 @@
-# Website server (apps/website/Dockerfile), the public entry for kwitz.app (ADR-0024).
+# Website server (apps/website/Dockerfile), the public entry for tabwick.app (ADR-0024).
 # TLS is terminated by the reverse proxy in front (Coolify), so this listens on plain HTTP.
 {
 	admin off

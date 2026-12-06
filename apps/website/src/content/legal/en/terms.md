@@ -1,6 +1,6 @@
 ---
 title: Terms of service
-description: The rules for using Kwitz.
+description: The rules for using Tabwick.
 updated: 2026-11-28
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-28
 
 ## The service
 
-Placeholder: what Kwitz is and who provides it.
+Placeholder: what Tabwick is and who provides it.
 
 ## Your account
 

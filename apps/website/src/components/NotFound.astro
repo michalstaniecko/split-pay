@@ -14,7 +14,7 @@ const { locale } = Astro.props;
 const s = strings[locale];
 ---
 
-<Base locale={locale} title={`${s.notFoundTitle} · Kwitz`} description={s.notFoundText}>
+<Base locale={locale} title={`${s.notFoundTitle} · Tabwick`} description={s.notFoundText}>
   <h1>{s.notFoundTitle}</h1>
   <p>{s.notFoundText}</p>
   <p><a class="home" href={pagePath(locale, 'home')}>{s.notFoundLink}</a></p>

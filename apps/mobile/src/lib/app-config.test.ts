@@ -4,10 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import appConfig from '../../app.config';
 
 const base: ExpoConfig = {
-  name: 'Kwitz',
-  slug: 'kwitz',
-  ios: { bundleIdentifier: 'app.kwitz', infoPlist: { CFBundleAllowMixedLocalizations: true } },
-  android: { package: 'app.kwitz', predictiveBackGestureEnabled: false },
+  name: 'Tabwick',
+  slug: 'tabwick',
+  ios: { bundleIdentifier: 'app.tabwick', infoPlist: { CFBundleAllowMixedLocalizations: true } },
+  android: { package: 'app.tabwick', predictiveBackGestureEnabled: false },
 };
 
 const resolve = (env: Record<string, string | undefined>) => {
@@ -21,19 +21,19 @@ afterEach(() => {
 
 describe('app config: https group links', () => {
   it('associates the web host with the app for /g/* links', () => {
-    const config = resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'https://kwitz.app' });
+    const config = resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'https://tabwick.app' });
 
-    expect(config.ios?.associatedDomains).toEqual(['applinks:kwitz.app']);
-    expect(config.ios?.bundleIdentifier).toBe('app.kwitz');
+    expect(config.ios?.associatedDomains).toEqual(['applinks:tabwick.app']);
+    expect(config.ios?.bundleIdentifier).toBe('app.tabwick');
     expect(config.android?.intentFilters).toEqual([
       {
         action: 'VIEW',
         autoVerify: true,
-        data: [{ scheme: 'https', host: 'kwitz.app', pathPrefix: '/g/' }],
+        data: [{ scheme: 'https', host: 'tabwick.app', pathPrefix: '/g/' }],
         category: ['BROWSABLE', 'DEFAULT'],
       },
     ]);
-    expect(config.android?.package).toBe('app.kwitz');
+    expect(config.android?.package).toBe('app.tabwick');
   });
 
   it('associates nothing in local dev', () => {
@@ -46,14 +46,14 @@ describe('app config: https group links', () => {
   });
 });
 
-describe('app config: no kwitz:// share links outside dev', () => {
+describe('app config: no tabwick:// share links outside dev', () => {
   it('fails a production build without a web URL', () => {
     expect(() => resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: undefined })).toThrow(/EXPO_PUBLIC_WEB_URL/);
     expect(() => resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: '' })).toThrow(/EXPO_PUBLIC_WEB_URL/);
   });
 
   it('fails a production build with a web URL that is not a URL', () => {
-    expect(() => resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'kwitz.app' })).toThrow(
+    expect(() => resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'tabwick.app' })).toThrow(
       /EXPO_PUBLIC_WEB_URL/,
     );
   });
