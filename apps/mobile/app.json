@@ -8,7 +8,7 @@
     "scheme": "tabwick",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/tabwick.icon",
       "buildNumber": "2",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
@@ -24,8 +24,9 @@
     "android": {
       "package": "app.tabwick",
       "versionCode": 1,
+      "icon": "./assets/images/android-icon-legacy.png",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#7C3AED",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -41,9 +42,13 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#7C3AED",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 76,
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#110A22"
+          }
         }
       ],
       "react-native-edge-to-edge",
