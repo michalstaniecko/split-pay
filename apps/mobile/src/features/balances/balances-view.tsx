@@ -138,6 +138,9 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    // A wrapping row packs its line to the top (alignContent defaults to flex-start
+    // in Yoga); centre it so the content sits mid-row within minHeight.
+    alignContent: 'center',
     gap: theme.space(2),
     minHeight: 48,
   },
@@ -145,6 +148,9 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
+    // A wrapping row packs its line to the top (alignContent defaults to flex-start
+    // in Yoga); centre it so the content sits mid-row within minHeight.
+    alignContent: 'center',
     gap: theme.space(2),
     minHeight: 48,
     paddingVertical: theme.space(2),
