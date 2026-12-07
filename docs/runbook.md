@@ -102,6 +102,16 @@ The API only talks to storage through the S3 port, so moving is a copy plus an e
 ### Project layout
 
 - Project `split-pay`, environments `staging` and `production`.
+- Production resources, by name (use these names when talking about them):
+
+  | Resource | What it is | Section |
+  |---|---|---|
+  | `api-prod-split-pay` | API, `https://api.tabwick.app` | [API application](#api-application) |
+  | `app-prod-split-pay` | Web app: group links `/g/*` and `/.well-known/*`, no domain of its own | [Web app](#web-app) |
+  | `www-prod-split-pay` | Website: landing and legal pages, `https://tabwick.app` | [Website](#website) |
+  | `split-pay-postgres` | PostgreSQL, shared by both environments | [PostgreSQL](#postgresql) |
+
+  `app-prod-split-pay` and `www-prod-split-pay` both answer on `tabwick.app`: the website forwards `/g/*` and `/.well-known/*` to the web app, so settings for those paths (`APPLE_*`, `ANDROID_*`, `API_URL`) belong on `app-prod-split-pay`.
 - Source: the GitHub App `split-pay-github`, installed on `michalstaniecko/split-pay` only.
 - **Preview deployments are off.** The repo is public: a preview deployment would build and run a stranger's pull request on the VPS, with the environment's secrets.
 
