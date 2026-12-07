@@ -22,7 +22,6 @@ SETTLE UP WITH FEWER TRANSFERS
 • Tabwick works out the fewest transfers that bring everyone to zero
 • Record a settlement, or mark your share of a specific expense as paid back, partial payments included
 • Add your bank account number so friends can copy it when they pay you back
-• Send a reminder to someone who still owes you
 • Share a plain-text settle-up summary through any messenger
 
 ANY CURRENCY
@@ -32,14 +31,13 @@ FRIENDS WITHOUT THE APP
 Not everyone has to install Tabwick. Add friends as members without an account and enter their expenses for them. Share the group link or show its QR code: friends with the app join the group and can claim their profile with its whole history, and friends without it see a read-only preview of the settle-up and expenses in their browser.
 
 START WITHOUT AN ACCOUNT
-Create a local group without signing up. It stays only on your phone. When you want to invite friends, sign in with your email address and a one-time code. No passwords.
+Create a local group without signing up. It stays only on your phone, and you send the settle-up to friends as a text summary. To share a group with friends in the app, sign in with your email address and a one-time code. No passwords.
 
 KNOW WHERE THE MONEY WENT
 Stats show how much each person paid and consumed on each day, and the spending by category.
 
 AND ALSO
 • Works offline: new expenses are sent once you are back online
-• Notifications about new expenses that include you and settlements in your favour, which you can turn off for everything or per group
 • Change history for every group, with undo
 • Fresh and Classic themes, each in light and dark
 • English and Polish
