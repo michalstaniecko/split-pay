@@ -1,0 +1,47 @@
+Tabwick splits expenses between friends, from one dinner to a two-week trip. Add what you paid, and Tabwick works out who pays back whom.
+
+ADD EXPENSES LIKE MESSAGES
+Every group is a conversation. Type the amount and what it was for, tap send, and the expense is split equally among the people who were there that day. Need more detail? Open the full form.
+
+SPLIT IT YOUR WAY
+• Equally among the people you pick
+• By exact amounts
+• By shares, for example 2:1:1
+• Common + personal: personal items go to one person, the rest is split equally
+• Several payers on one expense
+• Incomes, such as a returned deposit, shared back among the group
+• Categories and an optional receipt photo
+
+GROUPS, TRIPS AND QUICK BILLS
+• A group for a shared flat, or a trip with dates
+• On a trip, mark who was there on which days: everyone pays only for the days they were there
+• Quick bill: one dinner, one sheet. Enter the amount, pick who was there, done
+
+SETTLE UP WITH FEWER TRANSFERS
+• See every member's balance at a glance
+• Tabwick works out the fewest transfers that bring everyone to zero
+• Record a settlement, or mark your share of a specific expense as paid back, partial payments included
+• Add your bank account number so friends can copy it when they pay you back
+• Send a reminder to someone who still owes you
+• Share a plain-text settle-up summary through any messenger
+
+ANY CURRENCY
+Each group has a base currency, and every expense can be in any currency. The exchange rate from the European Central Bank is fixed when you add the expense, and you can edit it by hand.
+
+FRIENDS WITHOUT THE APP
+Not everyone has to install Tabwick. Add friends as members without an account and enter their expenses for them. Share the group link or show its QR code: friends with the app join the group and can claim their profile with its whole history, and friends without it see a read-only preview of the settle-up and expenses in their browser.
+
+START WITHOUT AN ACCOUNT
+Create a local group without signing up. It stays only on your phone. When you want to invite friends, sign in with your email address and a one-time code. No passwords.
+
+KNOW WHERE THE MONEY WENT
+Stats show how much each person paid and consumed on each day, and the spending by category.
+
+AND ALSO
+• Works offline: new expenses are sent once you are back online
+• Notifications about new expenses that include you and settlements in your favour, which you can turn off for everything or per group
+• Change history for every group, with undo
+• Fresh and Classic themes, each in light and dark
+• English and Polish
+
+Tabwick is free, with no ads.
