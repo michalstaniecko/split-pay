@@ -15,7 +15,8 @@ Native icon and splash changes need a new native build (`expo prebuild` / EAS bu
 | — | — | `expo.android.adaptiveIcon.backgroundColor` → `#7C3AED` (replaces template `#E6F4FE`) |
 | `android/adaptive-monochrome.png` | `assets/images/android-icon-monochrome.png` | `expo.android.adaptiveIcon.monochromeImage` (unchanged path) |
 | `android/legacy-icon-1024.png` | `assets/images/android-icon-legacy.png` | optional: add `expo.android.icon` → `./assets/images/android-icon-legacy.png` (otherwise Expo falls back to `expo.icon`, a square) |
-| `splash/splash-icon.png` | `assets/images/splash-icon.png` | `expo-splash-screen` plugin: `image` (unchanged path), `backgroundColor` → `#7C3AED` (replaces `#208AEF`), keep `imageWidth: 76`, add `"dark": { "image": "./assets/images/splash-icon.png", "backgroundColor": "#110A22" }` |
+| `splash/splash-lockup.png` | `assets/images/splash-lockup.png` | `expo-splash-screen` plugin: `image` and `dark.image` → `./assets/images/splash-lockup.png`, `imageWidth: 188` (at most 192 so Android 12+'s 192 dp circular mask keeps the whole lockup), `backgroundColor` → `#7C3AED`, `dark.backgroundColor` → `#110A22`. Symbol over the name, so the splash says which app is opening. (`splash/splash-icon.png`, the symbol alone at `imageWidth: 76`, was the first splash.) |
+| `logo/png/tabwick-horizontal-{colour,reversed}{,@2x,@3x}.png` | `assets/images/logo-{colour,reversed}{,@2x,@3x}.png` | In-app logo on the sign-in screen (`src/components/app-logo.tsx`): colour on light themes, reversed on dark |
 | `web/favicon-48.png` | `assets/images/favicon.png` | `expo.web.favicon` (unchanged path) |
 
 Notes:

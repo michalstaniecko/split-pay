@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { TextInput } from '@/components/text-input';
+import { AppLogo } from '@/components/app-logo';
 import { Button } from '@/components/button';
 import { cleanOtp, isOtpComplete, OTP_LENGTH, parseEmail } from '@/features/auth/sign-in-input';
 import { useWithoutAccount, withoutAccount } from '@/features/auth/without-account';
@@ -86,6 +87,10 @@ export default function SignInScreen() {
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.content}>
+        {/* Symbol and name first: a signed-out start lands here, so say which app this is. */}
+        <View style={styles.brand}>
+          <AppLogo />
+        </View>
         <Text style={styles.title} accessibilityRole="header">
           {t`Zaloguj się`}
         </Text>
@@ -180,6 +185,10 @@ const styles = StyleSheet.create((theme, rt) => ({
     maxWidth: 480,
     width: '100%',
     alignSelf: 'center',
+  },
+  brand: {
+    // Above the lockup's clear space (0.45 x its cap height, ~7 px at 40 px tall).
+    marginBottom: theme.space(4),
   },
   title: {
     fontSize: theme.font.sizeXl,

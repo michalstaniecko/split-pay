@@ -14,7 +14,7 @@ tabwick.build() for the Tabwick wordmark and lockups), then writes final/export/
   ios/       1024 icons (light / dark / tinted) and the Icon Composer document Tabwick.icon
   android/   adaptive layers (108 dp: foreground, background, monochrome) as SVG, PNG and
              vector drawables, legacy icon, Play icon 512, Play feature graphic 1024x500
-  splash/    splash image for expo-splash-screen
+  splash/    splash images for expo-splash-screen: the symbol, and the stacked lockup (splash.py)
   web/       favicon.ico / .svg / PNGs, apple-touch-icon, manifest icons, site.webmanifest
   website/   Open Graph images (EN, PL: lockup, the website's pitch as tagline, the domain,
              set in Saira like the wordmark) and the header lockups
@@ -35,6 +35,7 @@ from fontTools.pens.basePen import BasePen
 from PIL import Image
 import kwitz as K
 import tabwick
+import splash
 from kwitz import VIOLET, LIME, INK, WHITE, PALE, SYM, L4, ICON
 from geo import rrect, d as svgd
 from fonts_compare import FONTS_DIR, load, make_font, rect
@@ -423,6 +424,7 @@ def main():
     S = mkdir(X, 'splash')
     p = os.path.join(S, 'splash-icon.svg'); put(p, m['symbol-reversed']); svgs.append(p)
     render(p, os.path.join(S, 'splash-icon.png'), 1024, 1024)
+    svgs.append(splash.write(m['lockup-stacked-reversed'], S))   # symbol over the name (app splash)
 
     # -- website: Open Graph (EN / PL) and header lockups ------------------------------------
     WS = mkdir(X, 'website')
