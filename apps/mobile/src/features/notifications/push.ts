@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { useLocale } from '@/i18n/locale-provider';
 import { api } from '@/lib/api';
+import { appName } from '@/lib/app-name';
 import { deviceStorage } from '@/lib/device-storage';
 import { PUSH_SYNC_TASK } from './background-sync';
 import { notificationHref, parsePushData } from './notifications';
@@ -45,7 +46,7 @@ export async function registerForPush(locale: string): Promise<void> {
   }
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
-      name: 'Tabwick',
+      name: appName,
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }

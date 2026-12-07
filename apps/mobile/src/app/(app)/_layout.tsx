@@ -5,6 +5,7 @@ import { InboxHeaderButtons } from '@/components/inbox-header-buttons';
 import { usePendingJoin } from '@/features/group-link/use-pending-join';
 import { usePushNotifications } from '@/features/notifications/push';
 import { useOfflineSync } from '@/features/offline/use-offline-sync';
+import { appName } from '@/lib/app-name';
 import { authClient } from '@/lib/auth-client';
 
 /** Deep links (group link → Conversation) keep the inbox underneath, so "back" leads home. */
@@ -31,7 +32,7 @@ export default function AppLayout() {
           headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.colors.background },
         }}>
-        <Stack.Screen name="index" options={{ title: 'Tabwick', headerRight: () => <InboxHeaderButtons /> }} />
+        <Stack.Screen name="index" options={{ title: appName, headerRight: () => <InboxHeaderButtons /> }} />
         <Stack.Screen
           name="new"
           options={{
