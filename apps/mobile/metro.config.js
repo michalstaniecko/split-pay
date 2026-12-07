@@ -10,9 +10,20 @@ config.transformer = {
   ...transformer,
   babelTransformerPath: require.resolve('@lingui/metro-transformer/expo'),
 };
+
+// Dev bundles load `.env*` files from the app root through `require.context`, but Expo only
+// parses `.env`, `.env.local` and `.env.{development,production}[.local]` as env files. Any
+// other one (e.g. `.env.staging.local`, see AGENTS.md) would be compiled as JS and crash Metro.
+const escapedAppDir = __dirname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const unparsableEnvFile = new RegExp(
+  `^${escapedAppDir}[\\/\\\\]\\.env\\.(?!(?:local|development|production)(?:\\.local)?$)[^\\/\\\\]+$`,
+);
+const { blockList } = resolver;
+
 config.resolver = {
   ...resolver,
   sourceExts: [...resolver.sourceExts, 'po', 'pot'],
+  blockList: [...(Array.isArray(blockList) ? blockList : blockList ? [blockList] : []), unparsableEnvFile],
 };
 
 module.exports = config;
