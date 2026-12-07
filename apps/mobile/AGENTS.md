@@ -104,6 +104,16 @@ Troubleshooting:
 - A failure after a successful upload but before the commit: commit `apps/mobile/app.json` yourself with the message above, so the number is never reused.
 - Builds show up in TestFlight after Apple processes them (5-30 minutes). With `--draft`, roll the release out to internal testers in Play Console.
 
+Upload to Google Play's internal track with fastlane and a Play service account key. Keep the JSON key outside the repo (e.g. in `~/.private_keys/`); the service account is invited in Play Console → Users and permissions with "Release apps to testing tracks" and "Manage store presence".
+
+```sh
+fastlane supply --json_key ~/.private_keys/<service-account>.json --package_name app.tabwick \
+  --aab android/app/build/outputs/bundle/release/app-release.aab --track internal --release_status completed \
+  --skip_upload_metadata --skip_upload_images --skip_upload_screenshots --skip_upload_changelogs
+```
+
+Play rejects a `versionCode` it has already seen, so bump it for every upload. The Play Developer API cannot create the app or upload its very first bundle (do that in Play Console), and App content (Data safety, content rating, target audience, app access, ads) is set only in Play Console. Store listings: `store/README.md`.
+
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
