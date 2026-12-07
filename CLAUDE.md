@@ -8,6 +8,7 @@ An app for splitting expenses between friends. pnpm monorepo (Turborepo), TypeSc
 - `apps/website` — static Astro site: landing and legal pages, EN at the root and PL under `/pl/` (ADR-0024). Copy in `src/i18n/strings.ts`, legal text in `src/content/legal/`.
 - `packages/shared` — split and settlement logic (pure functions). Every change here requires tests.
 - `packages/ui` — design tokens and themes (Fresh/Classic × light/dark).
+- Operations (Coolify, DNS, ZeptoMail, backups): `docs/runbook.md`. Coolify resource names (`api-prod-split-pay`, `app-prod-split-pay`, `www-prod-split-pay`, `split-pay-postgres`) are under *Coolify → Project layout*.
 
 ## Rules
 
