@@ -1,11 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
-import { TextInput } from '@/components/text-input';
 import { AppLogo } from '@/components/app-logo';
 import { Button } from '@/components/button';
+import { TextInput } from '@/components/text-input';
 import { cleanOtp, isOtpComplete, OTP_LENGTH, parseEmail } from '@/features/auth/sign-in-input';
 import { useWithoutAccount, withoutAccount } from '@/features/auth/without-account';
 import { authClient } from '@/lib/auth-client';
@@ -86,7 +86,8 @@ export default function SignInScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={styles.content}>
+      {/* Scrolls so the logo and form stay reachable on small screens with the keyboard open. */}
+      <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {/* Symbol and name first: a signed-out start lands here, so say which app this is. */}
         <View style={styles.brand}>
           <AppLogo />
@@ -166,7 +167,7 @@ export default function SignInScreen() {
             />
           </>
         )}
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -177,7 +178,7 @@ const styles = StyleSheet.create((theme, rt) => ({
     backgroundColor: theme.colors.background,
   },
   content: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     gap: theme.space(3),
     paddingTop: rt.insets.top,

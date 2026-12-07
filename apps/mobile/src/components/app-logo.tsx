@@ -16,8 +16,9 @@ export function AppLogo() {
     <Image
       source={theme.scheme === 'dark' ? reversed : colour}
       style={styles.logo}
+      // `alt` makes the image accessible on iOS too; a bare accessibilityLabel is skipped by VoiceOver.
+      alt={appName}
       accessibilityRole="image"
-      accessibilityLabel={appName}
     />
   );
 }

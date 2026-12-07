@@ -3,8 +3,9 @@ Tabwick) centred on a square transparent canvas.
 
   python splash.py <lockup-stacked-reversed.svg> <out-dir>
 
-export.py calls splash_svg() with the freshly built master; run this file on its own to
-rebuild only the splash from the committed master (stdlib and resvg only):
+export.py calls write() with the freshly built master and then runs SVGO over the result;
+run this file on its own to rebuild only the splash from the committed master (stdlib and
+resvg only, no SVGO: the SVG comes out unoptimised):
 
   python source/splash.py master/lockup-stacked-reversed.svg export/splash
 
