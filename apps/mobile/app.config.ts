@@ -1,4 +1,59 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { withAppBuildGradle } from 'expo/config-plugins';
+
+/** Gradle properties (e.g. in `~/.gradle/gradle.properties`) naming the Play upload key. */
+export const UPLOAD_KEY_PROPERTIES = {
+  storeFile: 'TABWICK_UPLOAD_STORE_FILE',
+  storePassword: 'TABWICK_UPLOAD_STORE_PASSWORD',
+  keyAlias: 'TABWICK_UPLOAD_KEY_ALIAS',
+  keyPassword: 'TABWICK_UPLOAD_KEY_PASSWORD',
+} as const;
+
+/**
+ * Makes the generated `android/app/build.gradle` sign release builds with the Play
+ * upload key when `TABWICK_UPLOAD_STORE_FILE` is set as a Gradle property, and with the
+ * debug key otherwise (Play rejects those, but local release runs still work). The key
+ * and its passwords stay outside the repo. Throws if the template has changed shape, so
+ * a release build never silently falls back to the debug key; returns the file unchanged
+ * if it was already patched (prebuild without `--clean`).
+ */
+export function withUploadKeySigning(buildGradle: string): string {
+  const p = UPLOAD_KEY_PROPERTIES;
+  if (buildGradle.includes(p.storeFile)) return buildGradle;
+
+  const signingConfigs = /^( *)signingConfigs \{\n/m;
+  const signingMatch = signingConfigs.exec(buildGradle);
+  const buildTypesAt = buildGradle.indexOf('buildTypes {');
+  const releaseAt = buildTypesAt < 0 ? -1 : buildGradle.indexOf('release {', buildTypesAt);
+  const debugSigning = 'signingConfig signingConfigs.debug';
+  const releaseSigningAt = releaseAt < 0 ? -1 : buildGradle.indexOf(debugSigning, releaseAt);
+  if (!signingMatch || releaseSigningAt < 0) {
+    throw new Error('android/app/build.gradle: no signingConfigs or release buildType to add the upload key to.');
+  }
+
+  const indent = signingMatch[1];
+  const i1 = indent + '    ';
+  const i2 = i1 + '    ';
+  const i3 = i2 + '    ';
+  const releaseSigningConfig = [
+    `${i1}release {`,
+    `${i2}if (findProperty('${p.storeFile}')) {`,
+    `${i3}storeFile file(findProperty('${p.storeFile}'))`,
+    `${i3}storePassword findProperty('${p.storePassword}')`,
+    `${i3}keyAlias findProperty('${p.keyAlias}')`,
+    `${i3}keyPassword findProperty('${p.keyPassword}')`,
+    `${i2}}`,
+    `${i1}}`,
+    '',
+  ].join('\n');
+
+  const withReleaseSigning =
+    buildGradle.slice(0, releaseSigningAt) +
+    `signingConfig findProperty('${p.storeFile}') ? signingConfigs.release : signingConfigs.debug` +
+    buildGradle.slice(releaseSigningAt + debugSigning.length);
+  const insertAt = signingMatch.index + signingMatch[0].length;
+  return withReleaseSigning.slice(0, insertAt) + releaseSigningConfig + withReleaseSigning.slice(insertAt);
+}
 
 /**
  * `EXPO_PUBLIC_WEB_URL`, the base of shared group links and personal claim links
@@ -44,12 +99,13 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
  *   SENTRY_AUTH_TOKEN is set. The token is read by sentry-cli from the environment and
  *   never written into the config. Whether Sentry reports anything at runtime depends
  *   only on EXPO_PUBLIC_SENTRY_DSN.
+ * - Android release builds are signed with the Play upload key (`withUploadKeySigning`).
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
   const { SENTRY_ORG, SENTRY_PROJECT, SENTRY_URL, SENTRY_AUTH_TOKEN } = process.env;
   const webUrl = webUrlFrom(process.env);
   const associatedHost = webUrl?.protocol === 'https:' ? webUrl.host : undefined;
-  return {
+  const expoConfig: ExpoConfig = {
     ...config,
     name: config.name ?? 'Tabwick',
     slug: config.slug ?? 'tabwick',
@@ -85,4 +141,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
     ],
   };
+  return withAppBuildGradle(expoConfig, (mod) => {
+    if (mod.modResults.language !== 'groovy') {
+      throw new Error('android/app/build.gradle is not Groovy: cannot add the upload key.');
+    }
+    mod.modResults.contents = withUploadKeySigning(mod.modResults.contents);
+    return mod;
+  });
 };

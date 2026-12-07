@@ -67,6 +67,22 @@ xcodebuild -exportArchive -archivePath /tmp/Tabwick.xcarchive -exportOptionsPlis
 
 `ExportOptions.plist` (keep it outside the repo): `method` `app-store-connect`, `destination` `upload`, `teamID` `8A9ZJPAGY8`, `signingStyle` `automatic`. `ITSAppUsesNonExemptEncryption: false` in `app.json` skips the export compliance question.
 
+Android release builds are signed with the Play **upload key** (Play App Signing holds the app signing key). `app.config.ts` (`withUploadKeySigning`) makes the generated `build.gradle` read it from Gradle properties, so the keystore and passwords never enter the repo. Put them in `~/.gradle/gradle.properties` (absolute path, no `~`):
+
+```properties
+TABWICK_UPLOAD_STORE_FILE=/Users/<you>/keys/tabwick-upload.jks
+TABWICK_UPLOAD_STORE_PASSWORD=…
+TABWICK_UPLOAD_KEY_ALIAS=upload
+TABWICK_UPLOAD_KEY_PASSWORD=…   # same as the store password for a PKCS12 keystore
+```
+
+Without `TABWICK_UPLOAD_STORE_FILE` release builds fall back to the debug key, which Play rejects. Prebuild as above, bump `android.versionCode` for every upload after the first, then build the bundle and check its signer:
+
+```sh
+(cd android && ./gradlew :app:bundleRelease)          # android/app/build/outputs/bundle/release/app-release.aab
+keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | grep SHA256   # the upload key
+```
+
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
