@@ -1,35 +1,136 @@
 ---
 title: Polityka prywatności
-description: Jak Tabwick przetwarza Twoje dane.
-updated: 2026-11-28
+description: Jak Tabwick przetwarza Twoje dane, kto je przetwarza, jak długo je przechowujemy i jak usunąć konto.
+updated: 2026-12-08
 ---
 
-> **Wersja robocza.** Ostateczna treść jest w przygotowaniu (#33). Ta strona pokazuje tylko strukturę.
+Ta polityka wyjaśnia, jak aplikacja Tabwick (iOS, Android oraz podgląd grupy w przeglądarce) i strona tabwick.app przetwarzają dane osobowe. Wydawcą Tabwick jest iHumbak. Jeśli chcesz usunąć konto, przejdź od razu do sekcji [Usuwanie konta](#delete-account). Zasady korzystania z aplikacji opisuje [regulamin](/pl/terms).
 
 ## Kim jesteśmy
 
-Treść zastępcza: administrator danych i dane kontaktowe.
+Administratorem Twoich danych osobowych jest iHumbak, [TODO: pełna nazwa przedsiębiorcy], [TODO: adres], NIP [TODO: NIP]. We wszystkich sprawach dotyczących danych pisz na [privacy@tabwick.app](mailto:privacy@tabwick.app).
 
 ## Jakie dane przetwarzamy
 
-Treść zastępcza: dane konta (adres e-mail, imię), dane grup (wydatki, członkowie, zdjęcia paragonów), dane techniczne (raporty błędów, tokeny powiadomień).
+**Konto.** Adres e-mail, nazwa widoczna w grupach i – jeśli je dodasz – zdjęcie profilowe. Logujesz się jednorazowym kodem wysyłanym na Twój e-mail; nie ma haseł. Dla każdego zalogowanego urządzenia przechowujemy sesję: token sesji, adres IP i identyfikator klienta (rodzaj aplikacji i urządzenia), z którego się zalogowano.
 
-## W jakim celu
+**Zawartość grup.** Wszystko, co Ty i inni członkowie dodajecie do grupy: nazwa, daty i ustawienia grupy, członkowie i ich nazwy, obecność, wydatki, wpływy, spłaty, kategorie, kwoty i waluty oraz historia zmian (także wcześniejsze nazwy członków, by dało się cofnąć zmianę). Członków bez konta dodają inni, pod wybraną przez siebie nazwą – to jedyna informacja, jaką o nich mamy.
 
-Treść zastępcza: cele i podstawy prawne przetwarzania.
+**Zdjęcia paragonów i zdjęcia profilowe.** Zdjęcie dołączone do wpisu oraz Twoje zdjęcie profilowe. Przed wysłaniem aplikacja zmniejsza każde zdjęcie i usuwa z niego metadane EXIF, w tym lokalizację GPS – jeszcze na Twoim urządzeniu.
+
+**Dane do spłaty.** Jeśli podasz je w Profilu: numer konta bankowego i numer telefonu do BLIK.
+
+**Powiadomienia.** Jeśli zgodzisz się na powiadomienia push: token powiadomień urządzenia, jego system (iOS lub Android) i język aplikacji oraz Twoje ustawienia powiadomień.
+
+**Zgłoszenia i moderacja.** Jeśli zgłosisz zdjęcie: powód, ewentualny opis, kto zgłosił i czyje to zdjęcie. Jeśli konto zostanie zablokowane: powód i data blokady.
+
+**Raporty błędów.** Gdy aplikacja lub serwer napotka błąd – raport z danymi technicznymi (wersja aplikacji, rodzaj urządzenia i systemu, żądanie, które się nie powiodło) i wewnętrznym identyfikatorem Twojego konta, ale bez adresu e-mail, nazwy i adresu IP.
+
+**Na Twoim urządzeniu.** Aplikacja przechowuje token sesji w bezpiecznym magazynie systemu, a kopię Twoich grup w lokalnej bazie danych, dzięki czemu działa też offline. **Grupy lokalne**, tworzone bez konta, zostają wyłącznie na Twoim urządzeniu i nigdy nie trafiają na nasze serwery.
+
+**Uprawnienia urządzenia.** Aplikacja prosi o dostęp do aparatu i galerii zdjęć tylko wtedy, gdy robisz lub wybierasz zdjęcie paragonu albo zdjęcie profilowe.
+
+Nie korzystamy z analityki, reklam ani śledzenia i nie sprzedajemy Twoich danych.
+
+## Kto widzi Twoje dane
+
+- **Członkowie Twoich grup** widzą zawartość grupy, nazwy i zdjęcia profilowe członków, zdjęcia paragonów oraz dane do spłaty użytkowników, z którymi mają wspólną grupę (żeby wiedzieć, dokąd przelać pieniądze).
+- **Każdy, kto ma link grupy**, może otworzyć podgląd grupy w przeglądarce: nazwę grupy, nazwy członków, salda, rozliczenie i listę wpisów z kwotami. Podgląd nie pokazuje zdjęć, adresów e-mail ani danych do spłaty. Link można przekazać dalej, więc udostępniaj go tylko zaufanym osobom; każdy członek może go unieważnić.
+- **Podgląd linku.** Gdy wkleisz link grupy w komunikatorze, podgląd pokaże nazwę grupy i liczbę członków.
+- **Nasz administrator** widzi zgłoszone zdjęcia, gdy rozpatruje zgłoszenie.
+
+## W jakim celu i na jakiej podstawie
+
+| Cel | Dane | Podstawa prawna (RODO) |
+|---|---|---|
+| Działanie aplikacji: konto, logowanie, grupy, salda, synchronizacja, powiadomienia | Konto, zawartość grup, zdjęcia, dane do spłaty, sesje, tokeny powiadomień | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
+| Bezpieczeństwo usługi, zapobieganie nadużyciom, naprawianie błędów | Sesje (adres IP, identyfikator klienta), raporty błędów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej i sprawnej usłudze |
+| Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
+| Kopie zapasowe | Wszystkie dane w bazie | Art. 6 ust. 1 lit. f: ochrona danych przed utratą |
+| Odpowiadanie na Twoje wnioski i obrona przed roszczeniami | Korespondencja | Art. 6 ust. 1 lit. c i f |
+
+Podanie adresu e-mail jest konieczne do założenia konta. Wszystko inne jest dobrowolne; bez tych danych niektóre funkcje nie zadziałają (np. bez wpisania danych do spłaty czy dodania zdjęcia nie skorzystasz z tych funkcji).
 
 ## Kto przetwarza dane w naszym imieniu
 
-Treść zastępcza: podmioty przetwarzające i miejsce przechowywania danych, w tym Cloudflare (zdjęcia), Zoho (ZeptoMail, e-maile z kodem logowania), dostawca hostingu i Sentry (raporty błędów).
+Korzystamy z poniższych dostawców, związanych z nami umowami powierzenia przetwarzania danych:
+
+| Dostawca | Do czego | Gdzie |
+|---|---|---|
+| Hetzner Online GmbH (Niemcy) | Serwer i baza danych | UE [TODO: lokalizacja centrum danych] |
+| Cloudflare, Inc. (USA) – R2 | Przechowywanie zdjęć paragonów, zdjęć profilowych i kopii zapasowych bazy | Zasobniki w jurysdykcji UE |
+| Zoho Corporation – ZeptoMail | Wysyłka e-maili z kodem logowania | Centrum danych w UE |
+| Functional Software, Inc. (USA) – Sentry | Raporty błędów | Region UE (Niemcy) |
+| Expo (650 Industries, Inc., USA) | Dostarczanie powiadomień push, przez Apple Push Notification service i Firebase Cloud Messaging (Google) | USA |
+
+Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter; nie przekazujemy mu żadnych danych osobowych.
+
+**Przekazywanie danych poza UE.** Cloudflare i Sentry to firmy amerykańskie; nasze dane są przechowywane w UE, ale firma może mieć do nich dostęp z USA. Expo, Apple i Google przetwarzają tokeny i treść powiadomień w USA. Podstawą tych transferów są Ramy ochrony danych UE–USA (EU–US Data Privacy Framework), jeśli dostawca ma certyfikację, a w pozostałych przypadkach standardowe klauzule umowne Komisji Europejskiej zawarte w umowie powierzenia dostawcy (w przypadku Cloudflare: Cloudflare DPA). Możesz poprosić nas o kopię tych zabezpieczeń.
 
 ## Jak długo przechowujemy dane
 
-Treść zastępcza: okresy przechowywania, usunięcie konta i co dzieje się z Twoim imieniem w grupach.
+- **Dane konta** (e-mail, nazwa, zdjęcie profilowe, dane do spłaty, sesje, tokeny powiadomień, ustawienia powiadomień): do usunięcia konta. Sesja kończy się, gdy się wylogujesz lub gdy wygaśnie.
+- **Zawartość grup:** dopóki grupa istnieje. Usunięcie grupy jest nieodwracalne. Zawartość grupy zostaje po Twoim wyjściu z grupy lub usunięciu konta, bo zależą od niej salda pozostałych członków (zob. [Usuwanie konta](#delete-account)).
+- **Zdjęcia paragonów:** usuwamy je 365 dni po zarchiwizowaniu grupy. Zdjęcia z usuniętych grup oraz zdjęcia, które w ciągu doby nie zostały dołączone do wpisu ani ustawione jako zdjęcie profilowe, usuwa codzienne zadanie.
+- **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
+- **Zgłoszenia:** przechowujemy jako zapis decyzji moderacyjnej; po usunięciu konta zgłaszającego lub zgłoszonego usuwamy powiązanie z tym kontem.
+- **Kopie zapasowe bazy:** przez [TODO: N] dni, potem są nadpisywane.
+- **Logi serwera:** przez [TODO: N] dni.
+- **Raporty błędów:** Sentry przechowuje je najwyżej 90 dni.
+
+<h2 id="delete-account">Usuwanie konta</h2>
+
+Konto w Tabwick możesz usunąć w każdej chwili – w aplikacji albo bez niej.
+
+**W aplikacji**
+
+1. Na ekranie głównym dotknij swojego zdjęcia profilowego na górnym pasku, aby otworzyć **Profil**.
+2. Przewiń na sam dół i wybierz jedną z opcji:
+   - **Usuń konto** albo
+   - **Usuń konto i moją nazwę z grup**.
+3. Potwierdź. Konto zostanie usunięte od razu i nie da się tego cofnąć.
+
+Jeśli Twoje konto jest zablokowane, możesz je usunąć także z ekranu **Konto zablokowane**.
+
+**Bez aplikacji**
+
+Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, na który założone jest konto**, w temacie wpisz „Usunięcie konta” i podaj wybraną opcję (z nazwą lub bez). Adres nadawcy potwierdza, że konto należy do Ciebie; jeśli nie możesz z niego napisać, możemy poprosić o inne potwierdzenie. Usuniemy konto w ciągu 30 dni, zwykle znacznie szybciej, i potwierdzimy to e-mailem.
+
+**Co usuwamy** (w obu opcjach): adres e-mail, dane logowania, zdjęcie profilowe (razem z plikiem), sesje, niewykorzystane kody logowania, dane do spłaty, tokeny powiadomień i ustawienia powiadomień.
+
+**Co zostaje:** w każdej Twojej grupie zostajesz jako **członek bez konta**, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają na miejscu, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę, więc znajomi nadal wiedzą, kto to. Przy opcji **Usuń konto i moją nazwę z grup** usuwamy też Twoją nazwę z członków, przejęć i historii zmian, a wszyscy zobaczą zamiast niej „Usunięte konto”. Jak każdego członka bez konta, osoby z grupy mogą go później przemianować lub przejąć.
+
+**Przechowywanie po usunięciu:** zdjęcia paragonów podlegają zasadzie opisanej wyżej (365 dni po zarchiwizowaniu grupy albo wcześniej, jeśli grupa zostanie usunięta). Kopie w zapasowych kopiach bazy znikają, gdy te kopie wygasną – najpóźniej [TODO: N] dni po usunięciu konta. Usunięcie konta nie dotyczy grup lokalnych na Twoim urządzeniu; znikną, gdy usuniesz aplikację.
 
 ## Twoje prawa
 
-Treść zastępcza: dostęp, sprostowanie, usunięcie, przenoszenie, sprzeciw oraz prawo do skargi do organu nadzorczego.
+Na podstawie RODO masz prawo:
+
+- dostępu do swoich danych i otrzymania ich kopii;
+- ich sprostowania (nazwę i dane do spłaty zmienisz sam w aplikacji);
+- ich usunięcia – zob. [Usuwanie konta](#delete-account);
+- ograniczenia przetwarzania;
+- przenoszenia danych, które przekazałeś nam w ramach umowy;
+- sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie.
+
+Aby z nich skorzystać, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app). Odpowiadamy w ciągu miesiąca. Masz też prawo wnieść skargę do organu nadzorczego – w Polsce jest to Prezes Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, [uodo.gov.pl](https://uodo.gov.pl)).
+
+## Dzieci
+
+Tabwick jest przeznaczony dla osób, które ukończyły 16 lat. Młodsze osoby mogą z niego korzystać tylko za zgodą rodzica lub opiekuna prawnego. Jeśli uważasz, że dziecko podało nam dane bez takiej zgody, napisz do nas – usuniemy je.
+
+## Bezpieczeństwo
+
+Połączenia z naszymi serwerami są szyfrowane (HTTPS). Zdjęcia przechowujemy w prywatnym zasobniku i pokazujemy tylko członkom grupy, przez krótko ważne podpisane linki. Linki grup są losowe i można je unieważnić. Każde konto ma własne sesje, a wylogowanie usuwa sesję z naszego serwera.
+
+## Strona internetowa
+
+tabwick.app nie używa plików cookie, analityki ani skryptów zewnętrznych. Nasz serwer otrzymuje zwykłe dane techniczne każdego żądania (adres IP, rodzaj przeglądarki), których używamy tylko do wyświetlenia strony i zapewnienia jej bezpieczeństwa.
+
+## Zmiany polityki
+
+Zmiany publikujemy na tej stronie i aktualizujemy datę na górze. O istotnych zmianach poinformujemy też w aplikacji lub e-mailem, zanim wejdą w życie.
 
 ## Kontakt
 
-Treść zastępcza: dane kontaktowe w sprawach prywatności.
+Pytania o dane osobowe: [privacy@tabwick.app](mailto:privacy@tabwick.app).

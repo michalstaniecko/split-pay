@@ -1,35 +1,136 @@
 ---
 title: Privacy policy
-description: How Tabwick handles your data.
-updated: 2026-11-28
+description: How Tabwick handles your data, who processes it, how long we keep it and how to delete your account.
+updated: 2026-12-08
 ---
 
-> **Placeholder.** The final text is being prepared (#33). This page shows the structure only.
+This policy explains how the Tabwick app (iOS, Android and the group preview on the web) and the website tabwick.app handle personal data. Tabwick is published by iHumbak. To delete your account, go straight to [Deleting your account](#delete-account). The rules for using the app are in the [terms of service](/terms).
 
 ## Who we are
 
-Placeholder: the data controller and how to reach them.
+The controller of your personal data is iHumbak, [TODO: full legal name of the business owner], [TODO: registered address], NIP [TODO: tax ID]. For anything about your data, write to [privacy@tabwick.app](mailto:privacy@tabwick.app).
 
 ## What data we process
 
-Placeholder: account data (email address, name), group data (expenses, members, receipt photos), technical data (error reports, push tokens).
+**Account.** Your email address, the name you show in groups and, if you add one, an avatar. You sign in with a one-time code that we send to your email; there are no passwords. For each signed-in device we keep a session: a session token, the IP address and the user agent (app and device type) from which you signed in.
+
+**Group content.** Everything you and other members add to a group: the group's name, dates and settings, members and their names, attendance, expenses, incomes, settlements, categories, amounts and currencies, and the change history (including earlier names of members, so a change can be undone). Members without an account are added by others under a name they choose; that name is the only data we hold about them.
+
+**Receipt photos and avatars.** A photo you attach to an entry, and your avatar. The app shrinks each photo and removes its EXIF metadata, including GPS location, on your device before uploading it.
+
+**Payout details.** If you enter them in your Profile: a bank account number and a BLIK phone number.
+
+**Notifications.** If you allow push notifications: your device's push token, its platform (iOS or Android) and the app language, plus your notification settings.
+
+**Reports and moderation.** If you report a photo: the reason, any details you write, who reported it and whose photo it is. If an account is blocked: the reason and when it was blocked.
+
+**Error reports.** When the app or the server fails, an error report with technical details (app version, device and system type, the failing request) and your account's internal ID, but not your email, name or IP address.
+
+**On your device.** The app keeps your session token in the system's secure storage and a copy of your groups in a local database, so it also works offline. **Local groups**, created without an account, stay only on your device and never reach our servers.
+
+**Device permissions.** The app asks for the camera and photo library only when you take or pick a receipt photo or avatar.
+
+We do not use analytics, advertising or tracking, and we do not sell your data.
+
+## Who can see your data
+
+- **Members of your groups** see the group's content, the names and avatars of its members, receipt photos, and the payout details of users in groups they share with you (so they know where to send money).
+- **Anyone holding a group link** can open the group preview on the web: the group's name, members' names, balances, the settle-up and the list of entries with amounts. The preview shows no photos, email addresses or payout details. Group links can be forwarded, so share them only with people you trust; any member can revoke the link.
+- **Link previews.** When a group link is pasted into a messenger, the preview shows the group's name and number of members.
+- **Our administrator** sees reported photos when handling a report.
 
 ## Why we process it
 
-Placeholder: purposes and legal bases.
+| Purpose | Data | Legal basis (GDPR) |
+|---|---|---|
+| Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
+| Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
+| Handling reports of illegal content and moderation | Reports, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
+| Backups | All data in the database | Art. 6(1)(f): protecting data against loss |
+| Answering your requests and defending claims | Correspondence | Art. 6(1)(c) and (f) |
+
+Giving us your email is required to create an account. Everything else is optional; without it some features won't work (for example, you can't use payout details or receipt photos without entering them).
 
 ## Who processes it for us
 
-Placeholder: our processors and where they store data, including Cloudflare (photos), Zoho (ZeptoMail, sign-in code emails), our hosting provider and Sentry (error reports).
+We use the following providers, bound by data processing agreements:
+
+| Provider | What for | Where |
+|---|---|---|
+| Hetzner Online GmbH (Germany) | Server and database hosting | EU [TODO: data centre location] |
+| Cloudflare, Inc. (USA) — R2 | Storage of receipt photos, avatars and database backups | Buckets in the EU jurisdiction |
+| Zoho Corporation — ZeptoMail | Sending sign-in code emails | EU data centre |
+| Functional Software, Inc. (USA) — Sentry | Error reports | EU region (Germany) |
+| Expo (650 Industries, Inc., USA) | Delivering push notifications, via Apple Push Notification service and Firebase Cloud Messaging (Google) | USA |
+
+Exchange rates come from the European Central Bank through Frankfurter; we send it no personal data.
+
+**Transfers outside the EU.** Cloudflare and Sentry are US companies; our data is stored in the EU, but the company may access it from the US. Expo, Apple and Google process push tokens and notification text in the US. These transfers are covered by the EU–US Data Privacy Framework where the provider is certified, and otherwise by the European Commission's standard contractual clauses in the provider's data processing agreement (for Cloudflare: the Cloudflare DPA). You can ask us for a copy of the safeguards.
 
 ## How long we keep it
 
-Placeholder: retention periods, account deletion and what happens to your name in groups.
+- **Account data** (email, name, avatar, payout details, sessions, push tokens, notification settings): until you delete your account. A session ends when you sign out or it expires.
+- **Group content:** as long as the group exists. Deleting a group is permanent. Group content stays after you leave a group or delete your account, because other members' balances depend on it (see [Deleting your account](#delete-account)).
+- **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
+- **Avatars:** deleted with your account or when you replace them.
+- **Reports:** kept as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.
+- **Database backups:** kept for [TODO: N] days, then overwritten.
+- **Server logs:** kept for [TODO: N] days.
+- **Error reports:** kept by Sentry for at most 90 days.
+
+<h2 id="delete-account">Deleting your account</h2>
+
+You can delete your Tabwick account at any time, in the app or without it.
+
+**In the app**
+
+1. On the main screen, tap your avatar in the top bar to open **Profile**.
+2. Scroll to the bottom and pick one of the options:
+   - **Delete account**, or
+   - **Delete account and my name from groups**.
+3. Confirm. Deletion happens immediately and cannot be undone.
+
+If your account is blocked, the **Account blocked** screen also lets you delete it.
+
+**Without the app**
+
+Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address of your account**, with the subject "Delete my account" and the option you want (with or without your name). The address you write from confirms that the account is yours; if you can't write from it, we may ask for another way to confirm. We delete the account within 30 days, usually much sooner, and confirm by email.
+
+**What is deleted** (both options): your email address, sign-in data, avatar (including the file), sessions, pending sign-in codes, payout details, push tokens and notification settings.
+
+**What stays:** in each of your groups you remain as a **member without an account**, so the expenses, settlements, balances and receipt photos you added stay in place and the other members' balances remain correct. With **Delete account** the member keeps your current name, so your friends still know who it is. With **Delete account and my name from groups** your name is also removed from members, claims and the change history, and everyone sees "Deleted user" instead. Like any member without an account, that member can later be renamed or claimed by someone in the group.
+
+**Retention after deletion:** receipt photos follow the rule above (365 days after the group is archived, or sooner if the group is deleted). Copies in database backups disappear when the backups expire, at most [TODO: N] days after deletion. Local groups on your device are not affected; they disappear when you delete the app.
 
 ## Your rights
 
-Placeholder: access, correction, deletion, portability, objection and the right to complain to a supervisory authority.
+Under the GDPR you have the right to:
+
+- access your data and get a copy of it;
+- correct it (you can change your name and payout details in the app yourself);
+- have it deleted, see [Deleting your account](#delete-account);
+- restrict processing;
+- data portability, for data you gave us under the contract;
+- object to processing based on our legitimate interest.
+
+To use these rights, write to [privacy@tabwick.app](mailto:privacy@tabwick.app). We answer within one month. You also have the right to lodge a complaint with a supervisory authority; in Poland that is the President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warsaw, [uodo.gov.pl](https://uodo.gov.pl)).
+
+## Children
+
+Tabwick is for people aged 16 and over. Younger people may use it only with the consent of a parent or legal guardian. If you believe a child has given us data without that consent, write to us and we will delete it.
+
+## Security
+
+Connections to our servers are encrypted (HTTPS). Photos are stored in a private bucket and shown only to group members through short-lived signed links. Group links are random and can be revoked. Each account has its own sessions, and signing out removes the session from our server.
+
+## The website
+
+tabwick.app does not use cookies, analytics or third-party scripts. Our server receives the usual technical data of every web request (IP address, browser type), which we use only to serve the page and keep it secure.
+
+## Changes to this policy
+
+We will publish any changes on this page and update the date at the top. For significant changes we will also let you know in the app or by email before they take effect.
 
 ## Contact
 
-Placeholder: contact details for privacy questions.
+Questions about your data: [privacy@tabwick.app](mailto:privacy@tabwick.app).
