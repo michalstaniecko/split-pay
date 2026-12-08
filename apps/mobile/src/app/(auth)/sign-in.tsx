@@ -1,4 +1,5 @@
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
+import { openURL } from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
@@ -8,6 +9,7 @@ import { Button } from '@/components/button';
 import { TextInput } from '@/components/text-input';
 import { cleanOtp, isOtpComplete, OTP_LENGTH, parseEmail } from '@/features/auth/sign-in-input';
 import { useWithoutAccount, withoutAccount } from '@/features/auth/without-account';
+import { legalPageUrl } from '@/features/legal/legal-pages';
 import { authClient } from '@/lib/auth-client';
 
 type Step = { name: 'email' } | { name: 'code'; email: string };
@@ -167,6 +169,28 @@ export default function SignInScreen() {
             />
           </>
         )}
+
+        <Text style={styles.legal}>
+          <Trans>
+            Kontynuując, akceptujesz{' '}
+            <Text
+              style={styles.legalLink}
+              accessibilityRole="link"
+              onPress={() => void openURL(legalPageUrl('terms', i18n.locale))}
+            >
+              Regulamin
+            </Text>{' '}
+            i{' '}
+            <Text
+              style={styles.legalLink}
+              accessibilityRole="link"
+              onPress={() => void openURL(legalPageUrl('privacy', i18n.locale))}
+            >
+              Politykę prywatności
+            </Text>
+            .
+          </Trans>
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -218,5 +242,13 @@ const styles = StyleSheet.create((theme, rt) => ({
   error: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.negative,
+  },
+  legal: {
+    fontSize: theme.font.sizeSm,
+    color: theme.colors.textMuted,
+  },
+  legalLink: {
+    color: theme.colors.primary,
+    textDecorationLine: 'underline',
   },
 }));
