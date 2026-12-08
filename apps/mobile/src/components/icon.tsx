@@ -18,6 +18,7 @@ import {
   ShoppingCart,
   Ticket,
   TrainFront,
+  UserPlus,
   Utensils,
   X,
 } from 'lucide-react-native';
@@ -39,6 +40,7 @@ const ICONS: Record<IconName, LucideIcon> = {
   Clock,
   Search,
   Share2,
+  UserPlus,
   ShoppingCart,
   Utensils,
   TrainFront,

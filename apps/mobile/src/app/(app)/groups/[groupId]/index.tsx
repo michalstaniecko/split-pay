@@ -37,6 +37,8 @@ import {
 import { UndoSnackbar } from '@/features/entries/undo-snackbar';
 import { canShareLinks } from '@/features/group-link/group-link';
 import { useMarkGroupSeen } from '@/features/groups/group-unread-store';
+import { AddPeopleBanner } from '@/features/groups/add-people-banner';
+import { showsAddPeopleBanner } from '@/features/groups/add-people';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
 import { groupAvatarsQuery, receiptsQuery } from '@/features/photos/photos-query';
 import { useFocusedEntry } from '@/features/notifications/use-focused-entry';
@@ -55,7 +57,8 @@ const HIGHLIGHT_MS = 2000;
 /**
  * Group screen = the Conversation (ADR-0017): entries as bubbles from their
  * payers by entry date, sticky day separators with the daily total, the
- * composer at the bottom, the balance banner on top. The header (emoji +
+ * composer at the bottom, the balance banner on top (or, while I am the only
+ * member, the "add people" banner, #150). The header (emoji +
  * name) and the "more" button open Group info; the share button (synced groups
  * only) opens the share sheet with the group link.
  * Long-press on a bubble or a settlement: Edytuj, Usuń (with a "Cofnij" snackbar), Historia,
@@ -132,7 +135,13 @@ export default function ConversationScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
           <OfflineBanner />
-          <BalanceBanner groupId={groupId} myMemberId={me} />
+          {showsAddPeopleBanner(group.data) ? (
+            <AddPeopleBanner
+              onPress={() => router.push({ pathname: '/groups/[groupId]/add-people', params: { groupId } })}
+            />
+          ) : (
+            <BalanceBanner groupId={groupId} myMemberId={me} />
+          )}
           {entries.isPending ? (
             <ActivityIndicator style={styles.center} color={theme.colors.primary} />
           ) : entries.isError ? (
