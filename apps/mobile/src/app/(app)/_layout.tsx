@@ -12,6 +12,15 @@ import { authClient } from '@/lib/auth-client';
 export const unstable_settings = { anchor: 'index' };
 
 /**
+ * Entry-detail and settle sheet detents. Store screenshot mode (store/README.md) can change the
+ * first one with `?detent=`; that branch is stripped from builds without the flag.
+ */
+const entrySheetDetents = (): number[] =>
+  process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1'
+    ? require('@/features/screenshots/screenshot-link').screenshotSheetDetents([0.6, 1])
+    : [0.6, 1];
+
+/**
  * The app: one native stack, no tabs (ADR-0017). The inbox is home;
  * Activity and Profile are pushed from its header; creating things happens in
  * sheets/modals declared here. Signed out ("Kontynuuj bez konta", ADR-0021)
@@ -71,13 +80,13 @@ export default function AppLayout() {
         />
         <Stack.Screen
           name="groups/[groupId]/entries/[entryId]"
-          options={{
+          options={() => ({
             title: t`Wpis`,
             presentation: 'formSheet',
-            sheetAllowedDetents: [0.6, 1],
+            sheetAllowedDetents: entrySheetDetents(),
             sheetGrabberVisible: true,
             headerShown: false,
-          }}
+          })}
         />
         <Stack.Screen
           name="groups/[groupId]/balances"
@@ -91,13 +100,13 @@ export default function AppLayout() {
         />
         <Stack.Screen
           name="groups/[groupId]/settle"
-          options={{
+          options={() => ({
             title: t`Oddaj`,
             presentation: 'formSheet',
-            sheetAllowedDetents: [0.6, 1],
+            sheetAllowedDetents: entrySheetDetents(),
             sheetGrabberVisible: true,
             headerShown: false,
-          }}
+          })}
         />
         <Stack.Screen name="groups/[groupId]/info" options={{ title: t`Informacje o grupie` }} />
         {/*
