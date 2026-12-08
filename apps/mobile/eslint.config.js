@@ -14,6 +14,9 @@ module.exports = defineConfig([
       'import/namespace': 'off',
       // React Compiler rule new to this preset; the existing effects predate it.
       'react-hooks/set-state-in-effect': 'warn',
+      // Store screenshot mode is required inside `EXPO_PUBLIC_SCREENSHOT_MODE` checks, so builds
+      // without the flag drop the module (a static import would keep it in the bundle).
+      '@typescript-eslint/no-require-imports': ['warn', { allow: ['/screenshots/screenshot-link$'] }],
       'no-restricted-imports': [
         'error',
         {

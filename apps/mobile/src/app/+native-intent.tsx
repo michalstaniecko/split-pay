@@ -8,5 +8,7 @@ import { joinTokenFromPath, pendingJoin } from '@/features/group-link/group-link
 export function redirectSystemPath({ path }: { path: string; initial: boolean }): string {
   const token = joinTokenFromPath(path);
   if (token) pendingJoin.remember(token);
+  // Store screenshot mode (store/README.md): stripped from builds without the flag.
+  if (process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1') require('@/features/screenshots/screenshot-link').applyScreenshotParams(path);
   return path;
 }

@@ -48,3 +48,10 @@ pnpm-debug.*
 
 # Astro
 .astro/
+
+# Store screenshots, videos and render frames (store/README.md): final files go to the
+# stores, YouTube and a GitHub Release, never into git.
+store/screenshots/**/*.png
+store/screenshots/demo-ids.json
+store/video/*.mp4
+store/video/frames/

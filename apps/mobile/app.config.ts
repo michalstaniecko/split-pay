@@ -1,5 +1,5 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
-import { withAppBuildGradle } from 'expo/config-plugins';
+import { withAndroidManifest, withAppBuildGradle } from 'expo/config-plugins';
 
 /** Gradle properties (e.g. in `~/.gradle/gradle.properties`) naming the Play upload key. */
 export const UPLOAD_KEY_PROPERTIES = {
@@ -141,11 +141,17 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
     ],
   };
-  return withAppBuildGradle(expoConfig, (mod) => {
+  const signed = withAppBuildGradle(expoConfig, (mod) => {
     if (mod.modResults.language !== 'groovy') {
       throw new Error('android/app/build.gradle is not Groovy: cannot add the upload key.');
     }
     mod.modResults.contents = withUploadKeySigning(mod.modResults.contents);
+    return mod;
+  });
+  // Store screenshot mode (store/README.md): the Release build talks to a local http API.
+  if (process.env.EXPO_PUBLIC_SCREENSHOT_MODE !== '1') return signed;
+  return withAndroidManifest(signed, (mod) => {
+    for (const app of mod.modResults.manifest.application ?? []) app.$['android:usesCleartextTraffic'] = 'true';
     return mod;
   });
 };

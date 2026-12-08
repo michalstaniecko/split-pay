@@ -13,6 +13,7 @@ apps/website     Astro — landing and legal pages (tabwick.app)
 packages/shared  types, Zod schemas, split and settlement logic
 packages/ui      design tokens and themes
 docs/            specification, ADRs and the operations runbook (docs/runbook.md)
+store/           store screenshot and promo video tooling (store/README.md)
 ```
 
 ## Getting started
