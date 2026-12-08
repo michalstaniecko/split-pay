@@ -186,15 +186,27 @@ msgstr "Cancel"
 msgid "Archiwizuj grupę"
 msgstr "Archive group"
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Bez daty"
+msgstr "No date"
+
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Bez internetu możesz edytować tylko wpisy dodane przez siebie."
 msgstr "Offline, you can only edit entries you added."
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Bez kategorii"
+msgstr "No category"
+
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "bez konta"
 msgstr "no account"
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Bez paragonu"
+msgstr "No receipt"
 
 #: src/features/web-view/group-preview-view.tsx
 msgid "Bez twojego udziału"
@@ -449,6 +461,10 @@ msgstr "Thanks for your report"
 #: src/features/stats/stats-view.tsx
 msgid "Dzień"
 msgstr "Day"
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Dzisiaj"
+msgstr "Today"
 
 #: src/features/photos/photo-messages.ts
 msgid "Dzisiejszy limit {perDay} zdjęć został wykorzystany. Spróbuj jutro."
@@ -1872,14 +1888,19 @@ msgstr "Only you are in this group"
 msgid "W walucie bazowej"
 msgstr "In the base currency"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/quick-bill.tsx
+#: src/features/entries/currency-picker.tsx
 msgid "Waluta"
 msgstr "Currency"
 
 #: src/app/(app)/new-group.tsx
 msgid "Waluta bazowa"
 msgstr "Base currency"
+
+#. placeholder {0}: form.currency
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Waluta: {0}. Zmień walutę"
+msgstr "Currency: {0}. Change currency"
 
 #: src/features/web-view/sponsor-link.web.tsx
 msgid "Wesprzyj Tabwick na GitHub Sponsors"
@@ -1888,6 +1909,14 @@ msgstr "Support Tabwick on GitHub Sponsors"
 #: src/features/profile/payout-details-section.tsx
 msgid "Widzą je tylko osoby z Twoich grup, gdy mają Ci oddać pieniądze."
 msgstr "Only people in your groups see them, when they owe you money."
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Więcej szczegółów"
+msgstr "More details"
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Więcej szczegółów: {detailsSummary}"
+msgstr "More details: {detailsSummary}"
 
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Wkrótce"
@@ -2128,6 +2157,10 @@ msgstr "From library"
 msgid "Z kim"
 msgstr "With whom"
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Z paragonem"
+msgstr "Receipt attached"
+
 #: src/features/group-link/group-share-panel.tsx
 msgid "Z tym linkiem można dołączyć do grupy."
 msgstr "Anyone with this link can join the group."
@@ -2205,6 +2238,7 @@ msgstr "Sign in to invite friends"
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 #: src/app/(app)/report-photo.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
+#: src/features/entries/currency-picker.tsx
 #: src/features/entries/day-strip-modal.tsx
 #: src/features/entries/entry-actions-menu.tsx
 msgid "Zamknij"

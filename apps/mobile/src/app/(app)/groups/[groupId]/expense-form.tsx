@@ -6,6 +6,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { Icon } from '@/components/icon';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { GroupNotFound } from '@/components/group-not-found';
@@ -13,6 +14,7 @@ import { cleanAmountInput, parseAmountInput } from '@/features/entries/amount-in
 import { composerStore } from '@/features/entries/composer-store';
 import { myMemberId } from '@/features/entries/conversation';
 import { CategoryIcon } from '@/features/entries/category-icon-view';
+import { CurrencyPicker } from '@/features/entries/currency-picker';
 import { entriesQuery, useCreateEntry, useEditEntry } from '@/features/entries/entries-query';
 import {
   editedEntry,
@@ -36,6 +38,7 @@ import {
   withSuggestedRate,
   withTitle,
 } from '@/features/entries/expense-draft';
+import { detailsStartExpanded, expenseDetailsSummary } from '@/features/entries/expense-details';
 import { PayersField, SplitField } from '@/features/entries/split-fields';
 import { useEntryLabels } from '@/features/entries/use-entry-labels';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
@@ -65,6 +68,10 @@ import { closeSheet } from '@/lib/close-sheet';
  * (#12), currency with the frozen rate (#14, prefilled with the ECB rate for
  * the date, editable) and the receipt photo (#26; 📷 in the composer opens
  * the form with the photo it just took, see `pendingReceipt`).
+ * Secondary fields stay out of the way (#149): the currency is picked from the
+ * amount's currency suffix, the rate shows only for a foreign currency, and
+ * category, date and receipt sit in a collapsed "Więcej szczegółów" section
+ * with a one-line summary.
  * With `?entryId=` it is the edit screen (#11, long-press "Edytuj" or "Edytuj"
  * in the entry detail): prefilled from the cached entry, saved with the
  * version it was based on; a version conflict closes it and marks the bubble.
@@ -120,6 +127,8 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
   });
   const [uploading, setUploading] = useState(false);
   const [receiptProblem, setReceiptProblem] = useState<PhotoProblem | null>(null);
+  const [currencyPickerOpen, setCurrencyPickerOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(() => detailsStartExpanded({ form, receipt, editing, group }));
   const storedReceipts = useQuery({ ...receiptsQuery(group.id), enabled: receipt.kind === 'stored' });
   const createEntry = useCreateEntry(group.id);
   const editEntry = useEditEntry(group.id);
@@ -163,6 +172,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
     if (ready !== undefined || receipt.kind !== 'local') return ready;
     if (!onlineManager.isOnline()) {
       setReceiptProblem('upload_failed');
+      setDetailsOpen(true);
       return undefined;
     }
     setUploading(true);
@@ -174,17 +184,24 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
       return photoId;
     } catch (error) {
       setReceiptProblem(photoProblem(error));
+      setDetailsOpen(true);
       return undefined;
     } finally {
       setUploading(false);
     }
   };
 
+  const showErrors = (fields: ExpenseFormField[]) => {
+    setErrors(fields);
+    // The date lives in "Więcej szczegółów": open it so its error is visible.
+    if (fields.includes('date')) setDetailsOpen(true);
+  };
+
   const submit = async () => {
     if (editing) {
       const parsed = editedEntry(editing, form, { group, members: group.members });
       if (!parsed.ok) {
-        setErrors(parsed.errors);
+        showErrors(parsed.errors);
         return;
       }
       const receiptPhotoId = await savedReceiptId(editing.id);
@@ -205,7 +222,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
     }
     const parsed = parseExpenseForm(form, { id, group, members: group.members });
     if (!parsed.ok) {
-      setErrors(parsed.errors);
+      showErrors(parsed.errors);
       return;
     }
     const receiptPhotoId = await savedReceiptId(id);
@@ -238,6 +255,18 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
           ? t`Offline: ostatni zapisany kurs EBC z ${format.date(rates.data.table.ratesDate)}.`
           : t`Kurs EBC z ${format.date(rates.data.table.ratesDate)}.`
         : t`Brak kursu EBC dla tej daty — wpisz go ręcznie.`;
+  const details = expenseDetailsSummary(form, receipt, todayLocalDate());
+  const detailsSummary = [
+    details.date.kind === 'today'
+      ? t`Dzisiaj`
+      : details.date.kind === 'date'
+        ? format.date(details.date.date)
+        : details.date.text === ''
+          ? t`Bez daty`
+          : details.date.text,
+    details.category === null ? t`Bez kategorii` : labels.category[details.category],
+    ...(actions.receiptPhotos ? [details.receipt ? t`Z paragonem` : t`Bez paragonu`] : []),
+  ].join(' · ');
   const errorFor = (field: ExpenseFormField) =>
     errors.includes(field) && fieldError[field] !== '' ? <Text style={styles.error}>{fieldError[field]}</Text> : null;
 
@@ -281,29 +310,23 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
             keyboardType="decimal-pad"
             style={styles.amountInput}
           />
-          <Text style={styles.currency}>{form.currency}</Text>
+          {actions.foreignCurrencies ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t`Waluta: ${form.currency}. Zmień walutę`}
+              hitSlop={8}
+              onPress={() => setCurrencyPickerOpen(true)}
+              style={({ pressed }) => [styles.currencyButton, pressed && styles.pressed]}>
+              <Text style={styles.currencyPickable}>{form.currency}</Text>
+              <Icon name="ChevronDown" size={theme.font.sizeMd} color={theme.colors.primary} />
+            </Pressable>
+          ) : (
+            <Text style={styles.currency}>{form.currency}</Text>
+          )}
         </View>
         {baseAmount !== null ? <Text style={styles.value}>≈ {format.amount(baseAmount, group.baseCurrency)}</Text> : null}
         {errorFor('amount')}
       </View>
-
-      {actions.foreignCurrencies ? (
-        <View style={styles.field}>
-          <Text style={styles.label}>{t`Waluta`}</Text>
-          <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t`Waluta`}>
-            {entryCurrencies(group.baseCurrency).map((currency) => (
-              <Pressable
-                key={currency}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: form.currency === currency }}
-                onPress={() => update(withCurrency(form, currency, group.baseCurrency), ['amount', 'rate'])}
-                style={[styles.chip, form.currency === currency && styles.chipSelected]}>
-                <Text style={styles.chipLabel}>{currency}</Text>
-              </Pressable>
-            ))}
-          </View>
-        </View>
-      ) : null}
 
       {foreign ? (
         <View style={styles.field}>
@@ -337,23 +360,6 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
         {errorFor('title')}
       </View>
 
-      <View style={styles.field}>
-        <Text style={styles.label}>{t`Kategoria`}</Text>
-        <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t`Kategoria`}>
-          {Category.options.map((category) => (
-            <Pressable
-              key={category}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: form.category === category }}
-              onPress={() => update({ ...form, category, categoryChosen: true }, [])}
-              style={[styles.chip, styles.categoryChip, form.category === category && styles.chipSelected]}>
-              <CategoryIcon category={category} size={theme.font.sizeSm} />
-              <Text style={styles.chipLabel}>{labels.category[category]}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </View>
-
       <PayersField
         members={group.members}
         myMemberId={me}
@@ -370,22 +376,6 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
       />
       {errorFor('payer')}
 
-      <View style={styles.field}>
-        {/* TODO: native date picker; a typed ISO date works on every platform for now (as in the group form). */}
-        <Text style={styles.label}>{t`Data`}</Text>
-        <TextInput
-          value={form.date}
-          onChangeText={(date) => update(withDate(form, date, group.members), ['date', 'split'])}
-          placeholder={t`RRRR-MM-DD`}
-          accessibilityLabel={t`Data`}
-          placeholderTextColor={theme.colors.textMuted}
-          keyboardType="numbers-and-punctuation"
-          maxLength={10}
-          style={[styles.input, errors.includes('date') && styles.inputInvalid]}
-        />
-        {errorFor('date')}
-      </View>
-
       <SplitField
         members={group.members}
         myMemberId={me}
@@ -399,17 +389,72 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
         onChangeParticipants={(participantIds) => update({ ...form, participantIds }, ['split'])}
       />
 
-      {actions.receiptPhotos ? (
-        <ReceiptField
-          draft={receipt}
-          storedUrl={receipt.kind === 'stored' ? storedReceipts.data?.get(editing?.id ?? '')?.url : undefined}
-          problem={receiptProblem}
-          onChange={(next) => {
-            setReceipt(next);
-            setReceiptProblem(null);
-          }}
-        />
-      ) : null}
+      <View style={styles.details}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: detailsOpen }}
+          accessibilityLabel={t`Więcej szczegółów: ${detailsSummary}`}
+          onPress={() => setDetailsOpen((open) => !open)}
+          style={({ pressed }) => [styles.detailsHeader, pressed && styles.pressed]}>
+          <View style={styles.detailsHeading}>
+            <Text style={styles.detailsTitle}>{t`Więcej szczegółów`}</Text>
+            {detailsOpen ? null : (
+              <Text style={styles.label} numberOfLines={1}>
+                {detailsSummary}
+              </Text>
+            )}
+          </View>
+          <Icon name={detailsOpen ? 'ChevronDown' : 'ChevronRight'} size={theme.font.sizeMd} color={theme.colors.textMuted} />
+        </Pressable>
+        {detailsOpen ? (
+          <>
+            <View style={styles.field}>
+              <Text style={styles.label}>{t`Kategoria`}</Text>
+              <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t`Kategoria`}>
+                {Category.options.map((category) => (
+                  <Pressable
+                    key={category}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: form.category === category }}
+                    onPress={() => update({ ...form, category, categoryChosen: true }, [])}
+                    style={[styles.chip, styles.categoryChip, form.category === category && styles.chipSelected]}>
+                    <CategoryIcon category={category} size={theme.font.sizeSm} />
+                    <Text style={styles.chipLabel}>{labels.category[category]}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+
+            <View style={styles.field}>
+              {/* TODO: native date picker; a typed ISO date works on every platform for now (as in the group form). */}
+              <Text style={styles.label}>{t`Data`}</Text>
+              <TextInput
+                value={form.date}
+                onChangeText={(date) => update(withDate(form, date, group.members), ['date', 'split'])}
+                placeholder={t`RRRR-MM-DD`}
+                accessibilityLabel={t`Data`}
+                placeholderTextColor={theme.colors.textMuted}
+                keyboardType="numbers-and-punctuation"
+                maxLength={10}
+                style={[styles.input, errors.includes('date') && styles.inputInvalid]}
+              />
+              {errorFor('date')}
+            </View>
+
+            {actions.receiptPhotos ? (
+              <ReceiptField
+                draft={receipt}
+                storedUrl={receipt.kind === 'stored' ? storedReceipts.data?.get(editing?.id ?? '')?.url : undefined}
+                problem={receiptProblem}
+                onChange={(next) => {
+                  setReceipt(next);
+                  setReceiptProblem(null);
+                }}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </View>
 
       {deletedMeanwhile ? (
         <Text style={styles.error}>{t`Ten wpis został w międzyczasie usunięty. Twoje zmiany nie zostały zapisane.`}</Text>
@@ -434,6 +479,16 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
         disabled={deletedMeanwhile}
       />
       <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
+
+      {actions.foreignCurrencies ? (
+        <CurrencyPicker
+          visible={currencyPickerOpen}
+          currencies={entryCurrencies(group.baseCurrency)}
+          selected={form.currency}
+          onSelect={(currency) => update(withCurrency(form, currency, group.baseCurrency), ['amount', 'rate'])}
+          onClose={() => setCurrencyPickerOpen(false)}
+        />
+      ) : null}
     </ScrollView>
   );
 }
@@ -499,6 +554,39 @@ const styles = StyleSheet.create((theme) => ({
   currency: {
     fontSize: theme.font.sizeMd,
     color: theme.colors.textMuted,
+  },
+  currencyButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space(1),
+    minHeight: 44,
+    paddingStart: theme.space(2),
+  },
+  currencyPickable: {
+    fontSize: theme.font.sizeMd,
+    fontWeight: theme.font.weightBold,
+    color: theme.colors.primary,
+  },
+  pressed: {
+    opacity: 0.6,
+  },
+  details: {
+    gap: theme.space(4),
+  },
+  detailsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space(2),
+    minHeight: 48,
+  },
+  detailsHeading: {
+    flex: 1,
+    gap: theme.space(1),
+  },
+  detailsTitle: {
+    fontSize: theme.font.sizeMd,
+    fontWeight: theme.font.weightBold,
+    color: theme.colors.text,
   },
   inputInvalid: {
     borderColor: theme.colors.negative,
