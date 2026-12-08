@@ -1,0 +1,13 @@
+{
+  "name": "@split-pay/store",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Store screenshot and promo video tooling (see README.md).",
+  "scripts": {
+    "video": "node video/render.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
