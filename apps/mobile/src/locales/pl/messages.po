@@ -353,6 +353,10 @@ msgstr "Do oddania: {amount}"
 msgid "Do tego wpisu wysłano już {perEntry} zdjęć — to limit."
 msgstr "Do tego wpisu wysłano już {perEntry} zdjęć — to limit."
 
+#: src/app/(app)/groups/[groupId]/share.tsx
+msgid "Do tej grupy nie można zaprosić przez link."
+msgstr "Do tej grupy nie można zaprosić przez link."
+
 #: src/features/entries/entry-detail-body.tsx
 msgid "Do zwrotu"
 msgstr "Do zwrotu"
@@ -405,7 +409,7 @@ msgstr "Dokładne kwoty"
 msgid "Dołącz do grupy"
 msgstr "Dołącz do grupy"
 
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Dołącz do grupy „{groupName}” w Tabwick: {url}"
 msgstr "Dołącz do grupy „{groupName}” w Tabwick: {url}"
 
@@ -632,7 +636,7 @@ msgstr "Kilka osób płaciło"
 msgid "Kod jednorazowy"
 msgstr "Kod jednorazowy"
 
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Kod QR linku grupy"
 msgstr "Kod QR linku grupy"
 
@@ -682,6 +686,10 @@ msgstr "Kopiuj"
 #: src/features/entries/entry-actions-menu.tsx
 msgid "Kopiuj kwotę"
 msgstr "Kopiuj kwotę"
+
+#: src/features/group-link/group-share-panel.tsx
+msgid "Kopiuj link"
+msgstr "Kopiuj link"
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Kopiuj: {label}"
@@ -919,7 +927,7 @@ msgstr "Nie udało się wczytać grupy."
 msgid "Nie udało się wczytać historii."
 msgstr "Nie udało się wczytać historii."
 
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Nie udało się wczytać linku grupy."
 msgstr "Nie udało się wczytać linku grupy."
 
@@ -1386,6 +1394,7 @@ msgstr "Serwer odrzucił wpis."
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/balances/settle-up-summary-actions.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Skopiowano"
 msgstr "Skopiowano"
 
@@ -1464,7 +1473,7 @@ msgstr "spłatę {from} → {to}"
 #: src/app/(app)/index.tsx
 #: src/app/g/[token]/index.tsx
 #: src/components/group-not-found.tsx
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 #: src/features/notifications/nudge-button.tsx
 #: src/features/web-view/public-error.tsx
 msgid "Spróbuj ponownie"
@@ -1669,10 +1678,6 @@ msgstr "Tytuł: {value}"
 #: src/features/balances/settle-up-summary-actions.tsx
 msgid "Udostępnij"
 msgstr "Udostępnij"
-
-#: src/features/group-link/group-link-section.tsx
-msgid "Udostępnij link"
-msgstr "Udostępnij link"
 
 #: src/features/entries/split-fields.tsx
 msgid "udz."
@@ -2066,6 +2071,10 @@ msgstr "Wyślij link"
 msgid "Wyślij osobisty link: {name}"
 msgstr "Wyślij osobisty link: {name}"
 
+#: src/features/group-link/group-share-panel.tsx
+msgid "Wyślij zaproszenie"
+msgstr "Wyślij zaproszenie"
+
 #: src/app/(app)/report-photo.tsx
 msgid "Wyślij zgłoszenie"
 msgstr "Wyślij zgłoszenie"
@@ -2078,7 +2087,7 @@ msgstr "Z galerii"
 msgid "Z kim"
 msgstr "Z kim"
 
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Z tym linkiem można dołączyć do grupy."
 msgstr "Z tym linkiem można dołączyć do grupy."
 
@@ -2151,6 +2160,7 @@ msgstr "Zaloguj się, by zapraszać znajomych"
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/app/(app)/groups/[groupId]/receipt.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/app/(app)/groups/[groupId]/share.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 #: src/app/(app)/report-photo.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
@@ -2187,6 +2197,16 @@ msgstr "Zapisz obecność"
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Zapisz spłatę"
 msgstr "Zapisz spłatę"
+
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/groups/[groupId]/index.tsx
+msgid "Zaproś do grupy"
+msgstr "Zaproś do grupy"
+
+#. placeholder {0}: group.data.name
+#: src/app/(app)/groups/[groupId]/share.tsx
+msgid "Zaproś do grupy „{0}”"
+msgstr "Zaproś do grupy „{0}”"
 
 #: src/app/(app)/index.tsx
 msgid "Zarchiwizowane"

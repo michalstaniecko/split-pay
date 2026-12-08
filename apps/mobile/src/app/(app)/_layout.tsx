@@ -125,6 +125,17 @@ export default function AppLayout() {
               headerShown: false,
             }}
           />
+          {/* Share the group link from the Conversation header (#148). */}
+          <Stack.Screen
+            name="groups/[groupId]/share"
+            options={{
+              title: t`Zaproś do grupy`,
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+              headerShown: false,
+            }}
+          />
           {/* Receipt photo viewer (#26), black full screen with its own close button. */}
           <Stack.Screen
             name="groups/[groupId]/receipt"

@@ -5,6 +5,7 @@ import { render } from '../../test/native-stub';
 
 vi.mock('react-native', async () => ({ ...(await import('../../test/native-stub')).reactNative, Share: {} }));
 vi.mock('react-native-unistyles', async () => (await import('../../test/native-stub')).unistyles);
+vi.mock('expo-clipboard', () => ({ setStringAsync: vi.fn() }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ isPending: false, isError: false, data: { token: 'abc' } }) }));
 vi.mock('./group-link-query', () => ({
   groupLinkQuery: () => ({}),
@@ -23,6 +24,7 @@ describe('GroupLinkSection (Link grupy)', () => {
       </I18nProvider>,
     );
     expect(html).toMatch(/^<div style="gap:8px">/);
-    expect(html).toContain('Udostępnij link');
+    expect(html).toContain('Wyślij zaproszenie');
+    expect(html).toContain('Unieważnij link');
   });
 });
