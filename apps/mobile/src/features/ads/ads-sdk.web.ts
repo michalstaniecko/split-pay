@@ -1,6 +1,5 @@
 import type { AdsConsentLike } from './ad-consent-store';
 import type { AdsSdkState } from './ads-sdk-store';
-import { TEST_IDS } from '../../../ad-config';
 
 export type { AdsSdkState } from './ads-sdk-store';
 
@@ -11,7 +10,8 @@ export const adsSdk = {
   subscribe: (_listener: () => void): (() => void) => () => {},
   consent: (): AdsConsentLike | undefined => undefined,
   banner: (): undefined => undefined,
-  bannerUnitId: (): string => TEST_IDS.bannerUnitId.android,
+  /** Empty: the web never renders a banner (`ad-banner.web.tsx`). */
+  bannerUnitId: (): string => '',
 };
 
 export function useAdsSdkState(): AdsSdkState {
