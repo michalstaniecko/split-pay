@@ -1,0 +1,73 @@
+import { activeEntitlements, type Entitlement, hasEntitlement } from '@split-pay/shared';
+import { and, asc, eq, sql } from 'drizzle-orm';
+import type { Db } from '../db/client';
+import { user, userEntitlements } from '../db/schema';
+
+/** The User's entitlements active at `now` (`/me`). Read per request, never cached in the session. */
+export async function entitlementsOf(db: Pick<Db, 'select'>, userId: string, now: Date): Promise<Entitlement[]> {
+  const rows = await db
+    .select({ entitlement: userEntitlements.entitlement, source: userEntitlements.source, expiresAt: userEntitlements.expiresAt })
+    .from(userEntitlements)
+    .where(eq(userEntitlements.userId, userId));
+  return activeEntitlements(rows, now);
+}
+
+/** Admin grants of `ad_free` (`source = 'admin'`) for the admin panel (#134). */
+export const adFreeEntitlements = (db: Db) => ({
+  /** Users holding an `ad_free` row of any source, oldest grant first; expired rows are `active: false`. */
+  async list(now: Date) {
+    const rows = await db
+      .select({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        source: userEntitlements.source,
+        grantedBy: userEntitlements.grantedBy,
+        grantedAt: userEntitlements.grantedAt,
+        expiresAt: userEntitlements.expiresAt,
+      })
+      .from(userEntitlements)
+      .innerJoin(user, eq(user.id, userEntitlements.userId))
+      .where(eq(userEntitlements.entitlement, 'ad_free'))
+      .orderBy(asc(userEntitlements.grantedAt));
+    return rows.map((r) => ({
+      ...r,
+      grantedAt: r.grantedAt.toISOString(),
+      expiresAt: r.expiresAt?.toISOString() ?? null,
+      active: activeEntitlements([{ entitlement: 'ad_free', source: r.source, expiresAt: r.expiresAt }], now).length > 0,
+    }));
+  },
+  /**
+   * Grants ad-free to the User with this email (case-insensitive), replacing an
+   * earlier admin grant. Undefined when no User has the email.
+   */
+  async grant({ email, expiresAt, grantedBy }: { email: string; expiresAt: Date | null; grantedBy: string }) {
+    const [target] = await db
+      .select({ id: user.id })
+      .from(user)
+      .where(sql`lower(${user.email}) = ${email.toLowerCase()}`);
+    if (!target) return undefined;
+    const grantedAt = new Date();
+    await db
+      .insert(userEntitlements)
+      .values({ userId: target.id, entitlement: 'ad_free', source: 'admin', grantedBy, grantedAt, expiresAt })
+      .onConflictDoUpdate({
+        target: [userEntitlements.userId, userEntitlements.entitlement, userEntitlements.source],
+        set: { grantedBy, grantedAt, expiresAt },
+      });
+    return { userId: target.id };
+  },
+  /** Removes the admin grant only. True when ad-free is still active from another source. */
+  async revoke(userId: string, now: Date) {
+    await db
+      .delete(userEntitlements)
+      .where(
+        and(
+          eq(userEntitlements.userId, userId),
+          eq(userEntitlements.entitlement, 'ad_free'),
+          eq(userEntitlements.source, 'admin'),
+        ),
+      );
+    return hasEntitlement(await entitlementsOf(db, userId, now), 'ad_free');
+  },
+});

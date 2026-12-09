@@ -142,10 +142,15 @@ msgstr "+ Dodaj osobę"
 msgid "+ Dodaj osobę bez konta"
 msgstr "+ Dodaj osobę bez konta"
 
+#: src/app/(app)/admin.tsx
+msgid "admin"
+msgstr "admin"
+
 #: src/app/(app)/report-photo.tsx
 msgid "Administrator sprawdzi to zdjęcie i w razie potrzeby je usunie."
 msgstr "Administrator sprawdzi to zdjęcie i w razie potrzeby je usunie."
 
+#: src/app/(app)/admin.tsx
 #: src/app/(auth)/sign-in.tsx
 msgid "Adres e-mail"
 msgstr "Adres e-mail"
@@ -221,6 +226,10 @@ msgstr "Bez upraszczania długów"
 msgid "Bez wydatku (zwykła spłata)"
 msgstr "Bez wydatku (zwykła spłata)"
 
+#: src/app/(app)/admin.tsx
+msgid "bezterminowo"
+msgstr "bezterminowo"
+
 #: src/features/web-view/public-error.tsx
 msgid "Błąd"
 msgstr "Błąd"
@@ -237,6 +246,10 @@ msgstr "Brak danych do spłaty. Zapytaj o nie bezpośrednio."
 #: src/features/photos/receipt-field.tsx
 msgid "Brak dostępu do aparatu. Wybierz zdjęcie z galerii."
 msgstr "Brak dostępu do aparatu. Wybierz zdjęcie z galerii."
+
+#: src/app/(app)/admin.tsx
+msgid "Brak kont bez reklam."
+msgstr "Brak kont bez reklam."
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Brak kursu EBC dla tej daty — wpisz go ręcznie."
@@ -356,6 +369,11 @@ msgstr "Dni × osoby i kategorie"
 msgid "Do"
 msgstr "Do"
 
+#. placeholder {0}: format.date(account.expiresAt.slice(0, 10))
+#: src/app/(app)/admin.tsx
+msgid "do {0}"
+msgstr "do {0}"
+
 #: src/features/balances/balance-banner.tsx
 #: src/features/balances/balance-label.ts
 msgid "Do oddania: {amount}"
@@ -381,6 +399,7 @@ msgstr "Do zwrotu"
 msgid "Do: {value}"
 msgstr "Do: {value}"
 
+#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Dodaj"
@@ -709,6 +728,10 @@ msgid "Konflikt zmian: {title}. Pokaż szczegóły"
 msgstr "Konflikt zmian: {title}. Pokaż szczegóły"
 
 #: src/app/(app)/admin.tsx
+msgid "Konta bez reklam"
+msgstr "Konta bez reklam"
+
+#: src/app/(app)/admin.tsx
 msgid "konto zablokowane"
 msgstr "konto zablokowane"
 
@@ -890,6 +913,10 @@ msgstr "Nie udało się cofnąć przejęcia."
 msgid "Nie udało się cofnąć zmiany. Spróbuj ponownie."
 msgstr "Nie udało się cofnąć zmiany. Spróbuj ponownie."
 
+#: src/app/(app)/admin.tsx
+msgid "Nie udało się dodać konta. Spróbuj ponownie."
+msgstr "Nie udało się dodać konta. Spróbuj ponownie."
+
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Nie udało się dodać wpisu"
 msgstr "Nie udało się dodać wpisu"
@@ -1044,6 +1071,10 @@ msgstr "Nie wysłano"
 #: src/features/settlements/settlement-system-message.tsx
 msgid "Nie wysłano: {title}. Pokaż szczegóły"
 msgstr "Nie wysłano: {title}. Pokaż szczegóły"
+
+#: src/app/(app)/admin.tsx
+msgid "Nie znaleziono konta o tym adresie."
+msgstr "Nie znaleziono konta o tym adresie."
 
 #: src/features/history/describe-change.ts
 msgid "nieobecność"
@@ -1400,6 +1431,11 @@ msgstr "Przywrócono {what}"
 #: src/features/history/describe-change.ts
 msgid "Przywrócono grupę z archiwum"
 msgstr "Przywrócono grupę z archiwum"
+
+#. placeholder {0}: account.grantedBy
+#: src/app/(app)/admin.tsx
+msgid "Przyznane przez: {0} · {grantedAt}"
+msgstr "Przyznane przez: {0} · {grantedAt}"
 
 #: src/features/stats/stats-view.tsx
 msgid "Razem"
@@ -1773,6 +1809,7 @@ msgstr "Uproszczone długi"
 msgid "Ustawienia"
 msgstr "Ustawienia"
 
+#: src/app/(app)/admin.tsx
 #: src/features/entries/entry-actions-menu.tsx
 msgid "Usuń"
 msgstr "Usuń"
@@ -1811,6 +1848,11 @@ msgstr "Usuń wpis"
 #: src/features/photos/receipt-field.tsx
 msgid "Usuń zdjęcie"
 msgstr "Usuń zdjęcie"
+
+#. placeholder {0}: account.email
+#: src/app/(app)/admin.tsx
+msgid "Usunąć brak reklam dla {0}?"
+msgstr "Usunąć brak reklam dla {0}?"
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Usunąć grupę „{name}” na zawsze?"
@@ -2104,6 +2146,10 @@ msgstr "Wydatek {amount}: {title}. Płaci: {payerName}. {date}."
 msgid "Wydatki podzielisz z osobami, które są w grupie."
 msgstr "Wydatki podzielisz z osobami, które są w grupie."
 
+#: src/app/(app)/admin.tsx
+msgid "wygasło"
+msgstr "wygasło"
+
 #: src/app/(app)/new-group.tsx
 msgid "Wyjazd z datami"
 msgstr "Wyjazd z datami"
@@ -2215,6 +2261,10 @@ msgstr "Zachowaj ich wersję i edytuj"
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Zachowaj moją wersję"
 msgstr "Zachowaj moją wersję"
+
+#: src/app/(app)/admin.tsx
+msgid "zakup"
+msgstr "zakup"
 
 #: src/features/entries/use-entry-labels.ts
 msgid "Zakupy spożywcze"

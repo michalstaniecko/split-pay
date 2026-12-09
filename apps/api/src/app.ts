@@ -9,6 +9,7 @@ import { createRequireAdmin, isAdminEmail } from './middleware/require-admin';
 import { type AuthEnv, createRequireUser } from './middleware/require-user';
 import { deleteAccount } from './routes/account';
 import { activityRoutes } from './routes/activity';
+import { entitlementsOf } from './routes/entitlements';
 import { adminRoutes, reportRoutes } from './routes/moderation';
 import { linksRoutes } from './routes/group-links';
 import { groupsRoutes } from './routes/groups';
@@ -62,8 +63,11 @@ export const createApp = ({
       .get('/health', (c) => c.json({ status: 'ok' as const }))
       /** Feature flags. Public: the app reads them before and without signing in. */
       .get('/flags', (c) => c.json<FeatureFlags>({ ...flags }))
-      /** The signed-in user. `blocked`: the app shows only "Konto zablokowane" (#48). */
-      .get('/me', requireUser, (c) => {
+      /**
+       * The signed-in user. `blocked`: the app shows only "Konto zablokowane" (#48).
+       * `entitlements`: the active ones, e.g. `ad_free` (#131).
+       */
+      .get('/me', requireUser, async (c) => {
         const user = c.get('user');
         return c.json({
           id: user.id,
@@ -71,6 +75,7 @@ export const createApp = ({
           name: user.name,
           isAdmin: isAdminEmail(adminEmails, user.email),
           blocked: c.get('blocked'),
+          entitlements: await entitlementsOf(db, user.id, new Date()),
         });
       })
       /**

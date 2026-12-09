@@ -1,0 +1,47 @@
+import { z } from 'zod';
+
+/**
+ * Entitlements: things a User holds beyond a plain account, e.g. `ad_free`.
+ * A User can hold the same entitlement from several sources (an admin grant
+ * and a purchase); each is a separate grant, and revoking one keeps the other.
+ */
+export const Entitlement = z.enum(['ad_free']);
+export type Entitlement = z.infer<typeof Entitlement>;
+
+/** Where a grant came from. */
+export const EntitlementSource = z.enum(['admin', 'purchase']);
+export type EntitlementSource = z.infer<typeof EntitlementSource>;
+
+/** One grant of an entitlement. `expiresAt: null` never expires. */
+export interface EntitlementGrant {
+  entitlement: Entitlement;
+  source: EntitlementSource;
+  expiresAt: Date | string | null;
+}
+
+/**
+ * The entitlements active at `now`: unique and sorted. A grant whose
+ * `expiresAt` is at or before `now` has expired; `null` never expires.
+ */
+export function activeEntitlements(grants: readonly EntitlementGrant[], now: Date): Entitlement[] {
+  const active = new Set<Entitlement>();
+  for (const grant of grants) {
+    if (grant.expiresAt === null || new Date(grant.expiresAt).getTime() > now.getTime()) active.add(grant.entitlement);
+  }
+  return [...active].sort();
+}
+
+export function hasEntitlement(entitlements: readonly Entitlement[], entitlement: Entitlement): boolean {
+  return entitlements.includes(entitlement);
+}
+
+/**
+ * Admin grant of ad-free to a User, by email. `expiresAt: null` is permanent.
+ * The email is trimmed; the route matches it case-insensitively.
+ * A past `expiresAt` is rejected by the route, not here (schemas have no clock).
+ */
+export const AdFreeGrantRequest = z.object({
+  email: z.string().trim().pipe(z.email()),
+  expiresAt: z.iso.datetime().nullable().default(null),
+});
+export type AdFreeGrantRequest = z.infer<typeof AdFreeGrantRequest>;
