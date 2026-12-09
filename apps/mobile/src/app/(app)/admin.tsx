@@ -155,8 +155,8 @@ function AdFreeCard({
   const { t } = useLingui();
   const format = useFormatters();
   const source = account.source === 'admin' ? t`admin` : t`zakup`;
-  const grantedAt = format.date(account.grantedAt.slice(0, 10));
-  const expiry = account.expiresAt ? t`do ${format.date(account.expiresAt.slice(0, 10))}` : t`bezterminowo`;
+  const grantedAt = format.day(account.grantedAt);
+  const expiry = account.expiresAt ? t`do ${format.day(account.expiresAt)}` : t`bezterminowo`;
 
   return (
     <View style={styles.card}>
