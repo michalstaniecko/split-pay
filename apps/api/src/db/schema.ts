@@ -11,3 +11,4 @@ export * from './rates';
 export * from './photos';
 export * from './changes';
 export * from './moderation';
+export * from './entitlements';
