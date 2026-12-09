@@ -1,39 +1,110 @@
 ---
 title: Regulamin
-description: Zasady korzystania z Tabwick.
-updated: 2026-11-28
+description: Zasady korzystania z Tabwick, usuwania konta i zgłaszania nielegalnych treści.
+updated: 2026-12-08
 ---
 
-> **Wersja robocza.** Ostateczna treść jest w przygotowaniu (#33). Ta strona pokazuje tylko strukturę.
+Ten regulamin określa zasady korzystania z Tabwick – aplikacji do dzielenia wydatków ze znajomymi – na iOS, Androidzie i przez podgląd grupy w przeglądarce. Tabwick udostępnia iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, VAT PL6462645510 („my”). Zakładając konto lub korzystając z aplikacji, akceptujesz ten regulamin. Sposób przetwarzania Twoich danych opisuje [polityka prywatności](/pl/privacy).
+
+**Chcesz usunąć konto?** Zobacz sekcję [Usuwanie konta](#delete-account) tuż poniżej. Możesz to zrobić w aplikacji albo e-mailem, bez aplikacji.
+
+<h2 id="delete-account">Usuwanie konta</h2>
+
+Konto w Tabwick możesz usunąć w każdej chwili.
+
+**W aplikacji**
+
+1. Na ekranie głównym dotknij swojego zdjęcia profilowego na górnym pasku, aby otworzyć **Profil**.
+2. Przewiń na sam dół i wybierz jedną z opcji:
+   - **Usuń konto** albo
+   - **Usuń konto i moją nazwę z grup**.
+3. Potwierdź. Konto zostanie usunięte od razu i nie da się tego cofnąć.
+
+Jeśli Twoje konto jest zablokowane, możesz je usunąć także z ekranu **Konto zablokowane**.
+
+**Bez aplikacji**
+
+Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, na który założone jest konto**, w temacie wpisz „Usunięcie konta” i podaj wybraną opcję (z nazwą lub bez). Usuniemy konto w ciągu 30 dni, zwykle znacznie szybciej, i potwierdzimy to e-mailem.
+
+**Co usuwamy:** adres e-mail, dane logowania, zdjęcie profilowe, sesje, dane do spłaty, tokeny powiadomień i ustawienia powiadomień.
+
+**Co zostaje:** w każdej Twojej grupie zostajesz jako członek bez konta, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę; przy opcji **Usuń konto i moją nazwę z grup** nazwa zostaje usunięta, a wszyscy widzą zamiast niej „Usunięte konto”. Zdjęcia paragonów usuwamy 365 dni po zarchiwizowaniu grupy, a kopie zapasowe znikają w ciągu 7 dni. Szczegóły znajdziesz w [polityce prywatności](/pl/privacy#delete-account).
 
 ## Usługa
 
-Treść zastępcza: czym jest Tabwick i kto go udostępnia.
+Tabwick pozwala tworzyć grupy (wyjazd, wspólne mieszkanie, szybki rachunek), zapisywać wydatki, wpływy i spłaty, dzielić je między członków na kilka sposobów oraz widzieć salda i proponowane rozliczenie. Oferuje też statystyki, historię zmian z możliwością cofania, waluty obce przeliczane po kursach Europejskiego Banku Centralnego, zdjęcia paragonów i powiadomienia push.
+
+Tabwick tylko oblicza, kto komu ile jest winien. **Nie obsługuje płatności**: pieniądze przelewacie poza aplikacją, a zapisanie spłaty jedynie oznacza ją jako wykonaną.
+
+Tabwick jest bezpłatny. Nie ma reklam ani zakupów w aplikacji.
+
+## Kto może korzystać z Tabwick
+
+Musisz mieć ukończone 16 lat albo zgodę rodzica lub opiekuna prawnego. Możesz założyć jedno konto dla siebie, na adres e-mail, do którego masz dostęp.
 
 ## Twoje konto
 
-Treść zastępcza: logowanie, korzystanie z aplikacji bez konta i usunięcie konta.
+Logujesz się jednorazowym kodem wysyłanym na Twój e-mail. Dbaj o bezpieczeństwo tej skrzynki: kto ma do niej dostęp, może zalogować się na Twoje konto. Wylogowanie usuwa sesję z urządzenia.
+
+Z Tabwick możesz też korzystać **bez konta**, w grupach lokalnych. Istnieją one tylko na Twoim urządzeniu, nie są nikomu udostępniane i przepadną, jeśli usuniesz aplikację lub stracisz urządzenie. Niektóre funkcje (zdjęcia, historia zmian, link grupy, powiadomienia) wymagają konta.
 
 ## Grupy i treści
 
-Treść zastępcza: co możesz dodawać do grup, linki do grup i kto widzi grupę.
+- Każdy członek grupy może dodawać, edytować i usuwać wpisy oraz zmieniać nazwy członków bez konta. Zmiany trafiają do historii zmian i można je cofnąć. Tylko właściciel grupy (osoba, która ją założyła) może ją trwale usunąć; każdy może opuścić grupę, gdy jego saldo wynosi zero, a każdy członek może ją zarchiwizować.
+- Możesz dodawać **członków bez konta** – osoby wpisane z nazwy. Mogą one później przejąć swój profil przez link grupy, jego kod QR albo osobisty link przejęcia i przejąć całą jego historię.
+- **Link grupy** pozwala dołączyć do grupy w aplikacji, a każdemu, kto go ma, otworzyć **podgląd grupy** w przeglądarce: nazwy członków, salda, rozliczenie i listę wpisów z kwotami, bez zdjęć, adresów e-mail i danych do spłaty. Udostępniaj link tylko zaufanym osobom. Każdy członek może go unieważnić i wygenerować nowy.
+- **Dane do spłaty** (konto bankowe, telefon do BLIK) wpisane w Profilu widzą członkowie Twoich wspólnych grup, żeby mogli Ci oddać pieniądze.
+- Odpowiadasz za to, co dodajesz. Dodawaj tylko treści, do których udostępniania masz prawo, i tylko te dane innych osób, które są potrzebne do rozliczenia się z nimi.
+
+## Zasady
+
+Nie wolno używać Tabwick, aby:
+
+- dodawać treści nielegalne lub naruszające prawa innych (w tym prywatność i prawa autorskie);
+- wgrywać zdjęcia o charakterze seksualnym, przemocowym, nękającym lub nienawistnym albo pokazujące inne osoby bez ich zgody; zdjęcie paragonu powinno przedstawiać paragon;
+- nękać, zastraszać lub wprowadzać w błąd innych, w tym podszywać się pod kogoś za pomocą linków grup lub nazw;
+- wysyłać spam ani próbować zakłócić działania usługi, przeciążyć jej lub uzyskać do niej nieuprawniony dostęp.
 
 ## Zgłaszanie nielegalnych treści
 
-Treść zastępcza: jak zgłosić treść, jak rozpatrujemy zgłoszenia i jak odwołać się od decyzji (akt o usługach cyfrowych).
+Przestrzegamy unijnego aktu o usługach cyfrowych (DSA).
 
-## Blokowanie kont
+**Zdjęcia w aplikacji.** Jeśli jesteś zalogowany, możesz zgłosić zdjęcie paragonu (**Zgłoś** w podglądzie zdjęcia) albo zdjęcie profilowe członka (przytrzymaj zdjęcie w **Informacjach o grupie** i wybierz **Zgłoś zdjęcie profilowe**). Wybierz powód: treści nielegalne; nagość lub treści seksualne; przemoc lub drastyczne treści; nękanie lub mowa nienawiści; naruszenie czyjejś prywatności; spam albo inny powód. Możesz dodać opis (do 1000 znaków). To samo zdjęcie możesz zgłosić ponownie dopiero po rozpatrzeniu poprzedniego zgłoszenia.
 
-Treść zastępcza: kiedy konto może zostać zablokowane i co może wtedy zrobić.
+**Inne treści lub zgłoszenie bez aplikacji.** Aby zgłosić inną treść (np. nazwę, wpis lub podgląd grupy) albo jeśli nie masz konta, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) i podaj: gdzie znajduje się treść (np. link grupy i wpis), dlaczego uważasz ją za nielegalną, swoje imię i nazwisko oraz adres e-mail (chyba że zgłaszasz materiały przedstawiające seksualne wykorzystywanie dzieci) oraz oświadczenie, że zgłaszasz w dobrej wierze, a podane informacje są prawdziwe i kompletne. Potwierdzamy otrzymanie zgłoszeń wysłanych e-mailem.
+
+**Jak rozpatrujemy zgłoszenia.** Każde zgłoszenie sprawdza człowiek (nie system automatyczny), starannie i bez zbędnej zwłoki. Jeśli treść jest nielegalna lub narusza regulamin, możemy usunąć zdjęcie lub zablokować konto, które je dodało. Nie podejmujemy decyzji w sposób zautomatyzowany. Jeśli dowiemy się o informacjach wskazujących na zagrożenie czyjegoś życia lub bezpieczeństwa, powiadomimy właściwe organy.
+
+**Punkt kontaktowy.** Dla organów, Komisji Europejskiej i użytkowników naszym punktem kontaktowym w rozumieniu DSA jest [privacy@tabwick.app](mailto:privacy@tabwick.app). Komunikujemy się po polsku i angielsku.
+
+## Moderacja i blokowanie kont
+
+Możemy usunąć treść lub zablokować konto, które narusza prawo lub ten regulamin, zwłaszcza przy powtarzających się lub poważnych naruszeniach. Zablokowany użytkownik nadal może się zalogować, ale widzi tylko ekran **Konto zablokowane**, z którego może się wylogować lub usunąć konto. Jego grupy i wpisy zostają dla pozostałych członków.
+
+Aplikacja nie powiadamia automatycznie o decyzjach moderacyjnych. Jeśli usunęliśmy Twoje zdjęcie lub zablokowaliśmy Twoje konto albo jeśli coś zgłosiłeś i chcesz poznać wynik, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) – przekażemy Ci decyzję, jej uzasadnienie i podstawę.
+
+**Odwołania.** Każdą decyzję moderacyjną, a także odmowę podjęcia działań w sprawie Twojego zgłoszenia, możesz zakwestionować w ciągu 6 miesięcy, pisząc na [privacy@tabwick.app](mailto:privacy@tabwick.app) i wyjaśniając, dlaczego się nie zgadzasz. Odwołanie rozpatruje osoba, która nie podjęła pierwotnej decyzji, a odpowiedź wysyłamy e-mailem. Możesz też dochodzić swoich praw przed sądem.
+
+## Dostępność i zmiany w aplikacji
+
+Dbamy o to, by Tabwick działał, a Twoje dane były bezpieczne, ale nie możemy zagwarantować nieprzerwanego działania. Możemy zmieniać, dodawać i usuwać funkcje. Jeśli postanowimy zakończyć działanie Tabwick, ogłosimy to w aplikacji co najmniej 30 dni wcześniej.
 
 ## Odpowiedzialność
 
-Treść zastępcza: aplikacja oblicza salda, by Ci pomóc; nie obsługuje płatności.
+Tabwick to narzędzie, które pomaga obliczyć salda; wyniki zależą od danych wpisanych przez Ciebie i pozostałych członków. Sprawdź kwoty, zanim przelejesz pieniądze. Nie odpowiadamy za rozliczenia między członkami, treści dodane przez użytkowników ani szkody spowodowane zdarzeniami, na które nie mamy wpływu. Nic w tym regulaminie nie ogranicza naszej odpowiedzialności tam, gdzie prawo na to nie pozwala, w tym wobec konsumentów i za szkody wyrządzone umyślnie.
+
+## Możesz zrezygnować w każdej chwili
+
+Możesz w każdej chwili przestać korzystać z Tabwick i usunąć konto (zob. [Usuwanie konta](#delete-account)). My możemy rozwiązać umowę, blokując konto za naruszenie regulaminu, jak opisano wyżej.
 
 ## Zmiany regulaminu
 
-Treść zastępcza: jak informujemy o zmianach.
+Możemy zmienić regulamin, np. gdy dodajemy funkcje lub zmienia się prawo. Nową wersję publikujemy na tej stronie z nową datą. O istotnych zmianach poinformujemy w aplikacji lub e-mailem co najmniej 14 dni przed ich wejściem w życie. Jeśli ich nie akceptujesz, możesz do tego czasu usunąć konto.
+
+## Prawo właściwe i spory
+
+Regulamin podlega prawu polskiemu. Jeśli jesteś konsumentem, zachowujesz ochronę, jaką dają Ci bezwzględnie obowiązujące przepisy kraju, w którym mieszkasz, i możesz dochodzić roszczeń przed tamtejszymi sądami. Konsumenci mogą też skorzystać z pozasądowego rozwiązywania sporów, np. z pomocy rzeczników konsumentów lub Inspekcji Handlowej.
 
 ## Kontakt
 
-Treść zastępcza: dane kontaktowe.
+Pytania o regulamin, zgłoszenia i odwołania: [privacy@tabwick.app](mailto:privacy@tabwick.app).

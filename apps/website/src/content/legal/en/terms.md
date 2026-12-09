@@ -1,39 +1,110 @@
 ---
 title: Terms of service
-description: The rules for using Tabwick.
-updated: 2026-11-28
+description: The rules for using Tabwick, deleting your account and reporting illegal content.
+updated: 2026-12-08
 ---
 
-> **Placeholder.** The final text is being prepared (#33). This page shows the structure only.
+These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, VAT PL6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
+
+**Want to delete your account?** See [Deleting your account](#delete-account) right below. You can do it in the app or by email, without the app.
+
+<h2 id="delete-account">Deleting your account</h2>
+
+You can delete your Tabwick account at any time.
+
+**In the app**
+
+1. On the main screen, tap your avatar in the top bar to open **Profile**.
+2. Scroll to the bottom and pick one of the options:
+   - **Delete account**, or
+   - **Delete account and my name from groups**.
+3. Confirm. Deletion happens immediately and cannot be undone.
+
+If your account is blocked, the **Account blocked** screen also lets you delete it.
+
+**Without the app**
+
+Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address of your account**, with the subject "Delete my account" and the option you want (with or without your name). We delete the account within 30 days, usually much sooner, and confirm by email.
+
+**What is deleted:** your email address, sign-in data, avatar, sessions, payout details, push tokens and notification settings.
+
+**What stays:** in each of your groups you remain as a member without an account, so the expenses, settlements, balances and receipt photos you added stay and the other members' balances remain correct. With **Delete account** that member keeps your current name; with **Delete account and my name from groups** your name is removed and everyone sees "Deleted user" instead. Receipt photos are deleted 365 days after the group is archived, and copies in backups disappear within 7 days. Details are in the [privacy policy](/privacy#delete-account).
 
 ## The service
 
-Placeholder: what Tabwick is and who provides it.
+Tabwick lets you create groups (a trip, a shared flat, a quick bill), record expenses, incomes and settlements, split them between members in several ways, and see balances and a suggested settle-up. It also offers statistics, the change history with undo, foreign currencies converted at European Central Bank rates, receipt photos and push notifications.
+
+Tabwick only calculates who owes whom. **It does not handle payments**: money is transferred outside the app, and recording a settlement only marks it as done.
+
+Tabwick is free. It has no ads and no in-app purchases.
+
+## Who can use Tabwick
+
+You must be at least 16 years old, or have the consent of a parent or legal guardian. You may create one account for yourself, with an email address you control.
 
 ## Your account
 
-Placeholder: signing in, using the app without an account, and deleting your account.
+You sign in with a one-time code that we send to your email. Keep access to that mailbox secure: whoever controls it can sign in to your account. Signing out removes the session from the device.
+
+You can also use Tabwick **without an account**, in local groups. They exist only on your device, are not shared with anyone and are lost if you delete the app or lose the device. Some features (photos, change history, group links, notifications) need an account.
 
 ## Groups and content
 
-Placeholder: what you may add to groups, group links and who can see a group.
+- Every member of a group can add, edit and delete entries and rename members without an account. Changes are recorded in the change history and can be undone. Only the group's owner can delete the group permanently; anyone can leave a group once their balance is zero, and any member can archive it.
+- You can add **members without an account**: people you enter by name. They can later claim their profile through the group link, its QR code or a personal claim link, and take over its history.
+- A **group link** lets people join the group in the app, and lets anyone holding it open the **group preview** on the web: members' names, balances, the settle-up and the list of entries with amounts, without photos, email addresses or payout details. Share the link only with people you trust. Any member can revoke it and generate a new one.
+- **Payout details** (bank account, BLIK phone) you enter in your Profile are shown to members of the groups you share, so they can pay you back.
+- You are responsible for what you add. Add only content you have the right to share, and only data of other people that is needed to split expenses with them.
+
+## Rules
+
+Do not use Tabwick to:
+
+- add content that is illegal, or that infringes others' rights (including privacy and copyright);
+- upload photos that are sexual, violent, harassing or hateful, or that show other people without their consent; a receipt photo should show a receipt;
+- harass, threaten or deceive other people, including using group links or names to impersonate someone;
+- send spam or attempt to break, overload or get unauthorised access to the service.
 
 ## Reporting illegal content
 
-Placeholder: how to report content, how reports are handled and how to appeal a decision (Digital Services Act).
+We comply with the EU Digital Services Act (DSA).
 
-## Blocking accounts
+**Photos in the app.** If you are signed in, you can report a receipt photo (**Report** in the photo viewer) or a member's avatar (long-press the avatar in **Group info**, then **Report profile photo**). Choose a reason: illegal content; nudity or sexual content; violence or graphic content; harassment or hate speech; violates someone's privacy; spam; or something else. You can add details (up to 1000 characters). You can report the same photo again only after your previous report is resolved.
 
-Placeholder: when an account can be blocked and what a blocked account can still do.
+**Anything else, or without the app.** To report other content (for example a name, an entry or a group preview), or if you don't have an account, email [privacy@tabwick.app](mailto:privacy@tabwick.app) with: where the content is (for example the group link and the entry), why you believe it is illegal, your name and email address (unless you are reporting child sexual abuse material), and a statement that you make the report in good faith and that the information in it is accurate and complete. We confirm receipt of reports sent by email.
+
+**How we handle reports.** A person (not an automated system) reviews each report, diligently and without undue delay. If the content is illegal or breaks these terms, we may remove the photo or block the account that added it. We do not use automated decision-making. If we become aware of information suggesting a threat to someone's life or safety, we inform the relevant authorities.
+
+**Single point of contact.** For authorities, the European Commission and users, our point of contact under the DSA is [privacy@tabwick.app](mailto:privacy@tabwick.app). We communicate in Polish and English.
+
+## Moderation and blocking accounts
+
+We may remove content or block an account that breaks the law or these terms, in particular for repeated or serious violations. A blocked user can still sign in, but sees only the **Account blocked** screen, from which they can sign out or delete the account. Their groups and entries stay for the other members.
+
+The app does not automatically notify you of a moderation decision. If your photo was removed or your account blocked, or if you reported content and want to know the outcome, email [privacy@tabwick.app](mailto:privacy@tabwick.app): we will tell you the decision, the reasons for it and what it was based on.
+
+**Appeals.** You can contest any moderation decision, or our refusal to act on your report, within 6 months by emailing [privacy@tabwick.app](mailto:privacy@tabwick.app) and explaining why you disagree. A person who did not make the original decision reviews it, and we reply by email. You can also go to court.
+
+## Availability and changes to the app
+
+We do our best to keep Tabwick available and your data safe, but we cannot guarantee uninterrupted operation. We may change, add or remove features. If we decide to shut Tabwick down, we will announce it in the app at least 30 days in advance.
 
 ## Liability
 
-Placeholder: the app calculates balances to help you; it does not handle payments.
+Tabwick is a tool that helps you calculate balances; it depends on the data you and other members enter. Check the amounts before you transfer money. We are not responsible for settlements between members, for content added by users, or for losses caused by events beyond our control. Nothing in these terms limits our liability where the law does not allow it, including towards consumers or for damage caused intentionally.
+
+## You can stop at any time
+
+You can stop using Tabwick and delete your account at any time (see [Deleting your account](#delete-account)). We may end the agreement by blocking an account for breaking these terms, as described above.
 
 ## Changes to these terms
 
-Placeholder: how we announce changes.
+We may change these terms, for example when we add features or the law changes. We publish the new version on this page with a new date. We will tell you about significant changes in the app or by email at least 14 days before they take effect. If you don't accept them, you can delete your account before then.
+
+## Governing law and disputes
+
+These terms are governed by Polish law. If you are a consumer, you keep the protection given to you by the mandatory laws of the country where you live, and you may bring a claim in the courts there. Consumers may also use out-of-court dispute resolution, for example through consumer ombudsmen or the Trade Inspection (Inspekcja Handlowa).
 
 ## Contact
 
-Placeholder: contact details.
+Questions about these terms, reports and appeals: [privacy@tabwick.app](mailto:privacy@tabwick.app).

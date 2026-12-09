@@ -3,15 +3,17 @@ import Constants from 'expo-constants';
 import { openURL } from 'expo-linking';
 import { Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { legalPageUrl } from '@/features/legal/legal-pages';
 
 export const sourceRepositoryUrl = 'https://github.com/michalstaniecko/split-pay';
 
 /**
- * Profile → About: version, licence, source code. Deliberately no sponsor or
+ * Profile → About: version, licence, source code, privacy policy and terms
+ * (in the app's language). Deliberately no sponsor or
  * payment link — those live only on the web and in the README (ADR-0011).
  */
 export function AboutSection() {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const version = Constants.expoConfig?.version ?? '–';
 
   return (
@@ -21,6 +23,16 @@ export function AboutSection() {
       <Text style={styles.text}>{t`Licencja: GNU AGPL v3`}</Text>
       <Text style={styles.link} accessibilityRole="link" onPress={() => void openURL(sourceRepositoryUrl)}>
         {t`Kod źródłowy na GitHubie`}
+      </Text>
+      <Text
+        style={styles.link}
+        accessibilityRole="link"
+        onPress={() => void openURL(legalPageUrl('privacy', i18n.locale))}
+      >
+        {t`Polityka prywatności`}
+      </Text>
+      <Text style={styles.link} accessibilityRole="link" onPress={() => void openURL(legalPageUrl('terms', i18n.locale))}>
+        {t`Regulamin`}
       </Text>
     </View>
   );

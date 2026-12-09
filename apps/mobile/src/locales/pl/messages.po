@@ -720,6 +720,10 @@ msgstr "Konto zablokowane"
 msgid "Kontynuuj bez konta"
 msgstr "Kontynuuj bez konta"
 
+#: src/app/(auth)/sign-in.tsx
+msgid "Kontynuując, akceptujesz <0>Regulamin</0> i <1>Politykę prywatności</1>."
+msgstr "Kontynuując, akceptujesz <0>Regulamin</0> i <1>Politykę prywatności</1>."
+
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/balances/settle-up-summary-actions.tsx
 msgid "Kopiuj"
@@ -1295,6 +1299,10 @@ msgstr "Pokaż całą historię"
 msgid "Pokazuje salda i kto komu ile oddaje"
 msgstr "Pokazuje salda i kto komu ile oddaje"
 
+#: src/features/profile/about-section.tsx
+msgid "Polityka prywatności"
+msgstr "Polityka prywatności"
+
 #: src/app/(app)/admin.tsx
 msgid "Potwierdź"
 msgstr "Potwierdź"
@@ -1400,6 +1408,10 @@ msgstr "Razem"
 #: src/features/web-view/group-preview-view.tsx
 msgid "Razem: {totalText}"
 msgstr "Razem: {totalText}"
+
+#: src/features/profile/about-section.tsx
+msgid "Regulamin"
+msgstr "Regulamin"
 
 #: src/features/entries/split-fields.tsx
 msgid "Resztę dzielą po równo"

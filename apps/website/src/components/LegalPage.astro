@@ -41,4 +41,22 @@ const updated = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: '
     border-inline-start: 4px solid var(--accent);
     background: var(--surface);
   }
+  article :global(table) {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    margin-block: 16px;
+  }
+  article :global(th),
+  article :global(td) {
+    padding-block: 8px;
+    padding-inline: 12px;
+    border: 1px solid var(--border);
+    text-align: start;
+    vertical-align: top;
+  }
+  article :global(th) {
+    background: var(--surface);
+  }
 </style>
