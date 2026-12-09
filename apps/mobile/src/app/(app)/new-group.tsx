@@ -56,9 +56,12 @@ export default function NewGroupScreen() {
     setErrors((current) => current.filter((field) => field !== 'people'));
   };
 
+  // A synced group starts with only me: the "Dodaj osoby" step opens on top of
+  // its Conversation (#150), so finishing or dismissing it lands there.
   const opened = () => {
     closeSheet();
     router.push({ pathname: '/groups/[groupId]', params: { groupId: id } });
+    if (!local) router.push({ pathname: '/groups/[groupId]/add-people', params: { groupId: id } });
   };
 
   const submit = () => {

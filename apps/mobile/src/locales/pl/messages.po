@@ -186,15 +186,27 @@ msgstr "Anuluj"
 msgid "Archiwizuj grupę"
 msgstr "Archiwizuj grupę"
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Bez daty"
+msgstr "Bez daty"
+
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Bez internetu możesz edytować tylko wpisy dodane przez siebie."
 msgstr "Bez internetu możesz edytować tylko wpisy dodane przez siebie."
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Bez kategorii"
+msgstr "Bez kategorii"
+
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "bez konta"
 msgstr "bez konta"
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Bez paragonu"
+msgstr "Bez paragonu"
 
 #: src/features/web-view/group-preview-view.tsx
 msgid "Bez twojego udziału"
@@ -353,6 +365,14 @@ msgstr "Do oddania: {amount}"
 msgid "Do tego wpisu wysłano już {perEntry} zdjęć — to limit."
 msgstr "Do tego wpisu wysłano już {perEntry} zdjęć — to limit."
 
+#: src/app/(app)/groups/[groupId]/share.tsx
+msgid "Do tej grupy nie można zaprosić przez link."
+msgstr "Do tej grupy nie można zaprosić przez link."
+
+#: src/app/(app)/groups/[groupId]/add-people.tsx
+msgid "Do zarchiwizowanej grupy nie można dodawać osób."
+msgstr "Do zarchiwizowanej grupy nie można dodawać osób."
+
 #: src/features/entries/entry-detail-body.tsx
 msgid "Do zwrotu"
 msgstr "Do zwrotu"
@@ -361,6 +381,7 @@ msgstr "Do zwrotu"
 msgid "Do: {value}"
 msgstr "Do: {value}"
 
+#: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Dodaj"
 msgstr "Dodaj"
@@ -369,19 +390,35 @@ msgstr "Dodaj"
 msgid "Dodaj co najmniej jedną osobę."
 msgstr "Dodaj co najmniej jedną osobę."
 
+#: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/app/(app)/quick-bill.tsx
 msgid "Dodaj osobę"
 msgstr "Dodaj osobę"
 
+#: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Dodaj osobę bez konta"
 msgstr "Dodaj osobę bez konta"
+
+#: src/app/(app)/_layout.tsx
+#: src/features/groups/add-people-banner.tsx
+msgid "Dodaj osoby"
+msgstr "Dodaj osoby"
+
+#. placeholder {0}: group.name
+#: src/app/(app)/groups/[groupId]/add-people.tsx
+msgid "Dodaj osoby do „{0}”"
+msgstr "Dodaj osoby do „{0}”"
 
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
 msgid "Dodaj zdjęcie"
 msgstr "Dodaj zdjęcie"
+
+#: src/app/(app)/groups/[groupId]/add-people.tsx
+msgid "Dodane osoby"
+msgstr "Dodane osoby"
 
 #: src/features/history/describe-change.ts
 msgid "Dodano {what}"
@@ -405,7 +442,7 @@ msgstr "Dokładne kwoty"
 msgid "Dołącz do grupy"
 msgstr "Dołącz do grupy"
 
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Dołącz do grupy „{groupName}” w Tabwick: {url}"
 msgstr "Dołącz do grupy „{groupName}” w Tabwick: {url}"
 
@@ -424,6 +461,10 @@ msgstr "Dziękujemy za zgłoszenie"
 #: src/features/stats/stats-view.tsx
 msgid "Dzień"
 msgstr "Dzień"
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Dzisiaj"
+msgstr "Dzisiaj"
 
 #: src/features/photos/photo-messages.ts
 msgid "Dzisiejszy limit {perDay} zdjęć został wykorzystany. Spróbuj jutro."
@@ -464,6 +505,10 @@ msgstr "Emoji"
 #: src/features/stats/stats-view.tsx
 msgid "Górna kwota: zapłacone, dolna: zużyte."
 msgstr "Górna kwota: zapłacone, dolna: zużyte."
+
+#: src/app/(app)/groups/[groupId]/add-people.tsx
+msgid "Gotowe"
+msgstr "Gotowe"
 
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Grupa albo wpis już nie istnieje lub nie masz do nich dostępu."
@@ -527,6 +572,7 @@ msgstr "Historia zmian"
 msgid "Ich wersja"
 msgstr "Ich wersja"
 
+#: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/app/(app)/new-group.tsx
 msgid "Imię"
@@ -632,7 +678,7 @@ msgstr "Kilka osób płaciło"
 msgid "Kod jednorazowy"
 msgstr "Kod jednorazowy"
 
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Kod QR linku grupy"
 msgstr "Kod QR linku grupy"
 
@@ -682,6 +728,10 @@ msgstr "Kopiuj"
 #: src/features/entries/entry-actions-menu.tsx
 msgid "Kopiuj kwotę"
 msgstr "Kopiuj kwotę"
+
+#: src/features/group-link/group-share-panel.tsx
+msgid "Kopiuj link"
+msgstr "Kopiuj link"
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Kopiuj: {label}"
@@ -919,7 +969,7 @@ msgstr "Nie udało się wczytać grupy."
 msgid "Nie udało się wczytać historii."
 msgstr "Nie udało się wczytać historii."
 
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Nie udało się wczytać linku grupy."
 msgstr "Nie udało się wczytać linku grupy."
 
@@ -968,6 +1018,7 @@ msgstr "Nie udało się zapisać zmian. Spróbuj ponownie."
 msgid "Nie udało się zapisać zmiany"
 msgstr "Nie udało się zapisać zmiany"
 
+#: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/features/groups/group-lifecycle-section.tsx
 #: src/features/groups/group-settings-section.tsx
@@ -1127,6 +1178,10 @@ msgstr "Otwiera historię wpisu"
 msgid "Otwiera pasek dni"
 msgstr "Otwiera pasek dni"
 
+#: src/features/groups/add-people-banner.tsx
+msgid "Otwiera zapraszanie i dodawanie osób"
+msgstr "Otwiera zapraszanie i dodawanie osób"
+
 #: src/features/photos/receipt-photo.tsx
 msgid "Otwiera zdjęcie na pełnym ekranie"
 msgstr "Otwiera zdjęcie na pełnym ekranie"
@@ -1187,6 +1242,7 @@ msgstr "Podaj datę początku w formacie RRRR-MM-DD."
 msgid "Podaj datę w formacie RRRR-MM-DD."
 msgstr "Podaj datę w formacie RRRR-MM-DD."
 
+#: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Podaj imię."
 msgstr "Podaj imię."
@@ -1386,6 +1442,7 @@ msgstr "Serwer odrzucił wpis."
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/balances/settle-up-summary-actions.tsx
+#: src/features/group-link/group-share-panel.tsx
 msgid "Skopiowano"
 msgstr "Skopiowano"
 
@@ -1464,7 +1521,7 @@ msgstr "spłatę {from} → {to}"
 #: src/app/(app)/index.tsx
 #: src/app/g/[token]/index.tsx
 #: src/components/group-not-found.tsx
-#: src/features/group-link/group-link-section.tsx
+#: src/features/group-link/group-share-panel.tsx
 #: src/features/notifications/nudge-button.tsx
 #: src/features/web-view/public-error.tsx
 msgid "Spróbuj ponownie"
@@ -1670,10 +1727,6 @@ msgstr "Tytuł: {value}"
 msgid "Udostępnij"
 msgstr "Udostępnij"
 
-#: src/features/group-link/group-link-section.tsx
-msgid "Udostępnij link"
-msgstr "Udostępnij link"
-
 #: src/features/entries/split-fields.tsx
 msgid "udz."
 msgstr "udz."
@@ -1827,18 +1880,27 @@ msgstr "W grupach zostanie po Tobie członek bez konta pod obecną nazwą, więc
 msgid "W grupach zostanie po Tobie członek bez konta, a wszyscy zobaczą zamiast nazwy „Usunięte konto”."
 msgstr "W grupach zostanie po Tobie członek bez konta, a wszyscy zobaczą zamiast nazwy „Usunięte konto”."
 
+#: src/features/groups/add-people-banner.tsx
+msgid "W tej grupie jesteś tylko ty"
+msgstr "W tej grupie jesteś tylko ty"
+
 #: src/features/entries/entry-detail-body.tsx
 msgid "W walucie bazowej"
 msgstr "W walucie bazowej"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/quick-bill.tsx
+#: src/features/entries/currency-picker.tsx
 msgid "Waluta"
 msgstr "Waluta"
 
 #: src/app/(app)/new-group.tsx
 msgid "Waluta bazowa"
 msgstr "Waluta bazowa"
+
+#. placeholder {0}: form.currency
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Waluta: {0}. Zmień walutę"
+msgstr "Waluta: {0}. Zmień walutę"
 
 #: src/features/web-view/sponsor-link.web.tsx
 msgid "Wesprzyj Tabwick na GitHub Sponsors"
@@ -1847,6 +1909,14 @@ msgstr "Wesprzyj Tabwick na GitHub Sponsors"
 #: src/features/profile/payout-details-section.tsx
 msgid "Widzą je tylko osoby z Twoich grup, gdy mają Ci oddać pieniądze."
 msgstr "Widzą je tylko osoby z Twoich grup, gdy mają Ci oddać pieniądze."
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Więcej szczegółów"
+msgstr "Więcej szczegółów"
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Więcej szczegółów: {detailsSummary}"
+msgstr "Więcej szczegółów: {detailsSummary}"
 
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Wkrótce"
@@ -1878,6 +1948,7 @@ msgstr "Wpis nie został usunięty."
 msgid "Wpis o tym identyfikatorze już istnieje w innej grupie."
 msgstr "Wpis o tym identyfikatorze już istnieje w innej grupie."
 
+#: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Wpisujesz za nią wydatki. Później może przejąć swój profil."
 msgstr "Wpisujesz za nią wydatki. Później może przejąć swój profil."
@@ -2017,6 +2088,10 @@ msgstr "Wydatek {amount}: {title}. {count, plural, one {Płaci} few {Płacą} ma
 msgid "Wydatek {amount}: {title}. Płaci: {payerName}. {date}."
 msgstr "Wydatek {amount}: {title}. Płaci: {payerName}. {date}."
 
+#: src/app/(app)/groups/[groupId]/add-people.tsx
+msgid "Wydatki podzielisz z osobami, które są w grupie."
+msgstr "Wydatki podzielisz z osobami, które są w grupie."
+
 #: src/app/(app)/new-group.tsx
 msgid "Wyjazd z datami"
 msgstr "Wyjazd z datami"
@@ -2066,6 +2141,10 @@ msgstr "Wyślij link"
 msgid "Wyślij osobisty link: {name}"
 msgstr "Wyślij osobisty link: {name}"
 
+#: src/features/group-link/group-share-panel.tsx
+msgid "Wyślij zaproszenie"
+msgstr "Wyślij zaproszenie"
+
 #: src/app/(app)/report-photo.tsx
 msgid "Wyślij zgłoszenie"
 msgstr "Wyślij zgłoszenie"
@@ -2078,7 +2157,11 @@ msgstr "Z galerii"
 msgid "Z kim"
 msgstr "Z kim"
 
-#: src/features/group-link/group-link-section.tsx
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Z paragonem"
+msgstr "Z paragonem"
+
+#: src/features/group-link/group-share-panel.tsx
 msgid "Z tym linkiem można dołączyć do grupy."
 msgstr "Z tym linkiem można dołączyć do grupy."
 
@@ -2151,9 +2234,11 @@ msgstr "Zaloguj się, by zapraszać znajomych"
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/app/(app)/groups/[groupId]/receipt.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/app/(app)/groups/[groupId]/share.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 #: src/app/(app)/report-photo.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
+#: src/features/entries/currency-picker.tsx
 #: src/features/entries/day-strip-modal.tsx
 #: src/features/entries/entry-actions-menu.tsx
 msgid "Zamknij"
@@ -2187,6 +2272,20 @@ msgstr "Zapisz obecność"
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Zapisz spłatę"
 msgstr "Zapisz spłatę"
+
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/groups/[groupId]/index.tsx
+msgid "Zaproś do grupy"
+msgstr "Zaproś do grupy"
+
+#. placeholder {0}: group.data.name
+#: src/app/(app)/groups/[groupId]/share.tsx
+msgid "Zaproś do grupy „{0}”"
+msgstr "Zaproś do grupy „{0}”"
+
+#: src/app/(app)/groups/[groupId]/add-people.tsx
+msgid "Zaproś przez link"
+msgstr "Zaproś przez link"
 
 #: src/app/(app)/index.tsx
 msgid "Zarchiwizowane"
@@ -2316,6 +2415,10 @@ msgstr "Zrób zdjęcie"
 #: src/features/entries/composer.tsx
 msgid "Zrób zdjęcie, potem uzupełnij wydatek"
 msgstr "Zrób zdjęcie, potem uzupełnij wydatek"
+
+#: src/app/(app)/groups/[groupId]/add-people.tsx
+msgid "Zrobię to później"
+msgstr "Zrobię to później"
 
 #: src/features/entries/entry-detail-body.tsx
 msgid "Zwrócone"

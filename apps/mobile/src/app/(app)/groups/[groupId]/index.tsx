@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
-import { type Entry, linkedExpenseOf, type LocalDate } from '@split-pay/shared';
+import { availableGroupActions, type Entry, linkedExpenseOf, type LocalDate } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
@@ -35,7 +35,10 @@ import {
   versionConflictEntry,
 } from '@/features/entries/entry-edit';
 import { UndoSnackbar } from '@/features/entries/undo-snackbar';
+import { canShareLinks } from '@/features/group-link/group-link';
 import { useMarkGroupSeen } from '@/features/groups/group-unread-store';
+import { AddPeopleBanner } from '@/features/groups/add-people-banner';
+import { showsAddPeopleBanner } from '@/features/groups/add-people';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
 import { groupAvatarsQuery, receiptsQuery } from '@/features/photos/photos-query';
 import { useFocusedEntry } from '@/features/notifications/use-focused-entry';
@@ -54,8 +57,10 @@ const HIGHLIGHT_MS = 2000;
 /**
  * Group screen = the Conversation (ADR-0017): entries as bubbles from their
  * payers by entry date, sticky day separators with the daily total, the
- * composer at the bottom, the balance banner on top. The header (emoji +
- * name) and the "more" button open Group info.
+ * composer at the bottom, the balance banner on top (or, while I am the only
+ * member, the "add people" banner, #150). The header (emoji +
+ * name) and the "more" button open Group info; the share button (synced groups
+ * only) opens the share sheet with the group link.
  * Long-press on a bubble or a settlement: Edytuj, Usuń (with a "Cofnij" snackbar), Historia,
  * Kopiuj kwotę (#11).
  */
@@ -77,6 +82,7 @@ export default function ConversationScreen() {
   const me = group.data ? findMyMemberId(group.data, session.data?.user.id) : null;
 
   const openInfo = () => router.push({ pathname: '/groups/[groupId]/info', params: { groupId } });
+  const openShare = () => router.push({ pathname: '/groups/[groupId]/share', params: { groupId } });
 
   return (
     <View style={styles.container}>
@@ -97,13 +103,25 @@ export default function ConversationScreen() {
             ) : null,
           headerRight: () =>
             group.data ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t`Informacje o grupie`}
-                onPress={openInfo}
-                style={styles.more}>
-                <Icon name="Ellipsis" size={theme.font.sizeLg} />
-              </Pressable>
+              <View style={styles.headerButtons}>
+                {/* A local group has no group link (ADR-0021); an archived one is closed to joining. */}
+                {availableGroupActions(group.data).groupLink && canShareLinks(group.data) ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t`Zaproś do grupy`}
+                    onPress={openShare}
+                    style={styles.more}>
+                    <Icon name="Share2" size={theme.font.sizeLg} />
+                  </Pressable>
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t`Informacje o grupie`}
+                  onPress={openInfo}
+                  style={styles.more}>
+                  <Icon name="Ellipsis" size={theme.font.sizeLg} />
+                </Pressable>
+              </View>
             ) : null,
         }}
       />
@@ -117,7 +135,13 @@ export default function ConversationScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
           <OfflineBanner />
-          <BalanceBanner groupId={groupId} myMemberId={me} />
+          {showsAddPeopleBanner(group.data) ? (
+            <AddPeopleBanner
+              onPress={() => router.push({ pathname: '/groups/[groupId]/add-people', params: { groupId } })}
+            />
+          ) : (
+            <BalanceBanner groupId={groupId} myMemberId={me} />
+          )}
           {entries.isPending ? (
             <ActivityIndicator style={styles.center} color={theme.colors.primary} />
           ) : entries.isError ? (
@@ -408,6 +432,10 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.font.sizeMd,
     fontWeight: theme.font.weightBold,
     color: theme.colors.text,
+  },
+  headerButtons: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   more: {
     width: 44,

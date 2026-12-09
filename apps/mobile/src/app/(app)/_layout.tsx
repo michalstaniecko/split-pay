@@ -125,6 +125,17 @@ export default function AppLayout() {
               headerShown: false,
             }}
           />
+          {/* Share the group link from the Conversation header (#148). */}
+          <Stack.Screen
+            name="groups/[groupId]/share"
+            options={{
+              title: t`Zaproś do grupy`,
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+              headerShown: false,
+            }}
+          />
           {/* Receipt photo viewer (#26), black full screen with its own close button. */}
           <Stack.Screen
             name="groups/[groupId]/receipt"
@@ -147,6 +158,20 @@ export default function AppLayout() {
           />
           <Stack.Screen name="admin" options={{ title: t`Panel administratora` }} />
         </Stack.Protected>
+        {/*
+          "Dodaj osoby" (#150): on top of the Conversation after creating a synced
+          group, and from its "only you" banner (also in a local group, without the link).
+        */}
+        <Stack.Screen
+          name="groups/[groupId]/add-people"
+          options={{
+            title: t`Dodaj osoby`,
+            presentation: 'formSheet',
+            sheetAllowedDetents: [1],
+            sheetGrabberVisible: true,
+            headerShown: false,
+          }}
+        />
         <Stack.Screen
           name="groups/[groupId]/member"
           options={{

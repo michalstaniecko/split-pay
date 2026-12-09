@@ -15,6 +15,8 @@ export const ICON_NAMES = [
   'SendHorizontal',
   'Clock',
   'Search',
+  'Share2',
+  'UserPlus',
   // Classic's category glyphs.
   'ShoppingCart',
   'Utensils',
