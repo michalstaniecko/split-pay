@@ -74,8 +74,8 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 - **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
 - **Avatars:** deleted with your account or when you replace them.
 - **Reports:** kept as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.
-- **Database backups:** kept for [TODO: N] days, then overwritten.
-- **Server logs:** kept for [TODO: N] days.
+- **Database backups:** kept for 7 days, then overwritten.
+- **Server logs:** kept for 14 days.
 - **Error reports:** kept by Sentry for at most 90 days.
 
 <h2 id="delete-account">Deleting your account</h2>
@@ -100,7 +100,7 @@ Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address
 
 **What stays:** in each of your groups you remain as a **member without an account**, so the expenses, settlements, balances and receipt photos you added stay in place and the other members' balances remain correct. With **Delete account** the member keeps your current name, so your friends still know who it is. With **Delete account and my name from groups** your name is also removed from members, claims and the change history, and everyone sees "Deleted user" instead. Like any member without an account, that member can later be renamed or claimed by someone in the group.
 
-**Retention after deletion:** receipt photos follow the rule above (365 days after the group is archived, or sooner if the group is deleted). Copies in database backups disappear when the backups expire, at most [TODO: N] days after deletion. Local groups on your device are not affected; they disappear when you delete the app.
+**Retention after deletion:** receipt photos follow the rule above (365 days after the group is archived, or sooner if the group is deleted). Copies in database backups disappear when the backups expire, at most 7 days after deletion. Local groups on your device are not affected; they disappear when you delete the app.
 
 ## Your rights
 

@@ -28,7 +28,7 @@ Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address
 
 **What is deleted:** your email address, sign-in data, avatar, sessions, payout details, push tokens and notification settings.
 
-**What stays:** in each of your groups you remain as a member without an account, so the expenses, settlements, balances and receipt photos you added stay and the other members' balances remain correct. With **Delete account** that member keeps your current name; with **Delete account and my name from groups** your name is removed and everyone sees "Deleted user" instead. Receipt photos are deleted 365 days after the group is archived, and copies in backups disappear within [TODO: N] days. Details are in the [privacy policy](/privacy#delete-account).
+**What stays:** in each of your groups you remain as a member without an account, so the expenses, settlements, balances and receipt photos you added stay and the other members' balances remain correct. With **Delete account** that member keeps your current name; with **Delete account and my name from groups** your name is removed and everyone sees "Deleted user" instead. Receipt photos are deleted 365 days after the group is archived, and copies in backups disappear within 7 days. Details are in the [privacy policy](/privacy#delete-account).
 
 ## The service
 

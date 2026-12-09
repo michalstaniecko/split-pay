@@ -74,8 +74,8 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 - **Zdjęcia paragonów:** usuwamy je 365 dni po zarchiwizowaniu grupy. Zdjęcia z usuniętych grup oraz zdjęcia, które w ciągu doby nie zostały dołączone do wpisu ani ustawione jako zdjęcie profilowe, usuwa codzienne zadanie.
 - **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
 - **Zgłoszenia:** przechowujemy jako zapis decyzji moderacyjnej; po usunięciu konta zgłaszającego lub zgłoszonego usuwamy powiązanie z tym kontem.
-- **Kopie zapasowe bazy:** przez [TODO: N] dni, potem są nadpisywane.
-- **Logi serwera:** przez [TODO: N] dni.
+- **Kopie zapasowe bazy:** przez 7 dni, potem są nadpisywane.
+- **Logi serwera:** przez 14 dni.
 - **Raporty błędów:** Sentry przechowuje je najwyżej 90 dni.
 
 <h2 id="delete-account">Usuwanie konta</h2>
@@ -100,7 +100,7 @@ Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, n
 
 **Co zostaje:** w każdej Twojej grupie zostajesz jako **członek bez konta**, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają na miejscu, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę, więc znajomi nadal wiedzą, kto to. Przy opcji **Usuń konto i moją nazwę z grup** usuwamy też Twoją nazwę z członków, przejęć i historii zmian, a wszyscy zobaczą zamiast niej „Usunięte konto”. Jak każdego członka bez konta, osoby z grupy mogą go później przemianować lub przejąć.
 
-**Przechowywanie po usunięciu:** zdjęcia paragonów podlegają zasadzie opisanej wyżej (365 dni po zarchiwizowaniu grupy albo wcześniej, jeśli grupa zostanie usunięta). Kopie w zapasowych kopiach bazy znikają, gdy te kopie wygasną – najpóźniej [TODO: N] dni po usunięciu konta. Usunięcie konta nie dotyczy grup lokalnych na Twoim urządzeniu; znikną, gdy usuniesz aplikację.
+**Przechowywanie po usunięciu:** zdjęcia paragonów podlegają zasadzie opisanej wyżej (365 dni po zarchiwizowaniu grupy albo wcześniej, jeśli grupa zostanie usunięta). Kopie w zapasowych kopiach bazy znikają, gdy te kopie wygasną – najpóźniej 7 dni po usunięciu konta. Usunięcie konta nie dotyczy grup lokalnych na Twoim urządzeniu; znikną, gdy usuniesz aplikację.
 
 ## Twoje prawa
 

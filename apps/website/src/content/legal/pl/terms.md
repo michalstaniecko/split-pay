@@ -28,7 +28,7 @@ Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, n
 
 **Co usuwamy:** adres e-mail, dane logowania, zdjęcie profilowe, sesje, dane do spłaty, tokeny powiadomień i ustawienia powiadomień.
 
-**Co zostaje:** w każdej Twojej grupie zostajesz jako członek bez konta, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę; przy opcji **Usuń konto i moją nazwę z grup** nazwa zostaje usunięta, a wszyscy widzą zamiast niej „Usunięte konto”. Zdjęcia paragonów usuwamy 365 dni po zarchiwizowaniu grupy, a kopie zapasowe znikają w ciągu [TODO: N] dni. Szczegóły znajdziesz w [polityce prywatności](/pl/privacy#delete-account).
+**Co zostaje:** w każdej Twojej grupie zostajesz jako członek bez konta, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę; przy opcji **Usuń konto i moją nazwę z grup** nazwa zostaje usunięta, a wszyscy widzą zamiast niej „Usunięte konto”. Zdjęcia paragonów usuwamy 365 dni po zarchiwizowaniu grupy, a kopie zapasowe znikają w ciągu 7 dni. Szczegóły znajdziesz w [polityce prywatności](/pl/privacy#delete-account).
 
 ## Usługa
 
