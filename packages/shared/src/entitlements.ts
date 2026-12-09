@@ -37,10 +37,11 @@ export function hasEntitlement(entitlements: readonly Entitlement[], entitlement
 
 /**
  * Admin grant of ad-free to a User, by email. `expiresAt: null` is permanent.
+ * The email is trimmed; the route matches it case-insensitively.
  * A past `expiresAt` is rejected by the route, not here (schemas have no clock).
  */
 export const AdFreeGrantRequest = z.object({
-  email: z.email(),
+  email: z.string().trim().pipe(z.email()),
   expiresAt: z.iso.datetime().nullable().default(null),
 });
 export type AdFreeGrantRequest = z.infer<typeof AdFreeGrantRequest>;

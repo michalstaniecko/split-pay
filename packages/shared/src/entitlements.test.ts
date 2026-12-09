@@ -66,6 +66,10 @@ describe('AdFreeGrantRequest', () => {
     });
   });
 
+  it('trims the email', () => {
+    expect(AdFreeGrantRequest.parse({ email: '  Ana@Example.com ' }).email).toBe('Ana@Example.com');
+  });
+
   it('takes an ISO expiry date, even one in the past (the route checks the clock)', () => {
     expect(AdFreeGrantRequest.parse({ email: 'ana@example.com', expiresAt: '2020-01-01T00:00:00.000Z' })).toEqual({
       email: 'ana@example.com',
