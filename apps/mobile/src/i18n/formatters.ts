@@ -18,6 +18,8 @@ export function createFormatters(locale: string) {
     date: (date: LocalDate) => formatDate(date, locale),
     /** Short weekday, day of month and month, e.g. `{ weekday: 'pon.', day: '23', month: 'lis' }`. */
     dayParts: (date: LocalDate) => formatDayParts(date, locale),
+    /** The calendar day of an ISO timestamp in the device's time zone, e.g. "23 listopada 2026". */
+    day: (iso: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(iso)),
     /** An ISO timestamp in the device's time zone, e.g. "23 lis 2026, 14:05". */
     dateTime: (iso: string) =>
       new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso)),

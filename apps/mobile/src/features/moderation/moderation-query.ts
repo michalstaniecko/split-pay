@@ -40,13 +40,13 @@ export const blockedAccountsQuery = () =>
     queryFn: async () => (await parseResponse(api.admin.users.blocked.$get())).blocked,
   });
 
-const fetchAdFreeAccounts = async () => (await parseResponse(api.admin.users['ad-free'].$get())).adFree;
+const fetchAdFreeGrants = async () => (await parseResponse(api.admin.users['ad-free'].$get())).adFree;
 /** An `ad_free` grant as the admin panel shows it (one row per user and source; expired ones `active: false`). */
-export type AdFreeAccount = Awaited<ReturnType<typeof fetchAdFreeAccounts>>[number];
+export type AdFreeGrant = Awaited<ReturnType<typeof fetchAdFreeGrants>>[number];
 
 /** Ad-free users (#135): admin grants and purchases, expired ones too. */
-export const adFreeAccountsQuery = () =>
-  queryOptions({ queryKey: moderationKeys.adFree(), queryFn: fetchAdFreeAccounts });
+export const adFreeGrantsQuery = () =>
+  queryOptions({ queryKey: moderationKeys.adFree(), queryFn: fetchAdFreeGrants });
 
 /**
  * Granting and revoking ad-free. Each refreshes the list and `/me`, since an
@@ -71,8 +71,8 @@ export function adFreeMutations(queryClient: QueryClient) {
   };
 }
 
-/** A grant failed because no account has that email (404). */
-export const isNoAccountForEmail = (error: unknown) => error instanceof DetailedError && error.statusCode === 404;
+/** A grant failed because no User has that email (404). */
+export const isUnknownUserEmail = (error: unknown) => error instanceof DetailedError && error.statusCode === 404;
 
 /** Admin actions; each refreshes the admin panel's lists (ad-free ones `/me` too). */
 export function useAdminActions() {

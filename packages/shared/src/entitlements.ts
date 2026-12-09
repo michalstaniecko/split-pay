@@ -20,13 +20,18 @@ export interface EntitlementGrant {
 }
 
 /**
- * The entitlements active at `now`: unique and sorted. A grant whose
- * `expiresAt` is at or before `now` has expired; `null` never expires.
+ * Is the grant active at `now`? A grant whose `expiresAt` is at or before
+ * `now` has expired; `null` never expires. The one place this rule lives.
  */
+export function isGrantActive(grant: Pick<EntitlementGrant, 'expiresAt'>, now: Date): boolean {
+  return grant.expiresAt === null || new Date(grant.expiresAt).getTime() > now.getTime();
+}
+
+/** The entitlements active at `now` (see `isGrantActive`): unique and sorted. */
 export function activeEntitlements(grants: readonly EntitlementGrant[], now: Date): Entitlement[] {
   const active = new Set<Entitlement>();
   for (const grant of grants) {
-    if (grant.expiresAt === null || new Date(grant.expiresAt).getTime() > now.getTime()) active.add(grant.entitlement);
+    if (isGrantActive(grant, now)) active.add(grant.entitlement);
   }
   return [...active].sort();
 }

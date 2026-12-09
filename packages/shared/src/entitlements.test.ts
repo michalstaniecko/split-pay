@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { AdFreeGrantRequest, activeEntitlements, hasEntitlement } from './entitlements';
+import { AdFreeGrantRequest, activeEntitlements, hasEntitlement, isGrantActive } from './entitlements';
 
 const now = new Date('2026-06-01T12:00:00.000Z');
+
+describe('isGrantActive', () => {
+  it('is active when the grant never expires', () => {
+    expect(isGrantActive({ expiresAt: null }, now)).toBe(true);
+  });
+
+  it('is active until its expiry, which is exclusive', () => {
+    expect(isGrantActive({ expiresAt: '2026-06-01T12:00:00.001Z' }, now)).toBe(true);
+    expect(isGrantActive({ expiresAt: new Date('2026-06-01T12:00:00.000Z') }, now)).toBe(false);
+    expect(isGrantActive({ expiresAt: '2026-05-31T00:00:00.000Z' }, now)).toBe(false);
+  });
+});
 
 describe('activeEntitlements', () => {
   it('gives nothing without grants', () => {

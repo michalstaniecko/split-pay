@@ -1,23 +1,36 @@
 import type { ExpoConfig } from 'expo/config';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // Tests the root-level app.config.ts; lives under src/ because vitest only collects src/**.
 import appConfig from '../../app.config';
 
+const projectRoot = fileURLToPath(new URL('../..', import.meta.url));
+
 const base: ExpoConfig = {
   name: 'Tabwick',
   slug: 'tabwick',
+  locales: { pl: './app-locales/pl.json', en: './app-locales/en.json' },
   ios: { bundleIdentifier: 'app.tabwick', infoPlist: { CFBundleAllowMixedLocalizations: true } },
   android: { package: 'app.tabwick', predictiveBackGestureEnabled: false },
 };
 
 const resolve = (env: Record<string, string | undefined>) => {
   for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
-  return appConfig({ config: base, projectRoot: '/', staticConfigPath: null, packageJsonPath: null });
+  return appConfig({ config: base, projectRoot, staticConfigPath: null, packageJsonPath: null });
 };
 
 afterEach(() => {
   vi.unstubAllEnvs();
 });
+
+/** The iOS strings of one language as prebuild resolves them: a path is read relative to the project, an object is used as is. */
+const iosStrings = (config: ExpoConfig, lang: string): Record<string, string> => {
+  const source = config.locales?.[lang];
+  const locale = typeof source === 'string' ? JSON.parse(readFileSync(join(projectRoot, source), 'utf8')) : source;
+  return locale?.ios ?? {};
+};
 
 describe('app config: https group links', () => {
   it('associates the web host with the app for /g/* links', () => {
@@ -103,8 +116,26 @@ describe('app config: AdMob behind EXPO_PUBLIC_ADS_ENABLED', () => {
     );
 
     const adsOff = resolve({ NODE_ENV: 'development', EXPO_PUBLIC_ADS_ENABLED: undefined });
-    expect(JSON.stringify(adsOff)).not.toContain('NSUserTrackingUsageDescription');
     expect(JSON.stringify(adsOff)).not.toContain('userTrackingUsageDescription');
+  });
+
+  it('localises the ATT text only in ads builds; the other iOS strings stay', () => {
+    const adsOn = resolve({ NODE_ENV: 'development', EXPO_PUBLIC_ADS_ENABLED: 'true' });
+    expect(iosStrings(adsOn, 'en')).toMatchObject({
+      NSCameraUsageDescription: 'Tabwick uses the camera to photograph receipts and your profile picture.',
+      NSUserTrackingUsageDescription: 'Tabwick uses this to show you more relevant ads. Ads keep the app free.',
+    });
+    expect(iosStrings(adsOn, 'pl')).toMatchObject({
+      NSCameraUsageDescription: 'Tabwick używa aparatu do robienia zdjęć paragonów i zdjęcia profilowego.',
+      NSUserTrackingUsageDescription:
+        'Tabwick używa tego, by pokazywać Ci trafniejsze reklamy. Dzięki reklamom aplikacja jest darmowa.',
+    });
+
+    const adsOff = resolve({ NODE_ENV: 'development', EXPO_PUBLIC_ADS_ENABLED: undefined });
+    for (const lang of ['en', 'pl']) {
+      expect(iosStrings(adsOff, lang)).toHaveProperty('NSCameraUsageDescription');
+      expect(iosStrings(adsOff, lang)).not.toHaveProperty('NSUserTrackingUsageDescription');
+    }
   });
 
   it('warns, without failing, when a production build would serve test ads (staging)', () => {

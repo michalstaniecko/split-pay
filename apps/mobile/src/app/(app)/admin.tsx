@@ -8,12 +8,12 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { TextInput } from '@/components/text-input';
 import {
-  type AdFreeAccount,
+  type AdFreeGrant,
   type AdminReport,
-  adFreeAccountsQuery,
+  adFreeGrantsQuery,
   adminReportsQuery,
   blockedAccountsQuery,
-  isNoAccountForEmail,
+  isUnknownUserEmail,
   useAdminActions,
 } from '@/features/moderation/moderation-query';
 import { photoCacheKey } from '@/features/photos/member-avatar';
@@ -30,7 +30,7 @@ export default function AdminScreen() {
   const { theme } = useUnistyles();
   const reports = useQuery(adminReportsQuery());
   const blocked = useQuery(blockedAccountsQuery());
-  const adFree = useQuery(adFreeAccountsQuery());
+  const adFree = useQuery(adFreeGrantsQuery());
   const actions = useAdminActions();
 
   if (reports.isPending || blocked.isPending || adFree.isPending) {
@@ -78,36 +78,36 @@ export default function AdminScreen() {
         </View>
       ))}
 
-      <AdFreeSection accounts={adFree.data} actions={actions} />
+      <AdFreeSection grants={adFree.data} actions={actions} />
     </ScrollView>
   );
 }
 
-function AdFreeSection({ accounts, actions }: { accounts: AdFreeAccount[]; actions: ReturnType<typeof useAdminActions> }) {
+function AdFreeSection({ grants, actions }: { grants: AdFreeGrant[]; actions: ReturnType<typeof useAdminActions> }) {
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const [email, setEmail] = useState('');
-  const grant = actions.grantAdFree;
-  const revoke = actions.revokeAdFree;
+  const grantAdFree = actions.grantAdFree;
+  const revokeAdFree = actions.revokeAdFree;
   const submit = () => {
     const trimmed = email.trim();
     if (!trimmed) return;
-    grant.mutate(trimmed, { onSuccess: () => setEmail('') });
+    grantAdFree.mutate(trimmed, { onSuccess: () => setEmail('') });
   };
 
   return (
     <>
       <Text style={styles.heading}>{t`Konta bez reklam`}</Text>
-      {accounts.length === 0 ? <Text style={styles.muted}>{t`Brak kont bez reklam.`}</Text> : null}
-      {accounts.map((account) => (
+      {grants.length === 0 ? <Text style={styles.muted}>{t`Brak kont bez reklam.`}</Text> : null}
+      {grants.map((grant) => (
         <AdFreeCard
-          key={`${account.id}:${account.source}`}
-          account={account}
-          revoking={revoke.isPending && revoke.variables === account.id}
+          key={`${grant.id}:${grant.source}`}
+          grant={grant}
+          revoking={revokeAdFree.isPending && revokeAdFree.variables === grant.id}
           onRevoke={() =>
-            Alert.alert(t`Usunąć brak reklam dla ${account.email}?`, undefined, [
+            Alert.alert(t`Usunąć brak reklam dla ${grant.email}?`, undefined, [
               { text: t`Anuluj`, style: 'cancel' },
-              { text: t`Potwierdź`, style: 'destructive', onPress: () => revoke.mutate(account.id) },
+              { text: t`Potwierdź`, style: 'destructive', onPress: () => revokeAdFree.mutate(grant.id) },
             ])
           }
         />
@@ -118,7 +118,7 @@ function AdFreeSection({ accounts, actions }: { accounts: AdFreeAccount[]; actio
           value={email}
           onChangeText={(text) => {
             setEmail(text);
-            if (grant.isError) grant.reset();
+            if (grantAdFree.isError) grantAdFree.reset();
           }}
           onSubmitEditing={submit}
           placeholder={t`Adres e-mail`}
@@ -130,47 +130,47 @@ function AdFreeSection({ accounts, actions }: { accounts: AdFreeAccount[]; actio
           inputMode="email"
           returnKeyType="done"
         />
-        {grant.isError ? (
+        {grantAdFree.isError ? (
           <Text style={styles.error}>
-            {isNoAccountForEmail(grant.error)
+            {isUnknownUserEmail(grantAdFree.error)
               ? t`Nie znaleziono konta o tym adresie.`
               : t`Nie udało się dodać konta. Spróbuj ponownie.`}
           </Text>
         ) : null}
-        <Button label={t`Dodaj`} loading={grant.isPending} disabled={!email.trim()} onPress={submit} />
+        <Button label={t`Dodaj`} loading={grantAdFree.isPending} disabled={!email.trim()} onPress={submit} />
       </View>
     </>
   );
 }
 
 function AdFreeCard({
-  account,
+  grant,
   revoking,
   onRevoke,
 }: {
-  account: AdFreeAccount;
+  grant: AdFreeGrant;
   revoking: boolean;
   onRevoke: () => void;
 }) {
   const { t } = useLingui();
   const format = useFormatters();
-  const source = account.source === 'admin' ? t`admin` : t`zakup`;
-  const grantedAt = format.date(account.grantedAt.slice(0, 10));
-  const expiry = account.expiresAt ? t`do ${format.date(account.expiresAt.slice(0, 10))}` : t`bezterminowo`;
+  const source = grant.source === 'admin' ? t`admin` : t`zakup`;
+  const grantedAt = format.day(grant.grantedAt);
+  const expiry = grant.expiresAt ? t`do ${format.day(grant.expiresAt)}` : t`bezterminowo`;
 
   return (
     <View style={styles.card}>
       <Text style={styles.text} selectable>
-        {account.email}
+        {grant.email}
       </Text>
       <Text style={styles.muted}>
         {source} · {expiry}
-        {account.active ? '' : ` · ${t`wygasło`}`}
+        {grant.active ? '' : ` · ${t`wygasło`}`}
       </Text>
       <Text style={styles.muted} selectable>
-        {t`Przyznane przez: ${account.grantedBy} · ${grantedAt}`}
+        {t`Przyznane przez: ${grant.grantedBy} · ${grantedAt}`}
       </Text>
-      {account.source === 'admin' ? (
+      {grant.source === 'admin' ? (
         <Button variant="secondary" label={t`Usuń`} loading={revoking} onPress={onRevoke} />
       ) : null}
     </View>
