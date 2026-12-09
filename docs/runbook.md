@@ -270,7 +270,11 @@ curl -sI https://<host>/sign-in                                     # 404, the w
 curl -sI https://<host>/g/<token>                                   # 200, the web app's index.html
 curl -sI https://<host>/.well-known/assetlinks.json                 # 200 and application/json (via the web app)
 curl -s -A facebookexternalhit/1.1 https://<host>/g/<token>        # the Open Graph page from the API
+curl -sI https://<host>/app-ads.txt                                 # 200, content-type: text/plain; charset=utf-8, no redirect
+curl -s  https://<host>/app-ads.txt                                 # google.com, pub-<publisher ID>, DIRECT, f08c47fec0942fa0
 ```
+
+`/app-ads.txt` is `apps/website/public/app-ads.txt`, served by the website's `file_server` (Caddy picks `text/plain` from the extension). AdMob reads it from the developer website in the store listings (`tabwick.app`) to verify the app's authorised sellers, so it must stay at the root of the production domain.
 
 In a browser, `/g/<token>` opens the group preview, and an app route reached inside it (e.g. a sign-in redirect) reloads to `/`.
 

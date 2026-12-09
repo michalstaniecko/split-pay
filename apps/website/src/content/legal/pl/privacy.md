@@ -1,7 +1,7 @@
 ---
 title: Polityka prywatności
 description: Jak Tabwick przetwarza Twoje dane, kto je przetwarza, jak długo je przechowujemy i jak usunąć konto.
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 Ta polityka wyjaśnia, jak aplikacja Tabwick (iOS, Android oraz podgląd grupy w przeglądarce) i strona tabwick.app przetwarzają dane osobowe. Wydawcą Tabwick jest iHumbak. Jeśli chcesz usunąć konto, przejdź od razu do sekcji [Usuwanie konta](#delete-account). Zasady korzystania z aplikacji opisuje [regulamin](/pl/terms).
@@ -30,7 +30,9 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 
 **Uprawnienia urządzenia.** Aplikacja prosi o dostęp do aparatu i galerii zdjęć tylko wtedy, gdy robisz lub wybierasz zdjęcie paragonu albo zdjęcie profilowe.
 
-Nie korzystamy z analityki, reklam ani śledzenia i nie sprzedajemy Twoich danych.
+**Reklamy.** Aplikacje na iOS i Androida wyświetlają reklamy Google AdMob. Aby je pokazać, Google przetwarza identyfikatory urządzenia (identyfikator reklamowy na Androidzie; na iOS identyfikator IDFA – tylko jeśli zezwolisz na śledzenie, gdy system o to zapyta), adres IP, informacje o urządzeniu i aplikacji (np. model urządzenia, wersja systemu i wersja aplikacji) oraz dane o interakcji z reklamami (które reklamy się wyświetliły i czy je dotknięto). Reklamy widzą osoby korzystające z aplikacji bez konta, a także zalogowani użytkownicy, chyba że mają **konto bez reklam**. Na koncie bez reklam nie zobaczysz żadnej reklamy, a podgląd grupy w przeglądarce nie pokazuje reklam. Nie przekazujemy Google Twojego adresu e-mail, nazwy ani zawartości grup.
+
+Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyżej reklamami nie ma śledzenia.
 
 ## Kto widzi Twoje dane
 
@@ -48,6 +50,10 @@ Nie korzystamy z analityki, reklam ani śledzenia i nie sprzedajemy Twoich danyc
 | Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
 | Kopie zapasowe | Wszystkie dane w bazie | Art. 6 ust. 1 lit. f: ochrona danych przed utratą |
 | Odpowiadanie na Twoje wnioski i obrona przed roszczeniami | Korespondencja | Art. 6 ust. 1 lit. c i f |
+| Wyświetlanie spersonalizowanych reklam w aplikacjach oraz zapisywanie i odczytywanie identyfikatorów na Twoim urządzeniu | Dane reklamowe (zob. *Reklamy* wyżej) | Art. 6 ust. 1 lit. a: Twoja zgoda |
+| Wyświetlanie niespersonalizowanych reklam w aplikacjach | Adres IP, informacje o urządzeniu i aplikacji, dane o interakcji z reklamami | Art. 6 ust. 1 lit. f: prawnie uzasadniony interes w finansowaniu bezpłatnej aplikacji, zgodnie z opisem Google |
+
+**Zgoda na reklamy.** Spersonalizowane reklamy oraz zapisywanie i odczytywanie identyfikatorów na Twoim urządzeniu wymagają Twojej zgody. W EOG, Wielkiej Brytanii i wszędzie tam, gdzie wymaga tego prawo, aplikacja prosi o nią przez formularz zgody Google. Swój wybór możesz zmienić w każdej chwili w **Ustawieniach prywatności reklam**: w **Profilu** albo na dole skrzynki, gdy korzystasz z aplikacji bez konta. Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania przed jej wycofaniem. Bez zgody Google może nadal wyświetlać reklamy niespersonalizowane na podstawie prawnie uzasadnionego interesu, zgodnie z opisem w swoich zasadach.
 
 Podanie adresu e-mail jest konieczne do założenia konta. Wszystko inne jest dobrowolne; bez tych danych niektóre funkcje nie zadziałają (np. bez wpisania danych do spłaty czy dodania zdjęcia nie skorzystasz z tych funkcji).
 
@@ -63,9 +69,11 @@ Korzystamy z poniższych dostawców, związanych z nami umowami powierzenia prze
 | Functional Software, Inc. (USA) – Sentry | Raporty błędów | Region UE (Niemcy) |
 | Expo (650 Industries, Inc., USA) | Dostarczanie powiadomień push, przez Apple Push Notification service i Firebase Cloud Messaging (Google) | USA |
 
+**Reklamy.** Usługę AdMob świadczą Google Ireland Limited (Irlandia) i Google LLC (USA). W zakresie reklam Google jest odrębnym administratorem, a nie podmiotem przetwarzającym w naszym imieniu: sam decyduje, jak korzysta z danych reklamowych, zgodnie ze swoją [polityką prywatności](https://policies.google.com/privacy?hl=pl). Google opisuje to w dokumencie [Jak Google wykorzystuje informacje z witryn i aplikacji, które korzystają z usług Google](https://policies.google.com/technologies/partner-sites?hl=pl). Google LLC ma certyfikację w ramach [Ram ochrony danych UE–USA (EU–US Data Privacy Framework)](https://www.dataprivacyframework.gov/).
+
 Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter; nie przekazujemy mu żadnych danych osobowych.
 
-**Przekazywanie danych poza UE.** Cloudflare i Sentry to firmy amerykańskie; nasze dane są przechowywane w UE, ale firma może mieć do nich dostęp z USA. Expo, Apple i Google przetwarzają tokeny i treść powiadomień w USA. Podstawą tych transferów są Ramy ochrony danych UE–USA (EU–US Data Privacy Framework), jeśli dostawca ma certyfikację, a w pozostałych przypadkach standardowe klauzule umowne Komisji Europejskiej zawarte w umowie powierzenia dostawcy (w przypadku Cloudflare: Cloudflare DPA). Możesz poprosić nas o kopię tych zabezpieczeń.
+**Przekazywanie danych poza UE.** Cloudflare i Sentry to firmy amerykańskie; nasze dane są przechowywane w UE, ale firma może mieć do nich dostęp z USA. Expo, Apple i Google przetwarzają tokeny i treść powiadomień w USA, a Google może tam przetwarzać także dane reklamowe. Podstawą tych transferów są Ramy ochrony danych UE–USA (EU–US Data Privacy Framework), jeśli dostawca ma certyfikację, a w pozostałych przypadkach standardowe klauzule umowne Komisji Europejskiej zawarte w umowie powierzenia dostawcy (w przypadku Cloudflare: Cloudflare DPA). Możesz poprosić nas o kopię tych zabezpieczeń.
 
 ## Jak długo przechowujemy dane
 
@@ -77,6 +85,7 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 - **Kopie zapasowe bazy:** przez 7 dni, potem są nadpisywane.
 - **Logi serwera:** przez 14 dni.
 - **Raporty błędów:** Sentry przechowuje je najwyżej 90 dni.
+- **Dane reklamowe:** przechowuje je Google zgodnie ze swoimi zasadami. Tabwick ich nie otrzymuje.
 
 <h2 id="delete-account">Usuwanie konta</h2>
 
@@ -111,7 +120,8 @@ Na podstawie RODO masz prawo:
 - ich usunięcia – zob. [Usuwanie konta](#delete-account);
 - ograniczenia przetwarzania;
 - przenoszenia danych, które przekazałeś nam w ramach umowy;
-- sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie.
+- sprzeciwu wobec przetwarzania opartego na naszym prawnie uzasadnionym interesie;
+- wycofania zgody w każdej chwili (w przypadku reklam: w **Ustawieniach prywatności reklam** w aplikacji).
 
 Aby z nich skorzystać, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app). Odpowiadamy w ciągu miesiąca. Masz też prawo wnieść skargę do organu nadzorczego – w Polsce jest to Prezes Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, [uodo.gov.pl](https://uodo.gov.pl)).
 
