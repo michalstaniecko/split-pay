@@ -1,13 +1,13 @@
 import { zValidator } from '@hono/zod-validator';
-import { AccountBlockRequest, AdFreeGrantRequest, Id, PhotoReportRequest } from '@split-pay/shared';
+import { AccountBlockRequest, AdFreeGrantRequest, Id, isGrantActive, PhotoReportRequest } from '@split-pay/shared';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { Hono, type MiddlewareHandler } from 'hono';
 import type { Db } from '../db/client';
 import { accountBlocks, members, photoReports, photos, session, user } from '../db/schema';
+import { adFreeEntitlements } from '../entitlements';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage } from '../storage/object-storage';
-import { adFreeEntitlements } from './entitlements';
 import { findMyGroup } from './group-access';
 import { deletePhotos, READ_URL_SECONDS } from './photos';
 
@@ -214,7 +214,7 @@ export const adminRoutes = ({
       .post('/users/ad-free', zValidator('json', AdFreeGrantRequest), async (c) => {
         const { email, expiresAt: iso } = c.req.valid('json');
         const expiresAt = iso === null ? null : new Date(iso);
-        if (expiresAt && expiresAt.getTime() <= Date.now()) return c.json({ error: 'expires_in_past' as const }, 400);
+        if (!isGrantActive({ expiresAt }, new Date())) return c.json({ error: 'expires_in_past' as const }, 400);
         const granted = await adFree.grant({ email, expiresAt, grantedBy: c.get('user').email });
         if (!granted) return c.json(notFound, 404);
         return c.json({ adFree: true as const, userId: granted.userId }, 200);

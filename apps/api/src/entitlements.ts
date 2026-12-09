@@ -1,7 +1,11 @@
-import { activeEntitlements, type Entitlement, hasEntitlement } from '@split-pay/shared';
+/**
+ * Reading and changing a User's entitlements (#131): `/me` and the admin
+ * panel (#134) use these; the table is `db/entitlements.ts`.
+ */
+import { activeEntitlements, type Entitlement, hasEntitlement, isGrantActive } from '@split-pay/shared';
 import { and, asc, eq, sql } from 'drizzle-orm';
-import type { Db } from '../db/client';
-import { user, userEntitlements } from '../db/schema';
+import type { Db } from './db/client';
+import { user, userEntitlements } from './db/schema';
 
 /** The User's entitlements active at `now` (`/me`). Read per request, never cached in the session. */
 export async function entitlementsOf(db: Pick<Db, 'select'>, userId: string, now: Date): Promise<Entitlement[]> {
@@ -34,7 +38,7 @@ export const adFreeEntitlements = (db: Db) => ({
       ...r,
       grantedAt: r.grantedAt.toISOString(),
       expiresAt: r.expiresAt?.toISOString() ?? null,
-      active: activeEntitlements([{ entitlement: 'ad_free', source: r.source, expiresAt: r.expiresAt }], now).length > 0,
+      active: isGrantActive(r, now),
     }));
   },
   /**

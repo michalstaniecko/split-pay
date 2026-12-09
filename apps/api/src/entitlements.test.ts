@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { Entitlement } from '@split-pay/shared';
 import { parseResponse } from 'hono/client';
 import { describe, expect, expectTypeOf, it } from 'vitest';
@@ -118,6 +119,8 @@ describe('entitlements: ad-free in /me and admin grant/revoke (#134)', () => {
       entitlement: 'ad_free',
       source: 'purchase',
       grantedBy: 'revenuecat:tx-1',
+      // Clearly after the admin grants: same-millisecond timestamps would make the order a tie.
+      grantedAt: new Date(Date.now() + 60_000),
     });
 
     expect(await parseResponse(revoke(admin, ania.userId))).toEqual({ adFree: true });
@@ -134,6 +137,16 @@ describe('entitlements: ad-free in /me and admin grant/revoke (#134)', () => {
   it('revoking with an invalid user id is 404', async () => {
     const admin = await signIn(ADMIN);
     expect((await revoke(admin, 'not-a-uuid')).status).toBe(404);
+  });
+
+  it('revoking for an unknown but valid user id answers like unblocking: 200, nothing held', async () => {
+    const admin = await signIn(ADMIN);
+    const unknown = randomUUID();
+    const unblock = await client(admin).admin.users[':userId'].block.$delete({ param: { userId: unknown } });
+    expect(unblock.status).toBe(200);
+    const res = await revoke(admin, unknown);
+    expect(res.status).toBe(unblock.status);
+    expect(await res.json()).toEqual({ adFree: false });
   });
 
   it('non-admins get 403 and signed-out callers 401 on all three endpoints', async () => {
