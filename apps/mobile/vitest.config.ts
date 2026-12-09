@@ -14,6 +14,7 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    // Root-level tests cover the config modules next to app.config.ts (ad-config.ts).
+    include: ['src/**/*.test.{ts,tsx}', '*.test.ts'],
   },
 });

@@ -24,6 +24,11 @@ module.exports = defineConfig([
               message:
                 "Use TextInput from '@/components/text-input': it resets letterSpacing and textAlign so a recycled iOS (Fabric) input doesn't inherit another input's text attributes.",
             },
+            {
+              name: 'react-native-google-mobile-ads',
+              message:
+                "Use adsSdk from '@/features/ads/ads-sdk': only it may load AdMob, lazily and only when the build and binary have ads.",
+            },
           ],
         },
       ],
