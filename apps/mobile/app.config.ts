@@ -1,5 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAppBuildGradle } from 'expo/config-plugins';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 // The `.ts` extension is required: the config loader compiles this file, but Node's own
 // type stripping loads its imports, and Node resolves no extensionless TypeScript paths.
 import { adConfigFrom, SK_AD_NETWORK_ITEMS, USER_TRACKING_USAGE_DESCRIPTION } from './ad-config.ts';
@@ -114,10 +116,33 @@ function adMobPlugins(env: NodeJS.ProcessEnv): NonNullable<ExpoConfig['plugins']
         delayAppMeasurementInit: true,
         skAdNetworkItems: SK_AD_NETWORK_ITEMS,
         // iOS ATT comes from the UMP IDFA explainer message configured in AdMob (ADR-0027).
-        userTrackingUsageDescription: USER_TRACKING_USAGE_DESCRIPTION,
+        userTrackingUsageDescription: USER_TRACKING_USAGE_DESCRIPTION.en,
       },
     ],
   ];
+}
+
+/**
+ * The app's `locales` (app.json), with the ATT text (`USER_TRACKING_USAGE_DESCRIPTION`) added to
+ * each language's iOS strings when the build has ads. Expo takes a locale as a JSON file path
+ * (relative to the project) or as the object itself, so a file is read and returned as an
+ * object. Ads-off builds get `locales` unchanged and carry no ATT string. Throws for a
+ * language with no ATT text, so a new app language cannot ship it in English by accident.
+ */
+function localesFor(
+  locales: ExpoConfig['locales'],
+  env: NodeJS.ProcessEnv,
+  projectRoot: string,
+): ExpoConfig['locales'] {
+  if (!locales || !adConfigFrom(env).enabled) return locales;
+  return Object.fromEntries(
+    Object.entries(locales).map(([lang, source]) => {
+      const text = USER_TRACKING_USAGE_DESCRIPTION[lang];
+      if (!text) throw new Error(`ad-config.ts: no USER_TRACKING_USAGE_DESCRIPTION for the app language "${lang}".`);
+      const locale = typeof source === 'string' ? JSON.parse(readFileSync(join(projectRoot, source), 'utf8')) : source;
+      return [lang, { ...locale, ios: { ...locale.ios, NSUserTrackingUsageDescription: text } }];
+    }),
+  );
 }
 
 /**
@@ -133,9 +158,10 @@ function adMobPlugins(env: NodeJS.ProcessEnv): NonNullable<ExpoConfig['plugins']
  *   never written into the config. Whether Sentry reports anything at runtime depends
  *   only on EXPO_PUBLIC_SENTRY_DSN.
  * - Android release builds are signed with the Play upload key (`withUploadKeySigning`).
- * - AdMob only with `EXPO_PUBLIC_ADS_ENABLED=true` (`adMobPlugins`).
+ * - AdMob only with `EXPO_PUBLIC_ADS_ENABLED=true` (`adMobPlugins`), and with it the
+ *   localised ATT text (`localesFor`).
  */
-export default ({ config }: ConfigContext): ExpoConfig => {
+export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
   const { SENTRY_ORG, SENTRY_PROJECT, SENTRY_URL, SENTRY_AUTH_TOKEN } = process.env;
   const webUrl = webUrlFrom(process.env);
   const associatedHost = webUrl?.protocol === 'https:' ? webUrl.host : undefined;
@@ -143,6 +169,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: config.name ?? 'Tabwick',
     slug: config.slug ?? 'tabwick',
+    locales: localesFor(config.locales, process.env, projectRoot),
     ios: {
       ...config.ios,
       ...(associatedHost ? { associatedDomains: [`applinks:${associatedHost}`] } : {}),

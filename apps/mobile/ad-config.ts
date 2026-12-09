@@ -88,11 +88,15 @@ export function bannerUnitIdFrom(
 }
 
 /**
- * The iOS App Tracking Transparency text (`NSUserTrackingUsageDescription`). ATT is asked by
- * the UMP IDFA explainer message configured in AdMob (ADR-0027), so only ads builds carry it.
- * Localised in `app-locales/{en,pl}.json`.
+ * The iOS App Tracking Transparency text (`NSUserTrackingUsageDescription`) per app language,
+ * the only place it lives. ATT is asked by the UMP IDFA explainer message configured in AdMob
+ * (ADR-0027), so only ads builds carry it: `app.config.ts` adds it to Info.plist (English) and
+ * to each language's InfoPlist.strings; `app-locales/*.json` never contain it.
  */
-export const USER_TRACKING_USAGE_DESCRIPTION = 'Tabwick uses this to show you more relevant ads. Ads keep the app free.';
+export const USER_TRACKING_USAGE_DESCRIPTION: Readonly<Record<string, string>> = {
+  en: 'Tabwick uses this to show you more relevant ads. Ads keep the app free.',
+  pl: 'Tabwick używa tego, by pokazywać Ci trafniejsze reklamy. Dzięki reklamom aplikacja jest darmowa.',
+};
 
 /**
  * SKAdNetwork identifiers for the iOS `SKAdNetworkItems`: Google's own plus its selected
