@@ -1,7 +1,7 @@
 ---
 title: Terms of service
 description: The rules for using Tabwick, deleting your account and reporting illegal content.
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, VAT PL6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
@@ -36,7 +36,7 @@ Tabwick lets you create groups (a trip, a shared flat, a quick bill), record exp
 
 Tabwick only calculates who owes whom. **It does not handle payments**: money is transferred outside the app, and recording a settlement only marks it as done.
 
-Tabwick is free. It has no ads and no in-app purchases.
+Tabwick is free and has no in-app purchases. The iOS and Android apps show ads; the [privacy policy](/privacy) explains how ads use your data and how to change your ad consent.
 
 ## Who can use Tabwick
 
