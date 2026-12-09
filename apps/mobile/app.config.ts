@@ -1,5 +1,8 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAppBuildGradle } from 'expo/config-plugins';
+// The `.ts` extension is required: the config loader compiles this file, but Node's own
+// type stripping loads its imports, and Node resolves no extensionless TypeScript paths.
+import { adConfigFrom, SK_AD_NETWORK_ITEMS } from './ad-config.ts';
 
 /** Gradle properties (e.g. in `~/.gradle/gradle.properties`) naming the Play upload key. */
 export const UPLOAD_KEY_PROPERTIES = {
@@ -88,6 +91,34 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
 }
 
 /**
+ * The `react-native-google-mobile-ads` config plugin when the build has ads
+ * (`EXPO_PUBLIC_ADS_ENABLED=true`, see `ad-config.ts`), otherwise nothing: an ads-off build
+ * has no AdMob app ID, and `react-native.config.js` keeps the native module out of it.
+ * A production build with Google's test IDs is allowed (staging), with a warning.
+ */
+function adMobPlugins(env: NodeJS.ProcessEnv): NonNullable<ExpoConfig['plugins']> {
+  const ads = adConfigFrom(env);
+  if (!ads.enabled) return [];
+  if (ads.mode === 'test' && env.NODE_ENV === 'production') {
+    console.warn(
+      'EXPO_PUBLIC_ADS_ENABLED=true without AdMob production IDs: this build serves Google test ads. Set ADMOB_ANDROID_APP_ID, ADMOB_IOS_APP_ID, EXPO_PUBLIC_ADMOB_BANNER_ANDROID and EXPO_PUBLIC_ADMOB_BANNER_IOS for real ads.',
+    );
+  }
+  return [
+    [
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: ads.androidAppId,
+        iosAppId: ads.iosAppId,
+        // The SDK starts only when consent allows it (adsSdk.initialize, #137).
+        delayAppMeasurementInit: true,
+        skAdNetworkItems: SK_AD_NETWORK_ITEMS,
+      },
+    ],
+  ];
+}
+
+/**
  * `app.json` plus the build environment:
  *
  * - An https `EXPO_PUBLIC_WEB_URL` (see `webUrlFrom`) has its host associated with the
@@ -100,6 +131,7 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
  *   never written into the config. Whether Sentry reports anything at runtime depends
  *   only on EXPO_PUBLIC_SENTRY_DSN.
  * - Android release builds are signed with the Play upload key (`withUploadKeySigning`).
+ * - AdMob only with `EXPO_PUBLIC_ADS_ENABLED=true` (`adMobPlugins`).
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
   const { SENTRY_ORG, SENTRY_PROJECT, SENTRY_URL, SENTRY_AUTH_TOKEN } = process.env;
@@ -139,6 +171,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           disableAutoUpload: !SENTRY_AUTH_TOKEN,
         },
       ],
+      ...adMobPlugins(process.env),
     ],
   };
   return withAppBuildGradle(expoConfig, (mod) => {

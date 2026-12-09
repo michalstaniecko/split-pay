@@ -68,3 +68,55 @@ describe('app config: no tabwick:// share links outside dev', () => {
     expect(() => resolve({ NODE_ENV: 'development', EXPO_PUBLIC_WEB_URL: undefined })).not.toThrow();
   });
 });
+
+describe('app config: AdMob behind EXPO_PUBLIC_ADS_ENABLED', () => {
+  const adsPlugin = (config: ExpoConfig) =>
+    config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === 'react-native-google-mobile-ads');
+
+  it('leaves the AdMob config plugin out by default', () => {
+    for (const EXPO_PUBLIC_ADS_ENABLED of [undefined, '', 'false']) {
+      const config = resolve({ NODE_ENV: 'development', EXPO_PUBLIC_ADS_ENABLED });
+
+      expect(JSON.stringify(config.plugins)).not.toContain('react-native-google-mobile-ads');
+    }
+  });
+
+  it("adds the AdMob config plugin with Google's test app IDs when ads are on and no production IDs are set", () => {
+    const config = resolve({ NODE_ENV: 'development', EXPO_PUBLIC_ADS_ENABLED: 'true' });
+
+    expect(adsPlugin(config)).toEqual([
+      'react-native-google-mobile-ads',
+      expect.objectContaining({
+        androidAppId: 'ca-app-pub-3940256099942544~3347511713',
+        iosAppId: 'ca-app-pub-3940256099942544~1458002511',
+        delayAppMeasurementInit: true,
+        skAdNetworkItems: expect.arrayContaining(['cstr6suwn9.skadnetwork', '3qcr597p9d.skadnetwork']),
+      }),
+    ]);
+  });
+
+  it('adds no ATT text: that depends on the ATT decision (#137)', () => {
+    const config = resolve({ NODE_ENV: 'development', EXPO_PUBLIC_ADS_ENABLED: 'true' });
+
+    expect((adsPlugin(config) as [string, object])[1]).not.toHaveProperty('userTrackingUsageDescription');
+  });
+
+  it('warns, without failing, when a production build would serve test ads (staging)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    resolve({ NODE_ENV: 'production', EXPO_PUBLIC_WEB_URL: 'https://tabwick.app', EXPO_PUBLIC_ADS_ENABLED: 'true' });
+
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/test ads/i));
+    warn.mockRestore();
+  });
+
+  it('fails the build when the production IDs are incomplete', () => {
+    expect(() =>
+      resolve({
+        NODE_ENV: 'production',
+        EXPO_PUBLIC_WEB_URL: 'https://tabwick.app',
+        EXPO_PUBLIC_ADS_ENABLED: 'true',
+        ADMOB_ANDROID_APP_ID: 'ca-app-pub-1111111111111111~2222222222',
+      }),
+    ).toThrow(/ADMOB_IOS_APP_ID/);
+  });
+});
