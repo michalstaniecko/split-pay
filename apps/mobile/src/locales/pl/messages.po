@@ -369,7 +369,7 @@ msgstr "Dni × osoby i kategorie"
 msgid "Do"
 msgstr "Do"
 
-#. placeholder {0}: format.date(account.expiresAt.slice(0, 10))
+#. placeholder {0}: format.day(grant.expiresAt)
 #: src/app/(app)/admin.tsx
 msgid "do {0}"
 msgstr "do {0}"
@@ -1432,7 +1432,7 @@ msgstr "Przywrócono {what}"
 msgid "Przywrócono grupę z archiwum"
 msgstr "Przywrócono grupę z archiwum"
 
-#. placeholder {0}: account.grantedBy
+#. placeholder {0}: grant.grantedBy
 #: src/app/(app)/admin.tsx
 msgid "Przyznane przez: {0} · {grantedAt}"
 msgstr "Przyznane przez: {0} · {grantedAt}"
@@ -1858,7 +1858,7 @@ msgstr "Usuń wpis"
 msgid "Usuń zdjęcie"
 msgstr "Usuń zdjęcie"
 
-#. placeholder {0}: account.email
+#. placeholder {0}: grant.email
 #: src/app/(app)/admin.tsx
 msgid "Usunąć brak reklam dla {0}?"
 msgstr "Usunąć brak reklam dla {0}?"

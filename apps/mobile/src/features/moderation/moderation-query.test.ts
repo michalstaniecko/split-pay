@@ -22,9 +22,9 @@ vi.mock('@/lib/api', () => ({
 }));
 vi.mock('@/features/photos/photos-query', () => ({ photoKeys: {} }));
 
-const { adFreeAccountsQuery, adFreeMutations, isNoAccountForEmail, moderationKeys } = await import('./moderation-query');
+const { adFreeGrantsQuery, adFreeMutations, isUnknownUserEmail, moderationKeys } = await import('./moderation-query');
 
-const account = {
+const grant = {
   id: USER,
   email: 'ola@example.com',
   name: 'Ola',
@@ -38,26 +38,26 @@ const account = {
 /** A cache holding the ad-free list and `/me`, so invalidation is observable. */
 function cacheWithListAndMe() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-  queryClient.setQueryData(moderationKeys.adFree(), [account]);
+  queryClient.setQueryData(moderationKeys.adFree(), [grant]);
   queryClient.setQueryData(['me'], { id: USER, entitlements: [] });
   return queryClient;
 }
 const isStale = (queryClient: QueryClient, queryKey: readonly unknown[]) =>
   queryClient.getQueryState(queryKey)?.isInvalidated ?? false;
 
-describe('ad-free accounts in the admin panel (#135)', () => {
+describe('ad-free grants in the admin panel (#135)', () => {
   beforeEach(() => {
     adFreeApi.list.mockReset();
     adFreeApi.grant.mockReset();
     adFreeApi.revoke.mockReset();
   });
 
-  it('lists the ad-free accounts under the admin keys', async () => {
-    adFreeApi.list.mockResolvedValue(json({ adFree: [account] }));
-    const options = adFreeAccountsQuery();
+  it('lists the ad-free grants under the admin keys', async () => {
+    adFreeApi.list.mockResolvedValue(json({ adFree: [grant] }));
+    const options = adFreeGrantsQuery();
 
     expect(options.queryKey).toEqual(['admin', 'adFree']);
-    expect(await new QueryClient().fetchQuery(options)).toEqual([account]);
+    expect(await new QueryClient().fetchQuery(options)).toEqual([grant]);
   });
 
   it('grants ad-free by email for good, then refreshes the list and /me (an admin may grant themselves)', async () => {
@@ -92,8 +92,8 @@ describe('ad-free accounts in the admin panel (#135)', () => {
     const notFound = await grant(404).catch((e: unknown) => e);
     const serverError = await grant(500).catch((e: unknown) => e);
 
-    expect(isNoAccountForEmail(notFound)).toBe(true);
-    expect(isNoAccountForEmail(serverError)).toBe(false);
+    expect(isUnknownUserEmail(notFound)).toBe(true);
+    expect(isUnknownUserEmail(serverError)).toBe(false);
     expect(isStale(queryClient, moderationKeys.adFree())).toBe(false);
   });
 });
