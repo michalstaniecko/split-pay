@@ -1,6 +1,6 @@
 import type { ReportReason } from '@split-pay/shared';
-import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
-import { parseResponse } from 'hono/client';
+import { mutationOptions, type QueryClient, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import { DetailedError, parseResponse } from 'hono/client';
 import { photoKeys } from '@/features/photos/photos-query';
 import { api } from '@/lib/api';
 
@@ -9,6 +9,7 @@ export const moderationKeys = {
   all: ['admin'] as const,
   reports: () => [...moderationKeys.all, 'reports'] as const,
   blocked: () => [...moderationKeys.all, 'blocked'] as const,
+  adFree: () => [...moderationKeys.all, 'adFree'] as const,
 };
 
 /** Reports a photo the user can see. The answer says nothing more than "reported". */
@@ -39,7 +40,41 @@ export const blockedAccountsQuery = () =>
     queryFn: async () => (await parseResponse(api.admin.users.blocked.$get())).blocked,
   });
 
-/** Admin actions; each refreshes the report list and the blocked accounts. */
+const fetchAdFreeAccounts = async () => (await parseResponse(api.admin.users['ad-free'].$get())).adFree;
+/** An `ad_free` grant as the admin panel shows it (one row per user and source; expired ones `active: false`). */
+export type AdFreeAccount = Awaited<ReturnType<typeof fetchAdFreeAccounts>>[number];
+
+/** Ad-free users (#135): admin grants and purchases, expired ones too. */
+export const adFreeAccountsQuery = () =>
+  queryOptions({ queryKey: moderationKeys.adFree(), queryFn: fetchAdFreeAccounts });
+
+/**
+ * Granting and revoking ad-free. Each refreshes the list and `/me`, since an
+ * admin may grant themselves. Grants from the panel are permanent
+ * (`expiresAt: null`); the API also takes an expiry.
+ */
+export function adFreeMutations(queryClient: QueryClient) {
+  const onSuccess = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: moderationKeys.adFree() }),
+      queryClient.invalidateQueries({ queryKey: ['me'] }),
+    ]);
+  return {
+    grant: mutationOptions({
+      mutationFn: (email: string) => parseResponse(api.admin.users['ad-free'].$post({ json: { email, expiresAt: null } })),
+      onSuccess,
+    }),
+    revoke: mutationOptions({
+      mutationFn: (userId: string) => parseResponse(api.admin.users[':userId']['ad-free'].$delete({ param: { userId } })),
+      onSuccess,
+    }),
+  };
+}
+
+/** A grant failed because no account has that email (404). */
+export const isNoAccountForEmail = (error: unknown) => error instanceof DetailedError && error.statusCode === 404;
+
+/** Admin actions; each refreshes the admin panel's lists (ad-free ones `/me` too). */
 export function useAdminActions() {
   const queryClient = useQueryClient();
   const onSuccess = () => queryClient.invalidateQueries({ queryKey: moderationKeys.all });
@@ -63,5 +98,8 @@ export function useAdminActions() {
     mutationFn: (userId: string) => parseResponse(api.admin.users[':userId'].block.$delete({ param: { userId } })),
     onSuccess,
   });
-  return { removePhoto, dismissReport, block, unblock };
+  const adFree = adFreeMutations(queryClient);
+  const grantAdFree = useMutation(adFree.grant);
+  const revokeAdFree = useMutation(adFree.revoke);
+  return { removePhoto, dismissReport, block, unblock, grantAdFree, revokeAdFree };
 }
