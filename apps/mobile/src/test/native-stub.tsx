@@ -6,7 +6,8 @@ import type { ReactElement, ReactNode } from 'react';
  * Server-rendering stand-ins for `react-native` and `react-native-unistyles`
  * in component tests: views become DOM elements carrying their flattened
  * style and accessibility role, stylesheets resolve against the Fresh light
- * theme, and every `Switch` records its props in `switches`. A `Pressable`
+ * theme, and every `Switch` records its props in `switches`. A `View`'s
+ * `testID` and `accessibilityLabel` become `data-testid` and `aria-label`. A `Pressable`
  * renders unpressed, with its `hitSlop` as `data-hitslop`.
  *
  *   vi.mock('react-native', async () => (await import('../test/native-stub')).reactNative);
@@ -16,7 +17,13 @@ import type { ReactElement, ReactNode } from 'react';
 export const theme = themes.freshLight;
 
 type Style = Record<string, unknown> | false | null | undefined | Style[];
-type Props = { children?: ReactNode; style?: Style; accessibilityRole?: string };
+type Props = {
+  children?: ReactNode;
+  style?: Style;
+  accessibilityRole?: string;
+  accessibilityLabel?: string;
+  testID?: string;
+};
 type PressableProps = Omit<Props, 'style'> & {
   style?: Style | ((state: { pressed: boolean }) => Style);
   hitSlop?: number;
@@ -31,8 +38,8 @@ function flatten(style: Style): Record<string, unknown> {
 export const switches: Record<string, unknown>[] = [];
 
 export const reactNative = {
-  View: ({ children, style, accessibilityRole }: Props) => (
-    <div role={accessibilityRole} style={flatten(style)}>
+  View: ({ children, style, accessibilityRole, accessibilityLabel, testID }: Props) => (
+    <div role={accessibilityRole} aria-label={accessibilityLabel} data-testid={testID} style={flatten(style)}>
       {children}
     </div>
   ),
@@ -63,6 +70,7 @@ export const runtime = { insets: { top: 0, bottom: 0, left: 0, right: 0 } };
 
 export const unistyles = {
   StyleSheet: {
+    hairlineWidth: 0.5,
     create: <T,>(factory: (t: typeof theme, rt: typeof runtime) => T) => factory(theme, runtime),
   },
   useUnistyles: () => ({ theme }),

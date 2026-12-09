@@ -10,6 +10,7 @@ export const adsSdk = {
   initialize: (): Promise<void> => Promise.resolve(),
   subscribe: (_listener: () => void): (() => void) => () => {},
   consent: (): AdsConsentLike | undefined => undefined,
+  banner: (): undefined => undefined,
   bannerUnitId: (): string => TEST_IDS.bannerUnitId.android,
 };
 
