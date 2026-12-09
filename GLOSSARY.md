@@ -163,6 +163,16 @@ _Avoid_: Closing, deletion
 **Conflict** (PL: Konflikt):
 A situation where an offline change targets a version of an expense that has meanwhile changed on the server.
 
+## Monetisation
+
+**Entitlement** (PL: Uprawnienie):
+A right a user holds independently of groups, granted by an admin or (later) a purchase, optionally until a date.
+_Avoid_: Role, plan, feature flag
+
+**Ad-free user** (PL: Konto bez reklam):
+A user holding the ad-free entitlement. A person without an account is never one.
+_Avoid_: Premium user, VIP, subscriber
+
 ## Look and feel
 
 **Theme** (PL: Motyw):
