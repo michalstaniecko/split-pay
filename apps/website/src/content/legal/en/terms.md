@@ -4,7 +4,7 @@ description: The rules for using Tabwick, deleting your account and reporting il
 updated: 2026-12-08
 ---
 
-These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, NIP 6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
+These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, VAT PL6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
 
 **Want to delete your account?** See [Deleting your account](#delete-account) right below. You can do it in the app or by email, without the app.
 

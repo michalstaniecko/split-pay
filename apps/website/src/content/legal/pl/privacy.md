@@ -8,7 +8,7 @@ Ta polityka wyjaśnia, jak aplikacja Tabwick (iOS, Android oraz podgląd grupy w
 
 ## Kim jesteśmy
 
-Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, NIP 6462645510. We wszystkich sprawach dotyczących danych pisz na [privacy@tabwick.app](mailto:privacy@tabwick.app).
+Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, VAT PL6462645510. We wszystkich sprawach dotyczących danych pisz na [privacy@tabwick.app](mailto:privacy@tabwick.app).
 
 ## Jakie dane przetwarzamy
 
