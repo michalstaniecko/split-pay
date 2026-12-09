@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/react-native';
 import { useSyncExternalStore } from 'react';
 import { Platform, TurboModuleRegistry } from 'react-native';
 import { bannerUnitIdFrom } from '../../../ad-config';
+import type { AdsConsentLike } from './ad-consent-store';
 import { type AdsSdkState, createAdsSdk, type MobileAdsLike } from './ads-sdk-store';
 
 export type { AdsSdkState } from './ads-sdk-store';
@@ -22,12 +23,14 @@ function available(): boolean {
 }
 
 /** The only place that loads `react-native-google-mobile-ads`, lazily and only when `available()`. */
-function load(): MobileAdsLike {
+function requireModule(): typeof import('react-native-google-mobile-ads') {
   // A lazy require, not an import: ads-off bundles and binaries must never evaluate it.
-  const { default: mobileAds } =
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    require('react-native-google-mobile-ads') as typeof import('react-native-google-mobile-ads');
-  return mobileAds();
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require('react-native-google-mobile-ads') as typeof import('react-native-google-mobile-ads');
+}
+
+function load(): MobileAdsLike {
+  return requireModule().default();
 }
 
 /** The SDK's error carries no personal data; tagged so it can be found among other reports. */
@@ -38,14 +41,16 @@ function report(error: unknown): void {
 const store = createAdsSdk({ available, load, report });
 
 /**
- * The AdMob SDK (#136): nothing starts at import time. Consent (#137) calls `initialize()`
- * once ads may be requested; the banner (#138) uses `bannerUnitId()`. The web gets
+ * The AdMob SDK (#136): nothing starts at import time. Consent (#137) uses `consent()` and calls
+ * `initialize()` once ads may be requested; the banner (#138) uses `bannerUnitId()`. The web gets
  * `ads-sdk.web.ts`, which is always `off`.
  */
 export const adsSdk = {
   state: store.state,
   initialize: store.initialize,
   subscribe: store.subscribe,
+  /** Google UMP (`AdsConsent`) for consent (#137), or `undefined` when the build or binary has no ads. */
+  consent: (): AdsConsentLike | undefined => (available() ? requireModule().AdsConsent : undefined),
   /** This platform's banner unit: the production one when set at build time, else Google's test unit. */
   bannerUnitId: (): string =>
     bannerUnitIdFrom(

@@ -95,10 +95,16 @@ describe('app config: AdMob behind EXPO_PUBLIC_ADS_ENABLED', () => {
     ]);
   });
 
-  it('adds no ATT text: that depends on the ATT decision (#137)', () => {
+  it('explains tracking for the ATT prompt only when ads are on (UMP IDFA explainer, #137)', () => {
     const config = resolve({ NODE_ENV: 'development', EXPO_PUBLIC_ADS_ENABLED: 'true' });
+    expect((adsPlugin(config) as [string, object])[1]).toHaveProperty(
+      'userTrackingUsageDescription',
+      'Tabwick uses this to show you more relevant ads. Ads keep the app free.',
+    );
 
-    expect((adsPlugin(config) as [string, object])[1]).not.toHaveProperty('userTrackingUsageDescription');
+    const adsOff = resolve({ NODE_ENV: 'development', EXPO_PUBLIC_ADS_ENABLED: undefined });
+    expect(JSON.stringify(adsOff)).not.toContain('NSUserTrackingUsageDescription');
+    expect(JSON.stringify(adsOff)).not.toContain('userTrackingUsageDescription');
   });
 
   it('warns, without failing, when a production build would serve test ads (staging)', () => {

@@ -1809,6 +1809,11 @@ msgstr "Uproszczone długi"
 msgid "Ustawienia"
 msgstr "Ustawienia"
 
+#: src/app/(app)/index.tsx
+#: src/app/(app)/profile.tsx
+msgid "Ustawienia prywatności reklam"
+msgstr "Ustawienia prywatności reklam"
+
 #: src/app/(app)/admin.tsx
 #: src/features/entries/entry-actions-menu.tsx
 msgid "Usuń"

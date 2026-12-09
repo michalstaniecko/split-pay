@@ -2,6 +2,7 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { AdConsentGate } from '@/features/ads/ad-consent';
 import { useWithoutAccount } from '@/features/auth/without-account';
 import { blockedStatus } from '@/features/moderation/blocked-status-store';
 import { useSessionArea } from '@/features/moderation/use-session-area';
@@ -60,19 +61,23 @@ function RootNavigator() {
   // Where a guarded route sends the user instead (e.g. the app's start URL "/" while signed out).
   const home = area === 'auth' && !local ? '/sign-in' : area === 'blocked' ? '/blocked' : '/';
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={area === 'app' || local} redirectTo={home}>
-        <Stack.Screen name="(app)" />
-      </Stack.Protected>
-      <Stack.Protected guard={area === 'auth'} redirectTo={home}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-      <Stack.Protected guard={area === 'blocked'} redirectTo={home}>
-        <Stack.Screen name="blocked" />
-      </Stack.Protected>
-      <Stack.Protected guard={area !== 'blocked'} redirectTo={home}>
-        <Stack.Screen name="g/[token]" />
-      </Stack.Protected>
-    </Stack>
+    <>
+      {/* Ad consent (#137) runs after this first render, in the app proper only, and never holds the splash. */}
+      <AdConsentGate enabled={area === 'app' || local} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={area === 'app' || local} redirectTo={home}>
+          <Stack.Screen name="(app)" />
+        </Stack.Protected>
+        <Stack.Protected guard={area === 'auth'} redirectTo={home}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+        <Stack.Protected guard={area === 'blocked'} redirectTo={home}>
+          <Stack.Screen name="blocked" />
+        </Stack.Protected>
+        <Stack.Protected guard={area !== 'blocked'} redirectTo={home}>
+          <Stack.Screen name="g/[token]" />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }

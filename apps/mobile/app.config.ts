@@ -2,7 +2,7 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAppBuildGradle } from 'expo/config-plugins';
 // The `.ts` extension is required: the config loader compiles this file, but Node's own
 // type stripping loads its imports, and Node resolves no extensionless TypeScript paths.
-import { adConfigFrom, SK_AD_NETWORK_ITEMS } from './ad-config.ts';
+import { adConfigFrom, SK_AD_NETWORK_ITEMS, USER_TRACKING_USAGE_DESCRIPTION } from './ad-config.ts';
 
 /** Gradle properties (e.g. in `~/.gradle/gradle.properties`) naming the Play upload key. */
 export const UPLOAD_KEY_PROPERTIES = {
@@ -113,6 +113,8 @@ function adMobPlugins(env: NodeJS.ProcessEnv): NonNullable<ExpoConfig['plugins']
         // The SDK starts only when consent allows it (adsSdk.initialize, #137).
         delayAppMeasurementInit: true,
         skAdNetworkItems: SK_AD_NETWORK_ITEMS,
+        // iOS ATT comes from the UMP IDFA explainer message configured in AdMob (ADR-0027).
+        userTrackingUsageDescription: USER_TRACKING_USAGE_DESCRIPTION,
       },
     ],
   ];
