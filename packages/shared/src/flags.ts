@@ -4,7 +4,10 @@
  * that cannot reach the API runs with the defaults or its last cached copy.
  */
 export interface FeatureFlags {
-  /** AdMob ads (SPEC: possibly later, behind a flag; ADR-0011). */
+  /**
+   * AdMob ads: a remote kill switch, one of the three inputs to `shouldShowAds`
+   * with the build switch and the viewer (docs/adr/0027-ads-via-admob-with-entitlements.md).
+   */
   ads: boolean;
 }
 
