@@ -8,6 +8,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { LanguagePicker } from '@/components/language-picker';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { usePrivacyOptions } from '@/features/ads/ad-consent';
 import { AvatarSection } from '@/features/photos/avatar-section';
 import { NotificationsSection } from '@/features/notifications/notification-switches';
 import { unregisterFromPush } from '@/features/notifications/push';
@@ -29,6 +30,7 @@ export default function ProfileScreen() {
   const userId = session?.user.id;
   const me = useQuery(meQuery());
   const [signingOut, setSigningOut] = useState(false);
+  const privacyOptions = usePrivacyOptions();
   // The stored session shows the email at once (also offline); the API confirms it.
   const email = me.data?.email ?? session?.user.email;
 
@@ -89,6 +91,14 @@ export default function ProfileScreen() {
         {/* Admins only (ADMIN_EMAILS on the API, #27). */}
         {me.data?.isAdmin ? (
           <Button variant="secondary" label={t`Panel administratora`} onPress={() => router.push('/admin')} />
+        ) : null}
+        {/* Only when Google UMP requires a way back to the ad consent form (#137). */}
+        {privacyOptions.required ? (
+          <Button
+            variant="secondary"
+            label={t`Ustawienia prywatności reklam`}
+            onPress={() => void privacyOptions.open()}
+          />
         ) : null}
         <AboutSection />
         <DeleteAccountSection />

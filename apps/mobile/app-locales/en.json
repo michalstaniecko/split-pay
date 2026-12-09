@@ -1,6 +1,7 @@
 {
   "ios": {
     "NSCameraUsageDescription": "Tabwick uses the camera to photograph receipts and your profile picture.",
-    "NSPhotoLibraryUsageDescription": "Tabwick lets you pick a receipt photo or a profile picture from your library."
+    "NSPhotoLibraryUsageDescription": "Tabwick lets you pick a receipt photo or a profile picture from your library.",
+    "NSUserTrackingUsageDescription": "Tabwick uses this to show you more relevant ads. Ads keep the app free."
   }
 }

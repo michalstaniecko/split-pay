@@ -8,6 +8,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { GroupAvatar } from '@/components/group-avatar';
 import { Icon } from '@/components/icon';
+import { usePrivacyOptions } from '@/features/ads/ad-consent';
 import { inboxSections } from '@/features/groups/group-lifecycle';
 import { useGroupUnread } from '@/features/groups/group-unread-store';
 import { type GroupListItem, groupsQuery } from '@/features/groups/groups-query';
@@ -73,7 +74,12 @@ export default function InboxScreen() {
               </View>
             ) : undefined
           }
-          ListFooterComponent={<ArchivedSection groups={inboxSections(groups.data).archived} />}
+          ListFooterComponent={
+            <>
+              <ArchivedSection groups={inboxSections(groups.data).archived} />
+              {signedIn ? null : <AdPrivacyLink />}
+            </>
+          }
           refreshControl={
             <RefreshControl
               refreshing={pull.refreshing}
@@ -115,6 +121,24 @@ function ArchivedSection({ groups }: { groups: GroupListItem[] }) {
       </Pressable>
       {expanded ? groups.map((group) => <InboxRow key={group.id} group={group} />) : null}
     </View>
+  );
+}
+
+/**
+ * Without an account there is no Profile, so the ad privacy options (#137) sit at the
+ * bottom of the inbox list, shown only when Google UMP requires them.
+ */
+function AdPrivacyLink() {
+  const { t } = useLingui();
+  const privacyOptions = usePrivacyOptions();
+  if (!privacyOptions.required) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => void privacyOptions.open()}
+      style={({ pressed }) => [styles.footerLink, pressed && styles.pressed]}>
+      <Text style={styles.footerLinkLabel}>{t`Ustawienia prywatności reklam`}</Text>
+    </Pressable>
   );
 }
 
@@ -243,6 +267,17 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.font.sizeSm,
     fontWeight: theme.font.weightBold,
     color: theme.colors.textMuted,
+  },
+  footerLink: {
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: theme.space(4),
+    paddingHorizontal: theme.space(4),
+  },
+  footerLinkLabel: {
+    fontSize: theme.font.sizeSm,
+    color: theme.colors.primary,
+    textAlign: 'center',
   },
   signInBanner: {
     minHeight: 44,
