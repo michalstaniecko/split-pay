@@ -14,6 +14,8 @@
     "lint": "turbo run lint",
     "mobile": "pnpm --filter @split-pay/mobile start",
     "i18n:extract": "pnpm --filter @split-pay/mobile i18n:extract",
+    "release:ios": "pnpm --filter @split-pay/mobile release:ios",
+    "release:android": "pnpm --filter @split-pay/mobile release:android",
     "api": "pnpm --filter @split-pay/api dev",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
