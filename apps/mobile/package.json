@@ -78,7 +78,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "lint": "expo lint",
-    "i18n:extract": "lingui extract --clean"
+    "i18n:extract": "lingui extract --clean",
+    "release:ios": "bash scripts/release-ios.sh",
+    "release:android": "bash scripts/release-android.sh"
   },
   "private": true
 }

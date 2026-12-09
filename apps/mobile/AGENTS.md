@@ -39,49 +39,53 @@ Interface icons are [Lucide](https://lucide.dev) via the `Icon` component (`src/
 
 Lingui, Polish source language, catalogs in `src/locales/{pl,en}/messages.po`. Write UI copy in Polish with the macros (`const { t } = useLingui()` from `@lingui/react/macro`, `plural` from `@lingui/core/macro`), then run `pnpm i18n:extract` from the repo root and fill in the English `msgstr`s. `pnpm test` fails while any message is untranslated. Format amounts and dates with `useFormatters()` (`src/i18n/use-formatters.ts`), never by hand.
 
-## Building
+## Building and releases
 
-Per `docs/adr/0015-local-mobile-builds-linux-only-ci.md`, native builds run **locally** on the developer's Mac (`npx expo run:ios|android`, or `npx eas-cli@latest build --local`), never in EAS cloud builds or GitHub Actions. EAS Update (OTA) is fine. Use `pnpm`, not npm/bun — this app lives in a pnpm monorepo (`nodeLinker: hoisted` in `pnpm-workspace.yaml`).
+Per `docs/adr/0015-local-mobile-builds-linux-only-ci.md`, native builds run **locally** on the developer's Mac, never in EAS cloud builds or GitHub Actions. EAS Update (OTA) is fine. Use `pnpm`, not npm/bun (`nodeLinker: hoisted` in `pnpm-workspace.yaml`). For a local device build: load the env file as the release scripts do (`set -a; . ./.env.production.local; set +a; export NODE_ENV=production` — `expo prebuild` does **not** read `.env*` files), then `npx expo prebuild --clean` and `npx expo run:ios --device --configuration Release` in the same shell.
 
-Release builds take their environment from the gitignored `.env.production.local` (production, `tabwick.app`; keep staging values in `.env.staging.local` and copy them over to build for staging). `expo prebuild` does **not** read `.env*` files, even with `NODE_ENV=production`, and the associated domains are generated from `EXPO_PUBLIC_WEB_URL` at prebuild time. Load the file into the shell first and check the result:
+**To release to testers (TestFlight / Play internal track) run `pnpm release:ios` and/or `pnpm release:android` from the repo root. Do not run the manual prebuild/archive/gradle/upload steps and do not improvise around a failing script: report the error.** Start with `--dry-run` to check prerequisites and see the plan.
 
-```sh
-cd apps/mobile
-set -a; . ./.env.production.local; set +a; export NODE_ENV=production
-npx expo prebuild --clean
-grep -A3 associated-domains ios/Tabwick/Tabwick.entitlements                  # applinks:tabwick.app
-grep -A6 'autoVerify' android/app/src/main/AndroidManifest.xml | grep host # tabwick.app
-npx expo run:ios --device --configuration Release                         # same shell
-```
+Each script: checks the tree is clean and on `main`, loads `.env.<env>.local` and `.env.release.local`, asks the store for the highest build number it already has (read-only: App Store Connect builds / every Play track; `scripts/lib/store-build-number.mjs`), sets the build number in `app.json` to max(`app.json`, store) + 1, runs `pnpm install` and `expo prebuild --clean`, checks the associated domain (iOS `applinks:` entitlement / Android auto-verified intent filter for `EXPO_PUBLIC_WEB_URL`'s host), builds, uploads, and after a successful upload commits only `app.json` (`chore(mobile): bump iOS build number to N` / `chore(mobile): bump Android versionCode to N`). iOS archives and uploads with `xcodebuild` using the App Store Connect API key; Android builds `:app:bundleRelease`, aborts unless the AAB signer matches `ANDROID_UPLOAD_CERT_SHA256`, and uploads the AAB only (no metadata) with `fastlane run upload_to_play_store` to the **internal** track. Tool output goes to `apps/mobile/build-logs/release-<platform>-<timestamp>.log` (gitignored); on failure the last 40 lines are printed. The scripts print the artifact path and build number at the end. The plan (also in `--dry-run`) shows the `app.json` value, the store maximum and the chosen number, and warns prominently when the store already has a higher version than `expo.version` and no `--version` was given.
 
-Without this the build still succeeds, but has no `applinks:` entitlement and no verified `/g/*` intent filter, so group links open in the browser instead of the app.
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Preflight only, print the plan, change nothing (dirty tree / non-main branch only warn) |
+| `--env production\|staging` | Build env file `.env.<env>.local` (default `production`) |
+| `--build-number N` | Set the build number to N instead of max(`app.json`, store) + 1; aborts if N is not above the store maximum |
+| `--no-bump` | Keep the build number in `app.json`; aborts if it is not above the store maximum (unless `--no-upload`) |
+| `--offline` | Skip the store lookup and use `app.json` + 1 (warns: the store may already have that number) |
+| `--version X.Y.Z` | Also set `expo.version` |
+| `--no-upload` | Build only; no upload, no commit |
+| `--allow-branch` | Build from a branch other than `main` |
+| `--draft` | Android only: release status `draft` (required while the Play app itself is a draft) |
 
-To ship to TestFlight, bump `ios.buildNumber` in `app.json` first (App Store Connect rejects a build number it has already seen for the version), prebuild as above, then archive and upload with Xcode's signed-in account (team `8A9ZJPAGY8`) from the same shell:
+Prerequisites:
 
-```sh
-xcodebuild -workspace ios/Tabwick.xcworkspace -scheme Tabwick -configuration Release \
-  -destination 'generic/platform=iOS' -archivePath /tmp/Tabwick.xcarchive -allowProvisioningUpdates archive
-xcodebuild -exportArchive -archivePath /tmp/Tabwick.xcarchive -exportOptionsPlist ExportOptions.plist \
-  -exportPath /tmp/tabwick-export -allowProvisioningUpdates   # "Upload succeeded" = in App Store Connect
-```
+- `apps/mobile/.env.production.local` (or `.env.staging.local`): `EXPO_PUBLIC_WEB_URL` (https), `EXPO_PUBLIC_API_URL`, Sentry variables (`SENTRY_AUTH_TOKEN` for source map upload). The associated domains are generated from `EXPO_PUBLIC_WEB_URL` at prebuild time.
+- `apps/mobile/.env.release.local`, from `.env.release.example`: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH` (App Store Connect API key `.p8`), `PLAY_SERVICE_ACCOUNT_JSON` (Google service account with release access), `ANDROID_UPLOAD_CERT_SHA256` (upload certificate fingerprint, `keytool -list -v -keystore <upload.jks>`).
+- Env files are looked up in this checkout's `apps/mobile` first, then in the main checkout's (first entry of `git worktree list`), so worktrees need no copies.
+- Android: the Play **upload key** in `~/.gradle/gradle.properties` (absolute paths, no `~`); `withUploadKeySigning` in `app.config.ts` makes the generated `build.gradle` read it, and without it release builds silently fall back to the debug key:
 
-`ExportOptions.plist` (keep it outside the repo): `method` `app-store-connect`, `destination` `upload`, `teamID` `8A9ZJPAGY8`, `signingStyle` `automatic`. `ITSAppUsesNonExemptEncryption: false` in `app.json` skips the export compliance question.
+  ```properties
+  TABWICK_UPLOAD_STORE_FILE=/Users/<you>/keys/tabwick-upload.jks
+  TABWICK_UPLOAD_STORE_PASSWORD=…
+  TABWICK_UPLOAD_KEY_ALIAS=upload
+  TABWICK_UPLOAD_KEY_PASSWORD=…   # same as the store password for a PKCS12 keystore
+  ```
 
-Android release builds are signed with the Play **upload key** (Play App Signing holds the app signing key). `app.config.ts` (`withUploadKeySigning`) makes the generated `build.gradle` read it from Gradle properties, so the keystore and passwords never enter the repo. Put them in `~/.gradle/gradle.properties` (absolute path, no `~`):
+- Tools: Xcode (`xcodebuild`), Java 17, `fastlane`, Node and pnpm. iOS signing is automatic for team `8A9ZJPAGY8`; `ITSAppUsesNonExemptEncryption: false` in `app.json` skips the export compliance question.
 
-```properties
-TABWICK_UPLOAD_STORE_FILE=/Users/<you>/keys/tabwick-upload.jks
-TABWICK_UPLOAD_STORE_PASSWORD=…
-TABWICK_UPLOAD_KEY_ALIAS=upload
-TABWICK_UPLOAD_KEY_PASSWORD=…   # same as the store password for a PKCS12 keystore
-```
+Troubleshooting:
 
-Without `TABWICK_UPLOAD_STORE_FILE` release builds fall back to the debug key, which Play rejects. Prebuild as above, bump `android.versionCode` for every upload after the first, then build the bundle and check its signer:
-
-```sh
-(cd android && ./gradlew :app:bundleRelease)          # android/app/build/outputs/bundle/release/app-release.aab
-keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | grep SHA256   # the upload key
-```
+- *working tree is not clean* / *not main*: commit or discard first, so the build matches a commit. Use `--allow-branch` only when asked to ship a branch.
+- *not found in … or …*: an env file is missing from both checkouts; create it from the example or ask the user.
+- *no applinks:* / *no auto-verified intent filter*: `EXPO_PUBLIC_WEB_URL` in the build env file is wrong; group links would open in the browser.
+- *bundle is signed by …, not the upload key*: the Gradle properties are missing or point to another keystore (debug key fallback). Play would reject it.
+- *not above the store's highest build*: the store already has that number; omit `--build-number` / `--no-bump` and let the script pick the next one.
+- *could not read the highest build number from the store*: check `ASC_*` / `PLAY_SERVICE_ACCOUNT_JSON` (the Play service account needs access to the app). `--offline` skips the lookup, but only use it when the stores are unreachable and you know the next free number.
+- *VERSION WARNING*: the store has a higher version than `expo.version`; pass `--version` unless the user wants the lower one.
+- A failure after a successful upload but before the commit: commit `apps/mobile/app.json` yourself with the message above, so the number is never reused.
+- Builds show up in TestFlight after Apple processes them (5-30 minutes). With `--draft`, roll the release out to internal testers in Play Console.
 
 ## Rules
 

@@ -40,7 +40,7 @@ Production runs on `tabwick.app` ([ADR-0022](adr/0022-app-name-tabwick-and-domai
 | Coolify, web app (production) | Build variables | `EXPO_PUBLIC_WEB_URL=https://tabwick.app`, `EXPO_PUBLIC_API_URL=https://api.tabwick.app` |
 | Coolify, web app (production) | Runtime | `API_URL=https://api.tabwick.app`, `APPLE_BUNDLE_ID=app.tabwick` and `ANDROID_PACKAGE=app.tabwick` (the defaults) |
 | ZeptoMail | Domain | `tabwick.app` verified, bounce address on a subdomain of `tabwick.app` |
-| Release builds | `apps/mobile/.env.production.local` | `EXPO_PUBLIC_WEB_URL=https://tabwick.app`, `EXPO_PUBLIC_API_URL=https://api.tabwick.app` (associated domain `applinks:tabwick.app`, see *Building* in `apps/mobile/AGENTS.md`) |
+| Release builds | `apps/mobile/.env.production.local` | `EXPO_PUBLIC_WEB_URL=https://tabwick.app`, `EXPO_PUBLIC_API_URL=https://api.tabwick.app` (associated domain `applinks:tabwick.app`). Store credentials in `apps/mobile/.env.release.local`. Ship with `pnpm release:ios` / `pnpm release:android`, see *Building and releases* in `apps/mobile/AGENTS.md` |
 
 `EXPO_PUBLIC_*` and `SITE_URL` are build variables: a change needs a **Redeploy** of the web app or website, not a restart. Native builds pick up a new host only when rebuilt.
 
@@ -215,7 +215,7 @@ For Android add both the upload key's and Google Play's app signing key's finger
 
 Then set `WEB_URL=<website origin>` (`https://app-stage.splitpay.on.ihumbak.website` on staging) on the API application, so link previews send people to the web view.
 
-**Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `tabwick://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Release builds read it from `apps/mobile/.env.production.local`, which has to be loaded into the shell before `expo prebuild` (prebuild ignores `.env*` files): see *Building* in `apps/mobile/AGENTS.md`. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
+**Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `tabwick://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Release builds read it from `apps/mobile/.env.production.local`, which has to be loaded into the shell before `expo prebuild` (prebuild ignores `.env*` files): see *Building and releases* in `apps/mobile/AGENTS.md`. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
 
 Check a deployment through the [website](#website)'s host (the web app has no domain):
 

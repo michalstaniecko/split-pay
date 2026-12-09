@@ -48,3 +48,6 @@ pnpm-debug.*
 
 # Astro
 .astro/
+
+# mobile release script logs
+apps/mobile/build-logs/
