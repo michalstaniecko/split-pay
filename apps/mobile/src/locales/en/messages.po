@@ -1449,6 +1449,10 @@ msgstr "Total: {totalText}"
 msgid "Regulamin"
 msgstr "Terms of Service"
 
+#: src/features/ads/ad-banner.tsx
+msgid "Reklama"
+msgstr "Advertisement"
+
 #: src/features/entries/split-fields.tsx
 msgid "Resztę dzielą po równo"
 msgstr "The rest is split equally between"

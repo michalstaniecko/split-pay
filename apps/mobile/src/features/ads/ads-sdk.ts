@@ -7,6 +7,9 @@ import { type AdsSdkState, createAdsSdk, type MobileAdsLike } from './ads-sdk-st
 
 export type { AdsSdkState } from './ads-sdk-store';
 
+type AdsModule = typeof import('react-native-google-mobile-ads');
+export type AdsBanner = Pick<AdsModule, 'BannerAd' | 'BannerAdSize'>;
+
 /** Read literally so Expo inlines it; the same variable decides at prebuild whether the native module is linked. */
 const ADS_ENABLED = process.env.EXPO_PUBLIC_ADS_ENABLED === 'true';
 
@@ -51,6 +54,15 @@ export const adsSdk = {
   subscribe: store.subscribe,
   /** Google UMP (`AdsConsent`) for consent (#137), or `undefined` when the build or binary has no ads. */
   consent: (): AdsConsentLike | undefined => (available() ? requireModule().AdsConsent : undefined),
+  /**
+   * The banner component and its sizes (#138), or `undefined` when the build or binary has no
+   * ads. Only `ad-banner.tsx` renders it; it mounts one banner, on the inbox.
+   */
+  banner: (): AdsBanner | undefined => {
+    if (!available()) return undefined;
+    const { BannerAd, BannerAdSize } = requireModule();
+    return { BannerAd, BannerAdSize };
+  },
   /** This platform's banner unit: the production one when set at build time, else Google's test unit. */
   bannerUnitId: (): string =>
     bannerUnitIdFrom(

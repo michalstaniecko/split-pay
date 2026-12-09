@@ -8,6 +8,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { GroupAvatar } from '@/components/group-avatar';
 import { Icon } from '@/components/icon';
+import { AdBanner } from '@/features/ads/ad-banner';
 import { usePrivacyOptions } from '@/features/ads/ad-consent';
 import { inboxSections } from '@/features/groups/group-lifecycle';
 import { useGroupUnread } from '@/features/groups/group-unread-store';
@@ -34,6 +35,8 @@ export default function InboxScreen() {
   useRefreshOnFocus(groups.refetch);
   const pull = usePullToRefresh(groups.refetch);
   const [query, setQuery] = useState('');
+  // The banner's laid-out height (ad + bottom inset; 0 while collapsed or absent) lifts "Nowy".
+  const [bannerHeight, setBannerHeight] = useState(0);
 
   // Both options in "Nowy" work signed out too: each creates a local group (ADR-0021).
   const openNew = () => router.push('/new');
@@ -89,10 +92,18 @@ export default function InboxScreen() {
           }
         />
       )}
+      {/* In normal flow below the list: the list's viewport shrinks from the bottom, so nothing at the top moves. */}
+      <View onLayout={(event) => setBannerHeight(event.nativeEvent.layout.height)}>
+        <AdBanner placement="inbox" />
+      </View>
       <Pressable
         accessibilityRole="button"
         onPress={openNew}
-        style={({ pressed }) => [styles.newButton, { bottom: insets.bottom + theme.space(4) }, pressed && styles.pressed]}>
+        style={({ pressed }) => [
+          styles.newButton,
+          { bottom: Math.max(insets.bottom, bannerHeight) + theme.space(4) },
+          pressed && styles.pressed,
+        ]}>
         <Text style={styles.newLabel}>{t`Nowy`}</Text>
       </Pressable>
     </View>
