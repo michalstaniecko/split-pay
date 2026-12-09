@@ -4,7 +4,7 @@ description: Zasady korzystania z Tabwick, usuwania konta i zgłaszania nielegal
 updated: 2026-12-08
 ---
 
-Ten regulamin określa zasady korzystania z Tabwick – aplikacji do dzielenia wydatków ze znajomymi – na iOS, Androidzie i przez podgląd grupy w przeglądarce. Tabwick udostępnia iHumbak, [TODO: pełna nazwa przedsiębiorcy], [TODO: adres], NIP [TODO: NIP] („my”). Zakładając konto lub korzystając z aplikacji, akceptujesz ten regulamin. Sposób przetwarzania Twoich danych opisuje [polityka prywatności](/pl/privacy).
+Ten regulamin określa zasady korzystania z Tabwick – aplikacji do dzielenia wydatków ze znajomymi – na iOS, Androidzie i przez podgląd grupy w przeglądarce. Tabwick udostępnia iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, NIP 6462645510 („my”). Zakładając konto lub korzystając z aplikacji, akceptujesz ten regulamin. Sposób przetwarzania Twoich danych opisuje [polityka prywatności](/pl/privacy).
 
 **Chcesz usunąć konto?** Zobacz sekcję [Usuwanie konta](#delete-account) tuż poniżej. Możesz to zrobić w aplikacji albo e-mailem, bez aplikacji.
 

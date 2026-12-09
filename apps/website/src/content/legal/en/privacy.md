@@ -8,7 +8,7 @@ This policy explains how the Tabwick app (iOS, Android and the group preview on 
 
 ## Who we are
 
-The controller of your personal data is iHumbak, [TODO: full legal name of the business owner], [TODO: registered address], NIP [TODO: tax ID]. For anything about your data, write to [privacy@tabwick.app](mailto:privacy@tabwick.app).
+The controller of your personal data is iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, NIP 6462645510. For anything about your data, write to [privacy@tabwick.app](mailto:privacy@tabwick.app).
 
 ## What data we process
 
@@ -57,7 +57,7 @@ We use the following providers, bound by data processing agreements:
 
 | Provider | What for | Where |
 |---|---|---|
-| Hetzner Online GmbH (Germany) | Server and database hosting | EU [TODO: data centre location] |
+| Hetzner Online GmbH (Germany) | Server and database hosting | Falkenstein, Germany (EU) |
 | Cloudflare, Inc. (USA) — R2 | Storage of receipt photos, avatars and database backups | Buckets in the EU jurisdiction |
 | Zoho Corporation — ZeptoMail | Sending sign-in code emails | EU data centre |
 | Functional Software, Inc. (USA) — Sentry | Error reports | EU region (Germany) |

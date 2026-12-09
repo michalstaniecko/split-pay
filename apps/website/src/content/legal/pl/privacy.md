@@ -8,7 +8,7 @@ Ta polityka wyjaśnia, jak aplikacja Tabwick (iOS, Android oraz podgląd grupy w
 
 ## Kim jesteśmy
 
-Administratorem Twoich danych osobowych jest iHumbak, [TODO: pełna nazwa przedsiębiorcy], [TODO: adres], NIP [TODO: NIP]. We wszystkich sprawach dotyczących danych pisz na [privacy@tabwick.app](mailto:privacy@tabwick.app).
+Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, NIP 6462645510. We wszystkich sprawach dotyczących danych pisz na [privacy@tabwick.app](mailto:privacy@tabwick.app).
 
 ## Jakie dane przetwarzamy
 
@@ -57,7 +57,7 @@ Korzystamy z poniższych dostawców, związanych z nami umowami powierzenia prze
 
 | Dostawca | Do czego | Gdzie |
 |---|---|---|
-| Hetzner Online GmbH (Niemcy) | Serwer i baza danych | UE [TODO: lokalizacja centrum danych] |
+| Hetzner Online GmbH (Niemcy) | Serwer i baza danych | Falkenstein, Niemcy (UE) |
 | Cloudflare, Inc. (USA) – R2 | Przechowywanie zdjęć paragonów, zdjęć profilowych i kopii zapasowych bazy | Zasobniki w jurysdykcji UE |
 | Zoho Corporation – ZeptoMail | Wysyłka e-maili z kodem logowania | Centrum danych w UE |
 | Functional Software, Inc. (USA) – Sentry | Raporty błędów | Region UE (Niemcy) |
