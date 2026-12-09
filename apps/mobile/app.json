@@ -23,7 +23,7 @@
     },
     "android": {
       "package": "app.tabwick",
-      "versionCode": 2,
+      "versionCode": 4,
       "icon": "./assets/images/android-icon-legacy.png",
       "adaptiveIcon": {
         "backgroundColor": "#7C3AED",
