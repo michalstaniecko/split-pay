@@ -161,7 +161,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
 - **Placement**: one anchored adaptive banner at the bottom of the inbox. No banners in the Conversation, entry sheets, Group info, Activity, Stats or the admin panel; no interstitials. The slot stays collapsed until an ad loads and stays hidden after an error.
 - **Who sees them**: only in builds made with ads (`EXPO_PUBLIC_ADS_ENABLED`) and while the `ads` flag is on. People without an account always see them; a user sees none while holding the ad-free entitlement (an **ad-free user**). Until `/me` has answered once, a signed-in user sees no ads.
 - **Consent**: Google UMP, gathered only for people who would see ads, after the first render (never blocking startup), retried after a failure. Ads are requested only when UMP allows it. On iOS, ATT is covered by the UMP IDFA explainer.
-- **Privacy options**: when UMP requires the entry, users find it in Profile and people without an account as a link at the bottom of the inbox list.
+- **Privacy options**: when UMP requires the entry, users find it in Profile and people without an account in Settings (the gear in the inbox header).
 - **Admin**: an admin grants or revokes ad-free for a user in the admin panel (permanent grants).
 - **No ads on the web** (group preview).
 
@@ -233,7 +233,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 - Groups sorted by **last activity** (latest entry created/edited; deleting or restoring an entry doesn't move the group); the preview shows the most recently added entry. Archived groups in a collapsed "Zarchiwizowane" section at the bottom.
 - Unread: bold row + dot when others added entries since I last opened the group; no counters. "Last seen" stored locally on the device in the MVP.
 - Search ("Szukaj grup i wydatków"): group names and entry titles across all groups; an entry result opens the Conversation scrolled to that bubble, highlighted. Runs locally on SQLite, so it works offline and needs no API endpoint.
-- Header: bell → **Activity** (feed of changes from all groups); avatar → **Profile** (theme, language, payout details, notifications, account deletion). Both full screens.
+- Header: bell → **Activity** (feed of changes from all groups); avatar → **Profile** (theme, language, payout details, notifications, account deletion). Both full screens. Without an account both are replaced by a gear → **Settings** (language, theme, ad privacy options, sign-in, about).
 - Activity unread: the device stores when Activity was last opened; the bell shows a dot when others changed something since then.
 - **"Nowy"** → sheet: **Szybki rachunek** or **Nowa grupa** (name, emoji/colour, optional dates).
 - **Szybki rachunek** sheet: amount, title and "Z kim" (names as chips, each becomes a member without an account). Creates a group named after the title, with a 🧾 icon and a random colour, and its single expense: paid by me, equal split, dated today. In the inbox it looks like any other group. The currency defaults to the device region's currency (PLN if unknown) and can be changed in the sheet; no per-user default currency setting.

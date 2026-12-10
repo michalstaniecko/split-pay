@@ -1809,12 +1809,15 @@ msgstr "Simplify debts"
 msgid "Uproszczone długi"
 msgstr "Debts simplified"
 
+#: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/info.tsx
+#: src/app/(app)/settings.tsx
+#: src/components/inbox-header-buttons.tsx
 msgid "Ustawienia"
 msgstr "Settings"
 
-#: src/app/(app)/index.tsx
 #: src/app/(app)/profile.tsx
+#: src/app/(app)/settings.tsx
 msgid "Ustawienia prywatności reklam"
 msgstr "Ad privacy settings"
 
@@ -2287,6 +2290,7 @@ msgstr "Signed in as"
 msgid "Zaloguj"
 msgstr "Sign in"
 
+#: src/app/(app)/settings.tsx
 #: src/app/(auth)/sign-in.tsx
 msgid "Zaloguj się"
 msgstr "Sign in"

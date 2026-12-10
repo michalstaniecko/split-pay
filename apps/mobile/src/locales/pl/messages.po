@@ -1809,12 +1809,15 @@ msgstr "Upraszczaj długi"
 msgid "Uproszczone długi"
 msgstr "Uproszczone długi"
 
+#: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/info.tsx
+#: src/app/(app)/settings.tsx
+#: src/components/inbox-header-buttons.tsx
 msgid "Ustawienia"
 msgstr "Ustawienia"
 
-#: src/app/(app)/index.tsx
 #: src/app/(app)/profile.tsx
+#: src/app/(app)/settings.tsx
 msgid "Ustawienia prywatności reklam"
 msgstr "Ustawienia prywatności reklam"
 
@@ -2287,6 +2290,7 @@ msgstr "Zalogowano jako"
 msgid "Zaloguj"
 msgstr "Zaloguj"
 
+#: src/app/(app)/settings.tsx
 #: src/app/(auth)/sign-in.tsx
 msgid "Zaloguj się"
 msgstr "Zaloguj się"
