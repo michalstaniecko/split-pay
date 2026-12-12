@@ -55,7 +55,7 @@ A user an admin has cut off from all groups for breaking the rules. They can sti
 _Avoid_: Banned user, suspended account
 
 **Admin** (PL: Administrator):
-An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews photo reports, blocks and unblocks users, grants ad-free.
+An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews photo reports, blocks and unblocks users, grants ad-free. Admins cannot be blocked.
 _Avoid_: Moderator role, group admin, owner
 
 **Admin panel** (PL: Panel administratora):

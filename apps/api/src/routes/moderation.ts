@@ -6,6 +6,7 @@ import { Hono, type MiddlewareHandler } from 'hono';
 import type { Db } from '../db/client';
 import { accountBlocks, members, photoReports, photos, session, user } from '../db/schema';
 import { adFreeEntitlements } from '../entitlements';
+import { isAdminEmail } from '../middleware/require-admin';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage } from '../storage/object-storage';
 import { findMyGroup } from './group-access';
@@ -87,11 +88,14 @@ export const adminRoutes = ({
   db,
   requireUser,
   requireAdmin,
+  adminEmails,
   storage,
 }: {
   db: Db;
   requireUser: MiddlewareHandler<AuthEnv>;
   requireAdmin: MiddlewareHandler<AuthEnv>;
+  /** `ADMIN_EMAILS`: admins cannot be blocked (#165). */
+  adminEmails: readonly string[];
   storage: ObjectStorage | undefined;
 }) => {
   const reporter = alias(user, 'reporter');
@@ -182,14 +186,18 @@ export const adminRoutes = ({
           .orderBy(asc(accountBlocks.blockedAt));
         return c.json({ blocked: rows.map((r) => ({ ...r, blockedAt: r.blockedAt.toISOString() })) }, 200);
       })
-      /** Blocks an account: its sessions end; signing in again leads only to account deletion (#48). 400 for yourself. */
+      /**
+       * Blocks an account: its sessions end; signing in again leads only to account deletion (#48).
+       * 400 for yourself and for another admin (#165): a blocked admin could not unblock themselves.
+       */
       .post('/users/:userId/block', zValidator('json', AccountBlockRequest), async (c) => {
         const userId = c.req.param('userId');
         if (!Id.safeParse(userId).success) return c.json(notFound, 404);
         const admin = c.get('user');
         if (userId === admin.id) return c.json({ error: 'cannot_block_self' as const }, 400);
-        const [target] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId));
+        const [target] = await db.select({ id: user.id, email: user.email }).from(user).where(eq(user.id, userId));
         if (!target) return c.json(notFound, 404);
+        if (isAdminEmail(adminEmails, target.email)) return c.json({ error: 'cannot_block_admin' as const }, 400);
         const { reason } = c.req.valid('json');
         await db.transaction(async (tx) => {
           await tx

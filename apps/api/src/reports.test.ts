@@ -7,9 +7,10 @@ import { createTestApp } from '../test/app';
 type Session = { cookie: string; userId: string };
 
 const ADMIN = 'moderator@example.com';
+const OTHER_ADMIN = 'second-moderator@example.com';
 
 describe('content reporting, admin panel, account blocking (#27)', () => {
-  const { app, signIn, client, storage, json, uploadReceipt } = createTestApp({ adminEmails: [ADMIN] });
+  const { app, signIn, client, storage, json, uploadReceipt } = createTestApp({ adminEmails: [ADMIN, OTHER_ADMIN] });
 
   /**
    * Ania's group which Bartek joined, with Ania's receipt on an expense and
@@ -245,6 +246,16 @@ describe('content reporting, admin panel, account blocking (#27)', () => {
       const { admin } = await setup();
       expect((await block(admin, admin.userId)).status).toBe(400);
       expect((await block(admin, randomUUID())).status).toBe(404);
+    });
+
+    it('admins cannot block other admins (#165): 400, no block, their session keeps working', async () => {
+      const { admin } = await setup();
+      const other = await signIn(OTHER_ADMIN);
+      const res = await block(admin, other.userId);
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'cannot_block_admin' });
+      expect((await parseResponse(client(admin).admin.users.blocked.$get())).blocked).toEqual([]);
+      expect((await client(other).admin.reports.$get()).status).toBe(200);
     });
   });
 });
