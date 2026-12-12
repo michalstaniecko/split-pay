@@ -9,7 +9,7 @@ import { startSentry } from './error-reporting';
 import { parseAdminEmails } from './middleware/require-admin';
 import { deployedCommitFromEnv } from './version';
 import { webOriginsFromEnv } from './web-origins';
-import { reviewAccountFromEnv, type ReviewAccount } from './review-account';
+import { assertReviewAccountIsNotAdmin, reviewAccountFromEnv, type ReviewAccount } from './review-account';
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
@@ -40,11 +40,16 @@ try {
 }
 const { otpSender, warning: otpWarning } = otpChoice;
 if (otpWarning) console.warn(otpWarning);
+// ADMIN_EMAILS: comma-separated emails of app-wide moderators (#27). They sign in with email OTP
+// like everyone; no admin accounts or credentials. Unset = nobody can open the admin panel.
+const adminEmails = parseAdminEmails(process.env.ADMIN_EMAILS);
 // Store reviewer account (#120): REVIEW_ACCOUNT_EMAIL + REVIEW_ACCOUNT_OTP (6 digits), set on
 // production only for store review. Both unset = off; only one set or a bad code stops the start.
+// Its code is shared with store reviewers, so it must never be an admin (#163).
 let reviewAccount: ReviewAccount | undefined;
 try {
   reviewAccount = reviewAccountFromEnv(process.env);
+  assertReviewAccountIsNotAdmin(reviewAccount, adminEmails);
 } catch (error) {
   refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
 }
@@ -59,9 +64,6 @@ try {
   console.error('[db] migration failed, not starting', error);
   process.exit(1);
 }
-// ADMIN_EMAILS: comma-separated emails of app-wide moderators (#27). They sign in with email OTP
-// like everyone; no admin accounts or credentials. Unset = nobody can open the admin panel.
-const adminEmails = parseAdminEmails(process.env.ADMIN_EMAILS);
 // WEB_URL: origin of the web app (e.g. https://tabwick.app), used by link previews (/og/:token).
 // It is also the browser origin allowed to sign in to the admin panel (ADR-0028): Better Auth
 // trusts it and it gets credentialed CORS. A comma-separated list is allowed. Unset = no web sign-in.

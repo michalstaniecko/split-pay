@@ -385,7 +385,7 @@ Check the records with `dig +short TXT tabwick.app @oxygen.ns.hetzner.com` (SPF)
 | `ZEPTOMAIL_API_URL` | Optional. Base URL with `https://`, default `https://api.zeptomail.eu`. Set it only if the console shows another host |
 | `EMAIL_FROM` | Optional. Default `Tabwick <no-reply@tabwick.app>`. Must be on a verified domain |
 | `REVIEW_ACCOUNT_EMAIL` | Optional, production only, for store review (#120). Sign-in email of the store reviewer account. Codes requested for it are never emailed. Set together with `REVIEW_ACCOUNT_OTP` |
-| `REVIEW_ACCOUNT_OTP` | Optional, production only, for store review. Exactly 6 digits: the sign-in code for `REVIEW_ACCOUNT_EMAIL`. Only one of the two set, or a code that isn't 6 digits, stops the start (`[env] REVIEW_ACCOUNT_…`). Both unset = off. Keep it in the password manager |
+| `REVIEW_ACCOUNT_OTP` | Optional, production only, for store review. Exactly 6 digits: the sign-in code for `REVIEW_ACCOUNT_EMAIL`. Only one of the two set, a code that isn't 6 digits, or a `REVIEW_ACCOUNT_EMAIL` that is also in `ADMIN_EMAILS` (case-insensitive, #163) stops the start (`[env] REVIEW_ACCOUNT_…`). Both unset = off. Keep it in the password manager |
 
 ### Store reviewer account
 
