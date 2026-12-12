@@ -51,7 +51,7 @@ A member who left the group. Their entries and balance stay in the group.
 _Avoid_: Ex-member, removed member
 
 **Blocked user** (PL: Konto zablokowane):
-A user an admin has cut off from all groups for breaking the rules. They can still sign in, but can only sign out or delete their account.
+A user an admin has cut off from all groups for breaking the rules. They can still sign in, but can only sign out or delete their account. The block is on their email, so deleting the account and signing in again does not lift it.
 _Avoid_: Banned user, suspended account
 
 **Admin** (PL: Administrator):

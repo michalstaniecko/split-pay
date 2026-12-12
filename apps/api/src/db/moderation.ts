@@ -29,14 +29,15 @@ export const photoReports = pgTable(
 );
 
 /**
- * Blocked accounts (#27): blocking deletes their sessions; a new sign-in
- * reaches only account deletion (#48, `requireUser` and `auth.ts`). Removing
- * the row unblocks; deleting the account removes it too.
+ * Blocked emails (#27, #160): blocking deletes the account's sessions; a new
+ * sign-in reaches only account deletion (#48, `requireUser` and `auth.ts`).
+ * Keyed by the normalized email (`normalizeEmail`), not the user, so the
+ * block outlives account deletion: a new account for the same email starts
+ * blocked (ADR-0029). Removing the row unblocks.
  */
 export const accountBlocks = pgTable('account_blocks', {
-  userId: uuid()
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
+  /** Trimmed and lowercased. */
+  email: text().primaryKey(),
   reason: text().notNull(),
   /** Email of the admin who blocked the account. */
   blockedBy: text().notNull(),

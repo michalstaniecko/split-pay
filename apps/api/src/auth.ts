@@ -11,7 +11,7 @@ import * as authSchema from './db/auth-schema';
 import { blockedSessionMayUseAuth } from './blocked-session';
 import { isAdminEmail } from './middleware/require-admin';
 import { isReviewAccountEmail, type ReviewAccount } from './review-account';
-import { isAccountBlocked } from './routes/moderation';
+import { isEmailBlocked } from './routes/moderation';
 
 /** Development sender: writes the code to the API log. */
 export const devOtpSender: OtpSender = {
@@ -68,7 +68,7 @@ export const createAuth = (deps: AuthDeps) =>
       before: createAuthMiddleware(async (ctx) => {
         if (blockedSessionMayUseAuth(ctx.path)) return;
         const current = await getSessionFromCtx(ctx);
-        if (current && (await isAccountBlocked(deps.db, current.user.id))) {
+        if (current && (await isEmailBlocked(deps.db, current.user.email))) {
           throw APIError.from('FORBIDDEN', { code: ACCOUNT_BLOCKED, message: 'This account is blocked.' });
         }
       }),

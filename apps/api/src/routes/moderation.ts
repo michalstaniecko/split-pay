@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { AccountBlockRequest, AdFreeGrantRequest, Id, isGrantActive, PhotoReportRequest } from '@split-pay/shared';
-import { and, asc, eq, isNull } from 'drizzle-orm';
-import { alias } from 'drizzle-orm/pg-core';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { type AnyPgColumn, alias } from 'drizzle-orm/pg-core';
 import { Hono, type MiddlewareHandler } from 'hono';
 import type { Db } from '../db/client';
 import { accountBlocks, members, photoReports, photos, session, user } from '../db/schema';
@@ -20,7 +20,8 @@ import { deletePhotos, READ_URL_SECONDS } from './photos';
  *   nothing beyond "reported", so a report grants no access.
  * - `/admin/*`: app-wide admins (ADMIN_EMAILS allowlist, no group roles —
  *   ADR-0008) review open reports, remove photos, dismiss reports, and
- *   block/unblock accounts. A blocked account loses its sessions (401). It
+ *   block/unblock accounts. A block is on the account's email, so it
+ *   outlives account deletion (#160). A blocked account loses its sessions (401). It
  *   can sign in again, but that session reaches only `/me` and account
  *   deletion (#48); everything else is 403 `account_blocked`. Admins also
  *   grant and revoke ad-free (#134): by email, since a person asks for it and
@@ -29,9 +30,22 @@ import { deletePhotos, READ_URL_SECONDS } from './photos';
 
 const notFound = { error: 'not_found' as const };
 
-/** True when an admin blocked the account. */
-export async function isAccountBlocked(db: Pick<Db, 'select'>, userId: string): Promise<boolean> {
-  const [row] = await db.select({ userId: accountBlocks.userId }).from(accountBlocks).where(eq(accountBlocks.userId, userId));
+/** The key of a block (#160): trimmed and lowercased, so no case or whitespace variant gets past it. */
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+/** The `user` column matching a normalized email (for joins with `account_blocks`). */
+const normalizedEmailOf = (column: AnyPgColumn) => sql<string>`lower(trim(${column}))`;
+
+/**
+ * True when an admin blocked this email. Blocks are keyed by email, not the
+ * user (#160, ADR-0029): deleting the account and signing in again with the
+ * same email gives a blocked account.
+ */
+export async function isEmailBlocked(db: Pick<Db, 'select'>, email: string): Promise<boolean> {
+  const [row] = await db
+    .select({ email: accountBlocks.email })
+    .from(accountBlocks)
+    .where(eq(accountBlocks.email, normalizeEmail(email)));
   return !!row;
 }
 
@@ -126,7 +140,7 @@ export const adminRoutes = ({
           .leftJoin(photos, eq(photos.id, photoReports.photoId))
           .leftJoin(reporter, eq(reporter.id, photoReports.reporterId))
           .leftJoin(reported, eq(reported.id, photoReports.reportedUserId))
-          .leftJoin(accountBlocks, eq(accountBlocks.userId, photoReports.reportedUserId))
+          .leftJoin(accountBlocks, eq(accountBlocks.email, normalizedEmailOf(reported.email)))
           .where(isNull(photoReports.resolvedAt))
           .orderBy(asc(photoReports.createdAt));
         const reports = await Promise.all(
@@ -170,7 +184,10 @@ export const adminRoutes = ({
         await closeReports(eq(photoReports.photoId, photoId), 'removed', c.get('user').email);
         return c.json({ removed: true as const }, 200);
       })
-      /** Blocked accounts (to unblock them). */
+      /**
+       * Blocked accounts (to unblock them). A block whose email has no account (deleted) is
+       * not listed; it shows again once someone signs in with that email (#160).
+       */
       .get('/users/blocked', async (c) => {
         const rows = await db
           .select({
@@ -182,7 +199,7 @@ export const adminRoutes = ({
             blockedAt: accountBlocks.blockedAt,
           })
           .from(accountBlocks)
-          .innerJoin(user, eq(user.id, accountBlocks.userId))
+          .innerJoin(user, eq(normalizedEmailOf(user.email), accountBlocks.email))
           .orderBy(asc(accountBlocks.blockedAt));
         return c.json({ blocked: rows.map((r) => ({ ...r, blockedAt: r.blockedAt.toISOString() })) }, 200);
       })
@@ -202,18 +219,22 @@ export const adminRoutes = ({
         await db.transaction(async (tx) => {
           await tx
             .insert(accountBlocks)
-            .values({ userId, reason, blockedBy: admin.email })
-            .onConflictDoUpdate({ target: accountBlocks.userId, set: { reason, blockedBy: admin.email, blockedAt: new Date() } });
+            .values({ email: normalizeEmail(target.email), reason, blockedBy: admin.email })
+            .onConflictDoUpdate({ target: accountBlocks.email, set: { reason, blockedBy: admin.email, blockedAt: new Date() } });
           // Push tokens go with the sessions (FK cascade).
           await tx.delete(session).where(eq(session.userId, userId));
         });
         return c.json({ blocked: true as const }, 200);
       })
-      /** Unblocks an account; its sessions get normal access on the next request. */
+      /**
+       * Unblocks an account (its email); its sessions get normal access on the next request.
+       * An unknown account is not blocked either: 200.
+       */
       .delete('/users/:userId/block', async (c) => {
         const userId = c.req.param('userId');
         if (!Id.safeParse(userId).success) return c.json(notFound, 404);
-        await db.delete(accountBlocks).where(eq(accountBlocks.userId, userId));
+        const [target] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId));
+        if (target) await db.delete(accountBlocks).where(eq(accountBlocks.email, normalizeEmail(target.email)));
         return c.json({ blocked: false as const }, 200);
       })
       /** Ad-free users (to revoke): every `ad_free` grant, expired ones as `active: false`. */
