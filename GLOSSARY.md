@@ -62,6 +62,10 @@ _Avoid_: Moderator role, group admin, owner
 Where admins moderate: in the app from Profile, and in a browser at `/admin` — the only place with sign-in on the web.
 _Avoid_: Dashboard, back office
 
+**Admin action log** (PL: Dziennik działań administratorów):
+The append-only record of every change an admin made: who, what, to which photo, report or user, and when. Kept after the photo or account is gone.
+_Avoid_: Audit trail, history (history is a group's change history)
+
 **Claim** (PL: Przejęcie):
 Linking a member without account to a user, transferring their whole history in the group to that user.
 _Avoid_: Merge, link-up

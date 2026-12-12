@@ -16,8 +16,11 @@ export async function entitlementsOf(db: Pick<Db, 'select'>, userId: string, now
   return activeEntitlements(rows, now);
 }
 
-/** The admin panel's view of `ad_free` (#134): lists rows of every source, grants and revokes only the `admin` one. */
-export const adFreeEntitlements = (db: Db) => ({
+/**
+ * The admin panel's view of `ad_free` (#134): lists rows of every source, grants and revokes only the `admin` one.
+ * `db` may be an open transaction, so the admin action log (#166) is written with the change.
+ */
+export const adFreeEntitlements = (db: Pick<Db, 'select' | 'insert' | 'delete'>) => ({
   /** Users holding an `ad_free` row of any source, oldest grant first; expired rows are `active: false`. */
   async list(now: Date) {
     const rows = await db
@@ -61,9 +64,12 @@ export const adFreeEntitlements = (db: Db) => ({
       });
     return { userId: target.id };
   },
-  /** Removes the admin grant only. True when ad-free is still active from another source. */
+  /**
+   * Removes the admin grant only. `adFree`: whether ad-free is still active from another source;
+   * `revoked`: the grant removed, if there was one.
+   */
   async revoke(userId: string, now: Date) {
-    await db
+    const [revoked] = await db
       .delete(userEntitlements)
       .where(
         and(
@@ -71,7 +77,8 @@ export const adFreeEntitlements = (db: Db) => ({
           eq(userEntitlements.entitlement, 'ad_free'),
           eq(userEntitlements.source, 'admin'),
         ),
-      );
-    return hasEntitlement(await entitlementsOf(db, userId, now), 'ad_free');
+      )
+      .returning({ grantedBy: userEntitlements.grantedBy, grantedAt: userEntitlements.grantedAt, expiresAt: userEntitlements.expiresAt });
+    return { adFree: hasEntitlement(await entitlementsOf(db, userId, now), 'ad_free'), revoked };
   },
 });
