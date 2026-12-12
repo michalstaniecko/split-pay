@@ -9,6 +9,7 @@ import { OTP_EXPIRES_IN_SECONDS, type OtpSender } from './otp-email/message';
 import type { Db } from './db/client';
 import * as authSchema from './db/auth-schema';
 import { blockedSessionMayUseAuth } from './blocked-session';
+import { isAdminEmail } from './middleware/require-admin';
 import { isReviewAccountEmail, type ReviewAccount } from './review-account';
 import { isAccountBlocked } from './routes/moderation';
 
@@ -32,6 +33,13 @@ export interface AuthDeps {
   /** BETTER_AUTH_SECRET, 32+ characters. */
   secret: string;
   trustedOrigins?: string[];
+  /**
+   * Browser origins of the web app (`WEB_URL`, ADR-0028), trusted for sign-in. From them,
+   * only `adminEmails` get a sign-in code: the web is the admin panel only.
+   */
+  webOrigins?: readonly string[];
+  /** `ADMIN_EMAILS` (lowercase). */
+  adminEmails?: readonly string[];
   /**
    * Store reviewer account (#120): sign-in codes for this email are always `otp` and no
    * email is sent. Unset = every address gets a random emailed code.
@@ -66,7 +74,7 @@ export const createAuth = (deps: AuthDeps) =>
       }),
     },
     // `tabwick://` is the app scheme (app.json); expo() adds exp:// in development.
-    trustedOrigins: ['tabwick://', ...(deps.trustedOrigins ?? [])],
+    trustedOrigins: ['tabwick://', ...(deps.webOrigins ?? []), ...(deps.trustedOrigins ?? [])],
     plugins: [
       emailOTP({
         otpLength: 6,
@@ -79,7 +87,12 @@ export const createAuth = (deps: AuthDeps) =>
         async sendVerificationOTP({ email, otp, type }, ctx) {
           // The reviewer already knows the code; nothing is sent or logged.
           if (type === 'sign-in' && isReviewAccountEmail(deps.reviewAccount, email)) return;
-          const locale = otpLocaleFromHeader((ctx?.headers ?? ctx?.request?.headers)?.get('accept-language'));
+          const headers = ctx?.headers ?? ctx?.request?.headers;
+          // The web is the admin panel only (ADR-0028): from a web origin, no code goes to
+          // anyone else. The response is the same, so it does not reveal who is an admin.
+          const origin = headers?.get('origin');
+          if (origin && deps.webOrigins?.includes(origin) && !isAdminEmail(deps.adminEmails ?? [], email)) return;
+          const locale = otpLocaleFromHeader(headers?.get('accept-language'));
           // Not awaited on purpose: response time must not reveal delivery (Better Auth docs).
           void deps.otpSender.send({ email, otp, type, locale }).catch((error: unknown) => {
             console.error('[otp] delivery failed', error);

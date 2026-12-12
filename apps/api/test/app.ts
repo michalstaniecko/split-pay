@@ -23,6 +23,8 @@ export function createTestApp(
     otpSender?: OtpSender;
     onOtpError?: (error: unknown) => void;
     reviewAccount?: ReviewAccount;
+    /** Browser origins of the web app (ADR-0028): trusted by Better Auth and CORS. */
+    webOrigins?: string[];
   } = {},
 ) {
   // Photos go to an in-memory bucket (ADR-0006); `storage.objects` shows what is stored.
@@ -39,6 +41,8 @@ export function createTestApp(
     otpSender,
     ...(onOtpError ? { onOtpError } : {}),
     ...(reviewAccount ? { reviewAccount } : {}),
+    ...(appOptions.webOrigins ? { webOrigins: appOptions.webOrigins } : {}),
+    ...(appOptions.adminEmails ? { adminEmails: appOptions.adminEmails } : {}),
     baseURL: 'http://localhost:3000',
     secret: 'test-secret-test-secret-test-secret!!',
   });
