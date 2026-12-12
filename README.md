@@ -15,26 +15,26 @@ packages/ui      design tokens and themes
 docs/            specification, ADRs and the operations runbook (docs/runbook.md)
 ```
 
-## Getting started
+## Run locally
 
-Requirements: Node 26 (`.nvmrc`, `nvm use`), pnpm 12, Docker (local PostgreSQL).
+Need: Node 26 (`nvm use`), pnpm 12, Docker.
 
 ```sh
 pnpm install
-pnpm db:up        # PostgreSQL 18 in Docker (dev db `splitpay` + test db `splitpay_test`)
-cp apps/api/.env.example apps/api/.env      # then set BETTER_AUTH_SECRET
+cp apps/api/.env.example apps/api/.env        # set BETTER_AUTH_SECRET: openssl rand -base64 32
 cp apps/mobile/.env.example apps/mobile/.env
-pnpm db:migrate   # apply Drizzle migrations to the dev db (the API also applies them on start)
-pnpm api          # API at http://localhost:3000; sign-in codes are printed to its log
-pnpm mobile       # Metro; the app requires a development build (Unistyles = native module)
-pnpm --filter @split-pay/mobile ios   # local iOS build
-pnpm typecheck
-pnpm test         # API tests need `pnpm db:up`
+pnpm db:up        # Postgres :5432 (dev `splitpay` + test `splitpay_test`)
+pnpm s3:up        # optional: S3 (RustFS) :9000 + bucket, for photos; without it photo routes = 503
+pnpm api          # API http://localhost:3000, migrations auto-applied; sign-in OTP codes printed in its log
+pnpm mobile       # Metro; press `w` = web http://localhost:8081
+pnpm --filter @split-pay/mobile ios       # or `android` — native dev build (Expo Go won't work, Unistyles = native)
+pnpm --filter @split-pay/website dev      # landing page (Astro) http://localhost:4321
 ```
 
-After changing `apps/api/src/db/*`: `pnpm db:generate --name <change>` and commit the new file in `apps/api/drizzle/`. A deployed API applies pending migrations on start, under a Postgres advisory lock, and does not start if one fails.
-
-Expo Go is not enough — the app uses native modules, so run it via a development build (`expo run:ios|android`).
+- Real phone: `EXPO_PUBLIC_API_URL` = Mac's LAN IP; Android emulator: `http://10.0.2.2:3000` (same for `S3_ENDPOINT`, port 9000).
+- Check: `pnpm typecheck && pnpm test` (API tests need `pnpm db:up`).
+- Stop: `pnpm db:down`.
+- Schema change (`apps/api/src/db/*`): `pnpm db:generate --name <change>`, commit new file in `apps/api/drizzle/`. Manual apply: `pnpm db:migrate`. Deployed API applies pending migrations on start (advisory lock), won't start if one fails.
 
 ## Support
 
