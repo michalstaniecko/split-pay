@@ -9,6 +9,7 @@ import { useSessionArea } from '@/features/moderation/use-session-area';
 import { localDatabases } from '@/features/offline/local-session';
 import { meQuery } from '@/features/profile/me-query';
 import { WebRouteGuard } from '@/features/web-view/web-route-guard';
+import { sessionHome } from '@/features/web-view/web-routes';
 import { LocaleProvider } from '@/i18n/locale-provider';
 import { authClient } from '@/lib/auth-client';
 import { setErrorReportingUser } from '@/lib/error-reporting';
@@ -59,7 +60,8 @@ function RootNavigator() {
   const chosenWithoutAccount = useWithoutAccount();
   const local = area === 'auth' && chosenWithoutAccount;
   // Where a guarded route sends the user instead (e.g. the app's start URL "/" while signed out).
-  const home = area === 'auth' && !local ? '/sign-in' : area === 'blocked' ? '/blocked' : '/';
+  // On the web, home is the admin panel (ADR-0028).
+  const home = sessionHome(area, { local, web: Platform.OS === 'web' });
   return (
     <>
       {/* Ad consent (#137) runs after this first render, in the app proper only, and never holds the splash. */}

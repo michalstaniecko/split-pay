@@ -731,6 +731,10 @@ msgstr "Conflicting change: {title}. Show details"
 msgid "Konta bez reklam"
 msgstr "Ad-free accounts"
 
+#: src/app/blocked.tsx
+msgid "Konto usuniesz w aplikacji."
+msgstr "You can delete the account in the app."
+
 #: src/app/(app)/admin.tsx
 msgid "konto zablokowane"
 msgstr "blocked"
@@ -949,6 +953,10 @@ msgstr "Couldn't claim the profile. Try again."
 #: src/app/(app)/groups/[groupId]/index.tsx
 msgid "Nie udało się przywrócić wpisu."
 msgstr "Couldn't restore the entry."
+
+#: src/features/moderation/admin-gate.tsx
+msgid "Nie udało się sprawdzić konta."
+msgstr "Couldn't check the account."
 
 #: src/features/group-link/group-link-section.tsx
 msgid "Nie udało się unieważnić linku."
@@ -1240,9 +1248,14 @@ msgid "Paliwo"
 msgstr "Fuel"
 
 #: src/app/(app)/_layout.tsx
+#: src/app/(app)/_layout.web.tsx
 #: src/app/(app)/profile.tsx
 msgid "Panel administratora"
 msgstr "Admin panel"
+
+#: src/features/moderation/admin-gate.tsx
+msgid "Panel administratora jest dostępny tylko dla administratorów."
+msgstr "The admin panel is available to administrators only."
 
 #: src/features/photos/receipt-photo.tsx
 msgid "Paragon"
@@ -1260,6 +1273,7 @@ msgstr "Equally"
 msgid "Pobieram kurs EBC…"
 msgstr "Fetching the ECB rate…"
 
+#: src/features/moderation/admin-gate.tsx
 #: src/features/web-view/claim-banner.tsx
 #: src/features/web-view/web-footer.tsx
 msgid "Pobierz aplikację"
@@ -1574,6 +1588,7 @@ msgstr "settlement {from} → {to}"
 #: src/app/g/[token]/index.tsx
 #: src/components/group-not-found.tsx
 #: src/features/group-link/group-share-panel.tsx
+#: src/features/moderation/admin-gate.tsx
 #: src/features/notifications/nudge-button.tsx
 #: src/features/web-view/public-error.tsx
 msgid "Spróbuj ponownie"
@@ -2181,8 +2196,10 @@ msgstr "Debt simplification turned off"
 msgid "Wylogować się?"
 msgstr "Sign out?"
 
+#: src/app/(app)/_layout.web.tsx
 #: src/app/(app)/profile.tsx
 #: src/app/blocked.tsx
+#: src/features/moderation/admin-gate.tsx
 msgid "Wyloguj się"
 msgstr "Sign out"
 

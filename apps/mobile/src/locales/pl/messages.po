@@ -731,6 +731,10 @@ msgstr "Konflikt zmian: {title}. Pokaż szczegóły"
 msgid "Konta bez reklam"
 msgstr "Konta bez reklam"
 
+#: src/app/blocked.tsx
+msgid "Konto usuniesz w aplikacji."
+msgstr "Konto usuniesz w aplikacji."
+
 #: src/app/(app)/admin.tsx
 msgid "konto zablokowane"
 msgstr "konto zablokowane"
@@ -949,6 +953,10 @@ msgstr "Nie udało się przejąć profilu. Spróbuj ponownie."
 #: src/app/(app)/groups/[groupId]/index.tsx
 msgid "Nie udało się przywrócić wpisu."
 msgstr "Nie udało się przywrócić wpisu."
+
+#: src/features/moderation/admin-gate.tsx
+msgid "Nie udało się sprawdzić konta."
+msgstr "Nie udało się sprawdzić konta."
 
 #: src/features/group-link/group-link-section.tsx
 msgid "Nie udało się unieważnić linku."
@@ -1240,9 +1248,14 @@ msgid "Paliwo"
 msgstr "Paliwo"
 
 #: src/app/(app)/_layout.tsx
+#: src/app/(app)/_layout.web.tsx
 #: src/app/(app)/profile.tsx
 msgid "Panel administratora"
 msgstr "Panel administratora"
+
+#: src/features/moderation/admin-gate.tsx
+msgid "Panel administratora jest dostępny tylko dla administratorów."
+msgstr "Panel administratora jest dostępny tylko dla administratorów."
 
 #: src/features/photos/receipt-photo.tsx
 msgid "Paragon"
@@ -1260,6 +1273,7 @@ msgstr "Po równo"
 msgid "Pobieram kurs EBC…"
 msgstr "Pobieram kurs EBC…"
 
+#: src/features/moderation/admin-gate.tsx
 #: src/features/web-view/claim-banner.tsx
 #: src/features/web-view/web-footer.tsx
 msgid "Pobierz aplikację"
@@ -1574,6 +1588,7 @@ msgstr "spłatę {from} → {to}"
 #: src/app/g/[token]/index.tsx
 #: src/components/group-not-found.tsx
 #: src/features/group-link/group-share-panel.tsx
+#: src/features/moderation/admin-gate.tsx
 #: src/features/notifications/nudge-button.tsx
 #: src/features/web-view/public-error.tsx
 msgid "Spróbuj ponownie"
@@ -2181,8 +2196,10 @@ msgstr "Wyłączono upraszczanie długów"
 msgid "Wylogować się?"
 msgstr "Wylogować się?"
 
+#: src/app/(app)/_layout.web.tsx
 #: src/app/(app)/profile.tsx
 #: src/app/blocked.tsx
+#: src/features/moderation/admin-gate.tsx
 msgid "Wyloguj się"
 msgstr "Wyloguj się"
 

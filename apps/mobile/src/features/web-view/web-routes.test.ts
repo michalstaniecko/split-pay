@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createWebsiteExit, isWebRoute } from './web-routes';
+import { createWebsiteExit, isWebRoute, sessionHome } from './web-routes';
 
 describe('isWebRoute', () => {
   it('allows group links and their pages', () => {
@@ -9,17 +9,48 @@ describe('isWebRoute', () => {
     expect(isWebRoute('/g/abc123/entries/e1')).toBe(true);
   });
 
-  it('rejects every other route, the website root included', () => {
-    expect(isWebRoute('/')).toBe(false);
-    expect(isWebRoute('/sign-in')).toBe(false);
-    expect(isWebRoute('/groups/g1')).toBe(false);
-    expect(isWebRoute('/blocked')).toBe(false);
+  it('allows the admin panel and its sign-in (ADR-0028)', () => {
+    expect(isWebRoute('/sign-in')).toBe(true);
+    expect(isWebRoute('/sign-in/')).toBe(true);
+    expect(isWebRoute('/admin')).toBe(true);
+    expect(isWebRoute('/admin/')).toBe(true);
+    expect(isWebRoute('/blocked')).toBe(true);
   });
 
-  it('rejects paths that only look like group links', () => {
+  it('rejects every other route, the website root included', () => {
+    expect(isWebRoute('/')).toBe(false);
+    expect(isWebRoute('/groups/g1')).toBe(false);
+    expect(isWebRoute('/profile')).toBe(false);
+    expect(isWebRoute('/activity')).toBe(false);
+    expect(isWebRoute('/report-photo')).toBe(false);
+  });
+
+  it('rejects paths that only look like web routes', () => {
     expect(isWebRoute('/g')).toBe(false);
     expect(isWebRoute('/g/')).toBe(false);
     expect(isWebRoute('/gx/abc')).toBe(false);
+    expect(isWebRoute('/sign-inx')).toBe(false);
+    expect(isWebRoute('/adminx')).toBe(false);
+    expect(isWebRoute('/admin/x')).toBe(false);
+  });
+});
+
+describe('sessionHome', () => {
+  const native = { local: false, web: false };
+  const web = { local: false, web: true };
+
+  it('native: sign-in, the inbox without an account, "Konto zablokowane", the inbox', () => {
+    expect(sessionHome('auth', native)).toBe('/sign-in');
+    expect(sessionHome('auth', { ...native, local: true })).toBe('/');
+    expect(sessionHome('blocked', native)).toBe('/blocked');
+    expect(sessionHome('app', native)).toBe('/');
+  });
+
+  it('web: the admin panel is home, never the inbox', () => {
+    expect(sessionHome('auth', web)).toBe('/sign-in');
+    expect(sessionHome('auth', { ...web, local: true })).toBe('/sign-in');
+    expect(sessionHome('blocked', web)).toBe('/blocked');
+    expect(sessionHome('app', web)).toBe('/admin');
   });
 });
 
@@ -32,15 +63,15 @@ describe('createWebsiteExit', () => {
   it('reloads to the website after navigating away from the page that was loaded', () => {
     const { location, replaced } = fakeLocation('/g/abc123');
     const leave = createWebsiteExit(location);
-    location.pathname = '/sign-in';
+    location.pathname = '/groups/g1';
     leave();
     expect(replaced).toEqual(['/']);
   });
 
-  it('stays on a page that was loaded as it is, where a reload would only come back', () => {
+  it('opens the admin panel when the SPA was loaded on its own at another path', () => {
     const { location, replaced } = fakeLocation('/');
     const leave = createWebsiteExit(location);
     leave();
-    expect(replaced).toEqual([]);
+    expect(replaced).toEqual(['/admin']);
   });
 });
