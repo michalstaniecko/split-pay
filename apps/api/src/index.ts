@@ -7,6 +7,7 @@ import { createDb } from './db/client';
 import { migrateDatabase } from './db/migrate';
 import { startSentry } from './error-reporting';
 import { parseAdminEmails } from './middleware/require-admin';
+import { deployedCommitFromEnv } from './version';
 import { webOriginsFromEnv } from './web-origins';
 import { reviewAccountFromEnv, type ReviewAccount } from './review-account';
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
@@ -95,6 +96,8 @@ const app = createApp({
   webUrl: process.env.WEB_URL?.split(',')[0]?.trim() || undefined,
   webOrigins,
   errorReporter,
+  // SOURCE_COMMIT: set by Coolify in the container on each deploy (also Sentry's release).
+  commit: deployedCommitFromEnv(process.env),
   ...(storage ? { storage } : {}),
 });
 // Daily ECB rates (ADR-0014); FRANKFURTER_URL points at a self-hosted instance if set.

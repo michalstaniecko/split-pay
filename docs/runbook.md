@@ -287,6 +287,8 @@ In a browser, `/g/<token>` opens the group preview, and any other app route reac
 - On startup the API applies pending migrations under a Postgres advisory lock, then starts serving (#64).
 - If startup fails (for example a broken `DATABASE_URL` or a failing migration), the new container never becomes healthy. Coolify then **keeps the old container running** and logs `New container is not healthy, rolling back`. Read the *Container logs* part of the deployment log.
 - Environment variables are read at startup only, so after changing one, use **Restart** (or **Redeploy**).
+- **Which commit runs**: `curl -s https://api.tabwick.app/version` (staging: its own API domain) answers `{"commit":"<sha>"}`, then `git log --oneline <sha>..origin/main -- apps/api packages/shared` lists API changes that are merged but not deployed. The SHA comes from `SOURCE_COMMIT`, which Coolify sets in the running container on every deploy (the same variable Sentry takes its release from), so nothing has to be enabled: leave *Advanced > Build > Source commit availability* (*Include source commit in build*) off, it only adds the variable to the Docker build and breaks the layer cache. `{"commit":null}` means the container has no usable `SOURCE_COMMIT`; check *Environment Variables* for a user-defined `SOURCE_COMMIT` overriding it. A 404 means the deployed API predates the endpoint.
+- `pnpm release:ios` / `pnpm release:android` read the same endpoint (the `EXPO_PUBLIC_API_URL` of the build env) and print an **API WARNING** when the API lacks `apps/api` or `packages/shared` commits that the app build has: deploy the production API before shipping a build that needs them.
 
 ### Troubleshooting
 
@@ -424,7 +426,7 @@ Mail Agent → **SMTP/API** → generate a new Send Mail token, update `ZEPTOMAI
   - Native mobile crashes skip the JS scrubber, which is why the server-side settings matter.
 - DSNs: **Project settings → Client Keys (DSN)**. They must contain `.de.`. The API uses `SENTRY_DSN` and `SENTRY_ENVIRONMENT`. The app uses `EXPO_PUBLIC_SENTRY_DSN` and `EXPO_PUBLIC_SENTRY_ENVIRONMENT`, set at build time.
 - Mobile source maps need `SENTRY_AUTH_TOKEN` (plus `SENTRY_ORG` and `SENTRY_PROJECT`) at build time. They're not set up yet: that comes with the first EAS builds. The API's stack traces are readable without them.
-- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`), and failed sign-in code emails with `job: otp-email`. The release is set automatically to the deployed commit.
+- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`), and failed sign-in code emails with `job: otp-email`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
 
 ### Check that errors arrive
 

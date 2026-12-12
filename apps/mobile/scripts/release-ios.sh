@@ -43,7 +43,7 @@ BUILD_KEY=ios.buildNumber
 # --- preflight ----------------------------------------------------------------
 
 [ "$(uname -s)" = Darwin ] || die "iOS builds need macOS with Xcode"
-require_tools git node pnpm npx xcodebuild
+require_tools git node pnpm npx curl xcodebuild
 init_paths
 cd "$MOBILE_DIR"
 check_git_state
@@ -52,6 +52,7 @@ require_vars ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_PATH
 require_files ASC_KEY_PATH
 lookup_store_build "$(app_json_get ios.bundleIdentifier)"
 plan_build_number "$BUILD_KEY"
+check_deployed_api
 
 ASC_AUTH=(
   -allowProvisioningUpdates

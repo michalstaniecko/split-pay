@@ -42,6 +42,8 @@ export interface AppDeps {
   webOrigins?: readonly string[];
   /** Error reporting (Sentry, #64): unhandled errors and 5xx are captured; off when omitted. */
   errorReporter?: ErrorReporter | null;
+  /** Git commit this build was made from (`SOURCE_COMMIT`), served by `/version`; `null` when unknown. */
+  commit?: string | null;
 }
 
 /**
@@ -59,6 +61,7 @@ export const createApp = ({
   webUrl,
   webOrigins = [],
   errorReporter,
+  commit = null,
 }: AppDeps) => {
   // A blocked session (#48) passes only where `blocked-session.ts` allows.
   const requireUser = createRequireUser(auth, db);
@@ -81,6 +84,8 @@ export const createApp = ({
       .use('/admin/*', webCors, requireTrustedOrigin)
       .on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw))
       .get('/health', (c) => c.json({ status: 'ok' as const }))
+      /** The deployed commit. Public: release scripts check that production has the API a build needs. */
+      .get('/version', (c) => c.json({ commit }))
       /** Feature flags. Public: the app reads them before and without signing in. */
       .get('/flags', (c) => c.json<FeatureFlags>({ ...flags }))
       /**

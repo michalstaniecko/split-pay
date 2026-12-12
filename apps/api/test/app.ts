@@ -25,6 +25,8 @@ export function createTestApp(
     reviewAccount?: ReviewAccount;
     /** Browser origins of the web app (ADR-0028): trusted by Better Auth and CORS. */
     webOrigins?: string[];
+    /** Deployed commit served by `/version`. */
+    commit?: string;
   } = {},
 ) {
   // Photos go to an in-memory bucket (ADR-0006); `storage.objects` shows what is stored.
