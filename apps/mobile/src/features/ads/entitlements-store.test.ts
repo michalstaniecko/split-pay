@@ -95,6 +95,15 @@ describe('syncEntitlements (keeps the store in step with the session)', () => {
     expect(store.get('u1')).toEqual(['ad_free']);
   });
 
+  it('keeps what it knew when /me has no entitlements (an API from before #131)', () => {
+    const store = createEntitlementsStore(memoryStorage());
+    syncEntitlements({ pending: false, userId: 'u1' }, {}, store);
+    expect(store.get('u1')).toBeUndefined();
+    store.remember('u1', ['ad_free']);
+    syncEntitlements({ pending: false, userId: 'u1' }, {}, store);
+    expect(store.get('u1')).toEqual(['ad_free']);
+  });
+
   it('forgets on sign-out, but not while the stored session is still being read', () => {
     const store = createEntitlementsStore(memoryStorage());
     store.remember('u1', ['ad_free']);
