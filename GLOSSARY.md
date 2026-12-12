@@ -54,6 +54,14 @@ _Avoid_: Ex-member, removed member
 A user an admin has cut off from all groups for breaking the rules. They can still sign in, but can only sign out or delete their account.
 _Avoid_: Banned user, suspended account
 
+**Admin** (PL: Administrator):
+An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews photo reports, blocks and unblocks users, grants ad-free.
+_Avoid_: Moderator role, group admin, owner
+
+**Admin panel** (PL: Panel administratora):
+Where admins moderate: in the app from Profile, and in a browser at `/admin` — the only place with sign-in on the web.
+_Avoid_: Dashboard, back office
+
 **Claim** (PL: Przejęcie):
 Linking a member without account to a user, transferring their whole history in the group to that user.
 _Avoid_: Merge, link-up
