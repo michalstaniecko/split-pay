@@ -8,7 +8,7 @@ import { migrateDatabase } from './db/migrate';
 import { startSentry } from './error-reporting';
 import { parseAdminEmails } from './middleware/require-admin';
 import { deployedCommitFromEnv } from './version';
-import { webOriginsFromEnv } from './web-origins';
+import { webAuthOriginsFromEnv } from './web-origins';
 import { assertReviewAccountIsNotAdmin, reviewAccountFromEnv, type ReviewAccount } from './review-account';
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { startPushJob } from './push/dispatch';
@@ -64,14 +64,19 @@ try {
   console.error('[db] migration failed, not starting', error);
   process.exit(1);
 }
-// WEB_URL: origin of the web app (e.g. https://tabwick.app), used by link previews (/og/:token).
-// It is also the browser origin allowed to sign in to the admin panel (ADR-0028): Better Auth
-// trusts it and it gets credentialed CORS. A comma-separated list is allowed. Unset = no web sign-in.
+// WEB_URL: origin of the web app (e.g. https://tabwick.app), used only by link previews
+// (/og/:token); the first entry if it is a comma-separated list.
+const webUrl = process.env.WEB_URL?.split(',')[0]?.trim() || undefined;
+// WEB_AUTH_ORIGINS: browser origins allowed to sign in to the admin panel (ADR-0028, #169):
+// Better Auth trusts them and they get credentialed CORS. Comma-separated; set but empty = no web
+// sign-in. Unset = falls back to WEB_URL with a warning (migration). http: in production warns.
 let webOrigins: string[];
 try {
-  webOrigins = webOriginsFromEnv(process.env.WEB_URL);
-} catch {
-  refuseToStart('[env] WEB_URL is not a valid URL');
+  const webAuth = webAuthOriginsFromEnv(process.env);
+  webOrigins = webAuth.origins;
+  for (const warning of webAuth.warnings) console.warn(warning);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
 }
 const auth = createAuth({
   db,
@@ -94,8 +99,7 @@ const app = createApp({
   db,
   adminEmails,
   flags,
-  // The first WEB_URL is where link previews send people.
-  webUrl: process.env.WEB_URL?.split(',')[0]?.trim() || undefined,
+  webUrl,
   webOrigins,
   errorReporter,
   // SOURCE_COMMIT: set by Coolify in the container on each deploy (also Sentry's release).

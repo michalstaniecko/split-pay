@@ -33,7 +33,7 @@ Production runs on `tabwick.app` ([ADR-0022](adr/0022-app-name-tabwick-and-domai
 |---|---|---|
 | Hetzner DNS | Zone `tabwick.app` (nameservers `hydrogen`/`oxygen.ns.hetzner.com` set at the registrar) | `A` records for `tabwick.app` and `api.tabwick.app` to the VPS, no `AAAA`; ZeptoMail's SPF, DKIM, DMARC and bounce records (see [ZeptoMail](#zeptomail)) |
 | Coolify, API (production) | Domain | `https://api.tabwick.app` |
-| Coolify, API (production) | Env | `BETTER_AUTH_URL=https://api.tabwick.app`, `WEB_URL=https://tabwick.app`, `EMAIL_FROM=Tabwick <no-reply@tabwick.app>` (the default) |
+| Coolify, API (production) | Env | `BETTER_AUTH_URL=https://api.tabwick.app`, `WEB_URL=https://tabwick.app`, `WEB_AUTH_ORIGINS=https://tabwick.app`, `EMAIL_FROM=Tabwick <no-reply@tabwick.app>` (the default) |
 | Coolify, website (production) | Domain | `https://tabwick.app` |
 | Coolify, website (production) | Build variable | `SITE_URL=https://tabwick.app` |
 | Coolify, web app (production) | Domain | None (reached through the website) |
@@ -157,7 +157,7 @@ psql -U postgres -d splitpay_production -c 'DELETE FROM "session"; DELETE FROM v
 | Health check | `GET /health` on port 3000 (the image also has its own `HEALTHCHECK`) |
 | Auto deploy | Staging on. Production **Manual deployments only** (*Advanced → Deployment → Auto deploy*) |
 
-Environment variables. All of them are runtime only, so leave **Build Variable** unchecked. Coolify keeps leading and trailing spaces in values, and a stray space breaks `DATABASE_URL` (see [Troubleshooting](#troubleshooting)). Staging values shown; production uses `splitpay_production`, `https://api.tabwick.app`, its own `BETTER_AUTH_SECRET`, `S3_BUCKET=split-pay-prod` with the `split-pay-prod-api` token, `SENTRY_ENVIRONMENT=production`, its own ZeptoMail token and `WEB_URL=https://tabwick.app`:
+Environment variables. All of them are runtime only, so leave **Build Variable** unchecked. Coolify keeps leading and trailing spaces in values, and a stray space breaks `DATABASE_URL` (see [Troubleshooting](#troubleshooting)). Staging values shown; production uses `splitpay_production`, `https://api.tabwick.app`, its own `BETTER_AUTH_SECRET`, `S3_BUCKET=split-pay-prod` with the `split-pay-prod-api` token, `SENTRY_ENVIRONMENT=production`, its own ZeptoMail token, `WEB_URL=https://tabwick.app` and `WEB_AUTH_ORIGINS=https://tabwick.app`:
 
 ```
 PORT=3000
@@ -169,10 +169,11 @@ S3_*                                            # see Cloudflare R2
 SENTRY_DSN=<DSN of split-pay-api>
 SENTRY_ENVIRONMENT=staging
 ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
-WEB_URL=https://app-stage.splitpay.on.ihumbak.website   # the website's origin; link previews send people there, and the browser origin allowed to sign in to the admin panel (ADR-0028)
+WEB_URL=https://app-stage.splitpay.on.ihumbak.website            # the website's origin; link previews send people there
+WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origins allowed to sign in to the admin panel (ADR-0028), https only
 ```
 
-`WEB_URL` is also the trusted browser origin (ADR-0028): Better Auth accepts sign-in from it, and it gets credentialed CORS on `/api/auth/*`, `/me` and `/admin/*`. From it, sign-in codes go only to `ADMIN_EMAILS`. Unset = no sign-in on the web.
+`WEB_URL` is only the link-preview target. `WEB_AUTH_ORIGINS` (comma-separated, #169) is the trusted browser origin list (ADR-0028): Better Auth accepts sign-in from them, and they get credentialed CORS on `/api/auth/*`, `/me` and `/admin/*`. From them, sign-in codes go only to `ADMIN_EMAILS`. Set but empty = no sign-in on the web. Unset = the API falls back to `WEB_URL`'s origins and logs `[env] WEB_AUTH_ORIGINS not set: trusting WEB_URL …` at startup; this fallback is only for the migration, so set the variable. With `SENTRY_ENVIRONMENT=production`, an `http:` origin in the list logs `[env] … has an http: origin in production` at startup: remove it.
 
 Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project). Without `ZEPTOMAIL_TOKEN`, staging logs `[otp] ZEPTOMAIL_TOKEN not set` at startup and sign-in codes appear in the app's **Logs** in Coolify. Production refuses to start without it (see [ZeptoMail](#zeptomail)).
 
@@ -215,7 +216,7 @@ ANDROID_SHA256_FINGERPRINTS=<AA:BB:…>[,<…>]              # signing cert SHA-
 
 For Android add both the upload key's and Google Play's app signing key's fingerprint (Play Console → *App integrity*). Without the files, `https://<host>/g/<token>` still works: it opens the web view instead of the app.
 
-Then set `WEB_URL=<website origin>` (`https://app-stage.splitpay.on.ihumbak.website` on staging) on the API application, so link previews send people to the web view.
+Then set `WEB_URL=<website origin>` (`https://app-stage.splitpay.on.ihumbak.website` on staging) on the API application, so link previews send people to the web view, and `WEB_AUTH_ORIGINS=<website origin>` so the admin panel can sign in.
 
 **Native and EAS Update builds** need the same `EXPO_PUBLIC_WEB_URL` in the build environment. `app.config.ts` fails every production export (release bundles, `eas update`, the web image) unless it is an https URL, so shared links never fall back to `tabwick://` or a dev URL. Its https host is also what the app is associated with (`ios.associatedDomains`, an auto-verified Android intent filter for `/g/*`), so staging and production builds differ. Release builds read it from `apps/mobile/.env.production.local`, which has to be loaded into the shell before `expo prebuild` (prebuild ignores `.env*` files): see *Building and releases* in `apps/mobile/AGENTS.md`. Local dev uses `EXPO_PUBLIC_WEB_URL=http://localhost:8081` (`apps/mobile/.env.example`): links open the Metro web view and nothing is associated.
 
@@ -259,7 +260,7 @@ Runtime variables (leave **Build Variable** unchecked), read by `apps/website/do
 SPA_URL=http://<web app uuid>:8080   # required: the web app on the internal network, origin only
 ```
 
-The uuid is the last segment of the web app's URL in Coolify (`…/application/<uuid>`); the deployment log shows it too, as the image name (`Image not found (<uuid>:<commit>)`). With *Consistent Container Name* on, `docker ps --format '{{.Names}}' | grep <uuid>` on the VPS prints just the uuid. Check from the website's **Terminal**: `wget -qO- "$SPA_URL/g/test" | head -c 200` prints the web app's HTML (`bad address` means the two are on different networks). Set the web app's `EXPO_PUBLIC_WEB_URL` and the API's `WEB_URL` to the website's origin.
+The uuid is the last segment of the web app's URL in Coolify (`…/application/<uuid>`); the deployment log shows it too, as the image name (`Image not found (<uuid>:<commit>)`). With *Consistent Container Name* on, `docker ps --format '{{.Names}}' | grep <uuid>` on the VPS prints just the uuid. Check from the website's **Terminal**: `wget -qO- "$SPA_URL/g/test" | head -c 200` prints the web app's HTML (`bad address` means the two are on different networks). Set the web app's `EXPO_PUBLIC_WEB_URL` and the API's `WEB_URL` and `WEB_AUTH_ORIGINS` to the website's origin.
 
 To move a domain from the web app to the website (as on staging), clear the web app's *Domains* and redeploy it first, then set the domain on the website and redeploy that. Two services with the same domain conflict in Coolify's proxy.
 
@@ -384,6 +385,8 @@ Check the records with `dig +short TXT tabwick.app @oxygen.ns.hetzner.com` (SPF)
 | `ZEPTOMAIL_TOKEN` | Send Mail token (with or without the `Zoho-enczapikey ` prefix). Required in production: with `SENTRY_ENVIRONMENT=production` and no token the API refuses to start (`Missing environment variable ZEPTOMAIL_TOKEN`), so Coolify keeps the old container (see [Deploys](#deploys)). Elsewhere, unset = codes go to the log and the API prints `[otp] ZEPTOMAIL_TOKEN not set` at startup (#117) |
 | `ZEPTOMAIL_API_URL` | Optional. Base URL with `https://`, default `https://api.zeptomail.eu`. Set it only if the console shows another host |
 | `EMAIL_FROM` | Optional. Default `Tabwick <no-reply@tabwick.app>`. Must be on a verified domain |
+| `WEB_URL` | The website's origin. Link previews (`/og/:token`) send people there. Does not allow sign-in |
+| `WEB_AUTH_ORIGINS` | Comma-separated browser origins allowed to sign in to the admin panel (ADR-0028, #169), https only. Set but empty = no web sign-in. Unset = falls back to `WEB_URL` with a startup warning (migration only). An `http:` origin with `SENTRY_ENVIRONMENT=production` logs a startup warning |
 | `REVIEW_ACCOUNT_EMAIL` | Optional, production only, for store review (#120). Sign-in email of the store reviewer account. Codes requested for it are never emailed. Set together with `REVIEW_ACCOUNT_OTP` |
 | `REVIEW_ACCOUNT_OTP` | Optional, production only, for store review. Exactly 6 digits: the sign-in code for `REVIEW_ACCOUNT_EMAIL`. Only one of the two set, a code that isn't 6 digits, or a `REVIEW_ACCOUNT_EMAIL` that is also in `ADMIN_EMAILS` (case-insensitive, #163) stops the start (`[env] REVIEW_ACCOUNT_…`). Both unset = off. Keep it in the password manager |
 

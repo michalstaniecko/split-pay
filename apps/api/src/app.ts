@@ -36,7 +36,7 @@ export interface AppDeps {
   /** Origin of the web app (`WEB_URL`), where link previews send people; unset until the domain exists. */
   webUrl?: string | undefined;
   /**
-   * Browser origins of the web app (from `WEB_URL`) allowed to use the admin panel with a
+   * Browser origins of the web app (from `WEB_AUTH_ORIGINS`, #169) allowed to use the admin panel with a
    * session cookie (ADR-0028): credentialed CORS on auth, `/me` and `/admin`. None when omitted.
    */
   webOrigins?: readonly string[];

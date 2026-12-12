@@ -34,7 +34,7 @@ export interface AuthDeps {
   secret: string;
   trustedOrigins?: string[];
   /**
-   * Browser origins of the web app (`WEB_URL`, ADR-0028), trusted for sign-in. From them,
+   * Browser origins of the web app (`WEB_AUTH_ORIGINS`, ADR-0028, #169), trusted for sign-in. From them,
    * only `adminEmails` get a sign-in code: the web is the admin panel only.
    */
   webOrigins?: readonly string[];
