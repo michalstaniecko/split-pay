@@ -8,6 +8,7 @@ import type { Auth } from './auth';
 import type { Db } from './db/client';
 import { entitlementsOf } from './entitlements';
 import { type ErrorReporter, reportServerErrors } from './error-reporting';
+import { noStore } from './middleware/no-store';
 import { createRequireAdmin, isAdminEmail } from './middleware/require-admin';
 import { createRequireTrustedOrigin } from './middleware/require-trusted-origin';
 import { type AuthEnv, createRequireUser } from './middleware/require-user';
@@ -90,6 +91,7 @@ export const createApp = ({
   const app =
     new Hono<AuthEnv>()
       .use(logger())
+      .use(noStore)
       .use('/api/auth/*', webCors)
       .use('/me', webCors)
       .use('/admin/*', webCors)
