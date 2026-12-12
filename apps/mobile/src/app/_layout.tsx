@@ -12,12 +12,16 @@ import { WebRouteGuard } from '@/features/web-view/web-route-guard';
 import { sessionHome } from '@/features/web-view/web-routes';
 import { LocaleProvider } from '@/i18n/locale-provider';
 import { authClient } from '@/lib/auth-client';
-import { setErrorReportingUser } from '@/lib/error-reporting';
+import { ReportingErrorBoundary, setErrorReportingUser } from '@/lib/error-reporting';
 import { queryClient } from '@/lib/query-client';
 
 void SplashScreen.preventAutoHideAsync();
 // Local groups live in the device database, signed in or not (ADR-0021); web has none.
 if (Platform.OS !== 'web') localDatabases.openDevice();
+
+// Catches render and effect errors anywhere in the app, reports them and shows a retry
+// screen instead of crashing; without it they never reach Sentry (see error-reporting.ts).
+export const ErrorBoundary = ReportingErrorBoundary;
 
 export default function RootLayout() {
   return (
