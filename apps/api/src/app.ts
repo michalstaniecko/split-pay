@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator';
 import { AccountDeletion, defaultFeatureFlags, type FeatureFlags } from '@split-pay/shared';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { createMiddleware } from 'hono/factory';
 import { logger } from 'hono/logger';
 import type { Auth } from './auth';
 import type { Db } from './db/client';
@@ -75,13 +76,24 @@ export const createApp = ({
     maxAge: 600,
   });
   const requireTrustedOrigin = createRequireTrustedOrigin(webOrigins);
+  /**
+   * CSRF guard on every mutating request (#162), except Better Auth's own routes:
+   * Better Auth checks `Origin` itself against its `trustedOrigins` (`auth.ts`), a
+   * longer list (the `tabwick://` scheme, `exp://` in development) that this guard
+   * would wrongly reject. There are no webhooks or other server-to-server callbacks;
+   * one would have to be exempted here deliberately.
+   */
+  const requireTrustedOriginOutsideAuth = createMiddleware((c, next) =>
+    c.req.path.startsWith('/api/auth/') ? next() : requireTrustedOrigin(c, next),
+  );
 
   const app =
     new Hono<AuthEnv>()
       .use(logger())
       .use('/api/auth/*', webCors)
       .use('/me', webCors)
-      .use('/admin/*', webCors, requireTrustedOrigin)
+      .use('/admin/*', webCors)
+      .use(requireTrustedOriginOutsideAuth)
       .on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw))
       .get('/health', (c) => c.json({ status: 'ok' as const }))
       /** The deployed commit. Public: release scripts check that production has the API a build needs. */

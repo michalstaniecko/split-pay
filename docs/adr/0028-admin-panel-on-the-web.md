@@ -8,7 +8,7 @@ The web's `(app)` layout (`_layout.web.tsx`) declares only the admin screen and 
 
 **Session.** The web session is Better Auth's own HttpOnly cookie on the API host (SameSite=Lax, Secure on https), sent with `credentials: 'include'`. Each web/API pair is same-site (`tabwick.app` / `api.tabwick.app`, the staging pair, `localhost:8081` / `localhost:3000`), so a Lax cookie is sent on the API calls. No tokens in `localStorage`, no cookies shared across subdomains.
 
-**API.** The web origins come from `WEB_URL` (comma-separated, reduced to origins). They are Better Auth `trustedOrigins` and get credentialed CORS on `/api/auth/*`, `/me` and `/admin/*`; any other origin gets no CORS headers. Mutating `/admin/*` requests with an `Origin` header that is not a web origin get 403 (the native app sends none). Unset `WEB_URL` = no sign-in on the web.
+**API.** The web origins come from `WEB_URL` (comma-separated, reduced to origins). They are Better Auth `trustedOrigins` and get credentialed CORS on `/api/auth/*`, `/me` and `/admin/*`; any other origin gets no CORS headers. Mutating requests with an `Origin` header that is not a web origin get 403 on every API route (`/admin/*` at first, all routes since #162); the native app sends none. Better Auth's `/api/auth/*` is left to its own origin check against its `trustedOrigins`. Unset `WEB_URL` = no sign-in on the web.
 
 **Admin-only sign-in.** A sign-in code requested from a web origin for an email not in `ADMIN_EMAILS` is not sent, and the response is identical to a sent one, so admins cannot be enumerated. The website cannot be used to create accounts or to send OTP emails to arbitrary addresses.
 
