@@ -100,6 +100,8 @@ export default function AppLayout() {
           }}
         />
         <Stack.Screen name="groups/[groupId]/info" options={{ title: t`Informacje o grupie` }} />
+        {/* Signed out there is no Profile: the inbox header's gear opens this instead. */}
+        <Stack.Screen name="settings" options={{ title: t`Ustawienia` }} />
         {/*
           What needs an account (the API, the user's cache or its outbox): signed
           out (ADR-0021), not even a deep link reaches it.

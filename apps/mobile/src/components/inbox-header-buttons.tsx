@@ -13,11 +13,24 @@ import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus';
 /**
  * Inbox header: bell → Activity (with a dot when others changed something
  * since Activity was last opened on this device), the user's avatar →
- * Profile (ADR-0017). Nothing while signed out: both need an account.
+ * Profile (ADR-0017). Signed out both need an account, so a gear opens
+ * Settings instead (language, theme, ad privacy options, about).
  */
 export function InboxHeaderButtons() {
   const { data: session } = authClient.useSession();
-  return session ? <AccountButtons session={session} /> : null;
+  return session ? <AccountButtons session={session} /> : <SettingsButton />;
+}
+
+function SettingsButton() {
+  const { t } = useLingui();
+  const { theme } = useUnistyles();
+  return (
+    <Link href="/settings" asChild>
+      <Pressable accessibilityRole="button" accessibilityLabel={t`Ustawienia`} hitSlop={8} style={styles.button}>
+        <Icon name="Settings" size={theme.font.sizeLg} />
+      </Pressable>
+    </Link>
+  );
 }
 
 function AccountButtons({ session }: { session: { user: { name: string; email: string } } }) {

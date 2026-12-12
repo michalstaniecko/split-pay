@@ -1,10 +1,11 @@
 import { zValidator } from '@hono/zod-validator';
-import { AccountBlockRequest, Id, PhotoReportRequest } from '@split-pay/shared';
+import { AccountBlockRequest, AdFreeGrantRequest, Id, isGrantActive, PhotoReportRequest } from '@split-pay/shared';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { Hono, type MiddlewareHandler } from 'hono';
 import type { Db } from '../db/client';
 import { accountBlocks, members, photoReports, photos, session, user } from '../db/schema';
+import { adFreeEntitlements } from '../entitlements';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage } from '../storage/object-storage';
 import { findMyGroup } from './group-access';
@@ -20,7 +21,9 @@ import { deletePhotos, READ_URL_SECONDS } from './photos';
  *   ADR-0008) review open reports, remove photos, dismiss reports, and
  *   block/unblock accounts. A blocked account loses its sessions (401). It
  *   can sign in again, but that session reaches only `/me` and account
- *   deletion (#48); everything else is 403 `account_blocked`.
+ *   deletion (#48); everything else is 403 `account_blocked`. Admins also
+ *   grant and revoke ad-free (#134): by email, since a person asks for it and
+ *   the admin knows only their email.
  */
 
 const notFound = { error: 'not_found' as const };
@@ -93,6 +96,7 @@ export const adminRoutes = ({
 }) => {
   const reporter = alias(user, 'reporter');
   const reported = alias(user, 'reported');
+  const adFree = adFreeEntitlements(db);
   const closeReports = (where: ReturnType<typeof and>, resolution: 'removed' | 'dismissed', adminEmail: string) =>
     db
       .update(photoReports)
@@ -203,6 +207,23 @@ export const adminRoutes = ({
         if (!Id.safeParse(userId).success) return c.json(notFound, 404);
         await db.delete(accountBlocks).where(eq(accountBlocks.userId, userId));
         return c.json({ blocked: false as const }, 200);
+      })
+      /** Ad-free users (to revoke): every `ad_free` grant, expired ones as `active: false`. */
+      .get('/users/ad-free', async (c) => c.json({ adFree: await adFree.list(new Date()) }, 200))
+      /** Grants ad-free to a User by email (yourself too); a repeated grant replaces the earlier one. */
+      .post('/users/ad-free', zValidator('json', AdFreeGrantRequest), async (c) => {
+        const { email, expiresAt: iso } = c.req.valid('json');
+        const expiresAt = iso === null ? null : new Date(iso);
+        if (!isGrantActive({ expiresAt }, new Date())) return c.json({ error: 'expires_in_past' as const }, 400);
+        const granted = await adFree.grant({ email, expiresAt, grantedBy: c.get('user').email });
+        if (!granted) return c.json(notFound, 404);
+        return c.json({ adFree: true as const, userId: granted.userId }, 200);
+      })
+      /** Revokes the admin grant; `adFree` tells whether another source (a purchase) keeps it. */
+      .delete('/users/:userId/ad-free', async (c) => {
+        const userId = c.req.param('userId');
+        if (!Id.safeParse(userId).success) return c.json(notFound, 404);
+        return c.json({ adFree: await adFree.revoke(userId, new Date()) }, 200);
       })
   );
 };

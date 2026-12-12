@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 description: How Tabwick handles your data, who processes it, how long we keep it and how to delete your account.
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 This policy explains how the Tabwick app (iOS, Android and the group preview on the web) and the website tabwick.app handle personal data. Tabwick is published by iHumbak. To delete your account, go straight to [Deleting your account](#delete-account). The rules for using the app are in the [terms of service](/terms).
@@ -30,7 +30,9 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 
 **Device permissions.** The app asks for the camera and photo library only when you take or pick a receipt photo or avatar.
 
-We do not use analytics, advertising or tracking, and we do not sell your data.
+**Ads.** The iOS and Android apps show ads from Google AdMob. To show them, Google processes device identifiers (the advertising ID on Android; on iOS the IDFA, only if you allow tracking when the system asks), your IP address, device and app information (such as the device model, system version and app version) and ad interaction data (which ads were shown and whether you tapped them). People using the app without an account see ads, and so do signed-in users unless their account is ad-free. Ad-free users see no ads, and the group preview on the web shows none. We do not pass your email address, name or group content to Google.
+
+We do not use analytics and we do not sell your data. Apart from the ads described above, there is no tracking.
 
 ## Who can see your data
 
@@ -48,6 +50,10 @@ We do not use analytics, advertising or tracking, and we do not sell your data.
 | Handling reports of illegal content and moderation | Reports, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
 | Backups | All data in the database | Art. 6(1)(f): protecting data against loss |
 | Answering your requests and defending claims | Correspondence | Art. 6(1)(c) and (f) |
+| Showing personalised ads in the apps, and storing or reading identifiers on your device | Ad data (see *Ads* above) | Art. 6(1)(a): your consent |
+| Showing non-personalised ads in the apps | IP address, device and app information, ad interaction data | Art. 6(1)(f): legitimate interest in funding a free app, as Google describes |
+
+**Ad consent.** Personalised ads, and storing or reading identifiers on your device, rely on your consent. In the EEA, the UK and wherever the law requires it, the app asks for it through Google's consent form. You can change your choice at any time under **Ad privacy settings**: in **Profile**, or in **Settings** (the gear in the inbox header) when you use the app without an account. Withdrawing consent does not affect the lawfulness of processing before it. Without consent, Google may still show non-personalised ads on the basis of legitimate interest, as Google describes in its policies.
 
 Giving us your email is required to create an account. Everything else is optional; without it some features won't work (for example, you can't use payout details or receipt photos without entering them).
 
@@ -63,9 +69,11 @@ We use the following providers, bound by data processing agreements:
 | Functional Software, Inc. (USA) — Sentry | Error reports | EU region (Germany) |
 | Expo (650 Industries, Inc., USA) | Delivering push notifications, via Apple Push Notification service and Firebase Cloud Messaging (Google) | USA |
 
+**Ads.** Google Ireland Limited (Ireland) and Google LLC (USA) provide AdMob. For ads, Google is an independent controller, not our processor: it decides how it uses ad data under its own [privacy policy](https://policies.google.com/privacy). Google explains this in [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites). Google LLC is certified under the [EU–US Data Privacy Framework](https://www.dataprivacyframework.gov/).
+
 Exchange rates come from the European Central Bank through Frankfurter; we send it no personal data.
 
-**Transfers outside the EU.** Cloudflare and Sentry are US companies; our data is stored in the EU, but the company may access it from the US. Expo, Apple and Google process push tokens and notification text in the US. These transfers are covered by the EU–US Data Privacy Framework where the provider is certified, and otherwise by the European Commission's standard contractual clauses in the provider's data processing agreement (for Cloudflare: the Cloudflare DPA). You can ask us for a copy of the safeguards.
+**Transfers outside the EU.** Cloudflare and Sentry are US companies; our data is stored in the EU, but the company may access it from the US. Expo, Apple and Google process push tokens and notification text in the US, and Google may process ad data there. These transfers are covered by the EU–US Data Privacy Framework where the provider is certified, and otherwise by the European Commission's standard contractual clauses in the provider's data processing agreement (for Cloudflare: the Cloudflare DPA). You can ask us for a copy of the safeguards.
 
 ## How long we keep it
 
@@ -77,6 +85,7 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 - **Database backups:** kept for 7 days, then overwritten.
 - **Server logs:** kept for 14 days.
 - **Error reports:** kept by Sentry for at most 90 days.
+- **Ad data:** kept by Google under its own policy. Tabwick does not receive it.
 
 <h2 id="delete-account">Deleting your account</h2>
 
@@ -111,7 +120,8 @@ Under the GDPR you have the right to:
 - have it deleted, see [Deleting your account](#delete-account);
 - restrict processing;
 - data portability, for data you gave us under the contract;
-- object to processing based on our legitimate interest.
+- object to processing based on our legitimate interest;
+- withdraw your consent at any time (for ads: under **Ad privacy settings** in the app).
 
 To use these rights, write to [privacy@tabwick.app](mailto:privacy@tabwick.app). We answer within one month. You also have the right to lodge a complaint with a supervisory authority; in Poland that is the President of the Personal Data Protection Office (Prezes Urzędu Ochrony Danych Osobowych, ul. Stawki 2, 00-193 Warsaw, [uodo.gov.pl](https://uodo.gov.pl)).
 

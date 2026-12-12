@@ -1,7 +1,7 @@
 ---
 title: Regulamin
 description: Zasady korzystania z Tabwick, usuwania konta i zgłaszania nielegalnych treści.
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 Ten regulamin określa zasady korzystania z Tabwick – aplikacji do dzielenia wydatków ze znajomymi – na iOS, Androidzie i przez podgląd grupy w przeglądarce. Tabwick udostępnia iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, VAT PL6462645510 („my”). Zakładając konto lub korzystając z aplikacji, akceptujesz ten regulamin. Sposób przetwarzania Twoich danych opisuje [polityka prywatności](/pl/privacy).
@@ -36,7 +36,7 @@ Tabwick pozwala tworzyć grupy (wyjazd, wspólne mieszkanie, szybki rachunek), z
 
 Tabwick tylko oblicza, kto komu ile jest winien. **Nie obsługuje płatności**: pieniądze przelewacie poza aplikacją, a zapisanie spłaty jedynie oznacza ją jako wykonaną.
 
-Tabwick jest bezpłatny. Nie ma reklam ani zakupów w aplikacji.
+Tabwick jest bezpłatny i nie ma zakupów w aplikacji. Aplikacje na iOS i Androida wyświetlają reklamy; [polityka prywatności](/pl/privacy) wyjaśnia, jak reklamy korzystają z Twoich danych i jak zmienić zgodę na reklamy.
 
 ## Kto może korzystać z Tabwick
 

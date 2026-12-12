@@ -1,5 +1,10 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 import { withAppBuildGradle } from 'expo/config-plugins';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+// The `.ts` extension is required: the config loader compiles this file, but Node's own
+// type stripping loads its imports, and Node resolves no extensionless TypeScript paths.
+import { adConfigFrom, SK_AD_NETWORK_ITEMS, USER_TRACKING_USAGE_DESCRIPTION } from './ad-config.ts';
 
 /** Gradle properties (e.g. in `~/.gradle/gradle.properties`) naming the Play upload key. */
 export const UPLOAD_KEY_PROPERTIES = {
@@ -88,6 +93,59 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
 }
 
 /**
+ * The `react-native-google-mobile-ads` config plugin when the build has ads
+ * (`EXPO_PUBLIC_ADS_ENABLED=true`, see `ad-config.ts`), otherwise nothing: an ads-off build
+ * has no AdMob app ID, and `react-native.config.js` keeps the native module out of it.
+ * A production build with Google's test IDs is allowed (staging), with a warning.
+ */
+function adMobPlugins(env: NodeJS.ProcessEnv): NonNullable<ExpoConfig['plugins']> {
+  const ads = adConfigFrom(env);
+  if (!ads.enabled) return [];
+  if (ads.mode === 'test' && env.NODE_ENV === 'production') {
+    console.warn(
+      'EXPO_PUBLIC_ADS_ENABLED=true without AdMob production IDs: this build serves Google test ads. Set ADMOB_ANDROID_APP_ID, ADMOB_IOS_APP_ID, EXPO_PUBLIC_ADMOB_BANNER_ANDROID and EXPO_PUBLIC_ADMOB_BANNER_IOS for real ads.',
+    );
+  }
+  return [
+    [
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: ads.androidAppId,
+        iosAppId: ads.iosAppId,
+        // The SDK starts only when consent allows it (adsSdk.initialize, #137).
+        delayAppMeasurementInit: true,
+        skAdNetworkItems: SK_AD_NETWORK_ITEMS,
+        // iOS ATT comes from the UMP IDFA explainer message configured in AdMob (ADR-0027).
+        userTrackingUsageDescription: USER_TRACKING_USAGE_DESCRIPTION.en,
+      },
+    ],
+  ];
+}
+
+/**
+ * The app's `locales` (app.json), with the ATT text (`USER_TRACKING_USAGE_DESCRIPTION`) added to
+ * each language's iOS strings when the build has ads. Expo takes a locale as a JSON file path
+ * (relative to the project) or as the object itself, so a file is read and returned as an
+ * object. Ads-off builds get `locales` unchanged and carry no ATT string. Throws for a
+ * language with no ATT text, so a new app language cannot ship it in English by accident.
+ */
+function localesFor(
+  locales: ExpoConfig['locales'],
+  env: NodeJS.ProcessEnv,
+  projectRoot: string,
+): ExpoConfig['locales'] {
+  if (!locales || !adConfigFrom(env).enabled) return locales;
+  return Object.fromEntries(
+    Object.entries(locales).map(([lang, source]) => {
+      const text = USER_TRACKING_USAGE_DESCRIPTION[lang];
+      if (!text) throw new Error(`ad-config.ts: no USER_TRACKING_USAGE_DESCRIPTION for the app language "${lang}".`);
+      const locale = typeof source === 'string' ? JSON.parse(readFileSync(join(projectRoot, source), 'utf8')) : source;
+      return [lang, { ...locale, ios: { ...locale.ios, NSUserTrackingUsageDescription: text } }];
+    }),
+  );
+}
+
+/**
  * `app.json` plus the build environment:
  *
  * - An https `EXPO_PUBLIC_WEB_URL` (see `webUrlFrom`) has its host associated with the
@@ -100,8 +158,10 @@ function webUrlFrom(env: NodeJS.ProcessEnv): URL | undefined {
  *   never written into the config. Whether Sentry reports anything at runtime depends
  *   only on EXPO_PUBLIC_SENTRY_DSN.
  * - Android release builds are signed with the Play upload key (`withUploadKeySigning`).
+ * - AdMob only with `EXPO_PUBLIC_ADS_ENABLED=true` (`adMobPlugins`), and with it the
+ *   localised ATT text (`localesFor`).
  */
-export default ({ config }: ConfigContext): ExpoConfig => {
+export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
   const { SENTRY_ORG, SENTRY_PROJECT, SENTRY_URL, SENTRY_AUTH_TOKEN } = process.env;
   const webUrl = webUrlFrom(process.env);
   const associatedHost = webUrl?.protocol === 'https:' ? webUrl.host : undefined;
@@ -109,6 +169,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: config.name ?? 'Tabwick',
     slug: config.slug ?? 'tabwick',
+    locales: localesFor(config.locales, process.env, projectRoot),
     ios: {
       ...config.ios,
       ...(associatedHost ? { associatedDomains: [`applinks:${associatedHost}`] } : {}),
@@ -139,6 +200,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           disableAutoUpload: !SENTRY_AUTH_TOKEN,
         },
       ],
+      ...adMobPlugins(process.env),
     ],
   };
   return withAppBuildGradle(expoConfig, (mod) => {

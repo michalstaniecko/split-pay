@@ -1,14 +1,19 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReportReason } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
+import { TextInput } from '@/components/text-input';
 import {
+  type AdFreeGrant,
   type AdminReport,
+  adFreeGrantsQuery,
   adminReportsQuery,
   blockedAccountsQuery,
+  isUnknownUserEmail,
   useAdminActions,
 } from '@/features/moderation/moderation-query';
 import { photoCacheKey } from '@/features/photos/member-avatar';
@@ -16,7 +21,8 @@ import { useFormatters } from '@/i18n/use-formatters';
 
 /**
  * Admin panel (#27): open photo reports (remove the photo, dismiss the
- * report, block the uploader) and blocked accounts (unblock). Reached from
+ * report, block the uploader), blocked accounts (unblock) and ad-free
+ * accounts (grant by email, revoke an admin grant; #135). Reached from
  * Profile; the API allows it only to ADMIN_EMAILS.
  */
 export default function AdminScreen() {
@@ -24,12 +30,13 @@ export default function AdminScreen() {
   const { theme } = useUnistyles();
   const reports = useQuery(adminReportsQuery());
   const blocked = useQuery(blockedAccountsQuery());
+  const adFree = useQuery(adFreeGrantsQuery());
   const actions = useAdminActions();
 
-  if (reports.isPending || blocked.isPending) {
+  if (reports.isPending || blocked.isPending || adFree.isPending) {
     return <ActivityIndicator style={styles.loading} color={theme.colors.primary} />;
   }
-  if (reports.isError || blocked.isError) {
+  if (reports.isError || blocked.isError || adFree.isError) {
     return (
       <View style={styles.content}>
         <Text style={styles.text}>{t`Nie udało się wczytać panelu administratora.`}</Text>
@@ -39,6 +46,7 @@ export default function AdminScreen() {
           onPress={() => {
             void reports.refetch();
             void blocked.refetch();
+            void adFree.refetch();
           }}
         />
       </View>
@@ -69,7 +77,111 @@ export default function AdminScreen() {
           />
         </View>
       ))}
+
+      <AdFreeSection grants={adFree.data} grantAdFree={actions.grantAdFree} revokeAdFree={actions.revokeAdFree} />
     </ScrollView>
+  );
+}
+
+type AdminActions = ReturnType<typeof useAdminActions>;
+
+function AdFreeSection({
+  grants,
+  grantAdFree,
+  revokeAdFree,
+}: {
+  grants: AdFreeGrant[];
+  grantAdFree: AdminActions['grantAdFree'];
+  revokeAdFree: AdminActions['revokeAdFree'];
+}) {
+  const { t } = useLingui();
+  const { theme } = useUnistyles();
+  const [email, setEmail] = useState('');
+  const submit = () => {
+    const trimmed = email.trim();
+    if (!trimmed) return;
+    grantAdFree.mutate(trimmed, { onSuccess: () => setEmail('') });
+  };
+
+  return (
+    <>
+      <Text style={styles.heading}>{t`Konta bez reklam`}</Text>
+      {grants.length === 0 ? <Text style={styles.muted}>{t`Brak kont bez reklam.`}</Text> : null}
+      {grants.map((grant) => (
+        <AdFreeCard
+          key={`${grant.id}:${grant.source}`}
+          grant={grant}
+          revoking={revokeAdFree.isPending && revokeAdFree.variables === grant.id}
+          onRevoke={() =>
+            Alert.alert(t`Usunąć brak reklam dla ${grant.email}?`, undefined, [
+              { text: t`Anuluj`, style: 'cancel' },
+              { text: t`Potwierdź`, style: 'destructive', onPress: () => revokeAdFree.mutate(grant.id) },
+            ])
+          }
+        />
+      ))}
+      <View style={styles.card}>
+        <TextInput
+          style={styles.input}
+          value={email}
+          onChangeText={(text) => {
+            setEmail(text);
+            if (grantAdFree.isError) grantAdFree.reset();
+          }}
+          onSubmitEditing={submit}
+          placeholder={t`Adres e-mail`}
+          placeholderTextColor={theme.colors.textMuted}
+          accessibilityLabel={t`Adres e-mail`}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          inputMode="email"
+          returnKeyType="done"
+        />
+        {grantAdFree.isError ? (
+          <Text style={styles.error}>
+            {isUnknownUserEmail(grantAdFree.error)
+              ? t`Nie znaleziono konta o tym adresie.`
+              : t`Nie udało się dodać konta. Spróbuj ponownie.`}
+          </Text>
+        ) : null}
+        <Button label={t`Dodaj`} loading={grantAdFree.isPending} disabled={!email.trim()} onPress={submit} />
+      </View>
+    </>
+  );
+}
+
+function AdFreeCard({
+  grant,
+  revoking,
+  onRevoke,
+}: {
+  grant: AdFreeGrant;
+  revoking: boolean;
+  onRevoke: () => void;
+}) {
+  const { t } = useLingui();
+  const format = useFormatters();
+  const source = grant.source === 'admin' ? t`admin` : t`zakup`;
+  const grantedAt = format.day(grant.grantedAt);
+  const expiry = grant.expiresAt ? t`do ${format.day(grant.expiresAt)}` : t`bezterminowo`;
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.text} selectable>
+        {grant.email}
+      </Text>
+      <Text style={styles.muted}>
+        {source} · {expiry}
+        {grant.active ? '' : ` · ${t`wygasło`}`}
+      </Text>
+      <Text style={styles.muted} selectable>
+        {t`Przyznane przez: ${grant.grantedBy} · ${grantedAt}`}
+      </Text>
+      {grant.source === 'admin' ? (
+        <Button variant="secondary" label={t`Usuń`} loading={revoking} onPress={onRevoke} />
+      ) : null}
+    </View>
   );
 }
 
@@ -192,5 +304,19 @@ const styles = StyleSheet.create((theme) => ({
   muted: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.textMuted,
+  },
+  error: {
+    fontSize: theme.font.sizeSm,
+    color: theme.colors.negative,
+  },
+  input: {
+    minHeight: 48,
+    paddingHorizontal: theme.space(3),
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.background,
+    color: theme.colors.text,
+    fontSize: theme.font.sizeMd,
   },
 }));

@@ -8,6 +8,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { LanguagePicker } from '@/components/language-picker';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
+import { PrivacyOptionsButton } from '@/features/ads/privacy-options-button';
 import { AvatarSection } from '@/features/photos/avatar-section';
 import { NotificationsSection } from '@/features/notifications/notification-switches';
 import { unregisterFromPush } from '@/features/notifications/push';
@@ -90,6 +91,7 @@ export default function ProfileScreen() {
         {me.data?.isAdmin ? (
           <Button variant="secondary" label={t`Panel administratora`} onPress={() => router.push('/admin')} />
         ) : null}
+        <PrivacyOptionsButton />
         <AboutSection />
         <DeleteAccountSection />
       </PlaceholderScreen>
