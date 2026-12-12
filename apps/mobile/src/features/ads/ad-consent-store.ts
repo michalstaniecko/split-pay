@@ -1,7 +1,11 @@
 import { type ConsentAttempts, shouldGatherConsent } from './consent-gate';
 
 /** The part of UMP's `AdsConsentInfo` used here. */
-export type AdsConsentInfoLike = { canRequestAds: boolean; privacyOptionsRequirementStatus: string };
+export type AdsConsentInfoLike = {
+  canRequestAds: boolean;
+  /** `AdsConsentPrivacyOptionsRequirementStatus`, as literals: the enum's module is loaded lazily. */
+  privacyOptionsRequirementStatus: 'REQUIRED' | 'NOT_REQUIRED' | 'UNKNOWN';
+};
 
 /** The part of `AdsConsent` (`react-native-google-mobile-ads`) used here. */
 export type AdsConsentLike = {
@@ -66,7 +70,12 @@ export function createAdConsent({ consent, initialize, report, now }: AdConsentD
     },
     /** Called when whether ads are allowed changes, and when the app comes to the foreground. */
     async update({ allowed, trigger }: { allowed: boolean; trigger: 'allowed' | 'foreground' }): Promise<void> {
-      if (!shouldGatherConsent(attempts, { allowed, trigger, now: now() })) return;
+      if (!shouldGatherConsent(attempts, { allowed, trigger, now: now() })) {
+        // Consent is settled for this launch, but a failed SDK initialisation is retried on
+        // the next foreground (#136); `initialize` does nothing once the SDK is ready.
+        if (allowed && trigger === 'foreground' && snapshot.canRequestAds) await initialize();
+        return;
+      }
       const ump = consent();
       if (!ump) return;
       const lastAttemptAt = now();

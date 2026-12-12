@@ -78,17 +78,25 @@ export default function AdminScreen() {
         </View>
       ))}
 
-      <AdFreeSection grants={adFree.data} actions={actions} />
+      <AdFreeSection grants={adFree.data} grantAdFree={actions.grantAdFree} revokeAdFree={actions.revokeAdFree} />
     </ScrollView>
   );
 }
 
-function AdFreeSection({ grants, actions }: { grants: AdFreeGrant[]; actions: ReturnType<typeof useAdminActions> }) {
+type AdminActions = ReturnType<typeof useAdminActions>;
+
+function AdFreeSection({
+  grants,
+  grantAdFree,
+  revokeAdFree,
+}: {
+  grants: AdFreeGrant[];
+  grantAdFree: AdminActions['grantAdFree'];
+  revokeAdFree: AdminActions['revokeAdFree'];
+}) {
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const [email, setEmail] = useState('');
-  const grantAdFree = actions.grantAdFree;
-  const revokeAdFree = actions.revokeAdFree;
   const submit = () => {
     const trimmed = email.trim();
     if (!trimmed) return;

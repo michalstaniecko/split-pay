@@ -1,4 +1,5 @@
 import { Entitlement } from '@split-pay/shared';
+import type { Session } from '@/features/moderation/use-session-area';
 
 interface KeyValueStorage {
   getItem(key: string): string | null;
@@ -23,7 +24,7 @@ function parse(stored: string | null): Known | null {
   }
 }
 
-const same = (a: Known | null, b: Known | null) =>
+const knownEquals = (a: Known | null, b: Known | null) =>
   a === b ||
   (a !== null &&
     b !== null &&
@@ -41,7 +42,7 @@ export function createEntitlementsStore(storage: KeyValueStorage) {
   const listeners = new Set<() => void>();
   let known = parse(storage.getItem(KEY));
   const set = (next: Known | null) => {
-    if (same(known, next)) return;
+    if (knownEquals(known, next)) return;
     known = next;
     storage.setItem(KEY, next ? JSON.stringify(next) : '');
     for (const listener of listeners) listener();
@@ -68,7 +69,7 @@ export type EntitlementsStore = ReturnType<typeof createEntitlementsStore>;
  * the store is left as it is.
  */
 export function syncEntitlements(
-  { pending, userId }: { pending: boolean; userId: string | undefined },
+  { pending, userId }: Session,
   me: { entitlements: readonly Entitlement[] } | undefined,
   store: EntitlementsStore,
 ): void {

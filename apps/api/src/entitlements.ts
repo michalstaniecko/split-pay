@@ -16,7 +16,7 @@ export async function entitlementsOf(db: Pick<Db, 'select'>, userId: string, now
   return activeEntitlements(rows, now);
 }
 
-/** Admin grants of `ad_free` (`source = 'admin'`) for the admin panel (#134). */
+/** The admin panel's view of `ad_free` (#134): lists rows of every source, grants and revokes only the `admin` one. */
 export const adFreeEntitlements = (db: Db) => ({
   /** Users holding an `ad_free` row of any source, oldest grant first; expired rows are `active: false`. */
   async list(now: Date) {

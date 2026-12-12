@@ -1,4 +1,5 @@
 import type { AdsViewer, Entitlement } from '@split-pay/shared';
+import type { Session } from '@/features/moderation/use-session-area';
 
 /**
  * Who would see an ad (#137), for `shouldShowAds`: someone without an account when there is
@@ -7,7 +8,7 @@ import type { AdsViewer, Entitlement } from '@split-pay/shared';
  * while the stored session is still being read.
  */
 export function adsViewer(
-  { pending, userId }: { pending: boolean; userId: string | undefined },
+  { pending, userId }: Session,
   me: { entitlements: readonly Entitlement[] } | undefined,
   cached: readonly Entitlement[] | undefined,
 ): AdsViewer | undefined {

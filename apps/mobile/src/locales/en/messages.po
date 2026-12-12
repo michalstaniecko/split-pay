@@ -1816,8 +1816,7 @@ msgstr "Debts simplified"
 msgid "Ustawienia"
 msgstr "Settings"
 
-#: src/app/(app)/profile.tsx
-#: src/app/(app)/settings.tsx
+#: src/features/ads/privacy-options-button.tsx
 msgid "Ustawienia prywatności reklam"
 msgstr "Ad privacy settings"
 

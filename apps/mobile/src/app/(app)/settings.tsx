@@ -5,7 +5,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { LanguagePicker } from '@/components/language-picker';
 import { PlaceholderScreen } from '@/components/placeholder-screen';
-import { usePrivacyOptions } from '@/features/ads/ad-consent';
+import { PrivacyOptionsButton } from '@/features/ads/privacy-options-button';
 import { AboutSection } from '@/features/profile/about-section';
 import { ThemePicker } from '@/features/theme/theme-picker';
 
@@ -16,19 +16,12 @@ import { ThemePicker } from '@/features/theme/theme-picker';
  */
 export default function SettingsScreen() {
   const { t } = useLingui();
-  const privacyOptions = usePrivacyOptions();
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
       <PlaceholderScreen title={t`Ustawienia`} paddingBottom={56}>
         <LanguagePicker />
         <ThemePicker />
-        {privacyOptions.required ? (
-          <Button
-            variant="secondary"
-            label={t`Ustawienia prywatności reklam`}
-            onPress={() => void privacyOptions.open()}
-          />
-        ) : null}
+        <PrivacyOptionsButton />
         <Button variant="secondary" label={t`Zaloguj się`} onPress={() => router.push('/sign-in')} />
         <AboutSection />
       </PlaceholderScreen>

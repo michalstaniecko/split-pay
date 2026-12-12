@@ -50,8 +50,28 @@ describe('ad consent: gathering', () => {
     await store.update({ allowed: true, trigger: 'foreground' });
 
     expect(native.gatherConsent).toHaveBeenCalledTimes(1);
-    expect(initialize).toHaveBeenCalledTimes(1);
+    expect(initialize).toHaveBeenCalled();
     expect(store.snapshot().canRequestAds).toBe(true);
+  });
+
+  it('retries initialising the SDK on the next foreground once consent is settled', async () => {
+    const { store, native, initialize } = setup();
+
+    await store.update({ allowed: true, trigger: 'allowed' });
+    expect(initialize).toHaveBeenCalledTimes(1);
+    await store.update({ allowed: true, trigger: 'foreground' });
+
+    expect(native.gatherConsent).toHaveBeenCalledTimes(1);
+    expect(initialize).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not initialise the SDK on a foreground when consent does not allow requests', async () => {
+    const { store, initialize } = setup({ gatherConsent: vi.fn(() => Promise.resolve(info(false))) });
+
+    await store.update({ allowed: true, trigger: 'allowed' });
+    await store.update({ allowed: true, trigger: 'foreground' });
+
+    expect(initialize).not.toHaveBeenCalled();
   });
 
   it('leaves the SDK alone when consent does not allow requests', async () => {

@@ -2,7 +2,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { type createBlockedStatusStore, type SessionArea, sessionArea } from './moderation';
 
 type BlockedStatusStore = ReturnType<typeof createBlockedStatusStore>;
-type Session = { pending: boolean; userId: string | undefined };
+/** The auth session as the root layout sees it: still being read, or whose it is. */
+export type Session = { pending: boolean; userId: string | undefined };
 
 /**
  * Keeps `store` in step with the session: `GET /me`'s answer sets or clears
