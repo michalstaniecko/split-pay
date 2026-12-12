@@ -57,7 +57,7 @@ gradle_property() {
 
 # --- preflight ----------------------------------------------------------------
 
-require_tools git node pnpm npx java keytool
+require_tools git node pnpm npx curl java keytool
 [ "$OPT_UPLOAD" = 0 ] || require_tools fastlane
 init_paths
 cd "$MOBILE_DIR"
@@ -83,6 +83,7 @@ UPLOAD_STORE_FILE="$(gradle_property TABWICK_UPLOAD_STORE_FILE)"
 PACKAGE="$(app_json_get android.package)"
 lookup_store_build "$PACKAGE"
 plan_build_number "$BUILD_KEY"
+check_deployed_api
 
 if [ "$OPT_DRY_RUN" = 1 ]; then
   step "Plan (dry run, nothing changed)"

@@ -285,6 +285,61 @@ apply_build_number() {
   fi
 }
 
+# --- deployed API -------------------------------------------------------------
+
+# What the API build depends on: commits touching these change what the API serves.
+API_SOURCE_PATHS=(apps/api packages/shared)
+
+# Compares the commit the API at EXPO_PUBLIC_API_URL runs (GET /version) with HEAD.
+# Production is deployed by hand and can lag behind main; a build that needs newer API
+# code crashes against it. Only warns (like VERSION_WARNING), never stops the run.
+# Sets API_COMMIT (deployed SHA or empty), API_WARNING and API_PENDING (one commit per line).
+API_COMMIT=
+API_WARNING=
+API_PENDING=
+check_deployed_api() {
+  local url="${EXPO_PUBLIC_API_URL%/}/version" body
+  API_COMMIT='' API_WARNING='' API_PENDING=''
+  if ! body="$(curl -fsS --max-time 10 "$url" 2>&1)"; then
+    API_WARNING="cannot verify which commit the API runs: $url failed (${body:-no response}). Before releasing, make sure the $OPT_ENV API is deployed from a commit with every apps/api and packages/shared change this build needs"
+    return 0
+  fi
+  API_COMMIT="$(node -e '
+    try { const c = JSON.parse(process.argv[1]).commit; if (typeof c === "string" && /^[0-9a-f]{7,40}$/.test(c)) console.log(c); } catch {}
+  ' "$body")"
+  if [ -z "$API_COMMIT" ]; then
+    API_WARNING="cannot verify which commit the API runs: $url reports no commit (is SOURCE_COMMIT set in the container?)"
+    return 0
+  fi
+  if ! git -C "$REPO_DIR" cat-file -e "$API_COMMIT^{commit}" 2>/dev/null; then
+    git -C "$REPO_DIR" fetch --quiet origin 2>/dev/null || true
+  fi
+  if ! git -C "$REPO_DIR" cat-file -e "$API_COMMIT^{commit}" 2>/dev/null; then
+    API_WARNING="the API runs commit $API_COMMIT, which this checkout does not have (even after git fetch): cannot tell whether it is behind"
+    return 0
+  fi
+  API_PENDING="$(git -C "$REPO_DIR" log --format='%h %s' "$API_COMMIT..HEAD" -- "${API_SOURCE_PATHS[@]}")"
+  if [ -n "$API_PENDING" ]; then
+    API_WARNING="the $OPT_ENV API runs $(git -C "$REPO_DIR" rev-parse --short "$API_COMMIT"), which lacks $(printf '%s\n' "$API_PENDING" | wc -l | tr -d ' ') commit(s) to ${API_SOURCE_PATHS[*]} in this build. If the app needs them, deploy the API first (docs/runbook.md, Deploys):"
+  fi
+}
+
+print_api_check() {
+  if [ -n "$API_COMMIT" ]; then
+    say "deployed API:      $API_COMMIT ($EXPO_PUBLIC_API_URL)"
+  else
+    say "deployed API:      unknown ($EXPO_PUBLIC_API_URL)"
+  fi
+  if [ -n "$API_WARNING" ]; then
+    say ""
+    say "!!! API WARNING: $API_WARNING"
+    local line
+    if [ -n "$API_PENDING" ]; then
+      while IFS= read -r line; do say "      $line"; done <<<"$API_PENDING"
+    fi
+  fi
+}
+
 # --- plan ---------------------------------------------------------------------
 
 print_common_plan() {
@@ -303,6 +358,7 @@ print_common_plan() {
     say ""
     say "!!! VERSION WARNING: $VERSION_WARNING"
   fi
+  print_api_check
 }
 
 common_steps_before_prebuild() {
