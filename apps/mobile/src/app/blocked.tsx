@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Platform, ScrollView, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { DeleteAccountSection } from '@/features/profile/delete-account-section';
@@ -12,6 +12,7 @@ import { authClient } from '@/lib/auth-client';
  * "Konto zablokowane" (#48, ADR-0019): the only screen of a blocked account.
  * Moderation sends no notifications, so this is how the user learns about the
  * block. The single action is account deletion (both choices), plus signing out.
+ * On the web (admin panel sign-in, ADR-0028) only signing out: deletion stays in the app.
  */
 export default function BlockedAccountScreen() {
   const { t } = useLingui();
@@ -39,7 +40,11 @@ export default function BlockedAccountScreen() {
             {me.data.email}
           </Text>
         ) : null}
-        <DeleteAccountSection />
+        {Platform.OS === 'web' ? (
+          <Text style={styles.body}>{t`Konto usuniesz w aplikacji.`}</Text>
+        ) : (
+          <DeleteAccountSection />
+        )}
         <Button variant="secondary" label={t`Wyloguj się`} onPress={() => void signOut()} loading={signingOut} />
       </View>
     </ScrollView>

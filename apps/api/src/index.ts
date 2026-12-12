@@ -7,6 +7,7 @@ import { createDb } from './db/client';
 import { migrateDatabase } from './db/migrate';
 import { startSentry } from './error-reporting';
 import { parseAdminEmails } from './middleware/require-admin';
+import { webOriginsFromEnv } from './web-origins';
 import { reviewAccountFromEnv, type ReviewAccount } from './review-account';
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { startPushJob } from './push/dispatch';
@@ -57,6 +58,18 @@ try {
   console.error('[db] migration failed, not starting', error);
   process.exit(1);
 }
+// ADMIN_EMAILS: comma-separated emails of app-wide moderators (#27). They sign in with email OTP
+// like everyone; no admin accounts or credentials. Unset = nobody can open the admin panel.
+const adminEmails = parseAdminEmails(process.env.ADMIN_EMAILS);
+// WEB_URL: origin of the web app (e.g. https://tabwick.app), used by link previews (/og/:token).
+// It is also the browser origin allowed to sign in to the admin panel (ADR-0028): Better Auth
+// trusts it and it gets credentialed CORS. A comma-separated list is allowed. Unset = no web sign-in.
+let webOrigins: string[];
+try {
+  webOrigins = webOriginsFromEnv(process.env.WEB_URL);
+} catch {
+  refuseToStart('[env] WEB_URL is not a valid URL');
+}
 const auth = createAuth({
   db,
   otpSender,
@@ -64,6 +77,8 @@ const auth = createAuth({
   onOtpError: (error) => errorReporter?.captureJob(error, 'otp-email'),
   baseURL: requireEnv('BETTER_AUTH_URL'),
   secret: requireEnv('BETTER_AUTH_SECRET'),
+  webOrigins,
+  adminEmails,
   ...(reviewAccount ? { reviewAccount } : {}),
 });
 // FEATURE_FLAGS: JSON, e.g. {"ads":true}. Unknown or invalid flags fall back to off.
@@ -71,16 +86,14 @@ const flags = parseFeatureFlagsJson(process.env.FEATURE_FLAGS);
 // Photo bucket (ADR-0006): S3_* variables; without them photo routes answer 503.
 const storage = s3StorageFromEnv(process.env);
 if (!storage) console.warn('[photos] S3_* not set: receipt photos and avatars are disabled');
-// ADMIN_EMAILS: comma-separated emails of app-wide moderators (#27). They sign in with email OTP
-// like everyone; no admin accounts or credentials. Unset = nobody can open the admin panel.
-const adminEmails = parseAdminEmails(process.env.ADMIN_EMAILS);
-// WEB_URL: origin of the web app (e.g. https://app.example.com), used by link previews (/og/:token).
 const app = createApp({
   auth,
   db,
   adminEmails,
   flags,
-  webUrl: process.env.WEB_URL || undefined,
+  // The first WEB_URL is where link previews send people.
+  webUrl: process.env.WEB_URL?.split(',')[0]?.trim() || undefined,
+  webOrigins,
   errorReporter,
   ...(storage ? { storage } : {}),
 });

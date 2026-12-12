@@ -27,6 +27,13 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
+## Web
+
+The web export is not the whole app (ADR-0021, ADR-0024, ADR-0028): it serves the group preview (`/g/*`) plus the admin panel (`/sign-in`, `/admin`, `/blocked`). `isWebRoute` (`src/features/web-view/web-routes.ts`) and the website's Caddy allowlist decide which routes exist there. Signed in on the web, home is `/admin`. The session is Better Auth's cookie on the API host (`lib/auth-client.web.ts`, `lib/api.web.ts`), never SecureStore or `localStorage`.
+
+- `(app)/_layout.web.tsx` must stay free of native-only code: no SQLite/local databases, offline sync, push, pending joins or SecureStore.
+- Ask for confirmation with `confirmAction` (`src/lib/confirm.ts`), never `Alert.alert`: it does nothing on react-native-web.
+
 ## Styling
 
 Unistyles 3. On web, Unistyles compiles theme values inside `StyleSheet.create` into CSS variables, so a stylesheet cannot branch on them. Put theme-dependent choices (e.g. `theme.family === 'fresh'`) in the component, or express them as a theme token; keep stylesheets to plain token reads.

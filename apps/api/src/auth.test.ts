@@ -287,6 +287,72 @@ describe('requests from the mobile app', () => {
   });
 });
 
+describe('requests from the admin panel on the web (ADR-0028)', () => {
+  const WEB = 'http://localhost:8081';
+  const ADMIN = 'moderator@example.com';
+  const web = () => createTestApp({ webOrigins: [WEB], adminEmails: [ADMIN] });
+
+  async function requestCode(test: ReturnType<typeof createTestApp>, email: string, origin?: string) {
+    const res = await test.app.request(
+      '/api/auth/email-otp/send-verification-otp',
+      test.json({ email, type: 'sign-in' }, origin ? { origin } : {}),
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    return res;
+  }
+
+  it('signs an admin in from the trusted web origin', async () => {
+    const test = web();
+    const sent = await requestCode(test, ADMIN, WEB);
+    expect(sent.status).toBe(200);
+    const otp = test.sentOtps.find((m) => m.email === ADMIN)?.otp;
+    expect(otp).toMatch(/^\d{6}$/);
+
+    const res = await test.app.request('/api/auth/sign-in/email-otp', test.json({ email: ADMIN, otp }, { origin: WEB }));
+
+    expect(res.status).toBe(200);
+    const cookie = sessionCookie(res);
+    const me = await test.app.request('/me', { headers: { cookie, origin: WEB } });
+    expect(((await me.json()) as { isAdmin: boolean }).isAdmin).toBe(true);
+  });
+
+  it('rejects an untrusted browser origin', async () => {
+    const test = web();
+    const { cookie } = await test.signIn(ADMIN);
+    const sentBefore = test.sentOtps.length;
+
+    const code = await requestCode(test, ADMIN, 'https://evil.example');
+    const session = await test.app.request(
+      '/api/auth/sign-out',
+      test.json({}, { cookie, origin: 'https://evil.example' }),
+    );
+
+    expect(code.status).toBe(403);
+    expect(test.sentOtps.length).toBe(sentBefore);
+    expect(session.status).toBe(403);
+  });
+
+  it('sends no code to a non-admin from the web origin, with the same response', async () => {
+    const test = web();
+
+    const fromWeb = await requestCode(test, 'ania@example.com', WEB);
+    const fromWebAdmin = await requestCode(test, ADMIN, WEB);
+
+    expect(fromWeb.status).toBe(200);
+    expect(await fromWeb.json()).toEqual(await fromWebAdmin.json());
+    expect(test.sentOtps.map((m) => m.email)).toEqual([ADMIN]);
+  });
+
+  it('still sends codes to everyone from the app (no Origin)', async () => {
+    const test = web();
+
+    const res = await requestCode(test, 'ania@example.com');
+
+    expect(res.status).toBe(200);
+    expect(test.sentOtps.map((m) => m.email)).toEqual(['ania@example.com']);
+  });
+});
+
 describe('devOtpSender', () => {
   it('writes the code to the log', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});

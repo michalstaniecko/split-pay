@@ -3,7 +3,7 @@ import type { ReportReason } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Image } from 'expo-image';
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { TextInput } from '@/components/text-input';
@@ -18,12 +18,14 @@ import {
 } from '@/features/moderation/moderation-query';
 import { photoCacheKey } from '@/features/photos/member-avatar';
 import { useFormatters } from '@/i18n/use-formatters';
+import { confirmAction } from '@/lib/confirm';
 
 /**
  * Admin panel (#27): open photo reports (remove the photo, dismiss the
  * report, block the uploader), blocked accounts (unblock) and ad-free
  * accounts (grant by email, revoke an admin grant; #135). Reached from
- * Profile; the API allows it only to ADMIN_EMAILS.
+ * Profile, and on the web at `/admin` (ADR-0028); the API allows it only to
+ * ADMIN_EMAILS.
  */
 export default function AdminScreen() {
   const { t } = useLingui();
@@ -112,12 +114,14 @@ function AdFreeSection({
           key={`${grant.id}:${grant.source}`}
           grant={grant}
           revoking={revokeAdFree.isPending && revokeAdFree.variables === grant.id}
-          onRevoke={() =>
-            Alert.alert(t`Usunąć brak reklam dla ${grant.email}?`, undefined, [
-              { text: t`Anuluj`, style: 'cancel' },
-              { text: t`Potwierdź`, style: 'destructive', onPress: () => revokeAdFree.mutate(grant.id) },
-            ])
-          }
+          onRevoke={async () => {
+            const confirmed = await confirmAction({
+              title: t`Usunąć brak reklam dla ${grant.email}?`,
+              confirmLabel: t`Potwierdź`,
+              cancelLabel: t`Anuluj`,
+            });
+            if (confirmed) revokeAdFree.mutate(grant.id);
+          }}
         />
       ))}
       <View style={styles.card}>
@@ -158,7 +162,7 @@ function AdFreeCard({
 }: {
   grant: AdFreeGrant;
   revoking: boolean;
-  onRevoke: () => void;
+  onRevoke: () => void | Promise<void>;
 }) {
   const { t } = useLingui();
   const format = useFormatters();
@@ -179,7 +183,7 @@ function AdFreeCard({
         {t`Przyznane przez: ${grant.grantedBy} · ${grantedAt}`}
       </Text>
       {grant.source === 'admin' ? (
-        <Button variant="secondary" label={t`Usuń`} loading={revoking} onPress={onRevoke} />
+        <Button variant="secondary" label={t`Usuń`} loading={revoking} onPress={() => void onRevoke()} />
       ) : null}
     </View>
   );
@@ -201,11 +205,10 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
   const account = report.reportedUser;
   const kind = photo?.kind === 'avatar' ? t`Zdjęcie profilowe` : t`Zdjęcie paragonu`;
 
-  const confirm = (title: string, onConfirm: () => void) =>
-    Alert.alert(title, undefined, [
-      { text: t`Anuluj`, style: 'cancel' },
-      { text: t`Potwierdź`, style: 'destructive', onPress: onConfirm },
-    ]);
+  // `confirmAction`, not `Alert.alert`: the panel also runs in a browser (ADR-0028).
+  const confirm = async (title: string, onConfirm: () => void) => {
+    if (await confirmAction({ title, confirmLabel: t`Potwierdź`, cancelLabel: t`Anuluj` })) onConfirm();
+  };
 
   return (
     <View style={styles.card}>
@@ -235,7 +238,7 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
         <Button
           label={t`Usuń zdjęcie`}
           loading={actions.removePhoto.isPending && actions.removePhoto.variables === photo.id}
-          onPress={() => confirm(t`Usunąć zdjęcie?`, () => actions.removePhoto.mutate(photo.id))}
+          onPress={() => void confirm(t`Usunąć zdjęcie?`, () => actions.removePhoto.mutate(photo.id))}
         />
       ) : null}
       <Button
@@ -250,7 +253,7 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
           label={t`Zablokuj konto`}
           loading={actions.block.isPending && actions.block.variables?.userId === account.id}
           onPress={() =>
-            confirm(t`Zablokować konto ${account.email}?`, () =>
+            void confirm(t`Zablokować konto ${account.email}?`, () =>
               actions.block.mutate({ userId: account.id, reason: reasons[report.reason] }),
             )
           }
@@ -273,6 +276,10 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space(3),
     padding: theme.space(4),
     paddingBottom: theme.space(8),
+    // A readable column in a wide browser window (ADR-0028); a phone is narrower anyway.
+    maxWidth: 720,
+    width: '100%',
+    alignSelf: 'center',
   },
   heading: {
     fontSize: theme.font.sizeSm,

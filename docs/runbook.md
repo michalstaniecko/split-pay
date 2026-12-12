@@ -169,14 +169,16 @@ S3_*                                            # see Cloudflare R2
 SENTRY_DSN=<DSN of split-pay-api>
 SENTRY_ENVIRONMENT=staging
 ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
-WEB_URL=https://app-stage.splitpay.on.ihumbak.website   # the website's origin; link previews send people there
+WEB_URL=https://app-stage.splitpay.on.ihumbak.website   # the website's origin; link previews send people there, and the browser origin allowed to sign in to the admin panel (ADR-0028)
 ```
+
+`WEB_URL` is also the trusted browser origin (ADR-0028): Better Auth accepts sign-in from it, and it gets credentialed CORS on `/api/auth/*`, `/me` and `/admin/*`. From it, sign-in codes go only to `ADMIN_EMAILS`. Unset = no sign-in on the web.
 
 Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project). Without `ZEPTOMAIL_TOKEN`, staging logs `[otp] ZEPTOMAIL_TOKEN not set` at startup and sign-in codes appear in the app's **Logs** in Coolify. Production refuses to start without it (see [ZeptoMail](#zeptomail)).
 
 ### Web app
 
-The web build of `apps/mobile` (the group preview behind group links), served by Caddy (`apps/mobile/Dockerfile`, `apps/mobile/docker/`). It serves the SPA for every unknown path (`/g/*` included), proxies link preview crawlers asking for `/g/<token>` to the API's `/og/<token>`, and serves the universal link / App Link files for `/g/*`.
+The web build of `apps/mobile` (the group preview behind group links, and the admin panel at `/admin`, ADR-0028), served by Caddy (`apps/mobile/Dockerfile`, `apps/mobile/docker/`). It serves the SPA for every unknown path (`/g/*` included), proxies link preview crawlers asking for `/g/<token>` to the API's `/og/<token>`, and serves the universal link / App Link files for `/g/*`.
 
 | Setting | Value |
 |---|---|
@@ -185,7 +187,7 @@ The web build of `apps/mobile` (the group preview behind group links), served by
 | Base directory | `/` |
 | Dockerfile location | `/apps/mobile/Dockerfile` (not the website's: a build that runs `--filter @split-pay/website` and stops on `SITE_URL` has the wrong one) |
 | Ports exposes | `8080` |
-| Domain | None, and clear the `…sslip.io` one Coolify fills in. The website on `https://tabwick.app` (staging `https://app-stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024) |
+| Domain | None, and clear the `…sslip.io` one Coolify fills in. The website on `https://tabwick.app` (staging `https://app-stage.splitpay.on.ihumbak.website`) forwards `/g/*`, `/sign-in`, `/admin`, `/blocked`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the association files to it over the internal network (ADR-0024, ADR-0028) |
 | Health check | `GET /` on port 8080 (the image also has its own `HEALTHCHECK`) |
 | Advanced | **Consistent Container Name** on, so the website reaches it at a fixed `http://<app uuid>:8080` (otherwise the name carries the deploy's timestamp and changes on every deploy). Deploys then stop the old container first: `/g/*` answers 502 for a few seconds |
 | Auto deploy | Staging on, production manual |
@@ -229,7 +231,7 @@ Verify on devices: Apple's CDN caches the association file (`https://app-site-as
 
 ### Website
 
-The static Astro site (`apps/website`, ADR-0024): landing page, privacy policy and terms of service, English at the root and Polish under `/pl/`. Its Caddy (`apps/website/Dockerfile`, `apps/website/docker/`) is the public entry for the domain. It forwards only `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the two association files to the [web app](#web-app) over the internal network, and serves everything else itself. Unknown paths, the app's `/sign-in` and `/groups/…` included, get the website's 404 page with status 404. A new public path of the web app must be added to the allowlist in `apps/website/docker/Caddyfile`.
+The static Astro site (`apps/website`, ADR-0024): landing page, privacy policy and terms of service, English at the root and Polish under `/pl/`. Its Caddy (`apps/website/Dockerfile`, `apps/website/docker/`) is the public entry for the domain. It forwards only `/g/*`, the admin panel's `/sign-in`, `/admin` and `/blocked` (with `X-Robots-Tag: noindex, nofollow`, ADR-0028), `/_expo/*`, `/assets/*`, `/favicon.ico` and the two association files to the [web app](#web-app) over the internal network, and serves everything else itself. Unknown paths, the app's `/groups/…` and `/profile` included, get the website's 404 page with status 404. A new public path of the web app must be added to the allowlist in `apps/website/docker/Caddyfile`.
 
 | Setting | Value |
 |---|---|
@@ -266,7 +268,8 @@ Check a deployment:
 ```sh
 curl -s  https://<host>/ | grep -o '<title>[^<]*'                  # landing page in the HTML, no JS needed
 curl -sI https://<host>/pl/privacy                                  # 200
-curl -sI https://<host>/sign-in                                     # 404, the website's 404 page
+curl -sI https://<host>/admin                                       # 200, the web app's index.html and X-Robots-Tag: noindex, nofollow
+curl -sI https://<host>/profile                                     # 404, the website's 404 page
 curl -sI https://<host>/g/<token>                                   # 200, the web app's index.html
 curl -sI https://<host>/.well-known/assetlinks.json                 # 200 and application/json (via the web app)
 curl -s -A facebookexternalhit/1.1 https://<host>/g/<token>        # the Open Graph page from the API
@@ -276,7 +279,7 @@ curl -s  https://<host>/app-ads.txt                                 # google.com
 
 `/app-ads.txt` is `apps/website/public/app-ads.txt`, served by the website's `file_server` (Caddy picks `text/plain` from the extension). AdMob reads it from the developer website in the store listings (`tabwick.app`) to verify the app's authorised sellers, so it must stay at the root of the production domain.
 
-In a browser, `/g/<token>` opens the group preview, and an app route reached inside it (e.g. a sign-in redirect) reloads to `/`.
+In a browser, `/g/<token>` opens the group preview, and any other app route reached inside it reloads to `/`. `/admin` opens the admin panel (signed out: the sign-in screen; codes go only to `ADMIN_EMAILS`).
 
 ### Deploys
 

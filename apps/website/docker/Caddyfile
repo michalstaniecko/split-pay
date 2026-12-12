@@ -8,18 +8,22 @@
 :8080 {
 	encode zstd gzip
 
-	# The paths of the web export of apps/mobile (the group preview), forwarded to
-	# that service over the internal network. It has no public domain; its own
-	# Caddy answers link preview crawlers (/g/<token> -> API /og/<token>) and writes
-	# the association files. Matches `expo export -p web`: index.html (served for
-	# /g/*), favicon.ico, _expo/, assets/. Any new public SPA path goes here.
-	@spa path /g/* /_expo/* /assets/* /favicon.ico /.well-known/apple-app-site-association /.well-known/assetlinks.json
+	# The paths of the web export of apps/mobile (the group preview and the admin
+	# panel with its sign-in, ADR-0028), forwarded to that service over the internal
+	# network. It has no public domain; its own Caddy answers link preview crawlers
+	# (/g/<token> -> API /og/<token>) and writes the association files. Matches
+	# `expo export -p web`: index.html (served for /g/*, /sign-in, /admin, /blocked),
+	# favicon.ico, _expo/, assets/. Any new public SPA path goes here.
+	@spa path /g/* /sign-in /admin /admin/ /blocked /_expo/* /assets/* /favicon.ico /.well-known/apple-app-site-association /.well-known/assetlinks.json
+	# The admin panel and its sign-in are not for search engines.
+	@private path /sign-in /admin /admin/ /blocked
+	header @private X-Robots-Tag "noindex, nofollow"
 	handle @spa {
 		reverse_proxy {$SPA_URL}
 	}
 
 	# Everything else is the website: `/privacy` -> privacy.html, `/pl` and `/pl/`
-	# -> pl/index.html. Unknown paths (the app's /sign-in, /groups/... too) get 404.html.
+	# -> pl/index.html. Unknown paths (the app's /groups/..., /profile too) get 404.html.
 	handle {
 		root * /srv/website
 		header /_astro/* Cache-Control "public, max-age=31536000, immutable"

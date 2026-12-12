@@ -1,12 +1,14 @@
 import { zValidator } from '@hono/zod-validator';
 import { AccountDeletion, defaultFeatureFlags, type FeatureFlags } from '@split-pay/shared';
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import type { Auth } from './auth';
 import type { Db } from './db/client';
 import { entitlementsOf } from './entitlements';
 import { type ErrorReporter, reportServerErrors } from './error-reporting';
 import { createRequireAdmin, isAdminEmail } from './middleware/require-admin';
+import { createRequireTrustedOrigin } from './middleware/require-trusted-origin';
 import { type AuthEnv, createRequireUser } from './middleware/require-user';
 import { deleteAccount } from './routes/account';
 import { activityRoutes } from './routes/activity';
@@ -33,6 +35,11 @@ export interface AppDeps {
   storage?: ObjectStorage;
   /** Origin of the web app (`WEB_URL`), where link previews send people; unset until the domain exists. */
   webUrl?: string | undefined;
+  /**
+   * Browser origins of the web app (from `WEB_URL`) allowed to use the admin panel with a
+   * session cookie (ADR-0028): credentialed CORS on auth, `/me` and `/admin`. None when omitted.
+   */
+  webOrigins?: readonly string[];
   /** Error reporting (Sentry, #64): unhandled errors and 5xx are captured; off when omitted. */
   errorReporter?: ErrorReporter | null;
 }
@@ -50,15 +57,28 @@ export const createApp = ({
   flags = defaultFeatureFlags,
   storage,
   webUrl,
+  webOrigins = [],
   errorReporter,
 }: AppDeps) => {
   // A blocked session (#48) passes only where `blocked-session.ts` allows.
   const requireUser = createRequireUser(auth, db);
   const requireAdmin = createRequireAdmin(adminEmails);
+  // The admin panel on the web (ADR-0028): only the web origins, with the session cookie.
+  const webCors = cors({
+    origin: (origin) => (webOrigins.includes(origin) ? origin : null),
+    credentials: true,
+    allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
+    allowHeaders: ['content-type', 'accept-language'],
+    maxAge: 600,
+  });
+  const requireTrustedOrigin = createRequireTrustedOrigin(webOrigins);
 
   const app =
     new Hono<AuthEnv>()
       .use(logger())
+      .use('/api/auth/*', webCors)
+      .use('/me', webCors)
+      .use('/admin/*', webCors, requireTrustedOrigin)
       .on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw))
       .get('/health', (c) => c.json({ status: 'ok' as const }))
       /** Feature flags. Public: the app reads them before and without signing in. */

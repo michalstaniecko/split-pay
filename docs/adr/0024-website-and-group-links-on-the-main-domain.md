@@ -1,5 +1,7 @@
 # Website and group links on the main domain
 
+> Partly superseded by [ADR-0028](./0028-admin-panel-on-the-web.md): admins can sign in on the web, at `/admin`.
+
 `tabwick.app` serves both the website and group links (`tabwick.app/g/<token>`), with no `app.` subdomain. The website (landing page and legal pages, in PL and EN) is a separate static site built with Astro (`apps/website`). Its Caddy is the public entry point for `tabwick.app` and forwards an allowlist of paths to the Expo web export (the group preview), which has no public domain of its own: `/g/*`, `/_expo/*`, `/assets/*`, `/favicon.ico` and the universal link / App Link association files. Every other path belongs to the website, so the app's other routes (`/sign-in`, `(app)`) cannot be reached on the web. Unknown paths get the website's 404 page, not redirects. Inside the SPA, a web-only guard in the root layout sends any route other than `g/*` to `/` with a full page load.
 
 There is no sign-in on the web: the web is the group preview, a landing page and legal pages. The landing and legal pages must be crawlable, but the Expo app is a SPA (`web.output: "single"`) because Unistyles needs extra SSR setup for static rendering. A separate static site keeps SEO out of the app entirely.
