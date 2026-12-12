@@ -66,13 +66,14 @@ export type EntitlementsStore = ReturnType<typeof createEntitlementsStore>;
 /**
  * Keeps `store` in step with the session: `GET /me`'s answer sets the User's
  * entitlements, signing out forgets them. Offline or on an error (`me` undefined)
- * the store is left as it is.
+ * the store is left as it is, and so it is when `/me` has no `entitlements` (an API
+ * from before #131): a missing field must never crash the app on launch.
  */
 export function syncEntitlements(
   { pending, userId }: Session,
-  me: { entitlements: readonly Entitlement[] } | undefined,
+  me: { entitlements?: readonly Entitlement[] } | undefined,
   store: EntitlementsStore,
 ): void {
-  if (userId && me) store.remember(userId, me.entitlements);
+  if (userId && Array.isArray(me?.entitlements)) store.remember(userId, me.entitlements);
   else if (!pending && !userId) store.forget();
 }
