@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest an idea or improvement for Tabwick.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping shape Tabwick.
+
+        > [!WARNING]
+        > **Issues are public.** Do not post real names, email addresses, amounts or group data. Use made-up examples.
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Existing issues
+      options:
+        - label: I searched existing issues and this idea has not been suggested yet.
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in your way? For example "on a trip, I can't …"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How would you like it to work?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Workarounds you use today or other solutions you considered.
+    validations:
+      required: false
