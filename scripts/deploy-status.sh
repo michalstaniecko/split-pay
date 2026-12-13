@@ -6,7 +6,7 @@
 #   pnpm deploy:status prod       # one environment (prod | stage)
 #
 # Exit 0 when every check ran (behind or not), 1 when an API could not be checked.
-# Production is deployed by hand in Coolify (docs/runbook.md, Deploys).
+# Production is deployed with pnpm deploy:prod or by hand in Coolify (docs/runbook.md, Deploys).
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,7 +21,7 @@ api_url() {
 }
 deploy_hint() {
   case "$1" in
-    prod) echo 'Coolify, api-prod-split-pay: Deploy' ;;
+    prod) echo 'pnpm deploy:prod (or Coolify, api-prod-split-pay: Deploy)' ;;
     stage) echo 'staging deploys from main on its own; check the deployment in Coolify' ;;
   esac
 }

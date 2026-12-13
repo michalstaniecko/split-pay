@@ -17,6 +17,7 @@ An app for splitting expenses between friends. pnpm monorepo (Turborepo), TypeSc
 - Code, names and documentation in English.
 - Before finishing a task: `pnpm typecheck && pnpm test`.
 - Releases: when asked for a production build or a test release (TestFlight, Play internal), run `pnpm release:ios` / `pnpm release:android` from the repo root (try `--dry-run` first); never improvise the manual steps. See *Building and releases* in `apps/mobile/AGENTS.md`.
+- Production deploys: `pnpm deploy:prod` from the repo root (`--dry-run` first); never call the Coolify API or read its token by hand. See *Deploys* in `docs/runbook.md`.
 
 ## Agent skills
 

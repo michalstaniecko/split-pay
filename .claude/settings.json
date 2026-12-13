@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm deploy:status:*)",
+      "Bash(pnpm deploy:prod:*)"
+    ],
+    "deny": [
+      "Bash(security find-generic-password:*)",
+      "Bash(security dump-keychain:*)",
+      "Read(~/.config/split-pay/**)"
+    ]
+  }
+}
