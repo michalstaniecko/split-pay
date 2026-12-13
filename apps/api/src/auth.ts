@@ -35,7 +35,7 @@ export interface AuthDeps {
   trustedOrigins?: string[];
   /**
    * Browser origins of the web app (`WEB_AUTH_ORIGINS`, ADR-0028, #169), trusted for sign-in. From them,
-   * only `adminEmails` get a sign-in code: the web is the admin panel only.
+   * only `adminEmails` get or can use a sign-in code: the web is the admin panel only.
    */
   webOrigins?: readonly string[];
   /** `ADMIN_EMAILS` (lowercase). */
@@ -46,6 +46,19 @@ export interface AuthDeps {
    */
   reviewAccount?: ReviewAccount;
 }
+
+/**
+ * Better Auth's own wrong-code error (`EMAIL_OTP_ERROR_CODES.INVALID_OTP`, not exported).
+ * Rejecting a non-admin's web sign-in with it looks like a wrong code, so it does not
+ * reveal who is an admin.
+ */
+const INVALID_OTP = { code: 'INVALID_OTP', message: 'Invalid OTP' };
+
+/** True when the request comes from a web origin (ADR-0028) and `email` is not an admin. */
+const isNonAdminOnTheWeb = (deps: AuthDeps, headers: Headers | undefined, email: string) => {
+  const origin = headers?.get('origin');
+  return !!origin && !!deps.webOrigins?.includes(origin) && !isAdminEmail(deps.adminEmails ?? [], email);
+};
 
 /** Better Auth with email OTP only — no passwords (SPEC: Auth). */
 export const createAuth = (deps: AuthDeps) =>
@@ -61,11 +74,23 @@ export const createAuth = (deps: AuthDeps) =>
       // API tests see production behaviour.
       disableOriginCheck: false,
     },
-    // A blocked session reaches only what `blocked-session.ts` allows (#48,
-    // ADR-0019). Sign-in itself has no session yet, so it passes. The API
-    // routes check blocking in `requireUser`.
+    // The before-hook enforces two rules on every Better Auth request:
+    // 1. Web sign-in is admin-only (ADR-0028, #168): a non-admin cannot redeem a sign-in code
+    //    from a web origin, even one requested from the app (which sends no Origin). The
+    //    rejection looks like a wrong code, so it does not reveal who is an admin.
+    // 2. A blocked session reaches only what `blocked-session.ts` allows (#48, ADR-0019).
+    //    Sign-in itself has no session yet, so it passes. The API routes check blocking in
+    //    `requireUser`.
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        // Rule 1: web sign-in is admin-only.
+        if (ctx.path === '/sign-in/email-otp') {
+          const email: unknown = ctx.body?.email;
+          if (typeof email === 'string' && isNonAdminOnTheWeb(deps, ctx.headers, email)) {
+            throw APIError.from('BAD_REQUEST', INVALID_OTP);
+          }
+        }
+        // Rule 2: blocked sessions.
         if (blockedSessionMayUseAuth(ctx.path)) return;
         const current = await getSessionFromCtx(ctx);
         if (current && (await isEmailBlocked(deps.db, current.user.email))) {
@@ -90,8 +115,7 @@ export const createAuth = (deps: AuthDeps) =>
           const headers = ctx?.headers ?? ctx?.request?.headers;
           // The web is the admin panel only (ADR-0028): from a web origin, no code goes to
           // anyone else. The response is the same, so it does not reveal who is an admin.
-          const origin = headers?.get('origin');
-          if (origin && deps.webOrigins?.includes(origin) && !isAdminEmail(deps.adminEmails ?? [], email)) return;
+          if (isNonAdminOnTheWeb(deps, headers, email)) return;
           const locale = otpLocaleFromHeader(headers?.get('accept-language'));
           // Not awaited on purpose: response time must not reveal delivery (Better Auth docs).
           void deps.otpSender.send({ email, otp, type, locale }).catch((error: unknown) => {
