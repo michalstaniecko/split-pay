@@ -43,7 +43,7 @@ export const strings = {
     contact: 'Contact',
     contactTitle: 'Help and contact',
     contactDescription:
-      'Where to report a bug, suggest a feature, report a security vulnerability or ask about your data in Tabwick.',
+      'Where to report a bug, suggest a feature, ask a question, report a security vulnerability or ask about your data in Tabwick.',
     contactIntro: 'Pick the channel that fits what you want to tell us.',
     contactBugTitle: 'Report a bug',
     contactBugText: 'Something does not work as it should? Open an issue on GitHub and describe what happened.',
@@ -53,6 +53,9 @@ export const strings = {
     contactFeatureLink: 'Suggest a feature on GitHub',
     contactPublicNote:
       'GitHub issues are public. Do not include personal data, amounts or group links in them.',
+    contactSupportTitle: 'Questions and support',
+    contactSupportText:
+      'Have a question about Tabwick, or would rather not write on GitHub in public? Write to {email}.',
     contactSecurityTitle: 'Security vulnerability',
     contactSecurityText: 'Please do not report vulnerabilities in a public issue. Report them privately on GitHub.',
     contactSecurityLink: 'Report a vulnerability privately',
@@ -103,7 +106,7 @@ export const strings = {
     contact: 'Kontakt',
     contactTitle: 'Pomoc i kontakt',
     contactDescription:
-      'Gdzie zgłosić błąd, zaproponować funkcję, zgłosić podatność albo zapytać o swoje dane w Tabwick.',
+      'Gdzie zgłosić błąd, zaproponować funkcję, zadać pytanie, zgłosić podatność albo zapytać o swoje dane w Tabwick.',
     contactIntro: 'Wybierz kanał, który pasuje do tego, co chcesz nam przekazać.',
     contactBugTitle: 'Zgłoś błąd',
     contactBugText: 'Coś nie działa tak, jak powinno? Otwórz zgłoszenie na GitHubie i opisz, co się stało.',
@@ -113,6 +116,9 @@ export const strings = {
     contactFeatureLink: 'Zaproponuj funkcję na GitHubie',
     contactPublicNote:
       'Zgłoszenia na GitHubie są publiczne. Nie wpisuj w nich danych osobowych, kwot ani linków do grup.',
+    contactSupportTitle: 'Pytania i pomoc',
+    contactSupportText:
+      'Masz pytanie o Tabwick albo wolisz nie pisać publicznie na GitHubie? Napisz na {email}.',
     contactSecurityTitle: 'Podatność bezpieczeństwa',
     contactSecurityText: 'Nie zgłaszaj podatności w publicznym zgłoszeniu. Zgłoś je prywatnie na GitHubie.',
     contactSecurityLink: 'Zgłoś podatność prywatnie',
@@ -134,3 +140,5 @@ export const featureRequestUrl = `${sourceUrl}/issues/new?template=feature_reque
 export const securityAdvisoryUrl = `${sourceUrl}/security/advisories/new`;
 /** The privacy mailbox, as in the privacy policy and terms (src/content/legal). */
 export const privacyEmail = 'privacy@tabwick.app';
+/** The general support mailbox for questions that do not fit a GitHub issue. */
+export const supportEmail = 'support@tabwick.app';
