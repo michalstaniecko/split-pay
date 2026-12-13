@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import { pagePath, type Locale } from '../i18n/paths';
+import { bugReportUrl, featureRequestUrl, privacyEmail, securityAdvisoryUrl, strings } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = strings[locale];
+// Only mailboxes that exist: privacy@ (privacy policy, terms). There is no general contact address.
+const [privacyBefore, privacyAfter] = s.contactPrivacyText.split('{email}');
+---
+
+<Base locale={locale} page="contact" title={`${s.contactTitle} · Tabwick`} description={s.contactDescription}>
+  <article>
+    <h1>{s.contactTitle}</h1>
+    <p class="intro">{s.contactIntro}</p>
+
+    <section aria-labelledby="bug">
+      <h2 id="bug">{s.contactBugTitle}</h2>
+      <p>{s.contactBugText}</p>
+      <p><a href={bugReportUrl}>{s.contactBugLink}</a></p>
+    </section>
+
+    <section aria-labelledby="feature">
+      <h2 id="feature">{s.contactFeatureTitle}</h2>
+      <p>{s.contactFeatureText}</p>
+      <p><a href={featureRequestUrl}>{s.contactFeatureLink}</a></p>
+    </section>
+
+    <p class="note">{s.contactPublicNote}</p>
+
+    <section aria-labelledby="security">
+      <h2 id="security">{s.contactSecurityTitle}</h2>
+      <p>{s.contactSecurityText}</p>
+      <p><a href={securityAdvisoryUrl}>{s.contactSecurityLink}</a></p>
+    </section>
+
+    <section aria-labelledby="privacy">
+      <h2 id="privacy">{s.contactPrivacyTitle}</h2>
+      <p>{privacyBefore}<a href={`mailto:${privacyEmail}`}>{privacyEmail}</a>{privacyAfter}</p>
+      <p><a href={pagePath(locale, 'privacy')}>{s.contactPrivacyLink}</a></p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  article {
+    max-inline-size: 70ch;
+  }
+  .intro {
+    color: var(--text-muted);
+  }
+  h2 {
+    margin-block: 32px 0;
+  }
+  .note {
+    margin-block-start: 24px;
+    padding: 12px 16px;
+    border-inline-start: 4px solid var(--accent);
+    background: var(--surface);
+  }
+</style>
