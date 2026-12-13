@@ -8,7 +8,10 @@
 /** Better Auth endpoints (relative to `/api/auth`): signing in, reading the session, signing out. */
 const authPaths = new Set(['/email-otp/send-verification-otp', '/sign-in/email-otp', '/get-session', '/sign-out']);
 
-/** API routes: who am I (`blocked: true` → "Konto zablokowane"), and account deletion. */
+/**
+ * API routes: who am I (`blocked: true` → "Konto zablokowane"), and account deletion. Deleting
+ * the account does not lift the block: it is on the email (#160, ADR-0029).
+ */
 const apiRoutes = new Set(['GET /me', 'DELETE /me']);
 
 /** May a blocked session call this Better Auth endpoint? Checked by the auth `before` hook. */

@@ -1,6 +1,6 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
-import { withAppBuildGradle } from 'expo/config-plugins';
-import { readFileSync } from 'node:fs';
+import { withAppBuildGradle, withDangerousMod } from 'expo/config-plugins';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 // The `.ts` extension is required: the config loader compiles this file, but Node's own
 // type stripping loads its imports, and Node resolves no extensionless TypeScript paths.
@@ -58,6 +58,29 @@ export function withUploadKeySigning(buildGradle: string): string {
     buildGradle.slice(releaseSigningAt + debugSigning.length);
   const insertAt = signingMatch.index + signingMatch[0].length;
   return withReleaseSigning.slice(0, insertAt) + releaseSigningConfig + withReleaseSigning.slice(insertAt);
+}
+
+/**
+ * R8 keep rules the release build needs on top of the libraries' own, appended to the
+ * generated `android/app/proguard-rules.pro`.
+ *
+ * WorkManager 2.7 (pulled in by the Google Mobile Ads SDK) depends on Room 2.2, whose
+ * consumer rule `-keep class * extends androidx.room.RoomDatabase` keeps the generated
+ * `WorkDatabase_Impl` but, in R8 full mode (the default since AGP 8), not its no-arg
+ * constructor. Room creates the database reflectively, so `WorkManagerInitializer` (run by
+ * androidx.startup before any JS) crashed every launch with "Failed to create an instance
+ * of androidx.work.impl.WorkDatabase".
+ */
+export const RELEASE_KEEP_RULES = `# Added by app.config.ts (withReleaseKeepRules).
+# Room instantiates generated databases (e.g. WorkManager's WorkDatabase_Impl) by reflection.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+`;
+
+/** Appends `RELEASE_KEEP_RULES` to proguard-rules.pro; returns it unchanged if already there. */
+export function withReleaseKeepRules(proguardRules: string): string {
+  if (proguardRules.includes(RELEASE_KEEP_RULES)) return proguardRules;
+  const separator = proguardRules === '' || proguardRules.endsWith('\n') ? '' : '\n';
+  return `${proguardRules}${separator}\n${RELEASE_KEEP_RULES}`;
 }
 
 /**
@@ -157,7 +180,8 @@ function localesFor(
  *   SENTRY_AUTH_TOKEN is set. The token is read by sentry-cli from the environment and
  *   never written into the config. Whether Sentry reports anything at runtime depends
  *   only on EXPO_PUBLIC_SENTRY_DSN.
- * - Android release builds are signed with the Play upload key (`withUploadKeySigning`).
+ * - Android release builds are signed with the Play upload key (`withUploadKeySigning`)
+ *   and get the R8 keep rules in `RELEASE_KEEP_RULES` (`withReleaseKeepRules`).
  * - AdMob only with `EXPO_PUBLIC_ADS_ENABLED=true` (`adMobPlugins`), and with it the
  *   localised ATT text (`localesFor`).
  */
@@ -203,11 +227,19 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       ...adMobPlugins(process.env),
     ],
   };
-  return withAppBuildGradle(expoConfig, (mod) => {
+  const signed = withAppBuildGradle(expoConfig, (mod) => {
     if (mod.modResults.language !== 'groovy') {
       throw new Error('android/app/build.gradle is not Groovy: cannot add the upload key.');
     }
     mod.modResults.contents = withUploadKeySigning(mod.modResults.contents);
     return mod;
   });
+  return withDangerousMod(signed, [
+    'android',
+    (mod) => {
+      const file = join(mod.modRequest.platformProjectRoot, 'app', 'proguard-rules.pro');
+      writeFileSync(file, withReleaseKeepRules(readFileSync(file, 'utf8')));
+      return mod;
+    },
+  ]);
 };

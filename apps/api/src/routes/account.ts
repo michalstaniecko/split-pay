@@ -24,6 +24,8 @@ const otpTypes: readonly OtpType[] = ['sign-in', 'email-verification', 'forget-p
  * with the `user` row (`onDelete: 'cascade'`). Avatars are always deleted
  * from the bucket (#26); receipt photos the user took stay with the group's
  * entries. Future personal data must be removed here too, or cascade the same way.
+ * The one exception is a block (`account_blocks`): it is on the email and
+ * stays, so deleting the account does not lift it (#160, ADR-0029).
  */
 export async function deleteAccount(
   db: Db,

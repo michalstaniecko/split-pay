@@ -8,9 +8,9 @@ export const locales = ['en', 'pl'] as const;
 export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'en';
 
-export type Page = 'home' | 'privacy' | 'terms';
+export type Page = 'home' | 'privacy' | 'terms' | 'contact';
 
-const slugs: Record<Page, string> = { home: '', privacy: 'privacy', terms: 'terms' };
+const slugs: Record<Page, string> = { home: '', privacy: 'privacy', terms: 'terms', contact: 'contact' };
 
 /** The site-relative path of a page in a language, e.g. `/pl/privacy`. */
 export function pagePath(locale: Locale, page: Page): string {

@@ -6,12 +6,14 @@ describe('pagePath', () => {
     expect(pagePath('en', 'home')).toBe('/');
     expect(pagePath('en', 'privacy')).toBe('/privacy');
     expect(pagePath('en', 'terms')).toBe('/terms');
+    expect(pagePath('en', 'contact')).toBe('/contact');
   });
 
   it('puts Polish under /pl/ with English slugs', () => {
     expect(pagePath('pl', 'home')).toBe('/pl/');
     expect(pagePath('pl', 'privacy')).toBe('/pl/privacy');
     expect(pagePath('pl', 'terms')).toBe('/pl/terms');
+    expect(pagePath('pl', 'contact')).toBe('/pl/contact');
   });
 });
 

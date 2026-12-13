@@ -144,7 +144,7 @@ export const createApp = ({
       .route('/og', openGraphRoutes({ db, webUrl }))
       /** Content reporting and the admin panel (#27). */
       .route('/reports', reportRoutes({ db, requireUser }))
-      .route('/admin', adminRoutes({ db, requireUser, requireAdmin, storage }))
+      .route('/admin', adminRoutes({ db, requireUser, requireAdmin, adminEmails, storage }))
       /** ECB exchange rates for a date (ADR-0014). */
       .route('/rates', ratesRoutes({ db, requireUser }));
   app.onError(reportServerErrors(errorReporter));

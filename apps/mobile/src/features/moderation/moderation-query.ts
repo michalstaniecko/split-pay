@@ -74,6 +74,19 @@ export function adFreeMutations(queryClient: QueryClient) {
 /** A grant failed because no User has that email (404). */
 export const isUnknownUserEmail = (error: unknown) => error instanceof DetailedError && error.statusCode === 404;
 
+/**
+ * Why the API refused a block (400): the account is an admin's (#165) or your own.
+ * Undefined for any other failure.
+ */
+export function blockRefusal(error: unknown): 'admin' | 'self' | undefined {
+  if (!(error instanceof DetailedError) || error.statusCode !== 400) return undefined;
+  const data: unknown = (error.detail as { data?: unknown } | undefined)?.data;
+  const code = typeof data === 'object' && data !== null && 'error' in data ? data.error : undefined;
+  if (code === 'cannot_block_admin') return 'admin';
+  if (code === 'cannot_block_self') return 'self';
+  return undefined;
+}
+
 /** Admin actions; each refreshes the admin panel's lists (ad-free ones `/me` too). */
 export function useAdminActions() {
   const queryClient = useQueryClient();

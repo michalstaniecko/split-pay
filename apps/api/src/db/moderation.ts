@@ -1,5 +1,5 @@
 import type { ReportReason, ReportResolution } from '@split-pay/shared';
-import { index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import type { PhotoKind } from './photos';
 
@@ -29,16 +29,48 @@ export const photoReports = pgTable(
 );
 
 /**
- * Blocked accounts (#27): blocking deletes their sessions; a new sign-in
- * reaches only account deletion (#48, `requireUser` and `auth.ts`). Removing
- * the row unblocks; deleting the account removes it too.
+ * Blocked emails (#27, #160): blocking deletes the account's sessions; a new
+ * sign-in reaches only account deletion (#48, `requireUser` and `auth.ts`).
+ * Keyed by the normalized email (`normalizeEmail`), not the user, so the
+ * block outlives account deletion: a new account for the same email starts
+ * blocked (ADR-0029). Removing the row unblocks.
  */
 export const accountBlocks = pgTable('account_blocks', {
-  userId: uuid()
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
+  /** Trimmed and lowercased. */
+  email: text().primaryKey(),
   reason: text().notNull(),
   /** Email of the admin who blocked the account. */
   blockedBy: text().notNull(),
   blockedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 });
+
+/** What an admin did (#166). */
+export type AdminActionKind =
+  | 'photo.delete'
+  | 'report.dismiss'
+  | 'user.block'
+  | 'user.unblock'
+  | 'entitlement.grant'
+  | 'entitlement.revoke';
+
+/**
+ * The admin action log (#166, ADR-0030): one row per mutating `/admin/*`
+ * request, written in the same transaction as the action. Append-only: the
+ * API never updates or deletes a row. No FKs, so the record outlives the
+ * photo, report or account it is about.
+ */
+export const adminActions = pgTable(
+  'admin_actions',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** Email of the admin who acted. */
+    adminEmail: text().notNull(),
+    action: text().$type<AdminActionKind>().notNull(),
+    /** The user, photo or report acted on (by `action`). */
+    targetId: uuid().notNull(),
+    /** What the action changed, e.g. the reason of a block, or the block an unblock removed. */
+    details: jsonb().$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index('admin_actions_target_id_idx').on(t.targetId), index('admin_actions_created_at_idx').on(t.createdAt)],
+);
