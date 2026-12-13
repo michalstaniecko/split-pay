@@ -16,6 +16,7 @@
     "i18n:extract": "pnpm --filter @split-pay/mobile i18n:extract",
     "release:ios": "pnpm --filter @split-pay/mobile release:ios",
     "release:android": "pnpm --filter @split-pay/mobile release:android",
+    "deploy:status": "scripts/deploy-status.sh",
     "api": "pnpm --filter @split-pay/api dev",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
