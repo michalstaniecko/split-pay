@@ -12,6 +12,7 @@ An app for splitting expenses between friends. pnpm monorepo (Turborepo), TypeSc
 
 ## Rules
 
+- Replies to the human in the main thread: terse. Lead with the answer, keep only what they need to act; clipped, telegraphic sentences are fine.
 - Amounts are integers in the currency's minor units — never floats (ADR-0003).
 - RTL-safe styles: `start`/`end`, not `left`/`right`.
 - Code, names and documentation in English.
