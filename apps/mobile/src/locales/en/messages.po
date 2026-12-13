@@ -901,6 +901,10 @@ msgstr "You have no groups yet"
 msgid "Nie możesz opuścić grupy, dopóki Twoje saldo nie wynosi zero (teraz {balanceText}). Najpierw się rozlicz."
 msgstr "You can't leave the group until your balance is zero (now {balanceText}). Settle up first."
 
+#: src/app/(app)/admin.tsx
+msgid "Nie możesz zablokować własnego konta."
+msgstr "You can't block your own account."
+
 #: src/features/history/change-row.tsx
 msgid "Nie można cofnąć tej zmiany w tej grupie."
 msgstr "This change can't be undone in this group."
@@ -1040,6 +1044,10 @@ msgstr "Couldn't send the report. Try again."
 #: src/features/search/inbox-search-results.tsx
 msgid "Nie udało się wyszukać."
 msgstr "Couldn't search."
+
+#: src/app/(app)/admin.tsx
+msgid "Nie udało się zablokować konta. Spróbuj ponownie."
+msgstr "Couldn't block the account. Try again."
 
 #: src/features/groups/attendance-grid-view.tsx
 msgid "Nie udało się zapisać obecności. Spróbuj ponownie."
@@ -1687,6 +1695,10 @@ msgstr "Someone deleted this entry in the meantime. Your changes were not saved.
 #: src/features/web-view/group-preview-view.tsx
 msgid "To ja"
 msgstr "This is me"
+
+#: src/app/(app)/admin.tsx
+msgid "To konto administratora — administratorów nie można blokować."
+msgstr "This is an admin's account — admins can't be blocked."
 
 #: src/app/blocked.tsx
 msgid "To konto zostało zablokowane za naruszenie zasad. Nie masz już dostępu do grup, ale możesz usunąć konto."
