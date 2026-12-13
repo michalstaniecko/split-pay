@@ -369,6 +369,7 @@ msgstr "Dni × osoby i kategorie"
 msgid "Do"
 msgstr "Do"
 
+#. placeholder {0}: format.day(details.expiresAt)
 #. placeholder {0}: format.day(grant.expiresAt)
 #: src/app/(app)/admin.tsx
 msgid "do {0}"
@@ -481,6 +482,14 @@ msgstr "Dziękujemy za zgłoszenie"
 msgid "Dzień"
 msgstr "Dzień"
 
+#: src/app/(app)/admin.tsx
+msgid "Dziennik działań administratorów"
+msgstr "Dziennik działań administratorów"
+
+#: src/app/(app)/admin.tsx
+msgid "Dziennik jest pusty."
+msgstr "Dziennik jest pusty."
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Dzisiaj"
 msgstr "Dzisiaj"
@@ -576,6 +585,11 @@ msgstr "Grupy"
 #: src/features/entries/entry-actions-menu.tsx
 msgid "Historia"
 msgstr "Historia"
+
+#. placeholder {0}: target.email
+#: src/app/(app)/admin.tsx
+msgid "Historia konta: {0}"
+msgstr "Historia konta: {0}"
 
 #: src/app/(app)/groups/[groupId]/history.tsx
 msgid "Historia wpisu"
@@ -730,6 +744,10 @@ msgstr "Konflikt zmian: {title}. Pokaż szczegóły"
 #: src/app/(app)/admin.tsx
 msgid "Konta bez reklam"
 msgstr "Konta bez reklam"
+
+#: src/app/(app)/admin.tsx
+msgid "Konto nie było zablokowane."
+msgstr "Konto nie było zablokowane."
 
 #: src/app/blocked.tsx
 msgid "Konto usuniesz w aplikacji."
@@ -893,6 +911,10 @@ msgstr "Nękanie lub mowa nienawiści"
 msgid "Nic się jeszcze nie wydarzyło w Twoich grupach."
 msgstr "Nic się jeszcze nie wydarzyło w Twoich grupach."
 
+#: src/app/(app)/admin.tsx
+msgid "Nie było przyznania przez administratora."
+msgstr "Nie było przyznania przez administratora."
+
 #: src/app/(app)/index.tsx
 msgid "Nie masz jeszcze grup"
 msgstr "Nie masz jeszcze grup"
@@ -998,6 +1020,10 @@ msgstr "Nie udało się wczytać aktywności."
 #: src/features/profile/payout-details-section.tsx
 msgid "Nie udało się wczytać danych do spłaty."
 msgstr "Nie udało się wczytać danych do spłaty."
+
+#: src/app/(app)/admin.tsx
+msgid "Nie udało się wczytać dziennika."
+msgstr "Nie udało się wczytać dziennika."
 
 #: src/app/(app)/index.tsx
 msgid "Nie udało się wczytać grup."
@@ -1170,6 +1196,10 @@ msgid "Od: {value}"
 msgstr "Od: {value}"
 
 #: src/app/(app)/admin.tsx
+msgid "Odblokowanie konta"
+msgstr "Odblokowanie konta"
+
+#: src/app/(app)/admin.tsx
 msgid "Odblokuj"
 msgstr "Odblokuj"
 
@@ -1190,6 +1220,10 @@ msgstr "Odrzuć zgłoszenie"
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Odrzuć zmianę"
 msgstr "Odrzuć zmianę"
+
+#: src/app/(app)/admin.tsx
+msgid "Odrzucenie zgłoszenia"
+msgstr "Odrzucenie zgłoszenia"
 
 #. placeholder {0}: format.date(rates.data.table.ratesDate)
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
@@ -1348,6 +1382,14 @@ msgstr "Pokaż"
 msgid "Pokaż całą historię"
 msgstr "Pokaż całą historię"
 
+#: src/app/(app)/admin.tsx
+msgid "Pokaż cały dziennik"
+msgstr "Pokaż cały dziennik"
+
+#: src/app/(app)/admin.tsx
+msgid "Pokaż historię"
+msgstr "Pokaż historię"
+
 #: src/features/balances/balance-banner.tsx
 msgid "Pokazuje salda i kto komu ile oddaje"
 msgstr "Pokazuje salda i kto komu ile oddaje"
@@ -1375,6 +1417,12 @@ msgstr "Powiadomienia z tej grupy"
 #: src/app/(app)/report-photo.tsx
 msgid "Powód zgłoszenia"
 msgstr "Powód zgłoszenia"
+
+#. placeholder {0}: block.reason
+#. placeholder {0}: details.reason
+#: src/app/(app)/admin.tsx
+msgid "Powód: {0}"
+msgstr "Powód: {0}"
 
 #: src/features/stats/stats-view.tsx
 msgid "Poza grupą"
@@ -1458,6 +1506,10 @@ msgstr "Przywrócono grupę z archiwum"
 #: src/app/(app)/admin.tsx
 msgid "Przyznane przez: {0} · {grantedAt}"
 msgstr "Przyznane przez: {0} · {grantedAt}"
+
+#: src/app/(app)/admin.tsx
+msgid "Przyznanie braku reklam"
+msgstr "Przyznanie braku reklam"
 
 #: src/features/stats/stats-view.tsx
 msgid "Razem"
@@ -1908,6 +1960,10 @@ msgstr "Usunąć konto?"
 msgid "Usunąć zdjęcie?"
 msgstr "Usunąć zdjęcie?"
 
+#: src/app/(app)/admin.tsx
+msgid "Usunięcie braku reklam"
+msgstr "Usunięcie braku reklam"
+
 #: src/features/profile/delete-account-section.tsx
 msgid "Usunięcie konta usuwa Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu. Wydatki i salda w grupach się nie zmienią."
 msgstr "Usunięcie konta usuwa Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu. Wydatki i salda w grupach się nie zmienią."
@@ -1915,6 +1971,22 @@ msgstr "Usunięcie konta usuwa Twój e-mail, sposoby logowania, zdjęcie profilo
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Usunięcie wpisu"
 msgstr "Usunięcie wpisu"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięcie zdjęcia"
+msgstr "Usunięcie zdjęcia"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięta blokada: {by} · {at}"
+msgstr "Usunięta blokada: {by} · {at}"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięte konto"
+msgstr "Usunięte konto"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięte przyznanie: {by} · {at} · {expiry}"
+msgstr "Usunięte przyznanie: {by} · {at} · {expiry}"
 
 #: src/features/history/describe-change.ts
 msgid "Usunięto „Za co?”"
@@ -1993,6 +2065,10 @@ msgstr "Waluta bazowa"
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Waluta: {0}. Zmień walutę"
 msgstr "Waluta: {0}. Zmień walutę"
+
+#: src/app/(app)/admin.tsx
+msgid "Wczytaj starsze"
+msgstr "Wczytaj starsze"
 
 #: src/features/web-view/sponsor-link.web.tsx
 msgid "Wesprzyj Tabwick na GitHub Sponsors"
@@ -2287,6 +2363,10 @@ msgid "Zablokowane konta"
 msgstr "Zablokowane konta"
 
 #: src/app/(app)/admin.tsx
+msgid "Zablokowanie konta"
+msgstr "Zablokowanie konta"
+
+#: src/app/(app)/admin.tsx
 msgid "Zablokuj konto"
 msgstr "Zablokuj konto"
 
@@ -2330,6 +2410,11 @@ msgstr "Zaloguj się, by dołączyć do grupy."
 #: src/app/(app)/index.tsx
 msgid "Zaloguj się, by zapraszać znajomych"
 msgstr "Zaloguj się, by zapraszać znajomych"
+
+#. placeholder {0}: details.closedReports
+#: src/app/(app)/admin.tsx
+msgid "Zamknięte zgłoszenia: {0}"
+msgstr "Zamknięte zgłoszenia: {0}"
 
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
@@ -2453,6 +2538,10 @@ msgstr "Zgłoś zdjęcie"
 #: src/features/moderation/reportable-member-avatar.tsx
 msgid "Zgłoś zdjęcie profilowe"
 msgstr "Zgłoś zdjęcie profilowe"
+
+#: src/app/(app)/admin.tsx
+msgid "Zgłoszenie"
+msgstr "Zgłoszenie"
 
 #. placeholder {0}: report.reporter?.email ?? '—'
 #: src/app/(app)/admin.tsx

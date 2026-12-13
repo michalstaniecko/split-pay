@@ -1,16 +1,19 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReportReason } from '@split-pay/shared';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { TextInput } from '@/components/text-input';
+import { adminLogDetails, adminLogTargetEmail } from '@/features/moderation/admin-log';
 import {
   type AdFreeGrant,
+  type AdminLogEntry,
   type AdminReport,
   adFreeGrantsQuery,
+  adminLogQuery,
   adminReportsQuery,
   blockedAccountsQuery,
   blockRefusal,
@@ -23,8 +26,9 @@ import { confirmAction } from '@/lib/confirm';
 
 /**
  * Admin panel (#27): open photo reports (remove the photo, dismiss the
- * report, block the uploader), blocked accounts (unblock) and ad-free
- * accounts (grant by email, revoke an admin grant; #135). Reached from
+ * report, block the uploader), blocked accounts (unblock), ad-free
+ * accounts (grant by email, revoke an admin grant; #135) and the admin action
+ * log (#185), all of it or one blocked account's history. Reached from
  * Profile, and on the web at `/admin` (ADR-0028); the API allows it only to
  * ADMIN_EMAILS.
  */
@@ -35,6 +39,8 @@ export default function AdminScreen() {
   const blocked = useQuery(blockedAccountsQuery());
   const adFree = useQuery(adFreeGrantsQuery());
   const actions = useAdminActions();
+  /** The account whose history the log shows; null: the whole log. */
+  const [logTarget, setLogTarget] = useState<{ id: string; email: string } | null>(null);
 
   if (reports.isPending || blocked.isPending || adFree.isPending) {
     return <ActivityIndicator style={styles.loading} color={theme.colors.primary} />;
@@ -78,10 +84,17 @@ export default function AdminScreen() {
             loading={actions.unblock.isPending && actions.unblock.variables === account.id}
             onPress={() => actions.unblock.mutate(account.id)}
           />
+          <Button
+            variant="secondary"
+            label={t`Pokaż historię`}
+            onPress={() => setLogTarget({ id: account.id, email: account.email })}
+          />
         </View>
       ))}
 
       <AdFreeSection grants={adFree.data} grantAdFree={actions.grantAdFree} revokeAdFree={actions.revokeAdFree} />
+
+      <AdminLogSection target={logTarget} onShowAll={() => setLogTarget(null)} />
     </ScrollView>
   );
 }
@@ -186,6 +199,130 @@ function AdFreeCard({
       {grant.source === 'admin' ? (
         <Button variant="secondary" label={t`Usuń`} loading={revoking} onPress={() => void onRevoke()} />
       ) : null}
+    </View>
+  );
+}
+
+/** The admin action log (#185, ADR-0030): newest first, older entries on demand. */
+function AdminLogSection({
+  target,
+  onShowAll,
+}: {
+  /** Only this account's entries; null: every entry. */
+  target: { id: string; email: string } | null;
+  onShowAll: () => void;
+}) {
+  const { t } = useLingui();
+  const { theme } = useUnistyles();
+  const log = useInfiniteQuery(adminLogQuery(target?.id ?? null));
+  const entries = log.data?.pages.flatMap((page) => page.actions) ?? [];
+
+  return (
+    <>
+      <Text style={styles.heading}>{t`Dziennik działań administratorów`}</Text>
+      {target ? (
+        <View style={styles.card}>
+          <Text style={styles.muted} selectable>
+            {t`Historia konta: ${target.email}`}
+          </Text>
+          <Button variant="secondary" label={t`Pokaż cały dziennik`} onPress={onShowAll} />
+        </View>
+      ) : null}
+      {log.isPending ? <ActivityIndicator color={theme.colors.primary} /> : null}
+      {log.isError ? (
+        <View style={styles.card}>
+          <Text style={styles.error}>{t`Nie udało się wczytać dziennika.`}</Text>
+          <Button variant="secondary" label={t`Spróbuj ponownie`} onPress={() => void log.refetch()} />
+        </View>
+      ) : null}
+      {log.isSuccess && entries.length === 0 ? <Text style={styles.muted}>{t`Dziennik jest pusty.`}</Text> : null}
+      {entries.map((entry) => (
+        <AdminLogCard key={entry.id} entry={entry} />
+      ))}
+      {log.hasNextPage ? (
+        <Button
+          variant="secondary"
+          label={t`Wczytaj starsze`}
+          loading={log.isFetchingNextPage}
+          onPress={() => void log.fetchNextPage()}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
+  const { t } = useLingui();
+  const format = useFormatters();
+  const labels: Record<AdminLogEntry['action'], string> = {
+    'photo.delete': t`Usunięcie zdjęcia`,
+    'report.dismiss': t`Odrzucenie zgłoszenia`,
+    'user.block': t`Zablokowanie konta`,
+    'user.unblock': t`Odblokowanie konta`,
+    'entitlement.grant': t`Przyznanie braku reklam`,
+    'entitlement.revoke': t`Usunięcie braku reklam`,
+  };
+  const label = (labels as Record<string, string | undefined>)[entry.action] ?? entry.action;
+  const details = adminLogDetails(entry);
+  const email = adminLogTargetEmail(entry);
+  const target = (() => {
+    switch (details.action) {
+      case 'photo.delete':
+        return details.photoKind === 'avatar' ? t`Zdjęcie profilowe` : t`Zdjęcie paragonu`;
+      case 'report.dismiss':
+        return t`Zgłoszenie`;
+      case 'unknown':
+        return email ?? '—';
+      default:
+        // A user action: the account, or its email kept by the log once the account is gone.
+        return email ?? t`Usunięte konto`;
+    }
+  })();
+  const lines = ((): string[] => {
+    switch (details.action) {
+      case 'photo.delete':
+        return [t`Zamknięte zgłoszenia: ${details.closedReports}`];
+      case 'user.block':
+        return details.reason ? [t`Powód: ${details.reason}`] : [];
+      case 'user.unblock': {
+        const block = details.removedBlock;
+        if (!block) return [t`Konto nie było zablokowane.`];
+        const by = block.blockedBy ?? '—';
+        const at = block.blockedAt ? format.dateTime(block.blockedAt) : '—';
+        return [t`Usunięta blokada: ${by} · ${at}`, ...(block.reason ? [t`Powód: ${block.reason}`] : [])];
+      }
+      case 'entitlement.grant':
+        return [details.expiresAt ? t`do ${format.day(details.expiresAt)}` : t`bezterminowo`];
+      case 'entitlement.revoke': {
+        const grant = details.removedGrant;
+        if (!grant) return [t`Nie było przyznania przez administratora.`];
+        const by = grant.grantedBy ?? '—';
+        const at = grant.grantedAt ? format.dateTime(grant.grantedAt) : '—';
+        const expiry = grant.expiresAt ? t`do ${format.day(grant.expiresAt)}` : t`bezterminowo`;
+        return [t`Usunięte przyznanie: ${by} · ${at} · ${expiry}`];
+      }
+      default:
+        return [];
+    }
+  })();
+
+  return (
+    <View style={styles.card}>
+      <Text style={styles.title}>{label}</Text>
+      <Text style={styles.text} selectable>
+        {target}
+      </Text>
+      {lines.map((line) => (
+        <Text key={line} style={styles.text}>
+          {line}
+        </Text>
+      ))}
+      <Text style={styles.muted} selectable>
+        {format.dateTime(entry.createdAt)} · {entry.adminEmail}
+      </Text>
+      <Text style={styles.muted} selectable>
+        {entry.targetId}
+      </Text>
     </View>
   );
 }

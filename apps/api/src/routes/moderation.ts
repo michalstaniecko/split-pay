@@ -1,10 +1,21 @@
 import { zValidator } from '@hono/zod-validator';
 import { AccountBlockRequest, AdFreeGrantRequest, Id, isGrantActive, PhotoReportRequest } from '@split-pay/shared';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 import { type AnyPgColumn, alias } from 'drizzle-orm/pg-core';
 import { Hono, type MiddlewareHandler } from 'hono';
+import { z } from 'zod';
 import type { Db } from '../db/client';
-import { accountBlocks, type AdminActionKind, adminActions, members, photoReports, photos, session, user } from '../db/schema';
+import {
+  ADMIN_ACTION_KINDS,
+  accountBlocks,
+  type AdminActionKind,
+  adminActions,
+  members,
+  photoReports,
+  photos,
+  session,
+  user,
+} from '../db/schema';
 import { adFreeEntitlements } from '../entitlements';
 import { isAdminEmail } from '../middleware/require-admin';
 import type { AuthEnv } from '../middleware/require-user';
@@ -19,8 +30,8 @@ import { deletePhotos, READ_URL_SECONDS } from './photos';
  *   Anything else is 404 (existence not revealed); the answer carries
  *   nothing beyond "reported", so a report grants no access.
  * - `/admin/*`: app-wide admins (ADMIN_EMAILS allowlist, no group roles —
- *   ADR-0008) review open reports, remove photos, dismiss reports, and
- *   block/unblock accounts. A block is on the account's email, so it
+ *   ADR-0008) review open reports, remove photos, dismiss reports,
+ *   block/unblock accounts, and read the admin action log (#185). A block is on the account's email, so it
  *   outlives account deletion (#160). A blocked account loses its sessions (401). It
  *   can sign in again, but that session reaches only `/me` and account
  *   deletion (#48); everything else is 403 `account_blocked`. Admins also
@@ -61,6 +72,26 @@ export const recordAdminAction = (
   tx: Pick<Db, 'insert'>,
   entry: { adminEmail: string; action: AdminActionKind; targetId: string; details?: Record<string, unknown> },
 ) => tx.insert(adminActions).values({ ...entry, details: entry.details ?? {} });
+
+const ADMIN_LOG_DEFAULT_LIMIT = 50;
+const ADMIN_LOG_MAX_LIMIT = 100;
+
+/** `GET /admin/actions` (#185): one page of the admin action log, optionally filtered. */
+const AdminActionsQuery = z.object({
+  /** `nextCursor` of the previous page (an entry id): only entries older than it. */
+  cursor: Id.optional(),
+  limit: z
+    .string()
+    .regex(/^\d{1,3}$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(ADMIN_LOG_MAX_LIMIT))
+    .optional(),
+  /** The user, photo or report acted on. */
+  targetId: Id.optional(),
+  action: z.enum(ADMIN_ACTION_KINDS).optional(),
+  /** The admin who acted; case and surrounding whitespace don't matter. */
+  adminEmail: z.string().trim().min(1).optional(),
+});
 
 /** Do the two users share a group? */
 async function shareAGroup(db: Db, a: string, b: string): Promise<boolean> {
@@ -292,6 +323,49 @@ export const adminRoutes = ({
           });
         });
         return c.json({ blocked: false as const }, 200);
+      })
+      /**
+       * The admin action log (#185, ADR-0030), newest first, `limit` entries per page. `nextCursor`
+       * (an entry id, null on the last page) pages to older entries; ties on `createdAt` are broken
+       * by id, compared in the database so no precision is lost. Filters: `targetId`, `action`,
+       * `adminEmail`. `targetUser` is the account a user action is about, null for photos, reports
+       * and deleted accounts. Read-only: no route updates or deletes the log.
+       */
+      .get('/actions', zValidator('query', AdminActionsQuery), async (c) => {
+        const { cursor, limit = ADMIN_LOG_DEFAULT_LIMIT, targetId, action, adminEmail } = c.req.valid('query');
+        const rows = await db
+          .select({ entry: adminActions, targetUser: { email: user.email, name: user.name } })
+          .from(adminActions)
+          .leftJoin(user, eq(user.id, adminActions.targetId))
+          .where(
+            and(
+              cursor === undefined
+                ? undefined
+                : sql`(${adminActions.createdAt}, ${adminActions.id}) < (select a.created_at, a.id from ${adminActions} a where a.id = ${cursor})`,
+              targetId === undefined ? undefined : eq(adminActions.targetId, targetId),
+              action === undefined ? undefined : eq(adminActions.action, action),
+              adminEmail === undefined ? undefined : eq(normalizedEmailOf(adminActions.adminEmail), normalizeEmail(adminEmail)),
+            ),
+          )
+          .orderBy(desc(adminActions.createdAt), desc(adminActions.id))
+          .limit(limit + 1);
+        const page = rows.slice(0, limit);
+        const last = page.at(-1);
+        return c.json(
+          {
+            actions: page.map(({ entry, targetUser }) => ({
+              id: entry.id,
+              adminEmail: entry.adminEmail,
+              action: entry.action,
+              targetId: entry.targetId,
+              targetUser,
+              details: entry.details,
+              createdAt: entry.createdAt.toISOString(),
+            })),
+            nextCursor: rows.length > limit && last ? last.entry.id : null,
+          },
+          200,
+        );
       })
       /** Ad-free users (to revoke): every `ad_free` grant, expired ones as `active: false`. */
       .get('/users/ad-free', async (c) => c.json({ adFree: await adFreeEntitlements(db).list(new Date()) }, 200))
