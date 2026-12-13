@@ -73,9 +73,9 @@ TOKEN="$(security find-generic-password -s "$KEYCHAIN_SERVICE" -w 2>/dev/null)" 
   || die "no Coolify token in the Keychain (service $KEYCHAIN_SERVICE)"
 
 # The token goes to curl through stdin, never on the command line (visible in ps).
-coolify() { # coolify <path> -> prints "<http status>\n<body>"
+coolify() { # coolify <path> [method] -> prints "<http status>\n<body>"
   printf 'header = "Authorization: Bearer %s"\n' "$TOKEN" \
-    | curl -sS --max-time 30 -K - -w '\n%{http_code}' "$COOLIFY_URL/api/v1/$1"
+    | curl -sS --max-time 30 -X "${2:-GET}" -K - -w '\n%{http_code}' "$COOLIFY_URL/api/v1/$1"
 }
 json_get() { # json_get <json> <js expression on j>
   node -e 'try { const j = JSON.parse(process.argv[1]); const v = eval(process.argv[2]); if (v !== undefined && v !== null) console.log(v); } catch {}' "$1" "$2"
@@ -84,6 +84,12 @@ api_commit() { # api_commit <url> -> full sha or nothing
   local body
   body="$(curl -fsS --max-time 10 "$1/version" 2>/dev/null)" || return 0
   json_get "$body" 'typeof j.commit === "string" && /^[0-9a-f]{7,40}$/.test(j.commit) ? j.commit : undefined'
+}
+# During the switch Coolify's proxy sends requests to the old and the new container in
+# turn, so one answer with the new commit proves nothing: every one of several must have it.
+api_settled_on() { # api_settled_on <sha>
+  local _
+  for _ in 1 2 3 4 5 6; do same_commit "$(api_commit "$PROD_API")" "$1" || return 1; done
 }
 same_commit() { [ -n "$1" ] && [ -n "$2" ] && [ "$(git -C "$REPO_DIR" rev-parse "$1^{commit}" 2>/dev/null)" = "$(git -C "$REPO_DIR" rev-parse "$2^{commit}" 2>/dev/null)" ]; }
 
@@ -154,7 +160,7 @@ wait_for() { # wait_for <app> <deployment uuid>
     fi
     if [ "$app" = api ]; then
       commit="$(api_commit "$PROD_API")"
-      if same_commit "$commit" "$TARGET"; then echo "  $PROD_API/version: $(git -C "$REPO_DIR" rev-parse --short "$commit")"; return 0; fi
+      if same_commit "$commit" "$TARGET" && api_settled_on "$TARGET"; then echo "  $PROD_API/version: $(git -C "$REPO_DIR" rev-parse --short "$commit") (old container gone)"; return 0; fi
       if [ "$finished" -ge 2 ]; then die "deployment finished but $PROD_API/version reports ${commit:-nothing}, not $(git -C "$REPO_DIR" rev-parse --short "$TARGET"); Coolify likely kept the old container (see docs/runbook.md, Deploys)"; fi
       echo "  $(app_name api): waiting, /version reports ${commit:0:7}"
     fi
@@ -164,12 +170,16 @@ wait_for() { # wait_for <app> <deployment uuid>
 
 for app in "${APPS[@]}"; do
   echo "deploying $(app_name "$app")"
-  resp="$(coolify "deploy?uuid=$(app_uuid "$app")&force=false")" || die "cannot reach $COOLIFY_URL"
+  resp="$(coolify "deploy?uuid=$(app_uuid "$app")&force=false" POST)" || die "cannot reach $COOLIFY_URL"
   code="${resp##*$'\n'}"
   body="${resp%$'\n'*}"
   [ "$code" = 200 ] || die "Coolify answered $code: $(json_get "$body" 'j.message')"
   deployment="$(json_get "$body" '(j.deployments || [])[0]?.deployment_uuid')"
-  echo "  $(json_get "$body" '(j.deployments || [])[0]?.message')"
+  [ -n "$deployment" ] || die "Coolify queued no deployment for $(app_name "$app"): $body"
+  queued="$(json_get "$body" '(j.deployments || [])[0]?.message')"
+  # The message names the application; a wrong uuid in the config deploys another app.
+  [[ "$queued" == *"$(app_name "$app")"* ]] || die "expected $(app_name "$app") but Coolify answered '$queued'; fix the uuids in $CONFIG"
+  echo "  $queued (deployment $deployment)"
   wait_for "$app" "$deployment"
 done
 echo "done"
