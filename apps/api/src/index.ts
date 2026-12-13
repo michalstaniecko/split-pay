@@ -55,7 +55,11 @@ try {
 }
 
 const port = Number(process.env.PORT ?? 3000);
-const { db, pool } = createDb(requireEnv('DATABASE_URL'));
+// Postgres ending connections (restart, pg_terminate_backend) must not kill the API (#187):
+// the pool drops the broken connection and the error goes to Sentry as handled, tagged `db: connection`.
+const { db, pool } = createDb(requireEnv('DATABASE_URL'), {
+  onConnectionError: (error) => errorReporter?.captureDbConnection(error),
+});
 // Pending migrations before anything touches the database. `drizzle/` sits next to `src/`
 // in the repo and next to `dist/` in the image. A failed migration stops the start.
 try {
