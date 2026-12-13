@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { pagePath, type Locale } from '../i18n/paths';
-import { bugReportUrl, featureRequestUrl, privacyEmail, securityAdvisoryUrl, strings } from '../i18n/strings';
+import { bugReportUrl, featureRequestUrl, privacyEmail, securityAdvisoryUrl, strings, supportEmail } from '../i18n/strings';
 
 interface Props {
   locale: Locale;
@@ -9,7 +9,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const s = strings[locale];
-// Only mailboxes that exist: privacy@ (privacy policy, terms). There is no general contact address.
+// Only mailboxes that exist: support@ (general questions) and privacy@ (privacy policy, terms).
+const [supportBefore, supportAfter] = s.contactSupportText.split('{email}');
 const [privacyBefore, privacyAfter] = s.contactPrivacyText.split('{email}');
 ---
 
@@ -31,6 +32,11 @@ const [privacyBefore, privacyAfter] = s.contactPrivacyText.split('{email}');
     </section>
 
     <p class="note">{s.contactPublicNote}</p>
+
+    <section aria-labelledby="support">
+      <h2 id="support">{s.contactSupportTitle}</h2>
+      <p>{supportBefore}<a href={`mailto:${supportEmail}`}>{supportEmail}</a>{supportAfter}</p>
+    </section>
 
     <section aria-labelledby="security">
       <h2 id="security">{s.contactSecurityTitle}</h2>
