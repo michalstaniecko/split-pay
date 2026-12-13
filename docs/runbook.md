@@ -285,6 +285,10 @@ In a browser, `/g/<token>` opens the group preview, and any other app route reac
 ### Deploys
 
 - A merge to `main` deploys **staging** through the GitHub App webhook. **Production** apps are set to *Manual deployments only*: once staging looks right, press **Deploy** on the production API, web app and website (API first when a release has migrations).
+- **`pnpm deploy:prod`** does the production deploy through the Coolify API (`scripts/deploy-prod.sh`): API first, it waits until `https://api.tabwick.app/version` reports the new head of `main`, then the web app and the website. `pnpm deploy:prod api` (or `web`, `www`) deploys only those. It refuses when staging does not yet run every `apps/api` / `packages/shared` commit on `main` (untested), and stops before the web app when the API keeps the old container. Run `--dry-run` first: it prints the plan and checks the token without deploying. Agents deploy only through this script.
+  - The token lives in the macOS Keychain, service `tabwick-coolify-deploy`, never in a file: `security add-generic-password -a "$USER" -s tabwick-coolify-deploy -w` (prompts for it). Create it in Coolify (*Keys & Tokens → API tokens*) with the **`deploy`** permission only: it can start deployments but cannot read secrets or change resources. Add **`read`** (not `read:sensitive`) if the script should follow the web app and website deployments too; with `deploy` alone it reports them as queued and you check them in Coolify.
+  - Coolify's address and the three app uuids live outside the repo in `~/.config/split-pay/coolify-prod.env` (mode 600): `COOLIFY_URL`, `COOLIFY_API_UUID`, `COOLIFY_WEB_UUID`, `COOLIFY_WWW_UUID`. A uuid is the last segment of the application's URL in Coolify (`…/application/<uuid>`).
+  - `.claude/settings.json` allows `pnpm deploy:prod` and denies reading the token (`security find-generic-password`) and that config directory, so an agent can deploy without ever seeing the token.
 - On startup the API applies pending migrations under a Postgres advisory lock, then starts serving (#64).
 - If startup fails (for example a broken `DATABASE_URL` or a failing migration), the new container never becomes healthy. Coolify then **keeps the old container running** and logs `New container is not healthy, rolling back`. Read the *Container logs* part of the deployment log.
 - Environment variables are read at startup only, so after changing one, use **Restart** (or **Redeploy**).
@@ -453,6 +457,7 @@ Last checked: 2026-11-25 on staging.
 | ZeptoMail Send Mail token (per environment) | Password manager, Coolify (`ZEPTOMAIL_TOKEN`) |
 | Sentry DSNs | Coolify (API), build environment (app). Not secret, but kept out of the repo |
 | Sentry auth token (source maps) | Build environment only, when it exists |
+| Coolify API token (production deploys, `deploy` permission) | macOS Keychain, service `tabwick-coolify-deploy` (see [Deploys](#deploys)). Rotate: new token in Coolify, `security add-generic-password -U -a "$USER" -s tabwick-coolify-deploy -w`, `pnpm deploy:prod --dry-run`, revoke the old token |
 
 GitHub Actions needs none of them: CI tests run against a Postgres service and an in-memory bucket. The S3 adapter's test against a real store (`apps/api/src/storage/s3.live.test.ts`) runs by hand, against the local store from `compose.yaml` or a staging R2 bucket (instructions in the file).
 
