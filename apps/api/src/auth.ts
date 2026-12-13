@@ -11,6 +11,7 @@ import * as authSchema from './db/auth-schema';
 import { blockedSessionMayUseAuth } from './blocked-session';
 import { isAdminEmail } from './middleware/require-admin';
 import { isReviewAccountEmail, type ReviewAccount } from './review-account';
+import { signInCodeCap } from './sign-in-code-cap';
 import { isEmailBlocked } from './routes/moderation';
 
 /** Development sender: writes the code to the API log. */
@@ -23,6 +24,11 @@ export const devOtpSender: OtpSender = {
 export interface AuthDeps {
   db: Db;
   otpSender: OtpSender;
+  /**
+   * Better Auth's per-IP rate limit (ADR-0031). Unset = Better Auth's default: on only when
+   * NODE_ENV=production, so tests turn it on explicitly.
+   */
+  ipRateLimit?: boolean;
   /**
    * Called when a code could not be delivered (reported to Sentry). The error must not
    * carry the email, the code or the provider token.
@@ -60,6 +66,22 @@ export const createAuth = (deps: AuthDeps) =>
       // Better Auth turns origin checks off when NODE_ENV=test; keep them on so
       // API tests see production behaviour.
       disableOriginCheck: false,
+      // Rate limits key on the client IP (#164, ADR-0031). Traefik, the only proxy in front of
+      // the API, appends the address it saw to X-Forwarded-For, after anything the client sent.
+      // Setting `trustedProxies` makes Better Auth read the chain from the right, so it takes
+      // that last, unspoofable hop. Loopback never forwards to us; it is listed only to turn
+      // right-to-left reading on. A proxy added in front of Traefik must be listed here.
+      ipAddress: { ipAddressHeaders: ['x-forwarded-for'], trustedProxies: ['127.0.0.1', '::1'] },
+    },
+    // Per IP, in memory: one API instance, and a restart only forgets the last 10 minutes.
+    // The per-email cap on codes is in `sign-in-code-cap.ts`, in Postgres (ADR-0031).
+    rateLimit: {
+      ...(deps.ipRateLimit === undefined ? {} : { enabled: deps.ipRateLimit }),
+      storage: 'memory',
+      customRules: {
+        '/email-otp/send-verification-otp': { window: 600, max: 5 },
+        '/sign-in/email-otp': { window: 600, max: 10 },
+      },
     },
     // A blocked session reaches only what `blocked-session.ts` allows (#48,
     // ADR-0019). Sign-in itself has no session yet, so it passes. The API
@@ -101,6 +123,7 @@ export const createAuth = (deps: AuthDeps) =>
         },
       }),
       expo(),
+      signInCodeCap({ db: deps.db, secret: deps.secret }),
     ],
   });
 
