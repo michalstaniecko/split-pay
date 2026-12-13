@@ -74,19 +74,23 @@ export const createAuth = (deps: AuthDeps) =>
       // API tests see production behaviour.
       disableOriginCheck: false,
     },
-    // A blocked session reaches only what `blocked-session.ts` allows (#48,
-    // ADR-0019). Sign-in itself has no session yet, so it passes. The API
-    // routes check blocking in `requireUser`.
+    // The before-hook enforces two rules on every Better Auth request:
+    // 1. Web sign-in is admin-only (ADR-0028, #168): a non-admin cannot redeem a sign-in code
+    //    from a web origin, even one requested from the app (which sends no Origin). The
+    //    rejection looks like a wrong code, so it does not reveal who is an admin.
+    // 2. A blocked session reaches only what `blocked-session.ts` allows (#48, ADR-0019).
+    //    Sign-in itself has no session yet, so it passes. The API routes check blocking in
+    //    `requireUser`.
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
-        // The web is the admin panel only (ADR-0028): a code requested elsewhere (e.g. the app,
-        // which sends no Origin) cannot be used to sign a non-admin in from a web origin.
+        // Rule 1: web sign-in is admin-only.
         if (ctx.path === '/sign-in/email-otp') {
           const email: unknown = ctx.body?.email;
           if (typeof email === 'string' && isNonAdminOnTheWeb(deps, ctx.headers, email)) {
             throw APIError.from('BAD_REQUEST', INVALID_OTP);
           }
         }
+        // Rule 2: blocked sessions.
         if (blockedSessionMayUseAuth(ctx.path)) return;
         const current = await getSessionFromCtx(ctx);
         if (current && (await isEmailBlocked(deps.db, current.user.email))) {
