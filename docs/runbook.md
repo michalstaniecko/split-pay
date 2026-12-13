@@ -90,11 +90,11 @@ Without these variables, the photo routes answer 503.
 
 ### Move to another S3-compatible store
 
-The API only talks to storage through the S3 port, so moving is a copy plus an env change (ADR-0020):
+The API only talks to storage through the S3 port, so moving is a copy plus an env change (ADR-0020), and a CSP edit for the web app:
 
 1. Create the buckets and tokens at the new provider.
 2. Copy the objects with `rclone sync r2:<bucket> <new>:<bucket>`.
-3. Point `S3_*` (and Coolify's backup storage) at the new provider and restart.
+3. Point `S3_*` (and Coolify's backup storage) at the new provider and restart. Replace `https://*.r2.cloudflarestorage.com` in the web app's CSP (`img-src` and `connect-src` in `apps/mobile/docker/Caddyfile`, see [Security headers](#security-headers)) with the new endpoint and redeploy the web app, or browsers will block photos once the policy is enforced.
 4. Run `rclone sync` once more for anything written during the switch, then delete the R2 buckets.
 
 ## Coolify
@@ -207,7 +207,7 @@ EXPO_PUBLIC_SENTRY_ENVIRONMENT=staging
 Runtime variables (leave **Build Variable** unchecked), read by `apps/mobile/docker/entrypoint.sh` at startup:
 
 ```
-API_URL=https://api-stage.splitpay.on.ihumbak.website   # required, origin only (no path): previews are proxied to <API_URL>/og/<token>
+API_URL=https://api-stage.splitpay.on.ihumbak.website   # required, origin only (no path): previews are proxied to <API_URL>/og/<token>; also the CSP connect-src
 APPLE_TEAM_ID=8A9ZJPAGY8                                 # unset = no apple-app-site-association (404)
 ANDROID_SHA256_FINGERPRINTS=<AA:BB:…>[,<…>]              # signing cert SHA-256, comma-separated; unset = no assetlinks.json (404)
 # APPLE_BUNDLE_ID=app.tabwick                              # defaults
@@ -281,6 +281,35 @@ curl -s  https://<host>/app-ads.txt                                 # google.com
 `/app-ads.txt` is `apps/website/public/app-ads.txt`, served by the website's `file_server` (Caddy picks `text/plain` from the extension). AdMob reads it from the developer website in the store listings (`tabwick.app`) to verify the app's authorised sellers, so it must stay at the root of the production domain.
 
 In a browser, `/g/<token>` opens the group preview, and any other app route reached inside it reloads to `/`. `/admin` opens the admin panel (signed out: the sign-in screen; codes go only to `ADMIN_EMAILS`).
+
+### Security headers
+
+Both Caddyfiles set security headers on every response (#161), the admin panel (`/sign-in`, `/admin`, `/blocked`) included. They stop other sites from framing the pages (clickjacking of one-click admin actions such as *dismiss report* and *unblock*).
+
+| Header | Value |
+|---|---|
+| `X-Frame-Options` | `DENY` |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+| `Content-Security-Policy` (website pages) | Enforced, full policy: no scripts, inline styles, everything else from `'self'`, `frame-ancestors 'none'` (`apps/website/docker/Caddyfile`, snippet `website_csp`) |
+| `Content-Security-Policy` (web app paths) | Enforced, only `frame-ancestors 'none'; base-uri 'self'; object-src 'none'` (`apps/mobile/docker/Caddyfile`) |
+| `Content-Security-Policy-Report-Only` (web app paths) | The full policy: scripts from `'self'`, inline styles (react-native-web, Unistyles), images from `'self'`, `data:`, `blob:` and `https://*.r2.cloudflarestorage.com` (presigned photo URLs), `connect-src` `'self'`, `blob:` (picked photo read before upload), `API_URL`, `https://*.r2.cloudflarestorage.com` (presigned photo upload) and `https://*.ingest.de.sentry.io` |
+
+The web app's full policy is report-only until a browser run shows it breaks nothing: browsers log violations to the console but block nothing. Its `connect-src` takes the API origin from the web app's runtime `API_URL`, so `API_URL` must be the public API origin (the one in `EXPO_PUBLIC_API_URL`). The website's Caddy replaces, rather than duplicates, `X-Frame-Options`, `nosniff` and `Referrer-Policy` on the paths it forwards, and leaves the web app's CSP headers alone.
+
+To enforce the web app's policy: on staging, open `/g/<token>` (a group with receipt photos and avatars) and `/admin` (signed in, with an open photo report), and check the browser console for `[Report Only]` CSP messages. Add any source a legitimate request needs, then move the policy from `Content-Security-Policy-Report-Only` into `Content-Security-Policy` in `apps/mobile/docker/Caddyfile`. A Sentry project's *Security Headers* endpoint can collect reports via `report-uri`, if wanted.
+
+Check a deployment:
+
+```sh
+curl -sI https://<host>/admin | grep -iE 'content-security|x-frame|x-content-type|referrer'   # all four (CSP twice: enforced + report-only)
+curl -sI https://<host>/      | grep -iE 'content-security|x-frame|x-content-type|referrer'   # the website's CSP
+curl -sI https://<host>/      | grep -i strict-transport-security                              # HSTS, see below
+```
+
+**HSTS** (`Strict-Transport-Security`) is not set by the Caddyfiles: TLS ends at Coolify's proxy (Traefik), which must send it. Run the last command above against `tabwick.app` and `api.tabwick.app`; the check is on the [Before production](#before-production) list. Last checked: not yet (#161).
+
+If it is missing, add it in Coolify's proxy (Traefik headers middleware) rather than in the Caddyfiles, so it only ever goes out over HTTPS.
 
 ### Deploys
 
@@ -479,3 +508,4 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 - [ ] App Store Connect record for `app.tabwick` and a first production iOS build in TestFlight.
 - [ ] Push credentials (`PUSH_SENDER=expo`).
 - [ ] Photo uploads work on R2 (#63).
+- [ ] HSTS sent for `tabwick.app` and `api.tabwick.app` (see [Security headers](#security-headers)); record the value and date there (#161).

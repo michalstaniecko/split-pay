@@ -5,8 +5,28 @@
 	auto_https off
 }
 
+# Security headers (#161; docs/runbook.md "Security headers"), on every response,
+# error pages included. `defer` sets them as the response is written, so they replace
+# (not duplicate) the ones the web app sends for the paths forwarded there.
+(security_headers) {
+	header {
+		defer
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}
+
+# The website's own CSP (not the forwarded web app's, which sets its own in
+# apps/mobile/docker/Caddyfile). Pages are static Astro output: no scripts, inline
+# <style> blocks (component styles and the theme tokens), images and icons from /.
+(website_csp) {
+	header Content-Security-Policy "default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}
+
 :8080 {
 	encode zstd gzip
+	import security_headers
 
 	# The paths of the web export of apps/mobile (the group preview and the admin
 	# panel with its sign-in, ADR-0028), forwarded to that service over the internal
@@ -25,6 +45,7 @@
 	# Everything else is the website: `/privacy` -> privacy.html, `/pl` and `/pl/`
 	# -> pl/index.html. Unknown paths (the app's /groups/..., /profile too) get 404.html.
 	handle {
+		import website_csp
 		root * /srv/website
 		header /_astro/* Cache-Control "public, max-age=31536000, immutable"
 		# `/privacy/` -> 301 `/privacy`: pages are files, so a trailing slash only
@@ -40,6 +61,8 @@
 
 	# One language per 404 page: Polish under /pl/, English for everything else.
 	handle_errors 404 {
+		import security_headers
+		import website_csp
 		root * /srv/website
 		@pl path /pl/*
 		handle @pl {
