@@ -17,8 +17,10 @@ export const moderationKeys = {
   reports: () => [...moderationKeys.all, 'reports'] as const,
   blocked: () => [...moderationKeys.all, 'blocked'] as const,
   adFree: () => [...moderationKeys.all, 'adFree'] as const,
+  /** Every view of the admin action log. */
+  logs: () => [...moderationKeys.all, 'log'] as const,
   /** The admin action log, all of it (`targetId` null) or one user's, photo's or report's. */
-  log: (targetId: string | null) => [...moderationKeys.all, 'log', targetId] as const,
+  log: (targetId: string | null) => [...moderationKeys.logs(), targetId] as const,
 };
 
 /** Reports a photo the user can see. The answer says nothing more than "reported". */
@@ -80,14 +82,15 @@ export const adminLogQuery = (targetId: string | null = null) =>
   });
 
 /**
- * Granting and revoking ad-free. Each refreshes the list and `/me`, since an
- * admin may grant themselves. Grants from the panel are permanent
+ * Granting and revoking ad-free. Each refreshes the list, the admin action log
+ * and `/me`, since an admin may grant themselves. Grants from the panel are permanent
  * (`expiresAt: null`); the API also takes an expiry.
  */
 export function adFreeMutations(queryClient: QueryClient) {
   const onSuccess = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: moderationKeys.adFree() }),
+      queryClient.invalidateQueries({ queryKey: moderationKeys.logs() }),
       queryClient.invalidateQueries({ queryKey: ['me'] }),
     ]);
   return {

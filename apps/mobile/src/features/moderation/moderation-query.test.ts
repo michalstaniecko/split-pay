@@ -38,11 +38,13 @@ const grant = {
   active: true,
 };
 
-/** A cache holding the ad-free list and `/me`, so invalidation is observable. */
+/** A cache holding the ad-free list, `/me` and the admin action log, so invalidation is observable. */
 function cacheWithListAndMe() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   queryClient.setQueryData(moderationKeys.adFree(), [grant]);
   queryClient.setQueryData(['me'], { id: USER, entitlements: [] });
+  queryClient.setQueryData(moderationKeys.log(null), { pages: [], pageParams: [] });
+  queryClient.setQueryData(moderationKeys.log(USER), { pages: [], pageParams: [] });
   return queryClient;
 }
 const isStale = (queryClient: QueryClient, queryKey: readonly unknown[]) =>
@@ -63,7 +65,7 @@ describe('ad-free grants in the admin panel (#135)', () => {
     expect(await new QueryClient().fetchQuery(options)).toEqual([grant]);
   });
 
-  it('grants ad-free by email for good, then refreshes the list and /me (an admin may grant themselves)', async () => {
+  it('grants ad-free by email for good, then refreshes the list, the log and /me (an admin may grant themselves)', async () => {
     adFreeApi.grant.mockResolvedValue(json({ adFree: true, userId: USER }));
     const queryClient = cacheWithListAndMe();
 
@@ -72,9 +74,11 @@ describe('ad-free grants in the admin panel (#135)', () => {
     expect(adFreeApi.grant).toHaveBeenCalledWith({ json: { email: 'ola@example.com', expiresAt: null } });
     expect(isStale(queryClient, moderationKeys.adFree())).toBe(true);
     expect(isStale(queryClient, ['me'])).toBe(true);
+    expect(isStale(queryClient, moderationKeys.log(null))).toBe(true);
+    expect(isStale(queryClient, moderationKeys.log(USER))).toBe(true);
   });
 
-  it('revokes the admin grant, then refreshes the list and /me', async () => {
+  it('revokes the admin grant, then refreshes the list, the log and /me', async () => {
     adFreeApi.revoke.mockResolvedValue(json({ adFree: false }));
     const queryClient = cacheWithListAndMe();
 
@@ -83,6 +87,8 @@ describe('ad-free grants in the admin panel (#135)', () => {
     expect(adFreeApi.revoke).toHaveBeenCalledWith({ param: { userId: USER } });
     expect(isStale(queryClient, moderationKeys.adFree())).toBe(true);
     expect(isStale(queryClient, ['me'])).toBe(true);
+    expect(isStale(queryClient, moderationKeys.log(null))).toBe(true);
+    expect(isStale(queryClient, moderationKeys.log(USER))).toBe(true);
   });
 
   it('tells a grant to an unknown email apart from other failures', async () => {

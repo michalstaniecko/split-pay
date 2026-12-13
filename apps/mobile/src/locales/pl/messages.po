@@ -490,6 +490,11 @@ msgstr "Dziennik działań administratorów"
 msgid "Dziennik jest pusty."
 msgstr "Dziennik jest pusty."
 
+#. placeholder {0}: target.email
+#: src/app/(app)/admin.tsx
+msgid "Dziennik konta: {0}"
+msgstr "Dziennik konta: {0}"
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Dzisiaj"
 msgstr "Dzisiaj"
@@ -585,11 +590,6 @@ msgstr "Grupy"
 #: src/features/entries/entry-actions-menu.tsx
 msgid "Historia"
 msgstr "Historia"
-
-#. placeholder {0}: target.email
-#: src/app/(app)/admin.tsx
-msgid "Historia konta: {0}"
-msgstr "Historia konta: {0}"
 
 #: src/app/(app)/groups/[groupId]/history.tsx
 msgid "Historia wpisu"
@@ -1387,8 +1387,8 @@ msgid "Pokaż cały dziennik"
 msgstr "Pokaż cały dziennik"
 
 #: src/app/(app)/admin.tsx
-msgid "Pokaż historię"
-msgstr "Pokaż historię"
+msgid "Pokaż w dzienniku"
+msgstr "Pokaż w dzienniku"
 
 #: src/features/balances/balance-banner.tsx
 msgid "Pokazuje salda i kto komu ile oddaje"

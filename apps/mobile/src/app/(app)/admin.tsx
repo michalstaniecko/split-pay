@@ -28,7 +28,7 @@ import { confirmAction } from '@/lib/confirm';
  * Admin panel (#27): open photo reports (remove the photo, dismiss the
  * report, block the uploader), blocked accounts (unblock), ad-free
  * accounts (grant by email, revoke an admin grant; #135) and the admin action
- * log (#185), all of it or one blocked account's history. Reached from
+ * log (#185), all of it or one blocked account's entries. Reached from
  * Profile, and on the web at `/admin` (ADR-0028); the API allows it only to
  * ADMIN_EMAILS.
  */
@@ -39,7 +39,7 @@ export default function AdminScreen() {
   const blocked = useQuery(blockedAccountsQuery());
   const adFree = useQuery(adFreeGrantsQuery());
   const actions = useAdminActions();
-  /** The account whose history the log shows; null: the whole log. */
+  /** The account whose entries the log shows; null: the whole log. */
   const [logTarget, setLogTarget] = useState<{ id: string; email: string } | null>(null);
 
   if (reports.isPending || blocked.isPending || adFree.isPending) {
@@ -86,7 +86,7 @@ export default function AdminScreen() {
           />
           <Button
             variant="secondary"
-            label={t`Pokaż historię`}
+            label={t`Pokaż w dzienniku`}
             onPress={() => setLogTarget({ id: account.id, email: account.email })}
           />
         </View>
@@ -223,7 +223,7 @@ function AdminLogSection({
       {target ? (
         <View style={styles.card}>
           <Text style={styles.muted} selectable>
-            {t`Historia konta: ${target.email}`}
+            {t`Dziennik konta: ${target.email}`}
           </Text>
           <Button variant="secondary" label={t`Pokaż cały dziennik`} onPress={onShowAll} />
         </View>
