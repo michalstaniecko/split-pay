@@ -1,3 +1,5 @@
+import type { Href } from 'expo-router';
+
 import type { SessionArea } from '@/features/moderation/moderation';
 
 /**
@@ -16,7 +18,7 @@ export function isWebRoute(pathname: string): boolean {
  * inbox after "Kontynuuj bez konta", ADR-0021), "Konto zablokowane", or the
  * inbox. Web: the admin panel is home, never the inbox (ADR-0028).
  */
-export function sessionHome(area: SessionArea, { local, web }: { local: boolean; web: boolean }): string {
+export function sessionHome(area: SessionArea, { local, web }: { local: boolean; web: boolean }): Href {
   if (area === 'blocked') return '/blocked';
   if (area === 'auth') return local && !web ? '/' : '/sign-in';
   return web ? '/admin' : '/';
