@@ -1,4 +1,5 @@
 import { MutationObserver, QueryClient } from '@tanstack/react-query';
+import { DetailedError } from 'hono/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const USER = '00000000-0000-4000-8000-0000000000a1';
@@ -22,7 +23,9 @@ vi.mock('@/lib/api', () => ({
 }));
 vi.mock('@/features/photos/photos-query', () => ({ photoKeys: {} }));
 
-const { adFreeGrantsQuery, adFreeMutations, isUnknownUserEmail, moderationKeys } = await import('./moderation-query');
+const { adFreeGrantsQuery, adFreeMutations, blockRefusal, isUnknownUserEmail, moderationKeys } = await import(
+  './moderation-query'
+);
 
 const grant = {
   id: USER,
@@ -95,5 +98,18 @@ describe('ad-free grants in the admin panel (#135)', () => {
     expect(isUnknownUserEmail(notFound)).toBe(true);
     expect(isUnknownUserEmail(serverError)).toBe(false);
     expect(isStale(queryClient, moderationKeys.adFree())).toBe(false);
+  });
+});
+
+describe('blocking from the admin panel', () => {
+  const failure = (statusCode: number, data: unknown) =>
+    new DetailedError(`${statusCode}`, { statusCode, detail: { data, statusText: '' } });
+
+  it('tells an admin account (#165) and your own account apart from other failures', () => {
+    expect(blockRefusal(failure(400, { error: 'cannot_block_admin' }))).toBe('admin');
+    expect(blockRefusal(failure(400, { error: 'cannot_block_self' }))).toBe('self');
+    expect(blockRefusal(failure(400, { error: 'invalid' }))).toBeUndefined();
+    expect(blockRefusal(failure(500, { error: 'cannot_block_admin' }))).toBeUndefined();
+    expect(blockRefusal(new Error('offline'))).toBeUndefined();
   });
 });

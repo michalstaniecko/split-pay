@@ -13,6 +13,7 @@ import {
   adFreeGrantsQuery,
   adminReportsQuery,
   blockedAccountsQuery,
+  blockRefusal,
   isUnknownUserEmail,
   useAdminActions,
 } from '@/features/moderation/moderation-query';
@@ -204,6 +205,18 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
   const photo = report.photo;
   const account = report.reportedUser;
   const kind = photo?.kind === 'avatar' ? t`Zdjęcie profilowe` : t`Zdjęcie paragonu`;
+  // One `block` mutation serves every card: show its error only on the card it was for.
+  const blockFailed = actions.block.isError && account !== null && actions.block.variables?.userId === account.id;
+  const blockError = () => {
+    switch (blockRefusal(actions.block.error)) {
+      case 'admin':
+        return t`To konto administratora — administratorów nie można blokować.`;
+      case 'self':
+        return t`Nie możesz zablokować własnego konta.`;
+      default:
+        return t`Nie udało się zablokować konta. Spróbuj ponownie.`;
+    }
+  };
 
   // `confirmAction`, not `Alert.alert`: the panel also runs in a browser (ADR-0028).
   const confirm = async (title: string, onConfirm: () => void) => {
@@ -259,6 +272,7 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
           }
         />
       ) : null}
+      {blockFailed ? <Text style={styles.error}>{blockError()}</Text> : null}
     </View>
   );
 }

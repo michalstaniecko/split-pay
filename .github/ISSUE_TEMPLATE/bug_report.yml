@@ -1,0 +1,128 @@
+name: Bug report
+description: Something in Tabwick doesn't work as it should.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem with Tabwick.
+
+        > [!WARNING]
+        > **Issues are public.** Do not post real names, email addresses, amounts, group links or any other group data.
+        > Anonymize screenshots before attaching them (blur or crop names, amounts and links).
+        > Found a security vulnerability? Do not open an issue — report it privately (see `SECURITY.md`).
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Existing issues
+      options:
+        - label: I searched existing issues and this bug has not been reported yet.
+          required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: In the app, open Profile → About ("Tabwick, version …").
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - iOS
+        - Android
+        - Web
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS and device
+      description: Operating system version and device model, or browser and its version on the web.
+      placeholder: "iOS 26.1, iPhone 15 / Android 16, Pixel 8 / Firefox 146"
+    validations:
+      required: true
+  - type: dropdown
+    id: install-source
+    attributes:
+      label: Install source
+      options:
+        - App Store
+        - TestFlight
+        - Google Play
+        - Google Play internal testing
+        - Web (tabwick.app)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      description: Where in the app did the problem happen? Pick all that apply.
+      multiple: true
+      options:
+        - Groups, trips and quick bills (creating, editing, archiving, deleting)
+        - Local groups (no account)
+        - Members, group links and claiming a member
+        - Entries (expenses, incomes, settlements)
+        - Shares and split modes
+        - Balances and settle-up
+        - Currencies and exchange rates
+        - Conversation and group info
+        - Group preview on the web
+        - Sync, offline use and conflicts
+        - Account and sign-in
+        - Notifications
+        - Receipt and profile photos
+        - Appearance (themes, language, accessibility)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the problem. Use generic names like "Member A" instead of real people.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a group with 3 members
+        2. Add an expense split equally
+        3. Open the settle-up
+        4. See …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: amounts
+    attributes:
+      label: Currencies and amounts (for calculation bugs)
+      description: |
+        If a balance, share or settle-up looks wrong: the group's base currency, the entry currencies,
+        the split mode and a minimal example with made-up amounts, plus the result you got and the one you expected.
+      placeholder: |
+        Base currency: PLN
+        Expense: 100.00 EUR paid by Member A, split equally between A, B and C
+        Got: B owes A 140.01 PLN. Expected: …
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots-logs
+    attributes:
+      label: Screenshots or logs
+      description: Anonymize screenshots first — hide names, amounts and group links. You can drag and drop images here.
+    validations:
+      required: false

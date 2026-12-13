@@ -1,11 +1,12 @@
 import { zValidator } from '@hono/zod-validator';
 import { AccountBlockRequest, AdFreeGrantRequest, Id, isGrantActive, PhotoReportRequest } from '@split-pay/shared';
-import { and, asc, eq, isNull } from 'drizzle-orm';
-import { alias } from 'drizzle-orm/pg-core';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { type AnyPgColumn, alias } from 'drizzle-orm/pg-core';
 import { Hono, type MiddlewareHandler } from 'hono';
 import type { Db } from '../db/client';
-import { accountBlocks, members, photoReports, photos, session, user } from '../db/schema';
+import { accountBlocks, type AdminActionKind, adminActions, members, photoReports, photos, session, user } from '../db/schema';
 import { adFreeEntitlements } from '../entitlements';
+import { isAdminEmail } from '../middleware/require-admin';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage } from '../storage/object-storage';
 import { findMyGroup } from './group-access';
@@ -19,7 +20,8 @@ import { deletePhotos, READ_URL_SECONDS } from './photos';
  *   nothing beyond "reported", so a report grants no access.
  * - `/admin/*`: app-wide admins (ADMIN_EMAILS allowlist, no group roles —
  *   ADR-0008) review open reports, remove photos, dismiss reports, and
- *   block/unblock accounts. A blocked account loses its sessions (401). It
+ *   block/unblock accounts. A block is on the account's email, so it
+ *   outlives account deletion (#160). A blocked account loses its sessions (401). It
  *   can sign in again, but that session reaches only `/me` and account
  *   deletion (#48); everything else is 403 `account_blocked`. Admins also
  *   grant and revoke ad-free (#134): by email, since a person asks for it and
@@ -28,11 +30,37 @@ import { deletePhotos, READ_URL_SECONDS } from './photos';
 
 const notFound = { error: 'not_found' as const };
 
-/** True when an admin blocked the account. */
-export async function isAccountBlocked(db: Pick<Db, 'select'>, userId: string): Promise<boolean> {
-  const [row] = await db.select({ userId: accountBlocks.userId }).from(accountBlocks).where(eq(accountBlocks.userId, userId));
+/** The key of a block (#160): trimmed and lowercased, so no case or whitespace variant gets past it. */
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
+/** The `user` column matching a normalized email (for joins with `account_blocks`). */
+const normalizedEmailOf = (column: AnyPgColumn) => sql<string>`lower(trim(${column}))`;
+
+/**
+ * True when an admin blocked this email. Blocks are keyed by email, not the
+ * user (#160, ADR-0029): deleting the account and signing in again with the
+ * same email gives a blocked account.
+ */
+export async function isEmailBlocked(db: Pick<Db, 'select'>, email: string): Promise<boolean> {
+  const [row] = await db
+    .select({ email: accountBlocks.email })
+    .from(accountBlocks)
+    .where(eq(accountBlocks.email, normalizeEmail(email)));
   return !!row;
 }
+
+/** A database handle or an open transaction. */
+type Tx = Pick<Db, 'select' | 'insert' | 'update' | 'delete' | 'execute'>;
+
+/**
+ * Appends to the admin action log (#166, ADR-0030). Call it inside the
+ * action's transaction, so there is no action without its record and no
+ * record without its action. The log is append-only: nothing updates or deletes it.
+ */
+export const recordAdminAction = (
+  tx: Pick<Db, 'insert'>,
+  entry: { adminEmail: string; action: AdminActionKind; targetId: string; details?: Record<string, unknown> },
+) => tx.insert(adminActions).values({ ...entry, details: entry.details ?? {} });
 
 /** Do the two users share a group? */
 async function shareAGroup(db: Db, a: string, b: string): Promise<boolean> {
@@ -87,18 +115,20 @@ export const adminRoutes = ({
   db,
   requireUser,
   requireAdmin,
+  adminEmails,
   storage,
 }: {
   db: Db;
   requireUser: MiddlewareHandler<AuthEnv>;
   requireAdmin: MiddlewareHandler<AuthEnv>;
+  /** `ADMIN_EMAILS`: admins cannot be blocked (#165). */
+  adminEmails: readonly string[];
   storage: ObjectStorage | undefined;
 }) => {
   const reporter = alias(user, 'reporter');
   const reported = alias(user, 'reported');
-  const adFree = adFreeEntitlements(db);
-  const closeReports = (where: ReturnType<typeof and>, resolution: 'removed' | 'dismissed', adminEmail: string) =>
-    db
+  const closeReports = (tx: Tx, where: ReturnType<typeof and>, resolution: 'removed' | 'dismissed', adminEmail: string) =>
+    tx
       .update(photoReports)
       .set({ resolvedAt: new Date(), resolution, resolvedBy: adminEmail })
       .where(and(where, isNull(photoReports.resolvedAt)))
@@ -108,6 +138,7 @@ export const adminRoutes = ({
     new Hono<AuthEnv>()
       .use(requireUser)
       .use(requireAdmin)
+      // Every mutating route below writes `admin_actions` in its transaction (#166).
       /** Open reports, oldest first, with a short-lived URL of the photo (null once removed). */
       .get('/reports', async (c) => {
         const rows = await db
@@ -122,7 +153,7 @@ export const adminRoutes = ({
           .leftJoin(photos, eq(photos.id, photoReports.photoId))
           .leftJoin(reporter, eq(reporter.id, photoReports.reporterId))
           .leftJoin(reported, eq(reported.id, photoReports.reportedUserId))
-          .leftJoin(accountBlocks, eq(accountBlocks.userId, photoReports.reportedUserId))
+          .leftJoin(accountBlocks, eq(accountBlocks.email, normalizedEmailOf(reported.email)))
           .where(isNull(photoReports.resolvedAt))
           .orderBy(asc(photoReports.createdAt));
         const reports = await Promise.all(
@@ -152,21 +183,48 @@ export const adminRoutes = ({
       .post('/reports/:reportId/dismiss', async (c) => {
         const reportId = c.req.param('reportId');
         if (!Id.safeParse(reportId).success) return c.json(notFound, 404);
-        const closed = await closeReports(eq(photoReports.id, reportId), 'dismissed', c.get('user').email);
-        if (closed.length === 0) return c.json(notFound, 404);
+        const adminEmail = c.get('user').email;
+        const dismissed = await db.transaction(async (tx) => {
+          const closed = await closeReports(tx, eq(photoReports.id, reportId), 'dismissed', adminEmail);
+          if (closed.length === 0) return false;
+          await recordAdminAction(tx, { adminEmail, action: 'report.dismiss', targetId: reportId });
+          return true;
+        });
+        if (!dismissed) return c.json(notFound, 404);
         return c.json({ dismissed: true as const }, 200);
       })
-      /** Removes a photo (bucket object + row) and closes its open reports. */
+      /**
+       * Removes a photo (bucket object + row) and closes its open reports. If the transaction
+       * fails after the bucket delete, the row stays without its object, as before #166.
+       */
       .delete('/photos/:photoId', async (c) => {
         const photoId = c.req.param('photoId');
         if (!Id.safeParse(photoId).success) return c.json(notFound, 404);
         const [photo] = await db.select().from(photos).where(eq(photos.id, photoId));
         if (!photo) return c.json(notFound, 404);
-        await deletePhotos(db, storage, [photo]);
-        await closeReports(eq(photoReports.photoId, photoId), 'removed', c.get('user').email);
+        const adminEmail = c.get('user').email;
+        await db.transaction(async (tx) => {
+          await deletePhotos(tx, storage, [photo]);
+          const closed = await closeReports(tx, eq(photoReports.photoId, photoId), 'removed', adminEmail);
+          await recordAdminAction(tx, {
+            adminEmail,
+            action: 'photo.delete',
+            targetId: photoId,
+            details: {
+              kind: photo.kind,
+              uploadedBy: photo.uploadedBy,
+              groupId: photo.groupId,
+              entryId: photo.entryId,
+              closedReports: closed.map((r) => r.id),
+            },
+          });
+        });
         return c.json({ removed: true as const }, 200);
       })
-      /** Blocked accounts (to unblock them). */
+      /**
+       * Blocked accounts (to unblock them). A block whose email has no account (deleted) is
+       * not listed; it shows again once someone signs in with that email (#160).
+       */
       .get('/users/blocked', async (c) => {
         const rows = await db
           .select({
@@ -178,44 +236,83 @@ export const adminRoutes = ({
             blockedAt: accountBlocks.blockedAt,
           })
           .from(accountBlocks)
-          .innerJoin(user, eq(user.id, accountBlocks.userId))
+          .innerJoin(user, eq(normalizedEmailOf(user.email), accountBlocks.email))
           .orderBy(asc(accountBlocks.blockedAt));
         return c.json({ blocked: rows.map((r) => ({ ...r, blockedAt: r.blockedAt.toISOString() })) }, 200);
       })
-      /** Blocks an account: its sessions end; signing in again leads only to account deletion (#48). 400 for yourself. */
+      /**
+       * Blocks an account: its sessions end; signing in again leads only to account deletion (#48).
+       * 400 for yourself and for another admin (#165): a blocked admin could not unblock themselves.
+       */
       .post('/users/:userId/block', zValidator('json', AccountBlockRequest), async (c) => {
         const userId = c.req.param('userId');
         if (!Id.safeParse(userId).success) return c.json(notFound, 404);
         const admin = c.get('user');
         if (userId === admin.id) return c.json({ error: 'cannot_block_self' as const }, 400);
-        const [target] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId));
+        const [target] = await db.select({ id: user.id, email: user.email }).from(user).where(eq(user.id, userId));
         if (!target) return c.json(notFound, 404);
+        if (isAdminEmail(adminEmails, target.email)) return c.json({ error: 'cannot_block_admin' as const }, 400);
         const { reason } = c.req.valid('json');
+        const email = normalizeEmail(target.email);
         await db.transaction(async (tx) => {
           await tx
             .insert(accountBlocks)
-            .values({ userId, reason, blockedBy: admin.email })
-            .onConflictDoUpdate({ target: accountBlocks.userId, set: { reason, blockedBy: admin.email, blockedAt: new Date() } });
+            .values({ email, reason, blockedBy: admin.email })
+            .onConflictDoUpdate({ target: accountBlocks.email, set: { reason, blockedBy: admin.email, blockedAt: new Date() } });
           // Push tokens go with the sessions (FK cascade).
           await tx.delete(session).where(eq(session.userId, userId));
+          await recordAdminAction(tx, { adminEmail: admin.email, action: 'user.block', targetId: userId, details: { email, reason } });
         });
         return c.json({ blocked: true as const }, 200);
       })
-      /** Unblocks an account; its sessions get normal access on the next request. */
+      /**
+       * Unblocks an account (its email); its sessions get normal access on the next request.
+       * An unknown account is not blocked either: 200. The log keeps the removed block (#166).
+       */
       .delete('/users/:userId/block', async (c) => {
         const userId = c.req.param('userId');
         if (!Id.safeParse(userId).success) return c.json(notFound, 404);
-        await db.delete(accountBlocks).where(eq(accountBlocks.userId, userId));
+        const adminEmail = c.get('user').email;
+        await db.transaction(async (tx) => {
+          const [target] = await tx.select({ email: user.email }).from(user).where(eq(user.id, userId));
+          const email = target ? normalizeEmail(target.email) : null;
+          const [removed] = email
+            ? await tx.delete(accountBlocks).where(eq(accountBlocks.email, email)).returning()
+            : [];
+          await recordAdminAction(tx, {
+            adminEmail,
+            action: 'user.unblock',
+            targetId: userId,
+            details: {
+              email,
+              block: removed
+                ? { reason: removed.reason, blockedBy: removed.blockedBy, blockedAt: removed.blockedAt.toISOString() }
+                : null,
+            },
+          });
+        });
         return c.json({ blocked: false as const }, 200);
       })
       /** Ad-free users (to revoke): every `ad_free` grant, expired ones as `active: false`. */
-      .get('/users/ad-free', async (c) => c.json({ adFree: await adFree.list(new Date()) }, 200))
+      .get('/users/ad-free', async (c) => c.json({ adFree: await adFreeEntitlements(db).list(new Date()) }, 200))
       /** Grants ad-free to a User by email (yourself too); a repeated grant replaces the earlier one. */
       .post('/users/ad-free', zValidator('json', AdFreeGrantRequest), async (c) => {
         const { email, expiresAt: iso } = c.req.valid('json');
         const expiresAt = iso === null ? null : new Date(iso);
         if (!isGrantActive({ expiresAt }, new Date())) return c.json({ error: 'expires_in_past' as const }, 400);
-        const granted = await adFree.grant({ email, expiresAt, grantedBy: c.get('user').email });
+        const adminEmail = c.get('user').email;
+        const granted = await db.transaction(async (tx) => {
+          const done = await adFreeEntitlements(tx).grant({ email, expiresAt, grantedBy: adminEmail });
+          if (done) {
+            await recordAdminAction(tx, {
+              adminEmail,
+              action: 'entitlement.grant',
+              targetId: done.userId,
+              details: { entitlement: 'ad_free', email, expiresAt: expiresAt?.toISOString() ?? null },
+            });
+          }
+          return done;
+        });
         if (!granted) return c.json(notFound, 404);
         return c.json({ adFree: true as const, userId: granted.userId }, 200);
       })
@@ -223,7 +320,23 @@ export const adminRoutes = ({
       .delete('/users/:userId/ad-free', async (c) => {
         const userId = c.req.param('userId');
         if (!Id.safeParse(userId).success) return c.json(notFound, 404);
-        return c.json({ adFree: await adFree.revoke(userId, new Date()) }, 200);
+        const adminEmail = c.get('user').email;
+        const adFree = await db.transaction(async (tx) => {
+          const { adFree, revoked } = await adFreeEntitlements(tx).revoke(userId, new Date());
+          await recordAdminAction(tx, {
+            adminEmail,
+            action: 'entitlement.revoke',
+            targetId: userId,
+            details: {
+              entitlement: 'ad_free',
+              grant: revoked
+                ? { grantedBy: revoked.grantedBy, grantedAt: revoked.grantedAt.toISOString(), expiresAt: revoked.expiresAt?.toISOString() ?? null }
+                : null,
+            },
+          });
+          return adFree;
+        });
+        return c.json({ adFree }, 200);
       })
   );
 };

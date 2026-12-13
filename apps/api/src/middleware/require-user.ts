@@ -2,7 +2,7 @@ import { createMiddleware } from 'hono/factory';
 import type { Auth, Session, SessionUser } from '../auth';
 import type { Db } from '../db/client';
 import { blockedSessionMayUse } from '../blocked-session';
-import { isAccountBlocked } from '../routes/moderation';
+import { isEmailBlocked } from '../routes/moderation';
 
 /** Context variables set by `requireUser`. */
 export type AuthEnv = { Variables: { user: SessionUser; session: Session; blocked: boolean } };
@@ -19,7 +19,7 @@ export const createRequireUser = (auth: Auth, db: Db) =>
   createMiddleware<AuthEnv>(async (c, next) => {
     const result = await auth.api.getSession({ headers: c.req.raw.headers });
     if (!result) return c.json({ error: 'unauthorized' as const }, 401);
-    const blocked = await isAccountBlocked(db, result.user.id);
+    const blocked = await isEmailBlocked(db, result.user.email);
     if (blocked && !blockedSessionMayUse(c.req.method, c.req.path)) return c.json({ error: 'account_blocked' as const }, 403);
     c.set('user', result.user);
     c.set('session', result.session);

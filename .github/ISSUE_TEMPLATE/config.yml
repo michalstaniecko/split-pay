@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Help and contact
+    url: https://tabwick.app/contact
+    about: Where to get help, report problems and send privacy requests, in English and Polish.
+  - name: Report a security vulnerability
+    url: https://github.com/michalstaniecko/split-pay/security/advisories/new
+    about: Please report security issues privately, not in a public issue.
+  - name: Privacy and personal data requests
+    url: https://tabwick.app/privacy
+    about: For questions about your data or account deletion, see the privacy policy for how to contact us.

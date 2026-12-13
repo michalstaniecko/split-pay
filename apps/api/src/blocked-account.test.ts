@@ -1,14 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { parseResponse } from 'hono/client';
 import { describe, expect, it } from 'vitest';
-import { createTestApp } from '../test/app';
+import { createTestApp, sessionCookie } from '../test/app';
+import { testDb } from '../test/db';
+import { isEmailBlocked } from './routes/moderation';
 
 type Session = { cookie: string; userId: string };
 
 const ADMIN = 'moderator@example.com';
 
 describe('blocked accounts can sign in only to delete the account (#48)', () => {
-  const { app, json, signIn, client } = createTestApp({ adminEmails: [ADMIN] });
+  const { app, json, signIn, client, sentOtps } = createTestApp({ adminEmails: [ADMIN] });
 
   const block = (admin: Session, userId: string) =>
     client(admin).admin.users[':userId'].block.$post({ param: { userId }, json: { reason: 'repeated nudity' } });
@@ -81,10 +83,54 @@ describe('blocked accounts can sign in only to delete the account (#48)', () => 
       expect((await client(ania).me.$get()).status).toBe(401);
       const { members } = await parseResponse(client(bartek).groups[':groupId'].$get({ param: { groupId } }));
       expect(members.find((m) => m.id === ownerMemberId)).toMatchObject({ userId: null, displayName: nameLeft });
-      // The block goes with the account.
+      // The block stays with the email (#160); with no account it is not listed.
       expect((await parseResponse(client(admin).admin.users.blocked.$get())).blocked).toEqual([]);
+
+      // Signing in again with the same email gives a new account, blocked too.
+      const again = await signIn('ania@example.com');
+      expect(again.userId).not.toBe(ania.userId);
+      expect(await parseResponse(client(again).me.$get())).toEqual(expect.objectContaining({ blocked: true }));
+      expect((await client(again).groups.$get()).status).toBe(403);
+      expect((await parseResponse(client(admin).admin.users.blocked.$get())).blocked).toEqual([
+        expect.objectContaining({ id: again.userId, email: 'ania@example.com', reason: 'repeated nudity', blockedBy: ADMIN }),
+      ]);
     });
   }
+
+  it('a case or whitespace variant of a blocked email is blocked too (#160)', async () => {
+    const { ania } = await blockedAnia();
+    await parseResponse(client(ania).me.$delete({ json: { removeName: false } }));
+
+    // Better Auth lowercases the email: the new account is the same address, blocked.
+    const variant = 'ANIA@Example.com';
+    await app.request('/api/auth/email-otp/send-verification-otp', json({ email: variant, type: 'sign-in' }));
+    await new Promise((resolve) => setImmediate(resolve));
+    const otp = sentOtps.filter((m) => m.email === 'ania@example.com').at(-1)?.otp;
+    const res = await app.request('/api/auth/sign-in/email-otp', json({ email: variant, otp }));
+    expect(res.status).toBe(200);
+    const again = { cookie: sessionCookie(res) };
+    expect(await parseResponse(client(again).me.$get())).toEqual(expect.objectContaining({ email: 'ania@example.com', blocked: true }));
+    expect((await client(again).groups.$get()).status).toBe(403);
+
+    // The block itself ignores case and surrounding whitespace.
+    for (const email of ['ania@example.com', 'ANIA@EXAMPLE.COM', '  Ania@example.com\t']) {
+      expect(await isEmailBlocked(testDb.db, email)).toBe(true);
+    }
+    expect(await isEmailBlocked(testDb.db, 'bartek@example.com')).toBe(false);
+  });
+
+  it('unblocking after the account was deleted lets the email sign in normally again (#160)', async () => {
+    const { ania, admin } = await blockedAnia();
+    await parseResponse(client(ania).me.$delete({ json: { removeName: false } }));
+    const again = await signIn('ania@example.com');
+    expect((await client(again).groups.$get()).status).toBe(403);
+
+    expect((await client(admin).admin.users[':userId'].block.$delete({ param: { userId: again.userId } })).status).toBe(200);
+    expect((await client(again).groups.$get()).status).toBe(200);
+    const fresh = await signIn('ania@example.com');
+    expect(await parseResponse(client(fresh).me.$get())).toEqual(expect.objectContaining({ blocked: false }));
+    expect((await parseResponse(client(admin).admin.users.blocked.$get())).blocked).toEqual([]);
+  });
 
   it('unblocking restores normal access on the next request of the same session', async () => {
     const { ania, admin } = await blockedAnia();

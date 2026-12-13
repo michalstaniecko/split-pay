@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+import { parseResponse } from 'hono/client';
 import { describe, expect, it } from 'vitest';
 import { createTestApp } from '../test/app';
 
@@ -64,5 +66,71 @@ describe('CORS for the admin panel on the web (ADR-0028)', () => {
     expect(await fromEvil.json()).toEqual({ error: 'forbidden' });
     expect(fromWeb.status).not.toBe(403);
     expect(fromApp.status).not.toBe(403);
+  });
+});
+
+describe('CSRF: mutations from an untrusted origin (#162)', () => {
+  const { app, signIn, client } = createTestApp({ webOrigins: [WEB] });
+
+  async function myGroup() {
+    const ania = await signIn('ania@example.com');
+    const group = await parseResponse(
+      client(ania).groups.$post({
+        json: { id: randomUUID(), name: 'Mazury', emoji: '⛵', color: '#1E88E5', baseCurrency: 'PLN', startDate: null, endDate: null },
+      }),
+    );
+    return { ania, groupId: group.id };
+  }
+
+  it('rejects a non-admin mutation with a foreign Origin and leaves the data alone', async () => {
+    const { ania, groupId } = await myGroup();
+
+    const res = await app.request(`/groups/${groupId}/archive`, { method: 'PUT', headers: { cookie: ania.cookie, origin: EVIL } });
+
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'forbidden' });
+    const group = await parseResponse(client(ania).groups[':groupId'].$get({ param: { groupId } }));
+    expect(group.archivedAt).toBeNull();
+  });
+
+  it('lets the native app (no Origin) and the web origin mutate', async () => {
+    const { ania, groupId } = await myGroup();
+
+    const fromApp = await app.request(`/groups/${groupId}/archive`, { method: 'PUT', headers: { cookie: ania.cookie } });
+    const fromWeb = await app.request(`/groups/${groupId}/archive`, { method: 'DELETE', headers: { cookie: ania.cookie, origin: WEB } });
+
+    expect(fromApp.status).toBe(200);
+    expect(fromWeb.status).toBe(200);
+  });
+
+  it('rejects foreign-Origin mutations on every kind of route, with or without a session', async () => {
+    const { ania } = await myGroup();
+
+    for (const [method, path] of [
+      ['POST', '/links/some-token/join'],
+      ['DELETE', '/me'],
+      ['POST', '/quick-bills'],
+    ] as const) {
+      const res = await app.request(path, { method, headers: { cookie: ania.cookie, origin: EVIL } });
+      expect(res.status, `${method} ${path}`).toBe(403);
+    }
+  });
+
+  it('leaves reads from any origin alone', async () => {
+    const { ania } = await myGroup();
+
+    const res = await app.request('/groups', { headers: { cookie: ania.cookie, origin: EVIL } });
+
+    expect(res.status).toBe(200);
+  });
+
+  it('leaves Better Auth routes to its own origin check, which rejects a foreign Origin', async () => {
+    const { ania } = await myGroup();
+
+    const fromEvil = await app.request('/api/auth/sign-out', { method: 'POST', headers: { cookie: ania.cookie, origin: EVIL } });
+    expect(fromEvil.status).toBe(403);
+    // The session survived.
+    const me = await app.request('/me', { headers: { cookie: ania.cookie } });
+    expect(me.status).toBe(200);
   });
 });
