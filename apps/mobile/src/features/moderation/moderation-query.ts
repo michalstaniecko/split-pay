@@ -1,5 +1,12 @@
 import type { ReportReason } from '@split-pay/shared';
-import { mutationOptions, type QueryClient, queryOptions, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  infiniteQueryOptions,
+  mutationOptions,
+  type QueryClient,
+  queryOptions,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { DetailedError, parseResponse } from 'hono/client';
 import { photoKeys } from '@/features/photos/photos-query';
 import { api } from '@/lib/api';
@@ -10,6 +17,10 @@ export const moderationKeys = {
   reports: () => [...moderationKeys.all, 'reports'] as const,
   blocked: () => [...moderationKeys.all, 'blocked'] as const,
   adFree: () => [...moderationKeys.all, 'adFree'] as const,
+  /** Every view of the admin action log. */
+  logs: () => [...moderationKeys.all, 'log'] as const,
+  /** The admin action log, all of it (`targetId` null) or one user's, photo's or report's. */
+  log: (targetId: string | null) => [...moderationKeys.logs(), targetId] as const,
 };
 
 /** Reports a photo the user can see. The answer says nothing more than "reported". */
@@ -48,15 +59,38 @@ export type AdFreeGrant = Awaited<ReturnType<typeof fetchAdFreeGrants>>[number];
 export const adFreeGrantsQuery = () =>
   queryOptions({ queryKey: moderationKeys.adFree(), queryFn: fetchAdFreeGrants });
 
+const fetchAdminLogPage = async (targetId: string | null, cursor: string | null) =>
+  parseResponse(
+    api.admin.actions.$get({
+      query: { ...(cursor ? { cursor } : {}), ...(targetId ? { targetId } : {}) },
+    }),
+  );
+/** One entry of the admin action log (#185) as the API returns it, newest first. */
+export type AdminLogEntry = Awaited<ReturnType<typeof fetchAdminLogPage>>['actions'][number];
+
 /**
- * Granting and revoking ad-free. Each refreshes the list and `/me`, since an
- * admin may grant themselves. Grants from the panel are permanent
+ * The admin action log (#185, ADR-0030), page by page: newest first, then
+ * older entries on demand. `targetId` narrows it to one user, photo or report.
+ * Under the admin keys, so every admin action refreshes it.
+ */
+export const adminLogQuery = (targetId: string | null = null) =>
+  infiniteQueryOptions({
+    queryKey: moderationKeys.log(targetId),
+    queryFn: ({ pageParam }) => fetchAdminLogPage(targetId, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+  });
+
+/**
+ * Granting and revoking ad-free. Each refreshes the list, the admin action log
+ * and `/me`, since an admin may grant themselves. Grants from the panel are permanent
  * (`expiresAt: null`); the API also takes an expiry.
  */
 export function adFreeMutations(queryClient: QueryClient) {
   const onSuccess = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: moderationKeys.adFree() }),
+      queryClient.invalidateQueries({ queryKey: moderationKeys.logs() }),
       queryClient.invalidateQueries({ queryKey: ['me'] }),
     ]);
   return {

@@ -369,6 +369,7 @@ msgstr "Days × people and categories"
 msgid "Do"
 msgstr "To"
 
+#. placeholder {0}: format.day(details.expiresAt)
 #. placeholder {0}: format.day(grant.expiresAt)
 #: src/app/(app)/admin.tsx
 msgid "do {0}"
@@ -480,6 +481,19 @@ msgstr "Thanks for your report"
 #: src/features/stats/stats-view.tsx
 msgid "Dzień"
 msgstr "Day"
+
+#: src/app/(app)/admin.tsx
+msgid "Dziennik działań administratorów"
+msgstr "Admin action log"
+
+#: src/app/(app)/admin.tsx
+msgid "Dziennik jest pusty."
+msgstr "The log is empty."
+
+#. placeholder {0}: target.email
+#: src/app/(app)/admin.tsx
+msgid "Dziennik konta: {0}"
+msgstr "Admin action log for {0}"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Dzisiaj"
@@ -731,6 +745,10 @@ msgstr "Conflicting change: {title}. Show details"
 msgid "Konta bez reklam"
 msgstr "Ad-free accounts"
 
+#: src/app/(app)/admin.tsx
+msgid "Konto nie było zablokowane."
+msgstr "The account was not blocked."
+
 #: src/app/blocked.tsx
 msgid "Konto usuniesz w aplikacji."
 msgstr "You can delete the account in the app."
@@ -893,6 +911,10 @@ msgstr "Harassment or hate speech"
 msgid "Nic się jeszcze nie wydarzyło w Twoich grupach."
 msgstr "Nothing has happened in your groups yet."
 
+#: src/app/(app)/admin.tsx
+msgid "Nie było przyznania przez administratora."
+msgstr "There was no admin grant."
+
 #: src/app/(app)/index.tsx
 msgid "Nie masz jeszcze grup"
 msgstr "You have no groups yet"
@@ -998,6 +1020,10 @@ msgstr "Couldn't load activity."
 #: src/features/profile/payout-details-section.tsx
 msgid "Nie udało się wczytać danych do spłaty."
 msgstr "Couldn't load the payout details."
+
+#: src/app/(app)/admin.tsx
+msgid "Nie udało się wczytać dziennika."
+msgstr "Couldn't load the log."
 
 #: src/app/(app)/index.tsx
 msgid "Nie udało się wczytać grup."
@@ -1170,6 +1196,10 @@ msgid "Od: {value}"
 msgstr "From: {value}"
 
 #: src/app/(app)/admin.tsx
+msgid "Odblokowanie konta"
+msgstr "Account unblocked"
+
+#: src/app/(app)/admin.tsx
 msgid "Odblokuj"
 msgstr "Unblock"
 
@@ -1190,6 +1220,10 @@ msgstr "Dismiss report"
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Odrzuć zmianę"
 msgstr "Discard the change"
+
+#: src/app/(app)/admin.tsx
+msgid "Odrzucenie zgłoszenia"
+msgstr "Report dismissed"
 
 #. placeholder {0}: format.date(rates.data.table.ratesDate)
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
@@ -1348,6 +1382,14 @@ msgstr "Show"
 msgid "Pokaż całą historię"
 msgstr "Show the whole history"
 
+#: src/app/(app)/admin.tsx
+msgid "Pokaż cały dziennik"
+msgstr "Show the whole log"
+
+#: src/app/(app)/admin.tsx
+msgid "Pokaż w dzienniku"
+msgstr "Show in the log"
+
 #: src/features/balances/balance-banner.tsx
 msgid "Pokazuje salda i kto komu ile oddaje"
 msgstr "Shows balances and who pays whom how much"
@@ -1375,6 +1417,12 @@ msgstr "Notifications from this group"
 #: src/app/(app)/report-photo.tsx
 msgid "Powód zgłoszenia"
 msgstr "Reason for the report"
+
+#. placeholder {0}: block.reason
+#. placeholder {0}: details.reason
+#: src/app/(app)/admin.tsx
+msgid "Powód: {0}"
+msgstr "Reason: {0}"
 
 #: src/features/stats/stats-view.tsx
 msgid "Poza grupą"
@@ -1458,6 +1506,10 @@ msgstr "Unarchived the group"
 #: src/app/(app)/admin.tsx
 msgid "Przyznane przez: {0} · {grantedAt}"
 msgstr "Granted by: {0} · {grantedAt}"
+
+#: src/app/(app)/admin.tsx
+msgid "Przyznanie braku reklam"
+msgstr "Ad-free granted"
 
 #: src/features/stats/stats-view.tsx
 msgid "Razem"
@@ -1908,6 +1960,10 @@ msgstr "Delete account?"
 msgid "Usunąć zdjęcie?"
 msgstr "Remove the photo?"
 
+#: src/app/(app)/admin.tsx
+msgid "Usunięcie braku reklam"
+msgstr "Ad-free revoked"
+
 #: src/features/profile/delete-account-section.tsx
 msgid "Usunięcie konta usuwa Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu. Wydatki i salda w grupach się nie zmienią."
 msgstr "Deleting your account removes your email, sign-in methods, profile photo and payout details. Expenses and balances in your groups stay the same."
@@ -1915,6 +1971,22 @@ msgstr "Deleting your account removes your email, sign-in methods, profile photo
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Usunięcie wpisu"
 msgstr "Deleting the entry"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięcie zdjęcia"
+msgstr "Photo removed"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięta blokada: {by} · {at}"
+msgstr "Removed block: {by} · {at}"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięte konto"
+msgstr "Deleted account"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięte przyznanie: {by} · {at} · {expiry}"
+msgstr "Removed grant: {by} · {at} · {expiry}"
 
 #: src/features/history/describe-change.ts
 msgid "Usunięto „Za co?”"
@@ -1993,6 +2065,10 @@ msgstr "Base currency"
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Waluta: {0}. Zmień walutę"
 msgstr "Currency: {0}. Change currency"
+
+#: src/app/(app)/admin.tsx
+msgid "Wczytaj starsze"
+msgstr "Load older entries"
 
 #: src/features/web-view/sponsor-link.web.tsx
 msgid "Wesprzyj Tabwick na GitHub Sponsors"
@@ -2287,6 +2363,10 @@ msgid "Zablokowane konta"
 msgstr "Blocked accounts"
 
 #: src/app/(app)/admin.tsx
+msgid "Zablokowanie konta"
+msgstr "Account blocked"
+
+#: src/app/(app)/admin.tsx
 msgid "Zablokuj konto"
 msgstr "Block account"
 
@@ -2330,6 +2410,11 @@ msgstr "Sign in to join the group."
 #: src/app/(app)/index.tsx
 msgid "Zaloguj się, by zapraszać znajomych"
 msgstr "Sign in to invite friends"
+
+#. placeholder {0}: details.closedReports
+#: src/app/(app)/admin.tsx
+msgid "Zamknięte zgłoszenia: {0}"
+msgstr "Reports closed: {0}"
 
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
@@ -2453,6 +2538,10 @@ msgstr "Report photo"
 #: src/features/moderation/reportable-member-avatar.tsx
 msgid "Zgłoś zdjęcie profilowe"
 msgstr "Report profile photo"
+
+#: src/app/(app)/admin.tsx
+msgid "Zgłoszenie"
+msgstr "Report"
 
 #. placeholder {0}: report.reporter?.email ?? '—'
 #: src/app/(app)/admin.tsx
