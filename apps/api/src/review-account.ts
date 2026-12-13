@@ -32,3 +32,18 @@ export function reviewAccountFromEnv(env: Record<string, string | undefined>): R
   if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw new Error('REVIEW_ACCOUNT_EMAIL is not an email address');
   return { email, otp };
 }
+
+/**
+ * Throws when the review account is also an admin (#163). Its static code is shared with
+ * store reviewers, so as an admin anyone holding it could open the admin panel. Compares
+ * normalized (trimmed, lower-cased) emails.
+ */
+export function assertReviewAccountIsNotAdmin(
+  account: ReviewAccount | undefined,
+  adminEmails: readonly string[],
+): void {
+  if (!account) return;
+  if (adminEmails.some((email) => normalizeEmail(email) === account.email)) {
+    throw new Error('REVIEW_ACCOUNT_EMAIL is also in ADMIN_EMAILS: the review account must not be an admin');
+  }
+}

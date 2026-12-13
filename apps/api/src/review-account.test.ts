@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isReviewAccountEmail, reviewAccountFromEnv } from './review-account';
+import { parseAdminEmails } from './middleware/require-admin';
+import { assertReviewAccountIsNotAdmin, isReviewAccountEmail, reviewAccountFromEnv } from './review-account';
 
 describe('reviewAccountFromEnv', () => {
   it('is off when neither variable is set (or both are empty)', () => {
@@ -51,5 +52,27 @@ describe('isReviewAccountEmail', () => {
 
   it('matches nothing when the feature is off', () => {
     expect(isReviewAccountEmail(undefined, 'review@tabwick.app')).toBe(false);
+  });
+});
+
+describe('assertReviewAccountIsNotAdmin (#163)', () => {
+  const account = { email: 'review@tabwick.app', otp: '024680' };
+
+  it('refuses to start when the review account email is also an admin email, case-insensitively', () => {
+    const adminEmails = parseAdminEmails('owner@tabwick.app, Review@Tabwick.App ');
+    expect(() => assertReviewAccountIsNotAdmin(account, adminEmails)).toThrow(/REVIEW_ACCOUNT_EMAIL.*ADMIN_EMAILS/);
+    expect(() => assertReviewAccountIsNotAdmin(account, [' REVIEW@tabwick.app'])).toThrow(/ADMIN_EMAILS/);
+  });
+
+  it('allows a review account that is not an admin, and no review account at all', () => {
+    expect(() => assertReviewAccountIsNotAdmin(account, ['owner@tabwick.app'])).not.toThrow();
+    expect(() => assertReviewAccountIsNotAdmin(account, [])).not.toThrow();
+    expect(() => assertReviewAccountIsNotAdmin(undefined, ['review@tabwick.app'])).not.toThrow();
+  });
+
+  it('never echoes the code', () => {
+    expect(() => assertReviewAccountIsNotAdmin(account, ['review@tabwick.app'])).toThrow(
+      expect.objectContaining({ message: expect.not.stringContaining('024680') }),
+    );
   });
 });

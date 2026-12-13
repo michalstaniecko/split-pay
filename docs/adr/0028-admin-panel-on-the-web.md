@@ -8,7 +8,7 @@ The web's `(app)` layout (`_layout.web.tsx`) declares only the admin screen and 
 
 **Session.** The web session is Better Auth's own HttpOnly cookie on the API host (SameSite=Lax, Secure on https), sent with `credentials: 'include'`. Each web/API pair is same-site (`tabwick.app` / `api.tabwick.app`, the staging pair, `localhost:8081` / `localhost:3000`), so a Lax cookie is sent on the API calls. No tokens in `localStorage`, no cookies shared across subdomains.
 
-**API.** The web origins come from `WEB_URL` (comma-separated, reduced to origins). They are Better Auth `trustedOrigins` and get credentialed CORS on `/api/auth/*`, `/me` and `/admin/*`; any other origin gets no CORS headers. Mutating requests with an `Origin` header that is not a web origin get 403 on every API route (`/admin/*` at first, all routes since #162); the native app sends none. Better Auth's `/api/auth/*` is left to its own origin check against its `trustedOrigins`. Unset `WEB_URL` = no sign-in on the web.
+**API.** The web origins come from `WEB_AUTH_ORIGINS` (comma-separated, reduced to origins; before #169 they came from `WEB_URL`, which is now only the link-preview target and the fallback when `WEB_AUTH_ORIGINS` is unset). They are Better Auth `trustedOrigins` and get credentialed CORS on `/api/auth/*`, `/me` and `/admin/*`; any other origin gets no CORS headers. Mutating requests with an `Origin` header that is not a web origin get 403 on every API route (`/admin/*` at first, all routes since #162); the native app sends none. Better Auth's `/api/auth/*` is left to its own origin check against its `trustedOrigins`. Empty `WEB_AUTH_ORIGINS` = no sign-in on the web.
 
 **Admin-only sign-in.** A sign-in code requested from a web origin for an email not in `ADMIN_EMAILS` is not sent, and the response is identical to a sent one, so admins cannot be enumerated. The website cannot be used to create accounts or to send OTP emails to arbitrary addresses.
 
@@ -23,6 +23,6 @@ The web's `(app)` layout (`_layout.web.tsx`) declares only the admin screen and 
 ## Consequences
 
 - `/sign-in`, `/admin` and `/blocked` are on the website's allowlist and served by the SPA; the SPA's route guard allows them next to `/g/*`.
-- The API's `WEB_URL` is now also a security setting: it decides which browser origin may sign in. It must be the website's origin.
+- The API's `WEB_AUTH_ORIGINS` is a security setting: it decides which browser origin may sign in. It must be the website's https origin. It was split from `WEB_URL` (#169) so an origin added for link previews is not trusted for sign-in.
 - Locally, the web app must reach the API at `localhost`, not a LAN IP: `localhost:8081` and a LAN IP are cross-site, so the cookie would not be sent.
 - `(app)/_layout.web.tsx` must stay free of native-only code, and admin confirmations must use `confirmAction`.
