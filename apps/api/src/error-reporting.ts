@@ -15,6 +15,8 @@ export interface ErrorReporter {
   capture(error: unknown, context: ErrorContext): void;
   /** A failed run of a background job (`rates`, `push`, `photo-retention`) or OTP email delivery (`otp-email`). */
   captureJob(error: unknown, job: string): void;
+  /** A pooled Postgres connection the server ended or that broke (#187); the API stays up. Tagged `db: connection`. */
+  captureDbConnection(error: unknown): void;
 }
 
 /**
@@ -75,6 +77,12 @@ export function startSentry(
     captureJob(error, job) {
       Sentry.withScope((scope) => {
         scope.setTag('job', job);
+        Sentry.captureException(error);
+      });
+    },
+    captureDbConnection(error) {
+      Sentry.withScope((scope) => {
+        scope.setTag('db', 'connection');
         Sentry.captureException(error);
       });
     },

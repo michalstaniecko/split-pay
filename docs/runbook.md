@@ -303,6 +303,7 @@ In a browser, `/g/<token>` opens the group preview, and any other app route reac
 | Sign-in codes appear in the API log instead of email | `ZEPTOMAIL_TOKEN` unset (outside production), or set without a **Restart** afterwards (#117) |
 | `Missing environment variable ZEPTOMAIL_TOKEN` at startup | `SENTRY_ENVIRONMENT=production` without `ZEPTOMAIL_TOKEN`: set it and **Restart** |
 | Sentry `ZeptoMail request failed (ERR_INVALID_URL)` | `ZEPTOMAIL_API_URL` is not a full URL (e.g. the bare host from the console, or a leading space): use `https://…`, or unset it for the default |
+| Sentry `terminating connection due to administrator command` (code `57P01`), handled, tag `db: connection` | Postgres ended the API's connections: a restart of `split-pay-postgres` or `pg_terminate_backend`. The API stays up (#187): requests fail while the database is down and work again once it is back, as the pool drops the dead connections and opens new ones. A burst of these at once on staging and production is a restart; nothing to do unless they keep coming |
 
 ## Backups
 
