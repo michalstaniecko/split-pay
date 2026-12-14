@@ -307,7 +307,7 @@ curl -sI https://<host>/      | grep -iE 'content-security|x-frame|x-content-typ
 curl -sI https://<host>/      | grep -i strict-transport-security                              # HSTS, see below
 ```
 
-**HSTS** (`Strict-Transport-Security`) is not set by the Caddyfiles: TLS ends at Coolify's proxy (Traefik), which must send it. Run the last command above against `tabwick.app` and `api.tabwick.app`; the check is on the [Before production](#before-production) list. Last checked: not yet (#161).
+**HSTS** (`Strict-Transport-Security`) is not set by the Caddyfiles: TLS ends at Coolify's proxy (Traefik), which must send it. Run the last command above against `tabwick.app` and `api.tabwick.app`; the check is on the [Before production](#before-production) list. Last checked: 2026-12-14, **missing** on both `tabwick.app` and `api.tabwick.app` (no `Strict-Transport-Security` header; `http://tabwick.app/` answers 308 to HTTPS). Adding it in Coolify: #198.
 
 If it is missing, add it in Coolify's proxy (Traefik headers middleware) rather than in the Caddyfiles, so it only ever goes out over HTTPS.
 
@@ -508,4 +508,4 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 - [ ] App Store Connect record for `app.tabwick` and a first production iOS build in TestFlight.
 - [ ] Push credentials (`PUSH_SENDER=expo`).
 - [ ] Photo uploads work on R2 (#63).
-- [ ] HSTS sent for `tabwick.app` and `api.tabwick.app` (see [Security headers](#security-headers)); record the value and date there (#161).
+- [ ] HSTS sent for `tabwick.app` and `api.tabwick.app` (see [Security headers](#security-headers)); record the value and date there (#161, #198).
