@@ -449,6 +449,34 @@ ZEPTOMAIL_LIVE_TEST=1 ZEPTOMAIL_LIVE_TO=<your mailbox> \
 node --env-file=.env ../../node_modules/vitest/vitest.mjs run src/otp-email/zeptomail.live.test.ts
 ```
 
+### Sign-in code limits
+
+[ADR-0031](adr/0031-sign-in-code-limits.md): 5 codes per email per hour (Postgres), 5 code requests and 10 sign-in attempts per IP per 10 minutes (memory, reset on restart), 3 attempts per code. Over a limit the API answers `429` and the app shows "could not send the code". A locked-out user waits for the hour to end, or an operator clears their counter. Anyone who knows an email can lock it out this way (ADR-0031), so expect it as an abuse pattern.
+
+To clear one email's counter, compute its hash in the API resource's **Terminal** (the table stores an HMAC keyed with `BETTER_AUTH_SECRET`, never the email):
+
+```sh
+node -e "console.log(require('node:crypto').createHmac('sha256', process.env.BETTER_AUTH_SECRET).update(process.argv[1].trim().toLowerCase()).digest('hex'))" 'user@example.com'
+```
+
+Then, in the Postgres resource's **Terminal**:
+
+```sh
+psql -U postgres -d splitpay_production -c "DELETE FROM sign_in_code_sends WHERE email_hash = '<hash>';"
+```
+
+The per-IP limit takes the client IP from the last `X-Forwarded-For` hop, which Traefik appends. **Check it after a deploy that changes the proxy** (and once for #164). Use password-reset requests for made-up addresses: they create no account and send no email, and that endpoint allows 3 per IP per 60 s:
+
+```sh
+for i in 1 2 3 4; do
+  curl -s -o /dev/null -w '%{http_code}\n' -X POST https://api.tabwick.app/api/auth/email-otp/request-password-reset \
+    -H 'content-type: application/json' -H "x-forwarded-for: 192.0.2.$i" \
+    -d "{\"email\":\"ip-check-$i-$RANDOM@example.com\"}"
+done
+```
+
+Expected: `200 200 200 429`. Four `200`s mean the spoofed header changed the IP: check that the API's domain goes only through Coolify's Traefik (no published container port, no Cloudflare proxy) and that nothing else in front adds hops. Wait a minute before running it again.
+
 ### Rotate the token
 
 Mail Agent → **SMTP/API** → generate a new Send Mail token, update `ZEPTOMAIL_TOKEN` in Coolify, **Restart**, check that codes arrive, then delete the old token.
