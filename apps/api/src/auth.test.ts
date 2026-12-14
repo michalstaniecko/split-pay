@@ -343,6 +343,35 @@ describe('requests from the admin panel on the web (ADR-0028)', () => {
     expect(test.sentOtps.map((m) => m.email)).toEqual([ADMIN]);
   });
 
+  it('rejects a non-admin web sign-in with a code requested from the app, like a wrong code (#168)', async () => {
+    const test = web();
+    await requestCode(test, 'ania@example.com');
+    const otp = test.sentOtps.find((m) => m.email === 'ania@example.com')?.otp;
+    expect(otp).toMatch(/^\d{6}$/);
+
+    const res = await test.app.request(
+      '/api/auth/sign-in/email-otp',
+      test.json({ email: 'Ania@Example.com', otp }, { origin: WEB }),
+    );
+    const wrong = otp === '000000' ? '111111' : '000000';
+    const wrongForAdmin = await test.app.request(
+      '/api/auth/sign-in/email-otp',
+      test.json({ email: ADMIN, otp: wrong }, { origin: WEB }),
+    );
+
+    expect(res.status).toBe(400);
+    expect(res.headers.getSetCookie()).toEqual([]);
+    expect(wrongForAdmin.status).toBe(400);
+    expect(await res.json()).toEqual(await wrongForAdmin.json());
+
+    // The code is untouched: the app can still use it.
+    const fromApp = await test.app.request(
+      '/api/auth/sign-in/email-otp',
+      test.json({ email: 'ania@example.com', otp }, { 'expo-origin': 'tabwick://' }),
+    );
+    expect(fromApp.status).toBe(200);
+  });
+
   it('still sends codes to everyone from the app (no Origin)', async () => {
     const test = web();
 

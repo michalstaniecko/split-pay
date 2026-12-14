@@ -45,18 +45,20 @@ export const accountBlocks = pgTable('account_blocks', {
 });
 
 /** What an admin did (#166). */
-export type AdminActionKind =
-  | 'photo.delete'
-  | 'report.dismiss'
-  | 'user.block'
-  | 'user.unblock'
-  | 'entitlement.grant'
-  | 'entitlement.revoke';
+export const ADMIN_ACTION_KINDS = [
+  'photo.delete',
+  'report.dismiss',
+  'user.block',
+  'user.unblock',
+  'entitlement.grant',
+  'entitlement.revoke',
+] as const;
+export type AdminActionKind = (typeof ADMIN_ACTION_KINDS)[number];
 
 /**
  * The admin action log (#166, ADR-0030): one row per mutating `/admin/*`
  * request, written in the same transaction as the action. Append-only: the
- * API never updates or deletes a row. No FKs, so the record outlives the
+ * API never updates or deletes a row; admins read it with `GET /admin/actions` (#185). No FKs, so the record outlives the
  * photo, report or account it is about.
  */
 export const adminActions = pgTable(

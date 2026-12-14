@@ -9,6 +9,24 @@
 :8080 {
 	encode zstd gzip
 
+	# Security headers on every response (#161; docs/runbook.md "Security headers").
+	# The website's Caddy passes them through for the paths it forwards here.
+	# Enforced: no framing (clickjacking of the admin panel), no plugins, no <base>.
+	# Report-only: the full policy, until a browser run shows no violations; then
+	# move it into the enforced header. What the bundle loads (expo export -p web):
+	# scripts from /_expo only; react-native-web and Unistyles inject <style>
+	# ('unsafe-inline'); photos are presigned R2 GETs and expo-image previews blob:
+	# and data: URIs; fetches go to the API (API_URL), Sentry's EU ingest, R2 (presigned
+	# photo PUT) and blob: (a picked photo is read with fetch before upload).
+	header {
+		defer
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.r2.cloudflarestorage.com; font-src 'self' data:; connect-src 'self' blob: {$API_URL} https://*.r2.cloudflarestorage.com https://*.ingest.de.sentry.io; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
 	# Universal links / App Links (#88), written at startup by entrypoint.sh.
 	# Apple wants application/json, served directly (no redirect).
 	@association path /.well-known/apple-app-site-association /.well-known/assetlinks.json
