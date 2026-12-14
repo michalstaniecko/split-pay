@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
 import { parseFeatureFlagsJson } from '@split-pay/shared';
+import { startAdminActionRetentionJob } from './admin-action-retention';
 import { createApp } from './app';
 import { createAuth, devOtpSender } from './auth';
 import { createDb } from './db/client';
@@ -131,6 +132,8 @@ startPushJob({
 
 // Daily: receipts of groups archived over a year ago, orphans, abandoned uploads.
 if (storage) startPhotoRetentionJob({ db, storage, onError: reportJob('photo-retention') });
+// Daily: admin action log entries older than 12 months (#180, ADR-0030).
+startAdminActionRetentionJob({ db, onError: reportJob('admin-action-retention') });
 
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`API listening on http://localhost:${info.port}`);

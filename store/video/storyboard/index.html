@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabwick store media plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a launch plan for one small team, calm and exact
+   IDEA the app's own Fresh theme: violet header band, lime accent, white cards like its sheets
+   PICTURE the promo video itself, a canvas player that renders and records the storyboard
+   COLOUR violet #7C3AED band, lilac ground #FAF8FF, ink #1A1033, lime #C6F432 accent; night #110A22
+   TYPE Inter 800 for titles (Fresh weightBold), Inter 400/600 for text
+   LAYOUT band with title + player full width; then two store columns, tables, checklist; stacks below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#FAF8FF,#110A22);--ink:light-dark(#1A1033,#F4F0FF);--mut:light-dark(#6B6385,#A49CC0);--card:light-dark(#FFFFFF,#1C1433);--line:light-dark(#E7E1F7,#2E2550);--pri:light-dark(#7C3AED,#A78BFA);--band:light-dark(#7C3AED,#2A1857);--lime:#C6F432;--pos:light-dark(#12B76A,#32D583);--neg:light-dark(#F04438,#F97066)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:17px;max-width:72ch;color:#F1EBFF;margin-bottom:22px}
+.lead b{color:var(--lime);font-weight:600}
+a{color:var(--pri)}
+.top a{color:var(--lime)}
+.logo{display:block;height:40px;width:auto;margin:0 0 18px}
+.top code{color:#fff}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.stagewrap{background:#0E0A1A;border-radius:18px;padding:10px;display:flex;justify-content:center}
+#cv{display:block;width:100%;height:auto;border-radius:10px;background:#FAF8FF}
+.portrait #cv{width:min(100%,calc(74vh * 886 / 1920))}
+.side{display:grid;gap:12px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:600 15px/1 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid transparent;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.b1{background:var(--lime);color:#1A1033}
+.b2{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.b2:hover{border-color:#fff}
+.rec{background:#fff;color:#7C3AED}
+.rec.on{background:#F04438;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+select{background:#fff;color:#1A1033;font-size:16px}
+label.f{display:grid;gap:4px;font-size:14px;color:#E4DAFF}
+.time{font:600 15px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.status{font-size:14px;color:#E4DAFF;min-height:2.6em}
+.segs{display:flex;gap:3px;margin-top:10px}
+.segs button{flex:1 1 auto;min-height:30px;padding:0;border-radius:6px;background:rgba(255,255,255,.16);font-size:12px;color:#fff;overflow:hidden;white-space:nowrap}
+.segs button.cur{background:var(--lime);color:#1A1033}
+#seek{width:100%;accent-color:#C6F432;height:28px;margin:6px 0 0}
+#out{display:none;gap:8px}
+#out.show{display:grid}
+#out video{width:100%;border-radius:10px;background:#000}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+.nav a{white-space:nowrap;font-weight:600;font-size:15px;text-decoration:none;padding:6px 0}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.slot:first-of-type{border-top:0}
+.slot b{font-weight:600}
+.slot small{grid-column:1/-1;color:var(--mut);font-size:14px}
+.tag{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;align-self:start}
+.ok{background:color-mix(in srgb,var(--pos) 18%,transparent);color:var(--pos)}
+.todo{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+.opt{background:color-mix(in srgb,var(--pri) 16%,transparent);color:var(--pri)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+td img{width:54px;border-radius:8px;display:block;border:1px solid var(--line)}
+.cap{font-weight:800;font-size:16px}
+code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;margin:0}
+pre code{overflow-wrap:normal;white-space:pre}
+.cmd{display:grid;gap:6px;margin:10px 0 18px}
+.cmd button{justify-self:start;background:var(--pri);color:#fff;min-height:36px;font-size:14px}
+ol.steps{padding-inline-start:22px;margin:0 0 12px;max-width:80ch}
+ol.steps li{margin-bottom:8px}
+.check{list-style:none;padding:0;margin:0;display:grid;gap:2px}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:#7C3AED;flex:none}
+.check em{font-style:normal;color:var(--mut);font-size:14px;display:block}
+.note{border-inline-start:4px solid var(--lime);background:var(--card);padding:12px 16px;border-radius:0 12px 12px 0;margin:12px 0;max-width:80ch}
+.alt{background:light-dark(#F1ECFF,#170E2E)}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:900px){.player{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:end}.stack td::before{content:attr(data-l);color:var(--mut);text-align:start;flex:none}.segs button{font-size:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="in">
+<img class="logo" src="img/logo-horizontal.svg" alt="Tabwick" width="239" height="40">
+<h1>Tabwick store media plan</h1>
+<p class="lead">All 24 screenshots were retaken under the Tabwick name and are final for both stores. The feature graphic and the 512 px icon come from the brand export, and <b>both videos are rendered as MP4 files</b> in <code>store/video/</code>. Still to do: <b>choose music</b>, upload to YouTube and fill in the store listings.</p>
+<div class="player" id="player">
+<div>
+<div class="stagewrap"><canvas id="cv" width="1920" height="1080" aria-label="Tabwick promo video preview"></canvas></div>
+<div class="segs" id="segs"></div>
+<input type="range" id="seek" min="0" max="29" step="0.01" value="8" aria-label="Video position">
+</div>
+<div class="side">
+<div class="ctl">
+<button class="b1" id="play">Play</button>
+<button class="b2" id="restart">Restart</button>
+</div>
+<div class="time" id="time">0:08.0 / 0:29.1</div>
+<label class="f" for="fmt">Format
+<select id="fmt">
+<option value="land">Google Play video, 1920×1080 landscape</option>
+<option value="port">App Preview draft, 886×1920 portrait</option>
+</select>
+</label>
+<button class="rec" id="rec">Record video</button>
+<div class="status" id="status" role="status">The final MP4s are already rendered locally. Record is a fallback: it runs in real time (about 30 s) with this tab visible.</div>
+<div id="out">
+<video id="vid" controls playsinline></video>
+<button class="b1" id="save">Save video file</button>
+</div>
+</div>
+</div>
+</div>
+</header>
+<nav class="nav scroll" aria-label="Sections">
+<a href="#where">What goes where</a><a href="#order">Order and captions</a><a href="#checklist">Checklist</a><a href="#video">Video storyboard</a><a href="#export">Export and upload</a><a href="#preview">App Preview</a><a href="#locales">Locales</a><a href="#retakes">Known glitches</a><a href="#sources">Sources</a>
+</nav>
+
+<section class="band" id="where">
+<div class="in">
+<h2>Every asset exists; only uploads and music remain</h2>
+<p>Screenshots live in <code>store/screenshots/</code> and videos in <code>store/video/</code> (both gitignored; the final files live in the stores, YouTube and a GitHub Release). Screenshots are PNG without alpha, English UI, Fresh theme, seeded demo data. Brand files are in <code>brand/final/export/</code>.</p>
+<div class="cols">
+<div class="card">
+<h3>App Store Connect (iPhone only)</h3>
+<p style="color:var(--mut);font-size:14px">App › iOS App › version › Previews and Screenshots, locale English (U.S.)</p>
+<div class="slot"><b>iPhone 6.9" display</b><span class="tag ok">Ready</span><small><code>ios-6.9/01…08.png</code>, 1320×2868. Recommended; without it a 6.5" set (1284×2778) is needed.</small></div>
+<div class="slot"><b>iPhone 6.3" display</b><span class="tag ok">Ready</span><small><code>ios-6.3/01…08.png</code>, 1206×2622. Required size. 1 to 10 per size per locale.</small></div>
+<div class="slot"><b>iPad</b><span class="tag opt">Not needed</span><small>The app is iPhone only, so no iPad slot appears.</small></div>
+<div class="slot"><b>App Preview</b><span class="tag opt">Optional</span><small><code>store/video/tabwick-app-preview-886x1920.mp4</code>: 29 s, 30 fps, H.264 + AAC. A storyboard cut of stills; see <a href="#preview">App Preview</a>.</small></div>
+<div class="slot"><b>iPhone Duo sizes</b><span class="tag opt">From Apr 2027</span><small>Required only once builds use the iOS 27.1 SDK.</small></div>
+</div>
+<div class="card">
+<h3>Google Play Console</h3>
+<p style="color:var(--mut);font-size:14px">Grow users › Store presence › Main store listing, default language en-US</p>
+<div class="slot"><b>Phone screenshots</b><span class="tag ok">Ready</span><small><code>android-phone/01…08.png</code>, 1080×2400 (ratio 2.22, under the 2.3 cap). 8 is the maximum; 4 or more at 1080 px+ keeps promotion eligibility.</small></div>
+<div class="slot"><b>Feature graphic</b><span class="tag ok">Ready</span><small><code>brand/final/export/android/play-feature-graphic-1024x500.png</code>: reversed Tabwick lockup on violet, 1024×500. Required.</small></div>
+<div class="slot"><b>App icon</b><span class="tag ok">Ready</span><small><code>brand/final/export/android/play-store-512.png</code>, 512×512, the Tabwick app icon.</small></div>
+<div class="slot"><b>Video</b><span class="tag todo">Upload</span><small><code>store/video/tabwick-promo-1920x1080.mp4</code> is rendered; Play takes a YouTube URL. See <a href="#export">Export and upload</a>.</small></div>
+<div class="slot"><b>Tablet screenshots</b><span class="tag opt">Optional</span><small>Skip for now; the phone set is enough to publish.</small></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="order">
+<div class="in">
+<h2>Lead with the chat view, it is what sets Tabwick apart</h2>
+<p>Use the same order in both stores. The first two or three images are the ones shown in search results, so the conversation and split modes go first. Neither store has a caption field: the lines below drive the video and any framed marketing versions made later.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Slot</th><th>Screen</th><th>File</th><th>Caption</th><th>What it shows</th></tr></thead>
+<tbody id="ordrows"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="checklist">
+<div class="in">
+<h2>Checklist before submitting</h2>
+<ul class="check" id="checks"></ul>
+<p style="margin-top:12px;color:var(--mut);font-size:14px">Ticks are remembered in this browser only. Out of scope here: privacy labels / Data safety, age rating questionnaires, store texts.</p>
+</div>
+</section>
+
+<section class="band alt" id="video">
+<div class="in">
+<h2>A 29-second video that shows the app by second two</h2>
+<p>1920×1080 landscape, 30 fps, 29.1 s. Only the first 30 s autoplay on Play, so the Tabwick lockup appears at 0 s and the app rises into frame at 1.2 s. Android screenshots in a simple phone frame; captions in Inter 800 on the Fresh palette; the intro and end card use the real reversed Tabwick lockup on the violet splash colour, and the dark-theme scene sits on the night splash colour #110A22. The player and the MP4 render exactly this table from the same drawing code.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Time</th><th>Screen</th><th>Caption</th><th>Motion</th></tr></thead>
+<tbody id="sbrows"></tbody>
+</table>
+</div>
+<div class="note"><b>Music.</b> The rendered MP4 carries a silent AAC track; music is still to be chosen. Pick a royalty-free, licence-free track (TBD): the simplest route is the YouTube Studio Audio Library, added in YouTube Studio › Editor › Audio after upload, which avoids Content ID claims. Or mix a downloaded track into the MP4 with the ffmpeg command below. Keep it upbeat, around 110 to 120 BPM, and fade out over the end card.</div>
+</div>
+</section>
+
+<section class="band" id="export">
+<div class="in">
+<h2>Upload in four steps; the MP4 is already rendered</h2>
+<div class="note"><b>Final file.</b> <code>store/video/tabwick-promo-1920x1080.mp4</code> (5.5 MB, 1920×1080, 29.1 s; H.264 High, yuv420p, 30 fps, silent AAC, faststart) is rendered frame by frame from this page by <code>store/video/render.mjs</code> in headless Chromium, so no frames drop. Re-render with <code>node store/video/render.mjs</code> after changing the storyboard. The <b>Record video</b> button above is only a fallback.</div>
+<ol class="steps">
+<li>Take <code>store/video/tabwick-promo-1920x1080.mp4</code>. Optional: mix in music first (command below; the video stream is copied, not re-encoded).</li>
+<li>Upload to YouTube as <b>Unlisted</b>. Turn monetisation off, do not mark it age-restricted, leave embedding allowed (Details › Show more › Allow embedding).</li>
+<li>Copy the watch URL (<code>https://www.youtube.com/watch?v=…</code>, not a playlist or Shorts link).</li>
+<li>Play Console › Main store listing › Video › paste the URL › Save. Check the listing preview shows the thumbnail.</li>
+</ol>
+<div class="cmd"><pre><code id="c1">ffmpeg -i tabwick-promo-1920x1080.mp4 -i music.mp3 \
+  -map 0:v -map 1:a -c:v copy \
+  -c:a aac -b:a 192k -af "afade=t=out:st=26:d=3" -shortest \
+  -movflags +faststart tabwick-promo-music-1920x1080.mp4</code></pre><button data-copy="c1">Copy command</button></div>
+</div>
+</section>
+
+<section class="band alt" id="preview">
+<div class="in">
+<h2>App Preview: a portrait cut is possible, real footage is safer</h2>
+<p><code>store/video/tabwick-app-preview-886x1920.mp4</code> is the same storyboard in portrait (886×1920, 30 fps, 29.1 s, H.264 + silent AAC) with the iOS 6.3" screenshots and no Play call to action; switch the player to <b>App Preview draft</b> to watch it. Apple expects previews to show captured app footage; a slideshow of stills in a drawn frame may be rejected. Treat this cut as a storyboard and, if you ship a preview, screen-record the same flow on an iPhone simulator (<code>xcrun simctl io booted recordVideo</code>) and add captions on top.</p>
+<p>The rendered file already meets the App Store Connect format (H.264, 30 fps or less, 15 to 30 s, an audio track). Only a fallback browser recording needs converting:</p>
+<div class="cmd"><pre><code id="c2">ffmpeg -i recording.webm -f lavfi -i anullsrc=r=48000:cl=stereo \
+  -map 0:v -map 1:a -r 30 -vf "scale=886:1920,setsar=1" \
+  -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 \
+  -c:a aac -b:a 128k -t 29 -movflags +faststart tabwick-app-preview-886x1920.mp4</code></pre><button data-copy="c2">Copy command</button></div>
+</div>
+</section>
+
+<section class="band" id="locales">
+<div class="in">
+<h2>English now, Polish needs its own shots</h2>
+<div class="cols">
+<div class="card"><h3>Now: English</h3><p>App Store: English (U.S.) as primary. Play: en-US as default language. Upload all sets above.</p></div>
+<div class="card"><h3>Later: Polish</h3><p>Screenshots must be retaken with the app in Polish, not reused: same deep-link script with <code>lang=pl</code> (see <code>store/README.md</code>) and the simulators set to <code>pl-PL</code>. Add them to the Polish localization in App Store Connect and the pl-PL translation in Play Console (Play falls back to default-language graphics until then). Re-record the video with Polish captions and shots, or keep the English one.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="retakes">
+<div class="in">
+<h2>Known glitches: none needs a retake</h2>
+<p>Three things looked like glitches in earlier shots. One is fixed and retaken; the other two are intended behaviour. The screenshots and both videos are current.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Seen in the shots</th><th>Where</th><th>Status</th><th>Affects</th></tr></thead>
+<tbody>
+<tr><td>First balances row sat slightly under the "Balances" title</td><td>Balances sheet</td><td>Fixed in PR #129; 04 retaken on all platforms (and 08 on iPhone 6.9"), videos re-rendered</td><td class="num">04</td></tr>
+<tr><td>Date pill over the top bubble</td><td>Conversation (Lisbon Trip; Flatmates dark)</td><td>Normal sticky-header behaviour; no retake</td><td class="num">02, 08</td></tr>
+<tr><td>Days × people table shows two people at a time</td><td>Stats</td><td>Scrolls horizontally by design; no retake</td><td class="num">07</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="sources">
+<div class="in">
+<h2>Sources</h2>
+<p><a href="https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/">Apple: screenshot specifications</a><br>
+<a href="https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/">Apple: app preview specifications</a><br>
+<a href="https://support.google.com/googleplay/android-developer/answer/9866151">Google Play: preview assets</a></p>
+<footer>Requirements as researched in December 2026. Screens show seeded demo data. Domain: tabwick.app.</footer>
+</div>
+</section>
+
+<script>
+{
+const SHOTS = {
+  '01-inbox': ['All your groups, any currency', 'Group list with last expense per group: CHF, $, £, €'],
+  '02-conversation': ['Add expenses like chat messages', 'Lisbon Trip: expense bubbles by day, "You are owed €413.76", composer'],
+  '03-expense-form': ['Split equally, by amounts or shares', 'Expense form: category, paid by, split modes, live per-person preview'],
+  '04-balances': ['See who owes whom, simplified', 'Balances sheet and "Who pays whom" with debts simplified'],
+  '05-settle': ['Mark debts as paid back', 'Settlement form linked to an expense, €60.00 left on the Airbnb'],
+  '06-entry-detail': ['Track every share until it is settled', 'Airbnb €640.00: shares, partly paid back, mark as paid back'],
+  '07-stats': ['Know where the money went', 'Stats: days × people table and spend by category'],
+  '08-conversation-dark': ['Easy on the eyes at night', 'Flatmates group in the dark theme, "You are owed £350.22"']
+};
+const ORDER = ['02-conversation','03-expense-form','04-balances','05-settle','06-entry-detail','07-stats','01-inbox','08-conversation-dark'];
+const SC = [
+  {k:'intro', d:3.4, s:'01-inbox', h:'Tabwick', sub:'Split expenses with friends', m:'Violet splash field, Tabwick lockup scales in, inbox phone rises from 1.2 s'},
+  {d:3.6, s:'01-inbox', h:'All your groups, any currency', sub:'Trips, flats and dinners side by side', m:'Phone slides up, caption fades in'},
+  {d:3.8, s:'02-conversation', h:'Add expenses like chat messages', sub:'Amount, what for, send', m:'Gentle push on the whole phone, bubbles stay full width', push:[1,1.06], ay:.5},
+  {d:3.6, s:'03-expense-form', h:'Split equally, by amounts or shares', sub:'Or common plus personal items', m:'Gentle push towards split modes and the per-person preview, full screen visible', push:[1,1.1], ay:.72},
+  {d:3.6, s:'04-balances', h:'See who owes whom', sub:'Debts simplified to the fewest transfers', m:'Gentle push towards the balances sheet, full screen visible', push:[1,1.08], ay:.6},
+  {d:4.0, s:'05-settle', s2:'06-entry-detail', h:'Mark debts as paid back', sub:'Linked to the expense, partial payments too', m:'Two phones: settle form, entry detail slides in tilted (portrait: entry detail slides in and replaces the settle form at 1.4 s, so neither is covered)'},
+  {d:3.4, s:'07-stats', h:'Know where the money went', sub:'Per day, per person, per category', m:'Gentle push on the whole stats screen', push:[1,1.08], ay:.5},
+  {d:3.2, s:'08-conversation-dark', h:'Easy on the eyes at night', sub:'Light and dark themes', m:'Background turns night violet, phone rises', dark:1},
+  {k:'end', d:3.7, s:'04-balances', h:'Tabwick', sub:'tabwick.app', m:'End card: Tabwick lockup, tabwick.app, "Now on Google Play", three fanned phones'}
+];
+const FADE = 0.4;
+let acc = 0;
+for (const s of SC) { s.t = acc; acc += s.d - FADE; }
+const TOTAL = +(acc + FADE).toFixed(2);
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const fmtT = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); };
+
+$('ordrows').innerHTML = ORDER.map((f, i) => `<tr><td class="num">${i + 1}</td><td><img src="../../screenshots/android-phone/${f}.png" alt="" loading="lazy" width="54" height="120"></td><td><code>${f}.png</code></td><td class="cap">${esc(SHOTS[f][0])}</td><td>${esc(SHOTS[f][1])}</td></tr>`).join('');
+$('sbrows').innerHTML = SC.map(s => `<tr><td class="num">${fmtT(s.t)}–${fmtT(s.t + s.d)}</td><td><code>${s.s}${s.s2 ? ' + ' + s.s2 : ''}</code></td><td><b>${esc(s.h)}</b><br><span style="color:var(--mut)">${esc(s.sub)}</span></td><td>${esc(s.m)}</td></tr>`).join('');
+
+const CHECKS = [
+  ['Upload ios-6.9 set (8) to iPhone 6.9" in App Store Connect', 'Order as in the table above'],
+  ['Upload ios-6.3 set (8) to iPhone 6.3"', 'Required size'],
+  ['Upload android-phone set (8) to Phone screenshots in Play Console', 'Same order'],
+  ['Upload the 1024×500 feature graphic', 'brand/final/export/android/play-feature-graphic-1024x500.png'],
+  ['Upload the 512×512 app icon to Play', 'brand/final/export/android/play-store-512.png'],
+  ['Choose a licence-free music track', 'YouTube Audio Library is the easy route'],
+  ['Upload store/video/tabwick-promo-1920x1080.mp4 to YouTube as unlisted', 'Monetisation off, embedding on, not age-restricted'],
+  ['Paste the YouTube URL into the Play listing', 'Main store listing › Video'],
+  ['Optional: App Preview tabwick-app-preview-886x1920.mp4', 'Rendered draft is ready; real simulator footage is safer'],
+  ['Later: Polish screenshots and listing', 'Retake with lang=pl']
+];
+let ticks = {};
+try { ticks = JSON.parse(localStorage.getItem('tabwick-media-checks') || '{}') || {}; } catch (e) { ticks = {}; }
+$('checks').innerHTML = CHECKS.map((c, i) => `<li><label><input type="checkbox" id="ck${i}" data-i="${i}"${ticks[i] ? ' checked' : ''}><span>${esc(c[0])}<em>${esc(c[1])}</em></span></label></li>`).join('');
+$('checks').addEventListener('change', e => {
+  const i = e.target.dataset.i; if (i == null) return;
+  ticks[i] = e.target.checked;
+  try { localStorage.setItem('tabwick-media-checks', JSON.stringify(ticks)); } catch (err) {}
+});
+for (const b of document.querySelectorAll('[data-copy]')) {
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = 'Copied'; }
+    catch (e) { b.textContent = 'Select and copy manually'; }
+    setTimeout(() => { b.textContent = 'Copy command'; }, 1800);
+  });
+}
+
+/* ---------- player ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+const IMG = {};
+const FONT = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const C = {bg:'#FAF8FF', ink:'#1A1033', mut:'#6B6385', pri:'#7C3AED', lime:'#C6F432', blob:'#EDE6FF', nbg:'#110A22', nink:'#F4F0FF', nmut:'#A49CC0', nblob:'#22184A'};
+let fmt = 'land', T = 8, playing = false, t0 = 0, T0 = 0, recording = false;
+
+const ease = x => { x = Math.max(0, Math.min(1, x)); return 1 - (1 - x) ** 3; };
+const lerp = (a, b, x) => a + (b - a) * x;
+function rr(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
+function wrap(text, maxW) {
+  const words = text.split(' '), lines = []; let line = '';
+  for (const w of words) {
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function shot(name) { return IMG[(fmt === 'port' ? 'ios-' : 'and-') + name]; }
+function phone(img, cx, cy, sh, z, fy, rot, dark) {
+  const ar = img && img.width ? img.width / img.height : 0.45;
+  const sw = sh * ar, b = sh * 0.018, r = sh * 0.07;
+  const w = sw + b * 2, h = sh + b * 2;
+  ctx.save();
+  ctx.translate(cx, cy); if (rot) ctx.rotate(rot);
+  ctx.shadowColor = dark ? 'rgba(0,0,0,.55)' : 'rgba(40,16,90,.28)';
+  ctx.shadowBlur = sh * 0.06; ctx.shadowOffsetY = sh * 0.03;
+  rr(-w / 2, -h / 2, w, h, r + b); ctx.fillStyle = '#0E0A1A'; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  rr(-w / 2 + 1, -h / 2 + 1, w - 2, h - 2, r + b); ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 2; ctx.stroke();
+  rr(-sw / 2, -sh / 2, sw, sh, r); ctx.save(); ctx.clip();
+  if (img && img.width) {
+    z = z || 1; fy = fy == null ? 0.5 : fy;
+    const srcH = img.height / z, srcW = img.width / z;
+    const sx = (img.width - srcW) / 2;
+    const sy = Math.max(0, Math.min(img.height - srcH, fy * img.height - srcH / 2));
+    ctx.drawImage(img, sx, sy, srcW, srcH, -sw / 2, -sh / 2, sw, sh);
+  } else { ctx.fillStyle = '#ddd'; ctx.fillRect(-sw / 2, -sh / 2, sw, sh); }
+  ctx.restore(); ctx.restore();
+}
+function caption(s, lt, W, H, dark) {
+  const port = fmt === 'port';
+  const a = ease((lt - 0.15) / 0.5), dy = (1 - a) * 30;
+  const hs = port ? 76 : 88, ss = port ? 38 : 38;
+  const maxW = port ? W * 0.86 : W * 0.4;
+  ctx.save(); ctx.globalAlpha *= a;
+  ctx.textAlign = port ? 'center' : 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 ${hs}px ${FONT}`;
+  const lines = wrap(s.h, maxW);
+  const x = port ? W / 2 : W * 0.08;
+  let y = port ? H * 0.075 + hs : H / 2 - (lines.length * hs * 1.06 + ss * 1.6) / 2 + hs * 0.85;
+  y += dy;
+  ctx.fillStyle = dark ? C.nink : C.ink;
+  for (const l of lines) { ctx.fillText(l, x, y); y += hs * 1.06; }
+  ctx.font = `400 ${ss}px ${FONT}`; ctx.fillStyle = dark ? C.nmut : C.mut;
+  for (const l of wrap(s.sub, maxW)) { ctx.fillText(l, x, y + ss * 0.5); y += ss * 1.3; }
+  ctx.fillStyle = C.lime;
+  const bw = 120, bx = port ? W / 2 - bw / 2 : x;
+  rr(bx, (port ? H * 0.075 : H / 2 - (lines.length * hs * 1.06 + ss * 1.6) / 2) - 40 + dy, bw, 14, 7); ctx.fill();
+  ctx.restore();
+}
+function logo(key, x, yb, w, align) {
+  const L = IMG[key], h = w / (LOGO_AR[key] || 5.96);
+  const x0 = align === 'center' ? x - w / 2 : x;
+  if (L && L.width) { ctx.drawImage(L, x0, yb - h, w, h); return; }
+  ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+  ctx.font = `800 ${Math.round(h * 0.9)}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.fillText('Tabwick', x, yb);
+}
+function drawScene(i, lt, W, H) {
+  const s = SC[i], port = fmt === 'port';
+  if (s.k === 'intro' || s.k === 'end') {
+    ctx.fillStyle = C.pri; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.07)';
+    ctx.beginPath(); ctx.arc(port ? W * 0.9 : W * 0.78, port ? H * 0.72 : H * 0.55, (port ? W : H) * 0.62, 0, Math.PI * 2); ctx.fill();
+    if (s.k === 'intro') {
+      const a = ease(lt / 0.6), sc = 0.9 + 0.1 * a;
+      ctx.save(); ctx.globalAlpha *= a;
+      const wx = port ? W / 2 : W * 0.08, wy = port ? H * 0.2 : H * 0.48;
+      ctx.translate(wx, wy); ctx.scale(sc, sc); logo('logo-horizontal', 0, 0, port ? W * 0.74 : W * 0.4, port ? 'center' : 'left'); ctx.restore();
+      ctx.save(); ctx.globalAlpha *= ease((lt - 0.5) / 0.5);
+      ctx.font = `600 ${port ? 46 : 54}px ${FONT}`; ctx.fillStyle = '#F1EBFF'; ctx.textAlign = port ? 'center' : 'left';
+      ctx.fillText(s.sub, wx, wy + (port ? 120 : 140)); ctx.restore();
+      const p = ease((lt - 1.2) / 0.9);
+      if (p > 0) {
+        const sh = port ? H * 0.5 : H * 0.84;
+        phone(shot(s.s), port ? W / 2 : W * 0.72, (port ? H * 0.66 : H * 0.53) + (1 - p) * H * 0.7, sh, 1, 0.5, port ? 0 : -0.04, true);
+      }
+    } else {
+      if (!port) {
+        const fan = [['02-conversation', -0.12, -230], ['07-stats', 0.12, 230], ['04-balances', 0, 0]];
+        fan.forEach((f, j) => {
+          const p = ease((lt - 0.1 * j) / 0.8);
+          phone(shot(f[0]), W * 0.72 + f[2] * p, H * 0.55 + (1 - p) * 200, H * 0.72, 1, 0.5, f[1] * p, true);
+        });
+      }
+      const a = ease(lt / 0.5);
+      ctx.save(); ctx.globalAlpha *= a;
+      const wx = port ? W / 2 : W * 0.08, al = port ? 'center' : 'left';
+      if (port) logo('logo-stacked', wx, H * 0.38, W * 0.6, al); else logo('logo-horizontal', wx, H * 0.42, W * 0.37, al);
+      ctx.font = `800 ${port ? 64 : 72}px ${FONT}`; ctx.fillStyle = C.lime; ctx.textAlign = al;
+      ctx.fillText('tabwick.app', wx, port ? H * 0.38 + 150 : H * 0.42 + 160);
+      ctx.font = `400 ${port ? 40 : 42}px ${FONT}`; ctx.fillStyle = '#F1EBFF';
+      ctx.fillText('Split expenses with friends', wx, port ? H * 0.38 + 230 : H * 0.42 + 240);
+      if (!port) {
+        const ty = H * 0.42 + 300; ctx.font = `600 38px ${FONT}`;
+        const tw = ctx.measureText('Now on Google Play').width + 64;
+        rr(wx, ty, tw, 76, 38); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText('Now on Google Play', wx + 32, ty + 51);
+      }
+      ctx.restore();
+    }
+    return;
+  }
+  const dark = !!s.dark;
+  ctx.fillStyle = dark ? C.nbg : C.bg; ctx.fillRect(0, 0, W, H);
+  const pcx = port ? W / 2 : W * 0.7, pcy = port ? H * 0.64 : H / 2;
+  ctx.fillStyle = dark ? C.nblob : C.blob;
+  ctx.beginPath(); ctx.arc(pcx + (port ? 0 : 40), pcy + 20, port ? W * 0.5 : H * 0.46, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = C.lime;
+  ctx.beginPath(); ctx.arc(pcx + (port ? W * 0.36 : H * 0.42), pcy - (port ? W * 0.42 : H * 0.34), port ? 26 : 30, 0, Math.PI * 2); ctx.fill();
+  caption(s, lt, W, H, dark);
+  const sh = port ? H * 0.6 : H * 0.84;
+  const rise = ease(lt / 0.7), oy = (1 - rise) * (port ? H * 0.25 : H * 0.3);
+  const pr = Math.max(0, Math.min(1, lt / s.d));
+  /* Push: scale the whole phone (never crop the screenshot), anchored at screen height ay so
+     that region stays put; the full screen width is always visible. */
+  const k = s.push ? lerp(s.push[0], s.push[1], ease(pr * 1.1)) : 1;
+  const ay = s.ay == null ? 0.5 : s.ay;
+  if (s.s2 && port) {
+    const p2 = ease((lt - 1.4) / 0.6);
+    if (p2 < 1) phone(shot(s.s), pcx - p2 * W, pcy + oy, sh, 1, 0.5, 0, dark);
+    if (p2 > 0) phone(shot(s.s2), pcx + (1 - p2) * W, pcy + oy, sh, 1, 0.5, 0, dark);
+  } else if (s.s2) {
+    const off = port ? W * 0.17 : H * 0.2, p2 = ease((lt - 0.6) / 0.7);
+    phone(shot(s.s), pcx - off, pcy + oy, sh * 0.94, 1, 0.5, -0.03, dark);
+    if (p2 > 0) phone(shot(s.s2), pcx + off + (1 - p2) * (port ? W * 0.6 : 500), pcy + 30, sh * 0.94, 1, 0.5, 0.05 * p2, dark);
+  } else {
+    phone(shot(s.s), pcx, pcy + oy + (ay - 0.5) * sh * (1 - k), sh * k, 1, 0.5, 0, dark);
+  }
+}
+function render(t) {
+  const W = cv.width, H = cv.height;
+  ctx.globalAlpha = 1; ctx.clearRect(0, 0, W, H);
+  for (let i = 0; i < SC.length; i++) {
+    const s = SC[i], lt = t - s.t;
+    if (lt < 0 || lt > s.d) continue;
+    ctx.save();
+    ctx.globalAlpha = i === 0 ? 1 : ease(lt / FADE);
+    drawScene(i, lt, W, H);
+    ctx.restore();
+  }
+}
+function curIndex(t) { let c = 0; SC.forEach((s, i) => { if (t >= s.t) c = i; }); return c; }
+const segs = $('segs');
+segs.innerHTML = SC.map((s, i) => `<button type="button" data-i="${i}" style="flex-grow:${(s.d - (i < SC.length - 1 ? FADE : 0)).toFixed(2)}" title="${esc(s.h)}">${i === 0 ? 'Intro' : i === SC.length - 1 ? 'End' : i}</button>`).join('');
+segs.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !recording) seek(SC[+b.dataset.i].t + 0.9); });
+$('seek').max = TOTAL;
+function ui() {
+  $('time').textContent = fmtT(T) + ' / ' + fmtT(TOTAL);
+  $('seek').value = T;
+  $('play').textContent = playing ? 'Pause' : 'Play';
+  const c = curIndex(T);
+  segs.querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', i === c));
+}
+function seek(t) { T = Math.max(0, Math.min(TOTAL, t)); T0 = T; t0 = performance.now(); render(T); ui(); }
+let lastUi = 0;
+function frame(now) {
+  if (!playing) return;
+  T = T0 + (now - t0) / 1000;
+  if (T >= TOTAL) { T = TOTAL; render(T); playing = false; ui(); if (recording) setTimeout(stopRec, 200); return; }
+  render(T);
+  if (now - lastUi > 100) { ui(); lastUi = now; }
+  requestAnimationFrame(frame);
+}
+function play() { if (T >= TOTAL) T = 0; T0 = T; t0 = performance.now(); playing = true; ui(); requestAnimationFrame(frame); }
+function pause() { playing = false; ui(); }
+$('play').addEventListener('click', () => { if (recording) return; playing ? pause() : play(); });
+$('restart').addEventListener('click', () => { if (recording) return; seek(0); play(); });
+$('seek').addEventListener('input', e => { if (recording) return; pause(); seek(+e.target.value); });
+$('fmt').addEventListener('change', e => {
+  fmt = e.target.value;
+  cv.width = fmt === 'port' ? 886 : 1920; cv.height = fmt === 'port' ? 1920 : 1080;
+  $('player').classList.toggle('portrait', fmt === 'port');
+  render(T);
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea,button')) return;
+  if (e.key === ' ' && !recording && e.target === document.body) { e.preventDefault(); playing ? pause() : play(); }
+});
+
+/* ---------- recording ---------- */
+let rec = null, chunks = [], outBlob = null, outExt = 'webm', outUrl = null;
+const status = msg => { $('status').textContent = msg; };
+function pickMime() {
+  if (!window.MediaRecorder || !cv.captureStream) return null;
+  const list = [['video/mp4;codecs=avc1.640028', 'mp4'], ['video/mp4;codecs=avc1', 'mp4'], ['video/mp4', 'mp4'], ['video/webm;codecs=vp9', 'webm'], ['video/webm;codecs=vp8', 'webm'], ['video/webm', 'webm']];
+  for (const m of list) { try { if (MediaRecorder.isTypeSupported(m[0])) return m; } catch (e) {} }
+  return null;
+}
+function startRec() {
+  const m = pickMime();
+  if (!m) { status('This browser cannot record a canvas. Use a screen recorder on the player instead.'); return; }
+  let stream;
+  try {
+    render(0);
+    stream = cv.captureStream(30);
+    rec = new MediaRecorder(stream, {mimeType: m[0], videoBitsPerSecond: fmt === 'port' ? 10e6 : 12e6});
+  } catch (e) { status('Recording failed to start: ' + e.message); rec = null; return; }
+  outExt = m[1]; chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    stream.getTracks().forEach(tr => tr.stop());
+    outBlob = new Blob(chunks, {type: m[0].split(';')[0]});
+    if (outUrl) URL.revokeObjectURL(outUrl);
+    outUrl = URL.createObjectURL(outBlob);
+    $('vid').src = outUrl; $('out').classList.add('show');
+    status('Done: ' + outExt.toUpperCase() + ', ' + (outBlob.size / 1048576).toFixed(1) + ' MB, ' + cv.width + '×' + cv.height + '. Save it, then upload to YouTube.');
+    recording = false; setRecUi();
+  };
+  rec.onerror = e => { status('Recording error: ' + (e.error && e.error.message || 'unknown')); };
+  try { rec.start(250); } catch (e) { status('Recording failed to start: ' + e.message); rec = null; return; }
+  recording = true; setRecUi();
+  status('Recording ' + outExt.toUpperCase() + ' at ' + cv.width + '×' + cv.height + '… keep this tab visible.');
+  T = 0; play();
+}
+function stopRec() { if (rec && rec.state !== 'inactive') rec.stop(); }
+function setRecUi() {
+  const b = $('rec'); b.classList.toggle('on', recording); b.textContent = recording ? 'Stop recording' : 'Record video';
+  $('fmt').disabled = recording; $('play').disabled = recording; $('restart').disabled = recording; $('seek').disabled = recording;
+}
+$('rec').addEventListener('click', () => {
+  if (recording) { pause(); stopRec(); return; }
+  startRec();
+});
+let dl = null;
+$('save').addEventListener('click', async () => {
+  if (!outBlob) return;
+  const name = (fmt === 'port' ? 'tabwick-app-preview-886x1920.' : 'tabwick-promo-1920x1080.') + outExt;
+  if (!dl) { status('Saving is not available in this view. Right-click the video above and choose Save video.'); return; }
+  try { await dl.save({filename: name, data: outBlob}); status('Saved ' + name + '.'); }
+  catch (e) {
+    const c = e && e.code;
+    status(c === 'declined' ? 'Save cancelled.' : c === 'rate_limited' ? 'A save prompt is already open; try again in a moment.' : 'Saving failed here (' + (c || 'error') + '). Right-click the video above and choose Save video.');
+  }
+});
+if (window.claude && window.claude.use) {
+  window.claude.use('downloads').then(d => { dl = d; }).catch(() => { dl = null; });
+}
+
+/* ---------- load ---------- */
+/* Screenshots come from the gitignored store/screenshots/ (store/README.md).
+   ?render: served by store/video/render.mjs; exposes
+   window.TW so a headless browser can draw any time t and read the frame back. */
+const RENDER = /[?&]render\b/.test(location.search);
+const LOGO_AR = {};
+function srcFor(key) {
+  const [p, ...rest] = key.split('-');
+  return '../../screenshots/' + (p === 'ios' ? 'ios-6.3' : 'android-phone') + '/' + rest.join('-') + '.png';
+}
+async function loadImg(key, url) {
+  url = url || srcFor(key);
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(r.status);
+    const blob = await r.blob();
+    const img = new Image();
+    img.src = URL.createObjectURL(blob);
+    await img.decode();
+    IMG[key] = img;
+  } catch (e) {
+    await new Promise(res => { const img = new Image(); img.onload = () => { IMG[key] = img; res(); }; img.onerror = res; img.src = url; });
+  }
+}
+async function loadLogo(key) {
+  try {
+    const r = await fetch('img/' + key + '.svg');
+    if (!r.ok) throw new Error(r.status);
+    let txt = await r.text();
+    const vb = (txt.match(/viewBox="([^"]+)"/) || [])[1].split(/[\s,]+/).map(Number);
+    LOGO_AR[key] = vb[2] / vb[3];
+    txt = txt.replace('<svg ', `<svg width="${Math.round(vb[2] * 3)}" height="${Math.round(vb[3] * 3)}" `);
+    const img = new Image();
+    img.src = URL.createObjectURL(new Blob([txt], {type: 'image/svg+xml'}));
+    await img.decode();
+    IMG[key] = img;
+  } catch (e) { /* falls back to text in logo() */ }
+}
+const keys = [];
+for (const n of Object.keys(SHOTS)) { keys.push('and-' + n, 'ios-' + n); }
+render(T); ui();
+const fontList = ['800 80px Inter', '600 40px Inter', '400 40px Inter'];
+const fontsReady = document.fonts ? Promise.race([
+  Promise.all(fontList.map(f => document.fonts.load(f))),
+  new Promise(r => setTimeout(r, RENDER ? 15000 : 2500))
+]).catch(() => {}) : Promise.resolve();
+const ready = Promise.all([fontsReady, ...keys.map(k => loadImg(k)), loadLogo('logo-horizontal'), loadLogo('logo-stacked')]).then(() => { render(T); ui(); });
+window.TW = {
+  ready: ready.then(() => ({total: TOTAL, fonts: fontList.every(f => document.fonts.check(f)), images: Object.keys(IMG).length})),
+  setFmt(f) { const sel = $('fmt'); sel.value = f; sel.dispatchEvent(new Event('change')); return [cv.width, cv.height]; },
+  frame(t) { pause(); render(t); return cv.toDataURL('image/png'); }
+};
+}
+</script>
+</body>
+</html>

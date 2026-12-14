@@ -1,7 +1,7 @@
 ---
 title: Terms of service
 description: The rules for using Tabwick, deleting your account and reporting illegal content.
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 
 These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, VAT PL6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
@@ -26,9 +26,9 @@ If your account is blocked, the **Account blocked** screen also lets you delete 
 
 Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address of your account**, with the subject "Delete my account" and the option you want (with or without your name). We delete the account within 30 days, usually much sooner, and confirm by email.
 
-**What is deleted:** your email address, sign-in data, avatar, sessions, payout details, push tokens and notification settings.
+**What is deleted:** your email address (unless your account is blocked), sign-in data, avatar, sessions, payout details, push tokens and notification settings.
 
-**What stays:** in each of your groups you remain as a member without an account, so the expenses, settlements, balances and receipt photos you added stay and the other members' balances remain correct. With **Delete account** that member keeps your current name; with **Delete account and my name from groups** your name is removed and everyone sees "Deleted user" instead. Receipt photos are deleted 365 days after the group is archived, and copies in backups disappear within 7 days. Details are in the [privacy policy](/privacy#delete-account).
+**What stays:** in each of your groups you remain as a member without an account, so the expenses, settlements, balances and receipt photos you added stay and the other members' balances remain correct. With **Delete account** that member keeps your current name; with **Delete account and my name from groups** your name is removed and everyone sees "Deleted user" instead. Receipt photos are deleted 365 days after the group is archived, and copies in backups disappear within 7 days. Two moderation records may keep your email address, on the basis of our legitimate interest in preventing abuse and in accountable moderation (Art. 6(1)(f) GDPR): if your account is blocked, we keep the block with your email address for as long as it is active, so that a new account with that address starts out blocked, and delete it when we lift the block; entries about your account in our administrators' action log are kept for 12 months, then deleted. Details are in the [privacy policy](/privacy#delete-account).
 
 ## The service
 
@@ -79,7 +79,7 @@ We comply with the EU Digital Services Act (DSA).
 
 ## Moderation and blocking accounts
 
-We may remove content or block an account that breaks the law or these terms, in particular for repeated or serious violations. A blocked user can still sign in, but sees only the **Account blocked** screen, from which they can sign out or delete the account. Their groups and entries stay for the other members.
+We may remove content or block an account that breaks the law or these terms, in particular for repeated or serious violations. A blocked user can still sign in, but sees only the **Account blocked** screen, from which they can sign out or delete the account. Their groups and entries stay for the other members. A block is tied to the account's email address and stays after the account is deleted, so a new account with the same address starts out blocked. We keep it, with the email address, until we lift the block.
 
 The app does not automatically notify you of a moderation decision. If your photo was removed or your account blocked, or if you reported content and want to know the outcome, email [privacy@tabwick.app](mailto:privacy@tabwick.app): we will tell you the decision, the reasons for it and what it was based on.
 

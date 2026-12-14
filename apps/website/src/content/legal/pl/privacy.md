@@ -1,7 +1,7 @@
 ---
 title: Polityka prywatności
 description: Jak Tabwick przetwarza Twoje dane, kto je przetwarza, jak długo je przechowujemy i jak usunąć konto.
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 
 Ta polityka wyjaśnia, jak aplikacja Tabwick (iOS, Android oraz podgląd grupy w przeglądarce) i strona tabwick.app przetwarzają dane osobowe. Wydawcą Tabwick jest iHumbak. Jeśli chcesz usunąć konto, przejdź od razu do sekcji [Usuwanie konta](#delete-account). Zasady korzystania z aplikacji opisuje [regulamin](/pl/terms).
@@ -22,7 +22,7 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 
 **Powiadomienia.** Jeśli zgodzisz się na powiadomienia push: token powiadomień urządzenia, jego system (iOS lub Android) i język aplikacji oraz Twoje ustawienia powiadomień.
 
-**Zgłoszenia i moderacja.** Jeśli zgłosisz zdjęcie: powód, ewentualny opis, kto zgłosił i czyje to zdjęcie. Jeśli konto zostanie zablokowane: powód i data blokady.
+**Zgłoszenia i moderacja.** Jeśli zgłosisz zdjęcie: powód, ewentualny opis, kto zgłosił i czyje to zdjęcie. Jeśli konto zostanie zablokowane: jego adres e-mail, powód, który administrator je zablokował i kiedy. Każde działanie naszych administratorów (usunięcie zdjęcia, odrzucenie zgłoszenia, zablokowanie lub odblokowanie konta, przyznanie lub odebranie konta bez reklam) zapisujemy w dzienniku działań: który administrator, co zrobił, w odniesieniu do jakiego konta, zdjęcia lub zgłoszenia, oraz szczegóły, np. powód blokady albo adres e-mail konta, którego to dotyczyło.
 
 **Raporty błędów.** Gdy aplikacja lub serwer napotka błąd – raport z danymi technicznymi (wersja aplikacji, rodzaj urządzenia i systemu, żądanie, które się nie powiodło) i wewnętrznym identyfikatorem Twojego konta, ale bez adresu e-mail, nazwy i adresu IP.
 
@@ -39,7 +39,7 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 - **Członkowie Twoich grup** widzą zawartość grupy, nazwy i zdjęcia profilowe członków, zdjęcia paragonów oraz dane do spłaty użytkowników, z którymi mają wspólną grupę (żeby wiedzieć, dokąd przelać pieniądze).
 - **Każdy, kto ma link grupy**, może otworzyć podgląd grupy w przeglądarce: nazwę grupy, nazwy członków, salda, rozliczenie i listę wpisów z kwotami. Podgląd nie pokazuje zdjęć, adresów e-mail ani danych do spłaty. Link można przekazać dalej, więc udostępniaj go tylko zaufanym osobom; każdy członek może go unieważnić.
 - **Podgląd linku.** Gdy wkleisz link grupy w komunikatorze, podgląd pokaże nazwę grupy i liczbę członków.
-- **Nasz administrator** widzi zgłoszone zdjęcia, gdy rozpatruje zgłoszenie.
+- **Nasz administrator** widzi zgłoszone zdjęcia, gdy rozpatruje zgłoszenie, a także zablokowane konta i dziennik działań.
 
 ## W jakim celu i na jakiej podstawie
 
@@ -48,6 +48,8 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 | Działanie aplikacji: konto, logowanie, grupy, salda, synchronizacja, powiadomienia | Konto, zawartość grup, zdjęcia, dane do spłaty, sesje, tokeny powiadomień | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
 | Bezpieczeństwo usługi, zapobieganie nadużyciom, naprawianie błędów | Sesje (adres IP, identyfikator klienta), raporty błędów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej i sprawnej usłudze |
 | Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
+| Niedopuszczenie zablokowanego użytkownika z powrotem, także po usunięciu przez niego konta | Adres e-mail zablokowanego konta, powód i data blokady | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w zapobieganiu nadużyciom |
+| Rozliczalność moderacji i bezpieczeństwo usługi | Dziennik działań administratorów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej usłudze oraz w możliwości sprawdzenia i wyjaśnienia decyzji moderacyjnych |
 | Kopie zapasowe | Wszystkie dane w bazie | Art. 6 ust. 1 lit. f: ochrona danych przed utratą |
 | Odpowiadanie na Twoje wnioski i obrona przed roszczeniami | Korespondencja | Art. 6 ust. 1 lit. c i f |
 | Wyświetlanie spersonalizowanych reklam w aplikacjach oraz zapisywanie i odczytywanie identyfikatorów na Twoim urządzeniu | Dane reklamowe (zob. *Reklamy* wyżej) | Art. 6 ust. 1 lit. a: Twoja zgoda |
@@ -82,6 +84,8 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 - **Zdjęcia paragonów:** usuwamy je 365 dni po zarchiwizowaniu grupy. Zdjęcia z usuniętych grup oraz zdjęcia, które w ciągu doby nie zostały dołączone do wpisu ani ustawione jako zdjęcie profilowe, usuwa codzienne zadanie.
 - **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
 - **Zgłoszenia:** przechowujemy jako zapis decyzji moderacyjnej; po usunięciu konta zgłaszającego lub zgłoszonego usuwamy powiązanie z tym kontem.
+- **Blokady kont:** dopóki blokada obowiązuje, także po usunięciu konta (zob. [Usuwanie konta](#delete-account)). Gdy zdejmujemy blokadę, usuwamy ją razem z adresem e-mail.
+- **Dziennik działań administratorów:** 12 miesięcy od dokonania wpisu; starsze wpisy usuwa codzienne zadanie.
 - **Kopie zapasowe bazy:** przez 7 dni, potem są nadpisywane.
 - **Logi serwera:** przez 14 dni.
 - **Raporty błędów:** Sentry przechowuje je najwyżej 90 dni.
@@ -105,11 +109,16 @@ Jeśli Twoje konto jest zablokowane, możesz je usunąć także z ekranu **Konto
 
 Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, na który założone jest konto**, w temacie wpisz „Usunięcie konta” i podaj wybraną opcję (z nazwą lub bez). Adres nadawcy potwierdza, że konto należy do Ciebie; jeśli nie możesz z niego napisać, możemy poprosić o inne potwierdzenie. Usuniemy konto w ciągu 30 dni, zwykle znacznie szybciej, i potwierdzimy to e-mailem.
 
-**Co usuwamy** (w obu opcjach): adres e-mail, dane logowania, zdjęcie profilowe (razem z plikiem), sesje, niewykorzystane kody logowania, dane do spłaty, tokeny powiadomień i ustawienia powiadomień.
+**Co usuwamy** (w obu opcjach): adres e-mail (chyba że Twoje konto jest zablokowane – zob. niżej), dane logowania, zdjęcie profilowe (razem z plikiem), sesje, niewykorzystane kody logowania, dane do spłaty, tokeny powiadomień i ustawienia powiadomień.
 
 **Co zostaje:** w każdej Twojej grupie zostajesz jako **członek bez konta**, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają na miejscu, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę, więc znajomi nadal wiedzą, kto to. Przy opcji **Usuń konto i moją nazwę z grup** usuwamy też Twoją nazwę z członków, przejęć i historii zmian, a wszyscy zobaczą zamiast niej „Usunięte konto”. Jak każdego członka bez konta, osoby z grupy mogą go później przemianować lub przejąć.
 
-**Przechowywanie po usunięciu:** zdjęcia paragonów podlegają zasadzie opisanej wyżej (365 dni po zarchiwizowaniu grupy albo wcześniej, jeśli grupa zostanie usunięta). Kopie w zapasowych kopiach bazy znikają, gdy te kopie wygasną – najpóźniej 7 dni po usunięciu konta. Usunięcie konta nie dotyczy grup lokalnych na Twoim urządzeniu; znikną, gdy usuniesz aplikację.
+**Przechowywanie po usunięciu:** zdjęcia paragonów podlegają zasadzie opisanej wyżej (365 dni po zarchiwizowaniu grupy albo wcześniej, jeśli grupa zostanie usunięta). Twój adres e-mail może pozostać po usunięciu konta w dwóch zapisach dotyczących moderacji, na podstawie naszego prawnie uzasadnionego interesu (art. 6 ust. 1 lit. f RODO):
+
+- **Jeśli Twoje konto jest zablokowane**, zachowujemy blokadę: Twój adres e-mail, powód, który administrator ją nałożył i kiedy. Dzięki temu zablokowany użytkownik nie wróci, usuwając konto i zakładając je od nowa: nowe konto z tym samym adresem e-mail od razu jest zablokowane. Blokadę przechowujemy, dopóki obowiązuje, a gdy ją zdejmujemy, usuwamy ją razem z adresem e-mail. Możesz się od niej odwołać w sposób opisany w [regulaminie](/pl/terms).
+- **Dziennik działań administratorów** zachowuje wpisy o działaniach dotyczących Twojego konta (np. blokadzie, odblokowaniu lub przyznaniu konta bez reklam, wraz z Twoim adresem e-mail) przez 12 miesięcy od dokonania wpisu. Potem są usuwane automatycznie.
+
+Kopie w zapasowych kopiach bazy znikają, gdy te kopie wygasną – najpóźniej 7 dni po usunięciu konta. Usunięcie konta nie dotyczy grup lokalnych na Twoim urządzeniu; znikną, gdy usuniesz aplikację.
 
 ## Twoje prawa
 
