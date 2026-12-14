@@ -4,6 +4,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { lte, sql } from 'drizzle-orm';
 import type { Db } from './db/client';
 import { signInCodeSends } from './db/sign-in-codes';
+import { normalizeEmail } from './routes/moderation';
 
 /**
  * Sign-in codes one email can get, from any number of IPs (#164, ADR-0031): stops email
@@ -25,8 +26,9 @@ export const CODE_SENDING_PATHS: readonly string[] = [
 /** Same answer as Better Auth's own rate limit, for every email, so it reveals nothing about the account. */
 const TOO_MANY_REQUESTS = { code: 'TOO_MANY_REQUESTS', message: 'Too many requests. Please try again later.' };
 
+/** Keyed on the same normalized email as account blocks (ADR-0029), so the two cannot drift apart. */
 const emailHash = (secret: string, email: string) =>
-  createHmac('sha256', secret).update(email.trim().toLowerCase()).digest('hex');
+  createHmac('sha256', secret).update(normalizeEmail(email)).digest('hex');
 
 /**
  * Counts one code request for `email` and tells whether it is within `SIGN_IN_CODE_CAP`.

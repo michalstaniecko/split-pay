@@ -14,7 +14,7 @@ Other Better Auth paths keep its 1.7.27 defaults: 100 per 10 s, `/sign-in*` 3 pe
 
 So one email gets at most 5 codes, 15 guesses, per hour: about 1 in 67,000 per hour against a 1-in-10⁶ code, and a full day of guessing succeeds with a chance of about 1 in 2,800.
 
-**The client IP** is the rightmost `X-Forwarded-For` entry. Traefik, the only proxy in front of the API (ADR-0012; DNS points straight at the VPS), appends the address it saw after whatever the client sent. `advanced.ipAddress.trustedProxies` makes Better Auth read the chain from the right, so a client-supplied value cannot change the key whether or not Traefik strips it. Loopback is listed only to turn that mode on. `X-Real-Ip` is not used: Traefik keeps a client-supplied one when it trusts forwarded headers.
+**The client IP** is the rightmost `X-Forwarded-For` entry. Traefik, the only proxy in front of the API ([ADR-0012](./0012-self-hosting-on-coolify.md); DNS points straight at the VPS), appends the address it saw after whatever the client sent. `advanced.ipAddress.trustedProxies` makes Better Auth read the chain from the right, so a client-supplied value cannot change the key whether or not Traefik strips it. Loopback is listed only to turn that mode on. `X-Real-Ip` is not used: Traefik keeps a client-supplied one when it trusts forwarded headers.
 
 ## Considered Options
 
@@ -29,3 +29,4 @@ So one email gets at most 5 codes, 15 guesses, per hour: about 1 in 67,000 per h
 - People behind one carrier NAT share the per-IP limits; the app shows its generic "could not send the code" error for a 429.
 - The cap keys on the exact email, so `+` aliases and Gmail dots count separately; the per-IP limit still applies to them.
 - The store reviewer account (#120) is capped like any other email.
+- Anyone who knows an email can lock it out of new sign-ins: 5 code requests (one IP's 10-minute allowance) use up its hour, and repeating that every hour keeps it locked. Existing sessions are unaffected, and the victim gets at most 5 code emails an hour. We accept this: guessing codes and flooding mailboxes are worse, and no per-email cap avoids it. An operator can clear one email's counter (runbook → *Sign-in code limits*).
