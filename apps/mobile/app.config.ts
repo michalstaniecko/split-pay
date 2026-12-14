@@ -1,5 +1,5 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
-import { withAppBuildGradle, withDangerousMod } from 'expo/config-plugins';
+import { withAndroidManifest, withAppBuildGradle, withDangerousMod } from 'expo/config-plugins';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 // The `.ts` extension is required: the config loader compiles this file, but Node's own
@@ -234,7 +234,7 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
     mod.modResults.contents = withUploadKeySigning(mod.modResults.contents);
     return mod;
   });
-  return withDangerousMod(signed, [
+  const kept = withDangerousMod(signed, [
     'android',
     (mod) => {
       const file = join(mod.modRequest.platformProjectRoot, 'app', 'proguard-rules.pro');
@@ -242,4 +242,10 @@ export default ({ config, projectRoot }: ConfigContext): ExpoConfig => {
       return mod;
     },
   ]);
+  // Store screenshot mode (store/README.md): the Release build talks to a local http API.
+  if (process.env.EXPO_PUBLIC_SCREENSHOT_MODE !== '1') return kept;
+  return withAndroidManifest(kept, (mod) => {
+    for (const app of mod.modResults.manifest.application ?? []) app.$['android:usesCleartextTraffic'] = 'true';
+    return mod;
+  });
 };

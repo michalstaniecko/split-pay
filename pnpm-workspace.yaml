@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+  # Store screenshot and promo video tooling (store/README.md).
+  - store
 
 # React Native / Metro is most reliable with a flat node_modules
 nodeLinker: hoisted
