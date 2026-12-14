@@ -1,7 +1,7 @@
 ---
 title: Regulamin
 description: Zasady korzystania z Tabwick, usuwania konta i zgłaszania nielegalnych treści.
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 
 Ten regulamin określa zasady korzystania z Tabwick – aplikacji do dzielenia wydatków ze znajomymi – na iOS, Androidzie i przez podgląd grupy w przeglądarce. Tabwick udostępnia iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, VAT PL6462645510 („my”). Zakładając konto lub korzystając z aplikacji, akceptujesz ten regulamin. Sposób przetwarzania Twoich danych opisuje [polityka prywatności](/pl/privacy).
@@ -26,9 +26,9 @@ Jeśli Twoje konto jest zablokowane, możesz je usunąć także z ekranu **Konto
 
 Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, na który założone jest konto**, w temacie wpisz „Usunięcie konta” i podaj wybraną opcję (z nazwą lub bez). Usuniemy konto w ciągu 30 dni, zwykle znacznie szybciej, i potwierdzimy to e-mailem.
 
-**Co usuwamy:** adres e-mail, dane logowania, zdjęcie profilowe, sesje, dane do spłaty, tokeny powiadomień i ustawienia powiadomień.
+**Co usuwamy:** adres e-mail (chyba że Twoje konto jest zablokowane), dane logowania, zdjęcie profilowe, sesje, dane do spłaty, tokeny powiadomień i ustawienia powiadomień.
 
-**Co zostaje:** w każdej Twojej grupie zostajesz jako członek bez konta, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę; przy opcji **Usuń konto i moją nazwę z grup** nazwa zostaje usunięta, a wszyscy widzą zamiast niej „Usunięte konto”. Zdjęcia paragonów usuwamy 365 dni po zarchiwizowaniu grupy, a kopie zapasowe znikają w ciągu 7 dni. Szczegóły znajdziesz w [polityce prywatności](/pl/privacy#delete-account).
+**Co zostaje:** w każdej Twojej grupie zostajesz jako członek bez konta, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę; przy opcji **Usuń konto i moją nazwę z grup** nazwa zostaje usunięta, a wszyscy widzą zamiast niej „Usunięte konto”. Zdjęcia paragonów usuwamy 365 dni po zarchiwizowaniu grupy, a kopie zapasowe znikają w ciągu 7 dni. Twój adres e-mail może pozostać w dwóch zapisach dotyczących moderacji, na podstawie naszego prawnie uzasadnionego interesu w zapobieganiu nadużyciom i rozliczalności moderacji (art. 6 ust. 1 lit. f RODO): jeśli Twoje konto jest zablokowane, przechowujemy blokadę wraz z adresem e-mail, dopóki obowiązuje, aby nowe konto z tym adresem od razu było zablokowane, i usuwamy ją, gdy zdejmujemy blokadę; wpisy o Twoim koncie w dzienniku działań administratorów przechowujemy przez 12 miesięcy, a potem je usuwamy. Szczegóły znajdziesz w [polityce prywatności](/pl/privacy#delete-account).
 
 ## Usługa
 
@@ -79,7 +79,7 @@ Przestrzegamy unijnego aktu o usługach cyfrowych (DSA).
 
 ## Moderacja i blokowanie kont
 
-Możemy usunąć treść lub zablokować konto, które narusza prawo lub ten regulamin, zwłaszcza przy powtarzających się lub poważnych naruszeniach. Zablokowany użytkownik nadal może się zalogować, ale widzi tylko ekran **Konto zablokowane**, z którego może się wylogować lub usunąć konto. Jego grupy i wpisy zostają dla pozostałych członków.
+Możemy usunąć treść lub zablokować konto, które narusza prawo lub ten regulamin, zwłaszcza przy powtarzających się lub poważnych naruszeniach. Zablokowany użytkownik nadal może się zalogować, ale widzi tylko ekran **Konto zablokowane**, z którego może się wylogować lub usunąć konto. Jego grupy i wpisy zostają dla pozostałych członków. Blokada jest przypisana do adresu e-mail konta i obowiązuje także po jego usunięciu, więc nowe konto z tym samym adresem od razu jest zablokowane. Przechowujemy ją wraz z adresem e-mail, dopóki jej nie zdejmiemy.
 
 Aplikacja nie powiadamia automatycznie o decyzjach moderacyjnych. Jeśli usunęliśmy Twoje zdjęcie lub zablokowaliśmy Twoje konto albo jeśli coś zgłosiłeś i chcesz poznać wynik, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) – przekażemy Ci decyzję, jej uzasadnienie i podstawę.
 

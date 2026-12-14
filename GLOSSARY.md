@@ -63,7 +63,7 @@ Where admins moderate: in the app from Profile, and in a browser at `/admin` —
 _Avoid_: Dashboard, back office
 
 **Admin action log** (PL: Dziennik działań administratorów):
-The append-only record of every change an admin made: who, what, to which photo, report or user, and when. Kept after the photo or account is gone.
+The append-only record of every change an admin made: who, what, to which photo, report or user, and when. Kept after the photo or account is gone, for 12 months.
 _Avoid_: Audit trail, history (history is a group's change history)
 
 **Claim** (PL: Przejęcie):

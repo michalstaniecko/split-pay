@@ -66,7 +66,8 @@ type Tx = Pick<Db, 'select' | 'insert' | 'update' | 'delete' | 'execute'>;
 /**
  * Appends to the admin action log (#166, ADR-0030). Call it inside the
  * action's transaction, so there is no action without its record and no
- * record without its action. The log is append-only: nothing updates or deletes it.
+ * record without its action. The log is append-only: nothing updates it, and only
+ * the retention job deletes entries older than 12 months (#180).
  */
 export const recordAdminAction = (
   tx: Pick<Db, 'insert'>,
