@@ -39,7 +39,7 @@ export interface AppDeps {
   webUrl?: string | undefined;
   /**
    * Browser origins of the web app (from `WEB_AUTH_ORIGINS`, #169) allowed to use the admin panel with a
-   * session cookie (ADR-0028): credentialed CORS on auth, `/me` and `/admin`. None when omitted.
+   * session cookie (ADR-0028): credentialed CORS on auth and `/admin`, read-only on `/me` (#196). None when omitted.
    */
   webOrigins?: readonly string[];
   /** Error reporting (Sentry, #64): unhandled errors and 5xx are captured; off when omitted. */
@@ -69,12 +69,25 @@ export const createApp = ({
   const requireUser = createRequireUser(auth, db);
   const requireAdmin = createRequireAdmin(adminEmails);
   // The admin panel on the web (ADR-0028): only the web origins, with the session cookie.
-  const webCors = cors({
-    origin: (origin) => (webOrigins.includes(origin) ? origin : null),
-    credentials: true,
-    allowMethods: ['GET', 'POST', 'DELETE', 'OPTIONS'],
-    allowHeaders: ['content-type', 'accept-language'],
-    maxAge: 600,
+  const webCorsFor = (allowMethods: string[]) =>
+    cors({
+      origin: (origin) => (webOrigins.includes(origin) ? origin : null),
+      credentials: true,
+      allowMethods,
+      allowHeaders: ['content-type', 'accept-language'],
+      maxAge: 600,
+    });
+  const webCors = webCorsFor(['GET', 'POST', 'DELETE', 'OPTIONS']);
+  /**
+   * `/me` for the web is read-only (#196): the panel only reads `isAdmin`, so a script on the
+   * web origin must not get to `DELETE /me`. Hono's `cors` answers any preflight whatever
+   * method it asks for, so writes — and preflights for them — skip CORS altogether.
+   */
+  const readOnlyMethods = ['GET', 'HEAD'];
+  const webCorsForReads = webCorsFor([...readOnlyMethods, 'OPTIONS']);
+  const webCorsReadOnly = createMiddleware((c, next) => {
+    const method = c.req.method === 'OPTIONS' ? c.req.header('access-control-request-method') : c.req.method;
+    return method && readOnlyMethods.includes(method.toUpperCase()) ? webCorsForReads(c, next) : next();
   });
   const requireTrustedOrigin = createRequireTrustedOrigin(webOrigins);
   /**
@@ -93,7 +106,7 @@ export const createApp = ({
       .use(logger())
       .use(noStore)
       .use('/api/auth/*', webCors)
-      .use('/me', webCors)
+      .use('/me', webCorsReadOnly)
       .use('/admin/*', webCors)
       .use(requireTrustedOriginOutsideAuth)
       .on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw))
