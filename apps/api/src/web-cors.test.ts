@@ -6,20 +6,54 @@ import { createTestApp } from '../test/app';
 const WEB = 'http://localhost:8081';
 const EVIL = 'https://evil.example';
 
-const preflight = (origin: string) => ({
+const preflight = (origin: string, method = 'POST') => ({
   method: 'OPTIONS',
-  headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' },
+  headers: { origin, 'access-control-request-method': method, 'access-control-request-headers': 'content-type' },
 });
 
 describe('CORS for the admin panel on the web (ADR-0028)', () => {
   it('allows the web origin with credentials on /admin and auth', async () => {
     const { app } = createTestApp({ webOrigins: [WEB] });
 
-    for (const path of ['/admin/reports', '/api/auth/sign-in/email-otp', '/me']) {
+    for (const path of ['/admin/reports', '/api/auth/sign-in/email-otp']) {
       const res = await app.request(path, preflight(WEB));
       expect(res.headers.get('access-control-allow-origin'), path).toBe(WEB);
       expect(res.headers.get('access-control-allow-credentials'), path).toBe('true');
     }
+  });
+
+  it('opens /me to the web origin for reads only (#196)', async () => {
+    const { app } = createTestApp({ webOrigins: [WEB] });
+
+    const read = await app.request('/me', preflight(WEB, 'GET'));
+    expect(read.headers.get('access-control-allow-origin')).toBe(WEB);
+    expect(read.headers.get('access-control-allow-credentials')).toBe('true');
+    expect(read.headers.get('access-control-allow-methods')).toBe('GET,HEAD,OPTIONS');
+
+    for (const method of ['DELETE', 'POST', 'PUT']) {
+      const res = await app.request('/me', preflight(WEB, method));
+      expect(res.headers.get('access-control-allow-origin'), method).toBeNull();
+      expect(res.headers.get('access-control-allow-credentials'), method).toBeNull();
+      expect(res.headers.get('access-control-allow-methods'), method).toBeNull();
+    }
+  });
+
+  // The server does not refuse the web origin's DELETE (it is a trusted origin, #162); the browser
+  // never sends it, because its preflight gets no CORS allow headers (see the test above).
+  it('gives a DELETE /me from the web origin no CORS headers, so a browser cannot read or repeat it; the native app (no Origin) still deletes (#196)', async () => {
+    const { app, signIn } = createTestApp({ webOrigins: [WEB] });
+    const body = JSON.stringify({ removeName: false });
+    const headers = (cookie: string, origin?: string) => ({ cookie, 'content-type': 'application/json', ...(origin ? { origin } : {}) });
+
+    const web = await signIn('web-user@example.com');
+    const fromWeb = await app.request('/me', { method: 'DELETE', headers: headers(web.cookie, WEB), body });
+    expect(fromWeb.headers.get('access-control-allow-origin')).toBeNull();
+    expect(fromWeb.headers.get('access-control-allow-credentials')).toBeNull();
+
+    const native = await signIn('native-user@example.com');
+    const fromApp = await app.request('/me', { method: 'DELETE', headers: headers(native.cookie), body });
+    expect(fromApp.status).toBe(200);
+    expect(await fromApp.json()).toEqual({ deleted: true });
   });
 
   it('lets the web origin read the answers themselves (session, /me)', async () => {
