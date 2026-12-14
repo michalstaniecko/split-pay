@@ -1,0 +1,1 @@
+The first release of Tabwick. Split expenses with friends in groups, trips and quick bills, in any currency. See balances, settle up with the fewest transfers and mark shares as paid back. Friends without the app can follow along from a group link. Works offline and without an account.
