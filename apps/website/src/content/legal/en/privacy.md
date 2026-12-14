@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 description: How Tabwick handles your data, who processes it, how long we keep it and how to delete your account.
-updated: 2026-12-09
+updated: 2026-12-14
 ---
 
 This policy explains how the Tabwick app (iOS, Android and the group preview on the web) and the website tabwick.app handle personal data. Tabwick is published by iHumbak. To delete your account, go straight to [Deleting your account](#delete-account). The rules for using the app are in the [terms of service](/terms).
@@ -22,7 +22,7 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 
 **Notifications.** If you allow push notifications: your device's push token, its platform (iOS or Android) and the app language, plus your notification settings.
 
-**Reports and moderation.** If you report a photo: the reason, any details you write, who reported it and whose photo it is. If an account is blocked: the reason and when it was blocked.
+**Reports and moderation.** If you report a photo: the reason, any details you write, who reported it and whose photo it is. If an account is blocked: its email address, the reason, which administrator blocked it and when. Every action of our administrators (removing a photo, dismissing a report, blocking or unblocking an account, granting or removing ad-free) is recorded in an action log: which administrator, what they did, to which account, photo or report, and the details, such as the reason for a block or the email address of the account concerned.
 
 **Error reports.** When the app or the server fails, an error report with technical details (app version, device and system type, the failing request) and your account's internal ID, but not your email, name or IP address.
 
@@ -39,7 +39,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 - **Members of your groups** see the group's content, the names and avatars of its members, receipt photos, and the payout details of users in groups they share with you (so they know where to send money).
 - **Anyone holding a group link** can open the group preview on the web: the group's name, members' names, balances, the settle-up and the list of entries with amounts. The preview shows no photos, email addresses or payout details. Group links can be forwarded, so share them only with people you trust; any member can revoke the link.
 - **Link previews.** When a group link is pasted into a messenger, the preview shows the group's name and number of members.
-- **Our administrator** sees reported photos when handling a report.
+- **Our administrator** sees reported photos when handling a report, the blocked accounts and the action log.
 
 ## Why we process it
 
@@ -48,6 +48,8 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 | Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
 | Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
 | Handling reports of illegal content and moderation | Reports, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
+| Keeping a blocked user out, also after they delete their account | Email address of a blocked account, the reason and date of the block | Art. 6(1)(f): our legitimate interest in preventing abuse of the service |
+| Accountability of moderation and security of the service | Administrator action log | Art. 6(1)(f): our legitimate interest in a secure service and in being able to check and explain moderation decisions |
 | Backups | All data in the database | Art. 6(1)(f): protecting data against loss |
 | Answering your requests and defending claims | Correspondence | Art. 6(1)(c) and (f) |
 | Showing personalised ads in the apps, and storing or reading identifiers on your device | Ad data (see *Ads* above) | Art. 6(1)(a): your consent |
@@ -82,6 +84,8 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 - **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
 - **Avatars:** deleted with your account or when you replace them.
 - **Reports:** kept as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.
+- **Account blocks:** as long as the block is active, also after the account is deleted (see [Deleting your account](#delete-account)). When we lift a block, we delete it together with the email address.
+- **Administrator action log:** 12 months from each entry; older entries are deleted by a daily job.
 - **Database backups:** kept for 7 days, then overwritten.
 - **Server logs:** kept for 14 days.
 - **Error reports:** kept by Sentry for at most 90 days.
@@ -105,11 +109,16 @@ If your account is blocked, the **Account blocked** screen also lets you delete 
 
 Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address of your account**, with the subject "Delete my account" and the option you want (with or without your name). The address you write from confirms that the account is yours; if you can't write from it, we may ask for another way to confirm. We delete the account within 30 days, usually much sooner, and confirm by email.
 
-**What is deleted** (both options): your email address, sign-in data, avatar (including the file), sessions, pending sign-in codes, payout details, push tokens and notification settings.
+**What is deleted** (both options): your email address (unless your account is blocked, see below), sign-in data, avatar (including the file), sessions, pending sign-in codes, payout details, push tokens and notification settings.
 
 **What stays:** in each of your groups you remain as a **member without an account**, so the expenses, settlements, balances and receipt photos you added stay in place and the other members' balances remain correct. With **Delete account** the member keeps your current name, so your friends still know who it is. With **Delete account and my name from groups** your name is also removed from members, claims and the change history, and everyone sees "Deleted user" instead. Like any member without an account, that member can later be renamed or claimed by someone in the group.
 
-**Retention after deletion:** receipt photos follow the rule above (365 days after the group is archived, or sooner if the group is deleted). Copies in database backups disappear when the backups expire, at most 7 days after deletion. Local groups on your device are not affected; they disappear when you delete the app.
+**Retention after deletion:** receipt photos follow the rule above (365 days after the group is archived, or sooner if the group is deleted). Two moderation records may keep your email address after deletion, on the basis of our legitimate interest (Art. 6(1)(f) GDPR):
+
+- **If your account is blocked**, we keep the block: your email address, the reason, which administrator blocked it and when. This stops a blocked user from returning by deleting the account and signing up again: a new account with the same email address starts out blocked. We keep the block for as long as it is active and delete it, with the email address, when we lift it. You can contest a block as described in the [terms of service](/terms).
+- **The administrator action log** keeps entries about actions concerning your account (for example a block, an unblock or an ad-free grant, with your email address), for 12 months from each entry. Then they are deleted automatically.
+
+Copies in database backups disappear when the backups expire, at most 7 days after deletion. Local groups on your device are not affected; they disappear when you delete the app.
 
 ## Your rights
 

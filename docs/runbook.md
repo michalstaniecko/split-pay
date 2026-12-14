@@ -56,7 +56,7 @@ Production runs on `tabwick.app` ([ADR-0022](adr/0022-app-name-tabwick-and-domai
 
 - Every bucket was created with **jurisdiction: European Union (EU)**. This can't be changed later. A new bucket must be created with *Specify jurisdiction → EU*, not with a location hint. You can check it from the S3 endpoint, which must contain `.eu.`: `https://<account-id>.eu.r2.cloudflarestorage.com`.
 - **No public access** on any bucket: the `r2.dev` URL is disabled, there are no custom domains and no CORS rules. The phone only uses presigned URLs issued by the API (ADR-0020), and native apps don't need CORS.
-- No lifecycle rules except Cloudflare's default that aborts unfinished multipart uploads. Our own jobs handle retention: photo retention in the API, backup retention in Coolify.
+- No lifecycle rules except Cloudflare's default that aborts unfinished multipart uploads. Our own jobs handle retention: photo retention in the API, backup retention in Coolify. (The API also runs a daily job deleting admin action log entries older than 12 months; that one is in Postgres, not R2.)
 - The account has 2FA and a billing (usage) notification.
 
 ### Tokens
@@ -492,7 +492,7 @@ Mail Agent → **SMTP/API** → generate a new Send Mail token, update `ZEPTOMAI
 - DSNs: **Project settings → Client Keys (DSN)**. They must contain `.de.`. The API uses `SENTRY_DSN` and `SENTRY_ENVIRONMENT`. The app uses `EXPO_PUBLIC_SENTRY_DSN` and `EXPO_PUBLIC_SENTRY_ENVIRONMENT`, set at build time. Each DSN ends in its project's id: check that the app's DSN ends in the id of `split-pay-mobile`, not `split-pay-api` (`sentry api /projects/ihumbakwebsite/split-pay-mobile/` shows it). A mobile DSN pointing at the API project sends app events to `split-pay-api` (SDK `sentry.javascript.react-native`), and `split-pay-mobile` stays empty.
 - Render and effect errors reach Sentry only through the root layout's `ErrorBoundary` (`apps/mobile/src/lib/error-reporting.ts`). React hands them straight to React Native, past Sentry's global handler, and the native SDK drops the resulting crash.
 - Mobile source maps need `SENTRY_AUTH_TOKEN` (plus `SENTRY_ORG` and `SENTRY_PROJECT`) at build time. They're not set up yet: that comes with the first EAS builds. The API's stack traces are readable without them.
-- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`), and failed sign-in code emails with `job: otp-email`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
+- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`, `admin-action-retention`), and failed sign-in code emails with `job: otp-email`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
 
 ### Check that errors arrive
 

@@ -1,5 +1,6 @@
 import { receiptRetentionCutoff } from '@split-pay/shared';
 import { and, eq, inArray, isNull, lt, or } from 'drizzle-orm';
+import { startDailyJob } from '../daily-job';
 import type { Db } from '../db/client';
 import { groups, photos } from '../db/schema';
 import { deletePhotos } from '../routes/photos';
@@ -39,10 +40,7 @@ export async function runPhotoRetention(db: Db, storage: ObjectStorage, now: Dat
   }
 }
 
-/**
- * Runs `runPhotoRetention` shortly after start and then once a day. Started
- * in `index.ts` only (never in tests). Returns a function stopping the job.
- */
+/** Runs `runPhotoRetention` shortly after start and then once a day. */
 export function startPhotoRetentionJob(options: {
   db: Db;
   storage: ObjectStorage;
@@ -51,22 +49,14 @@ export function startPhotoRetentionJob(options: {
   /** Called with the error of a failed run (error reporting, #64). */
   onError?: (error: unknown) => void;
 }): () => void {
-  const { db, storage, intervalMs = 24 * 60 * 60 * 1000, log = console.log, onError } = options;
-  const run = async () => {
-    try {
+  const { db, storage, log = console.log, ...rest } = options;
+  return startDailyJob({
+    ...rest,
+    log,
+    label: '[photos] retention',
+    run: async () => {
       const deleted = await runPhotoRetention(db, storage, new Date());
       if (deleted > 0) log(`[photos] retention deleted ${deleted} photo(s)`);
-    } catch (error) {
-      log('[photos] retention failed', error);
-      onError?.(error);
-    }
-  };
-  const first = setTimeout(() => void run(), 60_000);
-  first.unref();
-  const timer = setInterval(() => void run(), intervalMs);
-  timer.unref();
-  return () => {
-    clearTimeout(first);
-    clearInterval(timer);
-  };
+    },
+  });
 }

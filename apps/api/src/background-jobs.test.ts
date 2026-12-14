@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { startAdminActionRetentionJob } from './admin-action-retention';
 import type { Db } from './db/client';
 import { startPushJob } from './push/dispatch';
 import { logPushSender } from './push/sender';
@@ -46,6 +47,15 @@ describe('background jobs report failed runs (#64)', () => {
     vi.useFakeTimers();
     const onError = vi.fn();
     const stop = startPhotoRetentionJob({ db: downDb, storage: memoryStorage(), log: () => {}, onError });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(onError).toHaveBeenCalledOnce();
+    stop();
+  });
+
+  it('admin action log retention job', async () => {
+    vi.useFakeTimers();
+    const onError = vi.fn();
+    const stop = startAdminActionRetentionJob({ db: downDb, log: () => {}, onError });
     await vi.advanceTimersByTimeAsync(60_000);
     expect(onError).toHaveBeenCalledOnce();
     stop();
