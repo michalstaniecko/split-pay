@@ -490,16 +490,16 @@ The API sends pushes through the Expo push service, which forwards them to APNs 
 | Piece | Where it comes from | Where it lives |
 |---|---|---|
 | Expo project `@michal.staniecko/tabwick` | `eas init` (2026-12-15) | `extra.eas.projectId` and `owner` in `apps/mobile/app.json`. Without the project id the app requests no push token and logs `[push] no Expo project id` |
-| APNs key (`.p8`, Sandbox & Production, topic `app.tabwick`) | Apple Developer → *Keys*. The App ID `app.tabwick` has the *Push Notifications* capability | expo.dev → project → *Credentials → iOS → app.tabwick → Push Key* |
+| APNs key (`.p8`, Sandbox & Production, topic `app.tabwick`) | Apple Developer → *Keys*. The App ID `app.tabwick` has the *Push Notifications* capability | Uploaded at account level (expo.dev → *Account → Android & iOS credentials → Apple Push Keys*) **and assigned to the app** (see below): *Credentials → iOS → app.tabwick → Push Key* must show it |
 | `google-services.json` (Firebase project `tabwick`, Android app `app.tabwick`) | Firebase console → *Project settings → Your apps* | `apps/mobile/google-services.json`, `android.googleServicesFile` in `app.json`. Not secret: it only identifies the Firebase project |
-| FCM V1 service account key (JSON, secret) | Firebase console → *Project settings → Service accounts → Generate new private key* | expo.dev → *Credentials → Android → app.tabwick → FCM V1 service account key*. Delete the downloaded file afterwards |
+| FCM V1 service account key (JSON, secret) | Firebase console → *Project settings → Service accounts → Generate new private key* | expo.dev → *Credentials → Android → app.tabwick → FCM V1 service account key* (or `eas credentials -p android` → *Manage your Google Service Account Key for Push Notifications (FCM V1)*). Upload it as **FCM V1**, not as the legacy FCM server key: a key in the legacy slot makes every Android send fail with `InvalidCredentials: Unable to retrieve the FCM server key for the recipient's app`. Delete the downloaded file afterwards |
 
 API environment variables (runtime, on the API resource; **Restart** after a change):
 
 | Variable | Value |
 |---|---|
 | `PUSH_SENDER` | `expo` sends through Expo. Unset or anything else = pushes are only logged |
-| `EXPO_ACCESS_TOKEN` | Only when *Enhanced push security* is on in the Expo project (*Settings → Push notifications*): an Expo access token. Without enhanced security, leave it unset |
+| `EXPO_ACCESS_TOKEN` | **Required.** *Enhanced push security* is on in `@michal.staniecko/tabwick` (*Settings → Push notifications*), so every request needs an Expo access token. Missing or wrong: Expo answers 401 `UNAUTHORIZED Insufficient permissions` |
 
 The project id and `google-services.json` are compiled into the app: a build made before they were added never registers for pushes.
 
@@ -509,7 +509,43 @@ The project id and `google-services.json` are compiled into the app: a build mad
 2. Token registered: in the Postgres resource's **Terminal**, `psql -U postgres -d splitpay_production -c "select platform, locale, left(token, 30) from push_tokens;"` shows `ExponentPushToken[…]`. No row = an app-side problem (project id, permission).
 3. Add an expense on the second phone; the first, with the app in the background, gets a notification.
 4. Channel only: paste the token into [expo.dev/notifications](https://expo.dev/notifications) and send a test.
-5. Failures are reported to Sentry with `job: push`. `InvalidCredentials` = the APNs or FCM key in Expo.
+5. Failures are reported to Sentry with `job: push` (see *Where failures show up*). `InvalidCredentials` = the APNs or FCM key in Expo.
+
+Timing: a push goes out 30 s after the last change of a burst (at most 2 min after its first), plus up to 10 s job interval. Wait ~2.5 min before concluding a push did not arrive.
+
+iOS Simulator: a dev build there gets a sandbox APNs token, but Expo sends to production APNs → receipt `DeveloperError` / `BadDeviceToken`. Test delivery on a physical device. `xcrun simctl push booted app.tabwick <file.apns>` tests only how the app displays a notification.
+
+### Manual send through Expo
+
+With an access token in the clipboard (never paste it into the terminal or a chat):
+
+```sh
+curl -s https://exp.host/--/api/v2/push/send -H "authorization: Bearer $(pbpaste)" \
+  -H 'content-type: application/json' -d '{"to":"ExponentPushToken[…]","title":"Test","body":"Test"}'
+# → {"data":{"status":"ok","id":"<ticket id>"}}; after a few seconds to 15 min:
+curl -s https://exp.host/--/api/v2/push/getReceipts -H "authorization: Bearer $(pbpaste)" \
+  -H 'content-type: application/json' -d '{"ids":["<ticket id>"]}'
+```
+
+A ticket `ok` only means Expo accepted the message; the receipt holds what APNs/FCM answered (empty `data` = not ready yet).
+
+### Assign the APNs key to the app
+
+A push key uploaded at account level is used only by the apps it is assigned to. Symptom without it: receipt `InvalidCredentials: Could not find APNs credentials for app.tabwick`.
+
+1. The repo has no `eas.json` (local builds, ADR-0015): create a temporary `apps/mobile/eas.json` with `{"cli":{"appVersionSource":"local"},"build":{"production":{}}}`.
+2. In `apps/mobile`: `eas credentials` → *iOS* → `production` → *Push Notifications: Manage your Apple Push Notifications Key* → *Use an existing push key* → pick the key.
+3. Delete `apps/mobile/eas.json`.
+
+### Where failures show up
+
+The push job reports to Sentry (tag `job: push`) and the API log (`[push] …`):
+
+- A failed request to Expo (401, 5xx, network): the thrown error, every run until fixed.
+- Ticket errors (Expo refused a message): `Expo push ticket error <code> ×<count>: <message>`, one report per error kind per run. `DeviceNotRegistered` is not reported; the token is deleted.
+- Receipt errors (APNs/FCM refused it): `Expo push receipt error <code>[/<APNs or FCM reason>] ×<count>: …`, same aggregation; Sentry groups them into one issue per kind. Receipts are checked 15 min after sending; `DeviceNotRegistered` deletes the token.
+
+Messages carry no push tokens or user ids. Ticket ids waiting for their receipt are kept only in memory (at most 10 000): a restart or deploy skips the receipt check of pushes sent in the last 15 min.
 
 ## Sentry
 
@@ -564,6 +600,6 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 - [ ] SPF, DKIM, DMARC and bounce records for `tabwick.app` in Hetzner DNS, verified in ZeptoMail (#32).
 - [x] The API refuses to start on production without `ZEPTOMAIL_TOKEN` (#117).
 - [ ] App Store Connect record for `app.tabwick` and a first production iOS build in TestFlight.
-- [ ] Push credentials (`PUSH_SENDER=expo`): Expo project, APNs key, FCM key and `google-services.json` done (2026-12-15); `PUSH_SENDER` on production and a check on devices left (see [Push notifications](#push-notifications)).
+- [x] Push credentials (`PUSH_SENDER=expo`): Expo project, APNs key assigned to `app.tabwick`, FCM V1 key, `google-services.json`, `PUSH_SENDER` and `EXPO_ACCESS_TOKEN` on production; checked phone to phone on iOS and Android (2026-12-15, see [Push notifications](#push-notifications)).
 - [ ] Photo uploads work on R2 (#63).
 - [ ] HSTS sent for `tabwick.app` and `api.tabwick.app` (see [Security headers](#security-headers)); record the value and date there (#161, #198).
