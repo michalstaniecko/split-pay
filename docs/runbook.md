@@ -175,7 +175,7 @@ WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origi
 
 `WEB_URL` is only the link-preview target. `WEB_AUTH_ORIGINS` (comma-separated, #169) is the trusted browser origin list (ADR-0028): Better Auth accepts sign-in from them, and they get credentialed CORS on `/api/auth/*` and `/admin/*`, and read-only (`GET`/`HEAD`) credentialed CORS on `/me` (#196). A mutating request whose `Origin` is not on the list gets 403 on every API route (since #162; the native app sends no `Origin`). From them, sign-in codes go only to `ADMIN_EMAILS`. Set but empty = no sign-in on the web. Unset = the API falls back to `WEB_URL`'s origins and logs `[env] WEB_AUTH_ORIGINS not set: trusting WEB_URL …` at startup; this fallback is only for the migration, so set the variable. With `SENTRY_ENVIRONMENT=production`, an `http:` origin in the list logs `[env] … has an http: origin in production` at startup: remove it.
 
-Not set yet: `PUSH_SENDER`/`EXPO_ACCESS_TOKEN` (needs the Expo project). Without `ZEPTOMAIL_TOKEN`, staging logs `[otp] ZEPTOMAIL_TOKEN not set` at startup and sign-in codes appear in the app's **Logs** in Coolify. Production refuses to start without it (see [ZeptoMail](#zeptomail)).
+Push variables (`PUSH_SENDER`, `EXPO_ACCESS_TOKEN`): see [Push notifications](#push-notifications). Without `ZEPTOMAIL_TOKEN`, staging logs `[otp] ZEPTOMAIL_TOKEN not set` at startup and sign-in codes appear in the app's **Logs** in Coolify. Production refuses to start without it (see [ZeptoMail](#zeptomail)).
 
 ### Web app
 
@@ -481,6 +481,36 @@ Expected: `200 200 200 429`. Four `200`s mean the spoofed header changed the IP:
 
 Mail Agent → **SMTP/API** → generate a new Send Mail token, update `ZEPTOMAIL_TOKEN` in Coolify, **Restart**, check that codes arrive, then delete the old token.
 
+## Push notifications
+
+The API sends pushes through the Expo push service, which forwards them to APNs (iOS) and FCM (Android). The APNs and FCM keys live only in Expo, never in the repo or Coolify.
+
+### Setup
+
+| Piece | Where it comes from | Where it lives |
+|---|---|---|
+| Expo project `@michal.staniecko/tabwick` | `eas init` (2026-12-15) | `extra.eas.projectId` and `owner` in `apps/mobile/app.json`. Without the project id the app requests no push token and logs `[push] no Expo project id` |
+| APNs key (`.p8`, Sandbox & Production, topic `app.tabwick`) | Apple Developer → *Keys*. The App ID `app.tabwick` has the *Push Notifications* capability | expo.dev → project → *Credentials → iOS → app.tabwick → Push Key* |
+| `google-services.json` (Firebase project `tabwick`, Android app `app.tabwick`) | Firebase console → *Project settings → Your apps* | `apps/mobile/google-services.json`, `android.googleServicesFile` in `app.json`. Not secret: it only identifies the Firebase project |
+| FCM V1 service account key (JSON, secret) | Firebase console → *Project settings → Service accounts → Generate new private key* | expo.dev → *Credentials → Android → app.tabwick → FCM V1 service account key*. Delete the downloaded file afterwards |
+
+API environment variables (runtime, on the API resource; **Restart** after a change):
+
+| Variable | Value |
+|---|---|
+| `PUSH_SENDER` | `expo` sends through Expo. Unset or anything else = pushes are only logged |
+| `EXPO_ACCESS_TOKEN` | Only when *Enhanced push security* is on in the Expo project (*Settings → Push notifications*): an Expo access token. Without enhanced security, leave it unset |
+
+The project id and `google-services.json` are compiled into the app: a build made before they were added never registers for pushes.
+
+### Check that pushes arrive
+
+1. Two accounts on two phones (a build with the project id) in one group; allow notifications on the first.
+2. Token registered: in the Postgres resource's **Terminal**, `psql -U postgres -d splitpay_production -c "select platform, locale, left(token, 30) from push_tokens;"` shows `ExponentPushToken[…]`. No row = an app-side problem (project id, permission).
+3. Add an expense on the second phone; the first, with the app in the background, gets a notification.
+4. Channel only: paste the token into [expo.dev/notifications](https://expo.dev/notifications) and send a test.
+5. Failures are reported to Sentry with `job: push`. `InvalidCredentials` = the APNs or FCM key in Expo.
+
 ## Sentry
 
 - Organization `ihumbakwebsite`, **EU data storage** (`de.sentry.io`). It can't be moved.
@@ -534,6 +564,6 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 - [ ] SPF, DKIM, DMARC and bounce records for `tabwick.app` in Hetzner DNS, verified in ZeptoMail (#32).
 - [x] The API refuses to start on production without `ZEPTOMAIL_TOKEN` (#117).
 - [ ] App Store Connect record for `app.tabwick` and a first production iOS build in TestFlight.
-- [ ] Push credentials (`PUSH_SENDER=expo`).
+- [ ] Push credentials (`PUSH_SENDER=expo`): Expo project, APNs key, FCM key and `google-services.json` done (2026-12-15); `PUSH_SENDER` on production and a check on devices left (see [Push notifications](#push-notifications)).
 - [ ] Photo uploads work on R2 (#63).
 - [ ] HSTS sent for `tabwick.app` and `api.tabwick.app` (see [Security headers](#security-headers)); record the value and date there (#161, #198).
