@@ -23,6 +23,7 @@
     },
     "android": {
       "package": "app.tabwick",
+      "googleServicesFile": "./google-services.json",
       "versionCode": 8,
       "icon": "./assets/images/android-icon-legacy.png",
       "adaptiveIcon": {
@@ -78,6 +79,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ca82db8b-0697-4caa-b590-ed0d1f122905"
+      }
+    },
+    "owner": "michal.staniecko"
   }
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "388242289630",
+    "project_id": "tabwick",
+    "storage_bucket": "tabwick.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:388242289630:android:af9a23b0d8d0e2256fa34f",
+        "android_client_info": {
+          "package_name": "app.tabwick"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNskWkV4EnR58xsZ2MbfcdMI_eIjchmPQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
