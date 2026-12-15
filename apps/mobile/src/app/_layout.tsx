@@ -2,6 +2,7 @@ import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { SplashScreen, Stack } from 'expo-router';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { AdConsentGate } from '@/features/ads/ad-consent';
 import { useWithoutAccount } from '@/features/auth/without-account';
 import { blockedStatus } from '@/features/moderation/blocked-status-store';
@@ -25,13 +26,17 @@ export const ErrorBoundary = ReportingErrorBoundary;
 
 export default function RootLayout() {
   return (
-    <LocaleProvider>
-      <QueryClientProvider client={queryClient}>
-        <WebRouteGuard>
-          <RootNavigator />
-        </WebRouteGuard>
-      </QueryClientProvider>
-    </LocaleProvider>
+    // KeyboardProvider: keyboard tracking for the composer's KeyboardAvoidingView and, on Android,
+    // FormScrollView (#205). On web it renders a plain view.
+    <KeyboardProvider>
+      <LocaleProvider>
+        <QueryClientProvider client={queryClient}>
+          <WebRouteGuard>
+            <RootNavigator />
+          </WebRouteGuard>
+        </QueryClientProvider>
+      </LocaleProvider>
+    </KeyboardProvider>
   );
 }
 

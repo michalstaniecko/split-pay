@@ -2,10 +2,11 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { openURL } from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { AppLogo } from '@/components/app-logo';
 import { Button } from '@/components/button';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { TextInput } from '@/components/text-input';
 import { cleanOtp, isOtpComplete, OTP_LENGTH, parseEmail } from '@/features/auth/sign-in-input';
 import { useWithoutAccount, withoutAccount } from '@/features/auth/without-account';
@@ -87,112 +88,110 @@ export default function SignInScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      {/* Scrolls so the logo and form stay reachable on small screens with the keyboard open. */}
-      <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {/* Symbol and name first: a signed-out start lands here, so say which app this is. */}
-        <View style={styles.brand}>
-          <AppLogo />
-        </View>
-        <Text style={styles.title} accessibilityRole="header">
-          {t`Zaloguj się`}
-        </Text>
-        {reason === 'join' ? <Text style={styles.hint}>{t`Zaloguj się, by dołączyć do grupy.`}</Text> : null}
+    // Scrolls so the logo and form stay reachable on small screens with the keyboard open.
+    <FormScrollView style={styles.container} contentContainerStyle={styles.content}>
+      {/* Symbol and name first: a signed-out start lands here, so say which app this is. */}
+      <View style={styles.brand}>
+        <AppLogo />
+      </View>
+      <Text style={styles.title} accessibilityRole="header">
+        {t`Zaloguj się`}
+      </Text>
+      {reason === 'join' ? <Text style={styles.hint}>{t`Zaloguj się, by dołączyć do grupy.`}</Text> : null}
 
-        {step.name === 'email' ? (
-          <>
-            <Text style={styles.hint}>{t`Wyślemy Ci jednorazowy kod na e-mail. Bez haseł.`}</Text>
-            <TextInput
-              style={styles.input}
-              value={emailInput}
-              onChangeText={setEmailInput}
-              onSubmitEditing={submitEmail}
-              placeholder={t`Adres e-mail`}
-              placeholderTextColor={theme.colors.textMuted}
-              accessibilityLabel={t`Adres e-mail`}
-              autoCapitalize="none"
-              autoComplete="email"
-              autoCorrect={false}
-              keyboardType="email-address"
-              textContentType="emailAddress"
-              returnKeyType="send"
-              autoFocus
-            />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            <Button label={t`Wyślij kod`} onPress={submitEmail} loading={busy} />
-            {Platform.OS !== 'web' ? (
-              <Button
-                variant="secondary"
-                label={t`Kontynuuj bez konta`}
-                onPress={continueWithoutAccount}
-                disabled={busy}
-              />
-            ) : null}
-          </>
-        ) : (
-          <>
-            <Text style={styles.hint}>{codeSentHint(step.email)}</Text>
-            <TextInput
-              style={[styles.input, styles.code]}
-              value={otp}
-              onChangeText={changeOtp}
-              placeholder={'0'.repeat(OTP_LENGTH)}
-              placeholderTextColor={theme.colors.textMuted}
-              accessibilityLabel={t`Kod jednorazowy`}
-              autoComplete="one-time-code"
-              textContentType="oneTimeCode"
-              keyboardType="number-pad"
-              maxLength={OTP_LENGTH}
-              autoFocus
-            />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            <Button
-              label={t`Zaloguj`}
-              onPress={() => void submitCode(step.email, otp)}
-              disabled={!isOtpComplete(otp)}
-              loading={busy}
-            />
+      {step.name === 'email' ? (
+        <>
+          <Text style={styles.hint}>{t`Wyślemy Ci jednorazowy kod na e-mail. Bez haseł.`}</Text>
+          <TextInput
+            style={styles.input}
+            value={emailInput}
+            onChangeText={setEmailInput}
+            onSubmitEditing={submitEmail}
+            placeholder={t`Adres e-mail`}
+            placeholderTextColor={theme.colors.textMuted}
+            accessibilityLabel={t`Adres e-mail`}
+            autoCapitalize="none"
+            autoComplete="email"
+            autoCorrect={false}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            returnKeyType="send"
+            autoFocus
+          />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Button label={t`Wyślij kod`} onPress={submitEmail} loading={busy} />
+          {Platform.OS !== 'web' ? (
             <Button
               variant="secondary"
-              label={t`Wyślij kod ponownie`}
-              onPress={() => void sendCode(step.email)}
+              label={t`Kontynuuj bez konta`}
+              onPress={continueWithoutAccount}
               disabled={busy}
             />
-            <Button
-              variant="secondary"
-              label={t`Zmień adres e-mail`}
-              onPress={() => {
-                setError(null);
-                setStep({ name: 'email' });
-              }}
-              disabled={busy}
-            />
-          </>
-        )}
+          ) : null}
+        </>
+      ) : (
+        <>
+          <Text style={styles.hint}>{codeSentHint(step.email)}</Text>
+          <TextInput
+            style={[styles.input, styles.code]}
+            value={otp}
+            onChangeText={changeOtp}
+            placeholder={'0'.repeat(OTP_LENGTH)}
+            placeholderTextColor={theme.colors.textMuted}
+            accessibilityLabel={t`Kod jednorazowy`}
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            keyboardType="number-pad"
+            maxLength={OTP_LENGTH}
+            autoFocus
+          />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <Button
+            label={t`Zaloguj`}
+            onPress={() => void submitCode(step.email, otp)}
+            disabled={!isOtpComplete(otp)}
+            loading={busy}
+          />
+          <Button
+            variant="secondary"
+            label={t`Wyślij kod ponownie`}
+            onPress={() => void sendCode(step.email)}
+            disabled={busy}
+          />
+          <Button
+            variant="secondary"
+            label={t`Zmień adres e-mail`}
+            onPress={() => {
+              setError(null);
+              setStep({ name: 'email' });
+            }}
+            disabled={busy}
+          />
+        </>
+      )}
 
-        <Text style={styles.legal}>
-          <Trans>
-            Kontynuując, akceptujesz{' '}
-            <Text
-              style={styles.legalLink}
-              accessibilityRole="link"
-              onPress={() => void openURL(legalPageUrl('terms', i18n.locale))}
-            >
-              Regulamin
-            </Text>{' '}
-            i{' '}
-            <Text
-              style={styles.legalLink}
-              accessibilityRole="link"
-              onPress={() => void openURL(legalPageUrl('privacy', i18n.locale))}
-            >
-              Politykę prywatności
-            </Text>
-            .
-          </Trans>
-        </Text>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <Text style={styles.legal}>
+        <Trans>
+          Kontynuując, akceptujesz{' '}
+          <Text
+            style={styles.legalLink}
+            accessibilityRole="link"
+            onPress={() => void openURL(legalPageUrl('terms', i18n.locale))}
+          >
+            Regulamin
+          </Text>{' '}
+          i{' '}
+          <Text
+            style={styles.legalLink}
+            accessibilityRole="link"
+            onPress={() => void openURL(legalPageUrl('privacy', i18n.locale))}
+          >
+            Politykę prywatności
+          </Text>
+          .
+        </Trans>
+      </Text>
+    </FormScrollView>
   );
 }
 

@@ -4,8 +4,9 @@ import { randomUUID } from 'expo-crypto';
 import { getLocales } from 'expo-localization';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
@@ -89,13 +90,7 @@ export default function QuickBillSheet() {
   };
 
   return (
-    // No KeyboardAvoidingView: in an iOS form sheet it left the sheet blank whenever the form
-    // rendered on the first frame (this sheet has no loading state, so it always does).
-    <ScrollView
-      style={styles.flex}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets>
+    <FormScrollView style={styles.flex} contentContainerStyle={styles.content}>
       <Text style={styles.heading}>🧾 {t`Szybki rachunek`}</Text>
 
       <View style={styles.field}>
@@ -206,7 +201,7 @@ export default function QuickBillSheet() {
 
       <Button label={t`Utwórz`} onPress={submit} loading={createQuickBill.isPending} />
       <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
-    </ScrollView>
+    </FormScrollView>
   );
 }
 

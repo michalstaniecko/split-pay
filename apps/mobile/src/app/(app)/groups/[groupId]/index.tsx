@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { GroupAvatar } from '@/components/group-avatar';
@@ -130,10 +131,16 @@ export default function ConversationScreen() {
       ) : group.isError ? (
         <GroupNotFound error={group.error} onRetry={() => void group.refetch()} />
       ) : (
+        // Keyboard Controller's view, not React Native's, on both platforms: edge-to-edge Android no
+        // longer resizes the window for the keyboard, so React Native's left the composer under it
+        // (#205). It measures its own position on screen (replacing iOS's hard-coded 100 pt header
+        // offset) and lets the composer's bottom safe-area padding go under the keyboard, so the
+        // composer sits right on top of it.
         <KeyboardAvoidingView
           style={styles.container}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 0}>
+          behavior="padding"
+          automaticOffset
+          keyboardVerticalOffset={-insets.bottom}>
           <OfflineBanner />
           {showsAddPeopleBanner(group.data) ? (
             <AddPeopleBanner
