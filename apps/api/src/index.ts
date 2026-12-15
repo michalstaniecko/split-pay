@@ -120,7 +120,8 @@ startRateJob({
   onError: reportJob('rates'),
 });
 // Push notifications (#24): PUSH_SENDER=expo sends through the Expo push service
-// (EXPO_ACCESS_TOKEN only if enhanced push security is on); anything else logs them.
+// (EXPO_ACCESS_TOKEN required: enhanced push security is on); anything else logs them.
+// Ticket and push receipt errors reach Sentry too (job `push`, one report per kind per run).
 startPushJob({
   db,
   sender:
