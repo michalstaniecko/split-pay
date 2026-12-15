@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/tabwick.icon",
-      "buildNumber": "8",
+      "buildNumber": "9",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true,
         "ITSAppUsesNonExemptEncryption": false
@@ -24,7 +24,7 @@
     "android": {
       "package": "app.tabwick",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 8,
+      "versionCode": 9,
       "icon": "./assets/images/android-icon-legacy.png",
       "adaptiveIcon": {
         "backgroundColor": "#7C3AED",
