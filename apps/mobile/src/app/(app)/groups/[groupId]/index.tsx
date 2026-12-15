@@ -3,6 +3,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { availableGroupActions, type Entry, linkedExpenseOf, type LocalDate } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
@@ -79,6 +80,7 @@ export default function ConversationScreen() {
   // Clears the inbox unread marker (#40).
   useMarkGroupSeen(groupId, entries.data);
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const session = authClient.useSession();
   const me = group.data ? findMyMemberId(group.data, session.data?.user.id) : null;
 
@@ -133,14 +135,13 @@ export default function ConversationScreen() {
       ) : (
         // Keyboard Controller's view, not React Native's, on both platforms: edge-to-edge Android no
         // longer resizes the window for the keyboard, so React Native's left the composer under it
-        // (#205). It measures its own position on screen (replacing iOS's hard-coded 100 pt header
-        // offset) and lets the composer's bottom safe-area padding go under the keyboard, so the
-        // composer sits right on top of it.
+        // (#205). The offset is the header above this view (replacing iOS's hard-coded 100 pt) minus
+        // the composer's bottom safe-area padding, which goes under the keyboard, so the composer
+        // sits right on top of it. `automaticOffset` missed the header on Android.
         <KeyboardAvoidingView
           style={styles.container}
           behavior="padding"
-          automaticOffset
-          keyboardVerticalOffset={-insets.bottom}>
+          keyboardVerticalOffset={headerHeight - insets.bottom}>
           <OfflineBanner />
           {showsAddPeopleBanner(group.data) ? (
             <AddPeopleBanner
