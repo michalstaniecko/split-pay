@@ -17,8 +17,9 @@ import * as Clipboard from 'expo-clipboard';
 import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { GroupNotFound } from '@/components/group-not-found';
@@ -239,13 +240,7 @@ function SettleSheetForm({
   );
 
   return (
-    // No KeyboardAvoidingView: in an iOS form sheet it left the sheet blank whenever the form
-    // rendered on the first frame (group already cached, e.g. opened from the Conversation).
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets>
+    <FormScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>
         {editing
           ? t`Edytuj spłatę`
@@ -310,7 +305,7 @@ function SettleSheetForm({
         <Button label={t`Zapisz spłatę`} onPress={save} loading={saving.isPending} disabled={deletedMeanwhile} />
       )}
       <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
-    </ScrollView>
+    </FormScrollView>
   );
 }
 

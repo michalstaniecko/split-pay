@@ -2,8 +2,9 @@ import { useLingui } from '@lingui/react/macro';
 import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS, type ReportReason } from '@split-pay/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { useReportPhoto } from '@/features/moderation/moderation-query';
@@ -43,7 +44,7 @@ export default function ReportPhotoSheet() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <FormScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>{t`Zgłoś zdjęcie`}</Text>
       <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel={t`Powód zgłoszenia`}>
         {REPORT_REASONS.map((value) => {
@@ -78,7 +79,7 @@ export default function ReportPhotoSheet() {
         onPress={() => reason && photoId && report.mutate({ photoId, reason, details })}
       />
       <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
-    </ScrollView>
+    </FormScrollView>
   );
 }
 
