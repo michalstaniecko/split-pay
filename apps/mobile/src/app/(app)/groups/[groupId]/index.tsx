@@ -6,7 +6,17 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  Alert,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  Pressable,
+  Text,
+  View,
+} from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -208,6 +218,7 @@ function Conversation({
   const listRef = useRef<FlashListRef<ConversationItem<Claim>>>(null);
   const newHighlightId = useNewEntryHighlight(items, listRef);
   const focusedId = useFocusedEntry(items, listRef, focusEntryId);
+  const pinToBottom = usePinToBottomOnShrink(listRef);
   const highlightId = focusedId ?? newHighlightId;
   // Day strip (#38): opened from a sticky day separator, jumps to a day's separator by index.
   const [stripDay, setStripDay] = useState<LocalDate | null>(null);
@@ -249,6 +260,9 @@ function Conversation({
           // Opens at the newest entry; keeps following new ones while the user is near the bottom.
           maintainVisibleContentPosition={{ startRenderingFromBottom: true, autoscrollToBottomThreshold: 0.2 }}
           initialScrollIndex={items.length - 1}
+          onScroll={pinToBottom.onScroll}
+          scrollEventThrottle={16}
+          onLayout={pinToBottom.onLayout}
           keyboardDismissMode="interactive"
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.list}
@@ -412,6 +426,41 @@ function useNewEntryHighlight(
   }, [items, listRef]);
 
   return highlightId;
+}
+
+/** How close to the end (pt) still counts as "at the newest entry". */
+const AT_BOTTOM_PX = 24;
+
+/**
+ * Keeps the newest entry in view when the list gets shorter while the user is at the
+ * bottom: the keyboard opening pads the screen from below and a scroll view keeps its
+ * top, which would leave the newest entries under the composer (#205). Runs on every
+ * layout of the animated keyboard padding, so the list follows the keyboard up.
+ */
+function usePinToBottomOnShrink(listRef: React.RefObject<FlashListRef<ConversationItem<Claim>> | null>) {
+  const metrics = useRef({ offset: 0, content: 0, height: 0 });
+
+  const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+    metrics.current = { offset: contentOffset.y, content: contentSize.height, height: layoutMeasurement.height };
+  }, []);
+
+  const onLayout = useCallback(
+    (e: LayoutChangeEvent) => {
+      const height = e.nativeEvent.layout.height;
+      const m = metrics.current;
+      const atBottom = m.content - m.offset - m.height <= AT_BOTTOM_PX;
+      if (m.height > 0 && height < m.height && atBottom && m.content > height) {
+        const offset = m.content - height;
+        listRef.current?.scrollToOffset({ offset, animated: false });
+        m.offset = offset;
+      }
+      m.height = height;
+    },
+    [listRef],
+  );
+
+  return { onScroll, onLayout };
 }
 
 const styles = StyleSheet.create((theme) => ({
