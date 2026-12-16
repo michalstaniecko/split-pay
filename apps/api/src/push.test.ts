@@ -1,29 +1,42 @@
 import { randomUUID } from 'node:crypto';
 import type { NewEntry } from '@split-pay/shared';
 import { parseResponse } from 'hono/client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { createTestApp } from '../test/app';
 import { testDb } from '../test/db';
 import { members } from './db/schema';
-import { dispatchPushes } from './push/dispatch';
-import type { PushMessage, PushSender, PushTicket } from './push/sender';
+import { createPushRun, dispatchPushes } from './push/dispatch';
+import type { PushMessage, PushReceipt, PushSender, PushTicket } from './push/sender';
 
-/** A fake Expo push service: records messages; tokens listed in `unregistered` are reported as gone. */
-function fakeSender(unregistered: string[] = []) {
+/**
+ * A fake Expo push service: records messages; tokens listed in `unregistered` are reported
+ * as gone. `tickets` / `receipts` (by token) override the ticket and the receipt (default: ok).
+ */
+function fakeSender(
+  unregistered: string[] = [],
+  { tickets = {}, receipts = {} }: { tickets?: Record<string, PushTicket>; receipts?: Record<string, PushReceipt> } = {},
+) {
   const sent: PushMessage[] = [];
+  const receiptRequests: string[][] = [];
+  const tokenOfTicket = new Map<string, string>();
   const sender: PushSender = {
     async send(messages) {
       sent.push(...messages);
-      return messages.map(
-        (m): PushTicket =>
-          unregistered.includes(m.to)
-            ? { status: 'error', details: { error: 'DeviceNotRegistered' } }
-            : { status: 'ok' },
-      );
+      return messages.map((m): PushTicket => {
+        if (unregistered.includes(m.to)) return { status: 'error', details: { error: 'DeviceNotRegistered' } };
+        if (tickets[m.to]) return tickets[m.to]!;
+        const id = randomUUID();
+        tokenOfTicket.set(id, m.to);
+        return { status: 'ok', id };
+      });
+    },
+    async getReceipts(ids) {
+      receiptRequests.push([...ids]);
+      return Object.fromEntries(ids.map((id) => [id, receipts[tokenOfTicket.get(id)!] ?? { status: 'ok' }]));
     },
   };
-  return { sent, sender };
+  return { sent, sender, receiptRequests };
 }
 
 /** Far enough in the future for every burst to be over. */
@@ -388,6 +401,140 @@ describe('push notifications', () => {
       const { bartekId, nudge } = await owing();
       const outsider = await signIn('obcy@example.com');
       expect((await nudge(bartekId, outsider)).status).toBe(404);
+    });
+  });
+
+  describe('delivery failures (ticket and push receipt errors)', () => {
+    const minute = 60 * 1000;
+    const runWith = (sender: PushSender, options: { maxPendingReceipts?: number } = {}) => {
+      const reported: Error[] = [];
+      const run = createPushRun({
+        db: testDb.db,
+        sender,
+        receiptDelayMs: 15 * minute,
+        onError: (error) => reported.push(error as Error),
+        ...options,
+      });
+      return { run, reported };
+    };
+    const quietly = <T>(fn: () => Promise<T>) => {
+      const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      return fn().finally(() => spy.mockRestore());
+    };
+    /** Nothing that identifies a person: no push token, no user or member id. */
+    async function expectAnonymous(text: string, memberIds: string[]) {
+      const users = await testDb.pool.query<{ user_id: string }>('SELECT user_id FROM push_tokens');
+      for (const id of [...memberIds, ...users.rows.map((r) => r.user_id)]) expect(text).not.toContain(id);
+      expect(text).not.toMatch(/bartek|kasia/);
+    }
+
+    it('reports ticket errors once per kind per run, with a count and without tokens', async () => {
+      const { ania, aniaId, bartekId, kasiaId, expense, add } = await setup();
+      await add(ania, expense(aniaId, [aniaId, bartekId, kasiaId]));
+      const error = (to: string): PushTicket => ({
+        status: 'error',
+        message: `Could not find APNs credentials for app.tabwick (recipient "${to}")`,
+        details: { error: 'InvalidCredentials' },
+      });
+      const { sender } = fakeSender([], {
+        tickets: { 'ExponentPushToken[bartek]': error('ExponentPushToken[bartek]'), 'ExponentPushToken[kasia]': error('ExponentPushToken[kasia]') },
+      });
+      const { run, reported } = runWith(sender);
+      await quietly(() => run(later()));
+
+      expect(reported).toHaveLength(1);
+      expect(reported[0]!.message).toContain('ticket error InvalidCredentials ×2');
+      expect(reported[0]!.message).toContain('Could not find APNs credentials for app.tabwick');
+      expect(reported[0]).toHaveProperty('fingerprint', ['push', 'ticket', 'InvalidCredentials']);
+      await expectAnonymous(reported[0]!.message, [aniaId, bartekId, kasiaId]);
+    });
+
+    it('a DeviceNotRegistered ticket forgets the token and is not reported', async () => {
+      const { ania, aniaId, bartekId, kasiaId, expense, add } = await setup();
+      await add(ania, expense(aniaId, [aniaId, bartekId, kasiaId]));
+      const { run, reported } = runWith(fakeSender(['ExponentPushToken[kasia]']).sender);
+      await run(later());
+
+      expect(reported).toEqual([]);
+      const rows = await testDb.pool.query('SELECT token FROM push_tokens');
+      expect(rows.rows).toEqual([{ token: 'ExponentPushToken[bartek]' }]);
+    });
+
+    it('checks push receipts only once they are old enough', async () => {
+      const { ania, aniaId, bartekId, kasiaId, expense, add } = await setup();
+      await add(ania, expense(aniaId, [aniaId, bartekId, kasiaId]));
+      const { sender, receiptRequests } = fakeSender();
+      const { run, reported } = runWith(sender);
+      const sentAt = later().getTime();
+      await run(new Date(sentAt));
+      expect(run.pendingReceipts()).toBe(2);
+
+      await run(new Date(sentAt + 15 * minute - 1));
+      expect(receiptRequests).toEqual([]);
+
+      await run(new Date(sentAt + 15 * minute));
+      expect(receiptRequests).toHaveLength(1);
+      expect(receiptRequests[0]).toHaveLength(2);
+      expect(run.pendingReceipts()).toBe(0);
+      expect(reported).toEqual([]);
+    });
+
+    it('a DeviceNotRegistered receipt forgets the token', async () => {
+      const { ania, aniaId, bartekId, kasiaId, expense, add } = await setup();
+      await add(ania, expense(aniaId, [aniaId, bartekId, kasiaId]));
+      const { sender } = fakeSender([], {
+        receipts: { 'ExponentPushToken[kasia]': { status: 'error', details: { error: 'DeviceNotRegistered' } } },
+      });
+      const { run, reported } = runWith(sender);
+      const sentAt = later().getTime();
+      await run(new Date(sentAt));
+      await run(new Date(sentAt + 15 * minute));
+
+      expect(reported).toEqual([]);
+      const rows = await testDb.pool.query('SELECT token FROM push_tokens');
+      expect(rows.rows).toEqual([{ token: 'ExponentPushToken[bartek]' }]);
+    });
+
+    it('reports other receipt errors (with the APNs reason), without tokens', async () => {
+      const { ania, aniaId, bartekId, kasiaId, expense, add } = await setup();
+      await add(ania, expense(aniaId, [aniaId, bartekId, kasiaId]));
+      const { sender } = fakeSender([], {
+        receipts: {
+          'ExponentPushToken[bartek]': {
+            status: 'error',
+            message: 'The recipient "ExponentPushToken[bartek]" could not be reached',
+            details: { error: 'DeveloperError', apns: { reason: 'BadDeviceToken', statusCode: 400 } },
+          },
+          'ExponentPushToken[kasia]': {
+            status: 'error',
+            message: 'Could not find APNs credentials for app.tabwick',
+            details: { error: 'InvalidCredentials' },
+          },
+        },
+      });
+      const { run, reported } = runWith(sender);
+      const sentAt = later().getTime();
+      await run(new Date(sentAt));
+      await quietly(() => run(new Date(sentAt + 15 * minute)));
+
+      expect(reported.map((e) => e.message.split(':')[0])).toEqual([
+        'Expo push receipt error DeveloperError/BadDeviceToken ×1',
+        'Expo push receipt error InvalidCredentials ×1',
+      ]);
+      for (const e of reported) await expectAnonymous(e.message, [aniaId, bartekId, kasiaId]);
+      // Still registered: only DeviceNotRegistered forgets a token.
+      const rows = await testDb.pool.query('SELECT token FROM push_tokens ORDER BY token');
+      expect(rows.rows).toHaveLength(2);
+    });
+
+    it('keeps at most `maxPendingReceipts` tickets in memory', async () => {
+      const { ania, aniaId, bartekId, kasiaId, expense, add } = await setup();
+      await add(ania, expense(aniaId, [aniaId, bartekId, kasiaId]));
+      const { run } = runWith(fakeSender().sender, { maxPendingReceipts: 1 });
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      await run(later());
+      warn.mockRestore();
+      expect(run.pendingReceipts()).toBe(1);
     });
   });
 

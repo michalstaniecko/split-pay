@@ -77,6 +77,9 @@ export function startSentry(
     captureJob(error, job) {
       Sentry.withScope((scope) => {
         scope.setTag('job', job);
+        // Errors may bring their own grouping (e.g. one issue per push error kind, whatever the count).
+        const fingerprint = (error as { fingerprint?: unknown } | null)?.fingerprint;
+        if (Array.isArray(fingerprint)) scope.setFingerprint(fingerprint.map(String));
         Sentry.captureException(error);
       });
     },
