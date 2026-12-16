@@ -133,11 +133,11 @@ export default function ConversationScreen() {
       ) : group.isError ? (
         <GroupNotFound error={group.error} onRetry={() => void group.refetch()} />
       ) : (
-        // Keyboard Controller's view, not React Native's, on both platforms: edge-to-edge Android no
-        // longer resizes the window for the keyboard, so React Native's left the composer under it
-        // (#205). The offset is the header above this view (replacing iOS's hard-coded 100 pt) minus
-        // the composer's bottom safe-area padding, which goes under the keyboard, so the composer
-        // sits right on top of it. `automaticOffset` missed the header on Android.
+        // Keyboard Controller's view, not React Native's, on both platforms: edge-to-edge Android
+        // does not resize the window for the keyboard, so React Native's would leave the composer
+        // under it (#205). The offset is the measured header height above this view minus the
+        // composer's bottom safe-area padding, which goes under the keyboard, so the composer sits
+        // right on top of it. `automaticOffset` misses the header on Android.
         <KeyboardAvoidingView
           style={styles.container}
           behavior="padding"

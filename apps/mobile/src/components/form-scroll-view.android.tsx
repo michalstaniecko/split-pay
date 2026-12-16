@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
+import { useUnistyles } from 'react-native-unistyles';
 import type { FormScrollViewProps } from './form-scroll-view';
 
 /**
@@ -11,16 +12,15 @@ import type { FormScrollViewProps } from './form-scroll-view';
  * area.
  */
 export function FormScrollView({ ref, ...props }: FormScrollViewProps) {
+  const { theme } = useUnistyles();
   return (
     <KeyboardAwareScrollView
       // Its ref is a ScrollView with one extra method, so a ScrollView ref gets everything it expects.
       ref={ref as Ref<KeyboardAwareScrollViewRef>}
       keyboardShouldPersistTaps="handled"
-      bottomOffset={BOTTOM_OFFSET}
+      // Space kept between the focused input and the keyboard.
+      bottomOffset={theme.space(6)}
       {...props}
     />
   );
 }
-
-/** Space kept between the focused input and the keyboard. */
-const BOTTOM_OFFSET = 24;
