@@ -26,7 +26,7 @@ export default function GroupShareSheet() {
   const shareable = availableGroupActions(group.data).groupLink && canShareLinks(group.data);
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
       <Text style={styles.heading} accessibilityRole="header">
         {t`Zaproś do grupy „${group.data.name}”`}
       </Text>

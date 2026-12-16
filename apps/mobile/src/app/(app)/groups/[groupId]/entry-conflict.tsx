@@ -37,7 +37,7 @@ export default function EntryConflictSheet() {
   }
   if (!conflict) {
     return (
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
         <Text style={styles.body}>{t`Ten konflikt jest już rozwiązany.`}</Text>
         <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
       </ScrollView>
@@ -64,7 +64,7 @@ export default function EntryConflictSheet() {
     });
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
       <Text style={styles.heading} accessibilityRole="header">
         {t`Ten wpis zmienił się w międzyczasie`}
       </Text>

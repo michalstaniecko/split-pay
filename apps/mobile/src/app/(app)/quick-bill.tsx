@@ -92,6 +92,7 @@ export default function QuickBillSheet() {
     // No KeyboardAvoidingView: in an iOS form sheet it left the sheet blank whenever the form
     // rendered on the first frame (this sheet has no loading state, so it always does).
     <ScrollView
+      nestedScrollEnabled
       style={styles.flex}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"

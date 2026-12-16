@@ -274,6 +274,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
     // No KeyboardAvoidingView: in an iOS form sheet it left the sheet blank whenever the form
     // rendered on the first frame (group already cached, e.g. opened from the Conversation).
     <ScrollView
+      nestedScrollEnabled
       // Store screenshot mode (store/README.md): `?scroll=`; stripped from builds without the flag.
       {...(process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1'
         ? require('@/features/screenshots/screenshot-link').screenshotFormScrollProps

@@ -43,7 +43,7 @@ export default function ReportPhotoSheet() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+    <ScrollView nestedScrollEnabled contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.title}>{t`Zgłoś zdjęcie`}</Text>
       <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel={t`Powód zgłoszenia`}>
         {REPORT_REASONS.map((value) => {

@@ -242,6 +242,7 @@ function SettleSheetForm({
     // No KeyboardAvoidingView: in an iOS form sheet it left the sheet blank whenever the form
     // rendered on the first frame (group already cached, e.g. opened from the Conversation).
     <ScrollView
+      nestedScrollEnabled
       style={styles.container}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
