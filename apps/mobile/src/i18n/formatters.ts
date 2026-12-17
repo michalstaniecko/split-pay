@@ -2,6 +2,7 @@ import {
   type CurrencyCode,
   formatAmount,
   formatDate,
+  formatDateWithWeekday,
   formatDayParts,
   type LocalDate,
   type MinorAmount,
@@ -16,6 +17,8 @@ export function createFormatters(locale: string) {
     spokenAmount: (amount: MinorAmount, currency: CurrencyCode) =>
       formatAmount(amount, currency, locale, { currencyDisplay: 'name' }),
     date: (date: LocalDate) => formatDate(date, locale),
+    /** With the short weekday, e.g. "czw., 17 gru 2026". */
+    dateWithWeekday: (date: LocalDate) => formatDateWithWeekday(date, locale),
     /** Short weekday, day of month and month, e.g. `{ weekday: 'pon.', day: '23', month: 'lis' }`. */
     dayParts: (date: LocalDate) => formatDayParts(date, locale),
     /** The calendar day of an ISO timestamp in the device's time zone, e.g. "23 listopada 2026". */

@@ -59,3 +59,19 @@ export function formatDate(date: LocalDate, locale: string): string {
     new Date(Date.UTC(year, month - 1, day)),
   );
 }
+
+/**
+ * Formats a calendar date with its short weekday in the given locale, e.g.
+ * `formatDateWithWeekday('2026-12-17', 'pl')` → "czw., 17 gru 2026". Formatted
+ * in UTC like `formatDate`, so it never shifts by a day.
+ */
+export function formatDateWithWeekday(date: LocalDate, locale: string): string {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
