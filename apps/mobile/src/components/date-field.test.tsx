@@ -9,6 +9,13 @@ type PressableProps = { children?: ReactNode; accessibilityLabel?: string; onPre
 const pressables: PressableProps[] = [];
 const pickers: Record<string, unknown>[] = [];
 
+// Server rendering can't press the field, so a test opens the calendar by seeding the field's one piece of state.
+let startOpen = false;
+vi.mock('react', async (importOriginal) => {
+  const react = await importOriginal<typeof import('react')>();
+  return { ...react, useState: <T,>(initial: T) => react.useState(startOpen ? (true as T) : initial) };
+});
+
 vi.mock('react-native', async () => {
   const { reactNative } = await import('../test/native-stub');
   return {
@@ -45,37 +52,59 @@ const noonOf = (date: unknown) => {
   return [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours()];
 };
 
-// Fresh light: primary #7C3AED.
+// Fresh light: primary #7C3AED, border #E7E1F7.
 describe('DateField on iOS', () => {
   beforeEach(() => {
     pressables.length = 0;
     pickers.length = 0;
+    startOpen = false;
   });
 
-  it('is a "Wybierz datę" button that picks the opening day before a day is picked', () => {
-    const onChange = vi.fn();
-    expect(renderField({ onChange })).toContain('Wybierz datę');
+  it('shows a "Wybierz datę" button and no calendar before a day is picked', () => {
+    expect(renderField()).toContain('Wybierz datę');
     expect(pickers).toHaveLength(0);
     expect(pressables[0]!.accessibilityLabel).toBe('Data: Wybierz datę');
+  });
+
+  it('picks the opening day when an empty field is opened', () => {
+    const onChange = vi.fn();
+    renderField({ onChange });
     pressables[0]!.onPress!();
     expect(onChange).toHaveBeenCalledWith('2026-07-01');
   });
 
-  it('shows the picked day with its weekday next to the compact system picker', () => {
-    expect(renderField({ value: '2026-12-17', minimumDate: '2026-12-01' })).toContain('czw., 17 gru 2026');
+  it('shows the picked day once, with its weekday, while the calendar is closed', () => {
+    const html = renderField({ value: '2026-12-17' });
+    expect(html.match(/>czw\., 17 gru 2026</g)).toHaveLength(1);
+    expect(pickers).toHaveLength(0);
+    expect(pressables[0]!.accessibilityLabel).toBe('Data: czw., 17 gru 2026');
+  });
+
+  it('keeps the day when a picked field is opened', () => {
+    const onChange = vi.fn();
+    renderField({ value: '2026-12-17', onChange });
+    pressables[0]!.onPress!();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('opens the inline system calendar below the field, marked with the primary colour', () => {
+    startOpen = true;
+    const html = renderField({ value: '2026-12-17', minimumDate: '2026-12-01' });
+    expect(html).toMatch(/border-color:#7C3AED/);
     expect(pickers[0]).toMatchObject({
       mode: 'date',
-      display: 'compact',
+      display: 'inline',
       locale: 'pl',
       accentColor: '#7C3AED',
       themeVariant: 'light',
-      accessibilityLabel: 'Data: czw., 17 gru 2026',
+      accessibilityLabel: 'Data',
     });
     expect(noonOf(pickers[0]!.value)).toEqual([2026, 12, 17, 12]);
     expect(noonOf(pickers[0]!.minimumDate)).toEqual([2026, 12, 1, 12]);
   });
 
-  it('reports the newly picked day as a local date', () => {
+  it('reports the day picked in the calendar as a local date', () => {
+    startOpen = true;
     const onChange = vi.fn();
     renderField({ value: '2026-12-17', onChange });
     (pickers[0]!.onValueChange as (event: unknown, date: Date) => void)({}, new Date(2026, 11, 31, 23, 30));

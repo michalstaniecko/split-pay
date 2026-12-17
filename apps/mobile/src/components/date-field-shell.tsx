@@ -41,12 +41,15 @@ export function DateFieldButton({
   label,
   value,
   invalid,
+  expanded,
   accessibilityHint,
   onPress,
 }: {
   label: string;
   value: LocalDate | null;
   invalid: boolean;
+  /** Set where the button opens a calendar in place (iOS), so its open state is shown and announced. */
+  expanded?: boolean;
   accessibilityHint?: string;
   onPress: () => void;
 }) {
@@ -57,9 +60,11 @@ export function DateFieldButton({
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${text}`}
       accessibilityHint={accessibilityHint}
+      accessibilityState={expanded === undefined ? undefined : { expanded }}
       onPress={onPress}
       style={({ pressed }) => [
         dateFieldStyles.control,
+        expanded && dateFieldStyles.controlExpanded,
         invalid && dateFieldStyles.controlInvalid,
         pressed && dateFieldStyles.pressed,
       ]}>
@@ -87,6 +92,16 @@ export const dateFieldStyles = StyleSheet.create((theme) => ({
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
+  },
+  controlExpanded: {
+    borderColor: theme.colors.primary,
+  },
+  calendar: {
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface,
+    overflow: 'hidden',
   },
   controlInvalid: {
     borderColor: theme.colors.negative,

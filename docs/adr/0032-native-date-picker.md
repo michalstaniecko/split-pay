@@ -10,3 +10,4 @@ Dates (an entry date, a trip's start and end) are chosen with the platform's own
 
 - The picker does not take the Fresh/Classic colours (iOS takes only the accent colour). Only the field that opens it follows our themes.
 - The picker cannot mark trip days. An entry date is not limited to the trip dates or to today; the picker just opens on the default entry date.
+- On iOS the field opens the system's inline calendar right below it, as Calendar and Reminders do, instead of the `compact` picker: the compact pill shows the date itself, so next to our field (the date with its weekday) the date appeared twice.
