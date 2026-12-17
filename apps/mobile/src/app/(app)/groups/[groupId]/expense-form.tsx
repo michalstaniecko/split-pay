@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { availableGroupActions, Category, LocalDate, minorUnitDigits } from '@split-pay/shared';
+import { availableGroupActions, Category, defaultEntryDate, LocalDate, minorUnitDigits } from '@split-pay/shared';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { useLocalSearchParams } from 'expo-router';
@@ -432,7 +432,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
               <DateField
                 label={t`Data`}
                 value={pickedDate}
-                opensOn={todayLocalDate()}
+                opensOn={defaultEntryDate(todayLocalDate(), group)}
                 invalid={errors.includes('date')}
                 onChange={(date) => update(withDate(form, date, group.members), ['date', 'split'])}
               />

@@ -7,7 +7,7 @@ import {
   parseLocalGroupDraft,
   parseNewGroupDraft,
   tripEndOpensOn,
-  withTripEnd,
+  withTripSwitch,
   withTripStart,
 } from './new-group-form';
 
@@ -99,11 +99,11 @@ describe('trip dates', () => {
     });
   });
 
-  it('sets the end', () => {
-    expect(withTripEnd(trip('2026-07-01', ''), '2026-07-14')).toMatchObject({
-      startDate: '2026-07-01',
-      endDate: '2026-07-14',
-    });
+  it('starts both dates empty whenever the trip switch is turned on', () => {
+    expect(withTripSwitch(draft(), true)).toMatchObject({ hasDates: true, startDate: '', endDate: '' });
+    expect(withTripSwitch(trip('2026-07-01', '2026-07-14'), false)).toMatchObject({ hasDates: false });
+    const reopened = withTripSwitch(withTripSwitch(trip('2026-07-01', '2026-07-14'), false), true);
+    expect(reopened).toMatchObject({ hasDates: true, startDate: '', endDate: '' });
   });
 
   it('opens the end picker on the start, or on today before a start is picked', () => {

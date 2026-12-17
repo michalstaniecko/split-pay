@@ -23,7 +23,7 @@ import {
   parseLocalGroupDraft,
   parseNewGroupDraft,
   tripEndOpensOn,
-  withTripEnd,
+  withTripSwitch,
   withTripStart,
 } from '@/features/groups/new-group-form';
 import { deviceMemberName } from '@/features/offline/device-member-name';
@@ -58,7 +58,7 @@ export default function NewGroupScreen() {
     setDraft((d) => ({ ...d, ...patch }));
     setErrors((current) => current.filter((field) => !(field in patch)));
   };
-  const updateDates = (next: NewGroupDraft) => update({ startDate: next.startDate, endDate: next.endDate });
+  const updateTrip = ({ hasDates, startDate, endDate }: NewGroupDraft) => update({ hasDates, startDate, endDate });
   const updatePerson = (personId: string, name: string) => {
     setPeople((current) => current.map((p) => (p.id === personId ? { ...p, name } : p)));
     setErrors((current) => current.filter((field) => field !== 'people'));
@@ -232,7 +232,7 @@ export default function NewGroupScreen() {
             </View>
             <Switch
               value={draft.hasDates}
-              onValueChange={(hasDates) => update({ hasDates, startDate: draft.startDate, endDate: draft.endDate })}
+              onValueChange={(hasDates) => updateTrip(withTripSwitch(draft, hasDates))}
               accessibilityLabel={t`Wyjazd z datami`}
             />
           </View>
@@ -245,7 +245,7 @@ export default function NewGroupScreen() {
                   value={draft.startDate || null}
                   opensOn={today}
                   invalid={errors.includes('startDate')}
-                  onChange={(startDate) => updateDates(withTripStart(draft, startDate))}
+                  onChange={(startDate) => updateTrip(withTripStart(draft, startDate))}
                 />
                 {errorFor('startDate')}
               </View>
@@ -256,7 +256,7 @@ export default function NewGroupScreen() {
                   opensOn={tripEndOpensOn(draft, today)}
                   minimumDate={draft.startDate || undefined}
                   invalid={errors.includes('endDate')}
-                  onChange={(endDate) => updateDates(withTripEnd(draft, endDate))}
+                  onChange={(endDate) => update({ endDate })}
                 />
                 {errorFor('endDate')}
               </View>

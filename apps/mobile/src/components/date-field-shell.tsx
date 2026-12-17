@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import type { LocalDate } from '@split-pay/shared';
 import type { ReactNode } from 'react';
-import { Text, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { Pressable, Text, View } from 'react-native';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { Icon } from '@/components/icon';
 import { useFormatters } from '@/i18n/use-formatters';
 
 /** A day picked with the platform's own date picker (ADR-0032); `value` stays a `LocalDate`. */
@@ -21,7 +22,8 @@ export interface DateFieldProps {
 export function useDateFieldText(value: LocalDate | null): { text: string; picked: boolean } {
   const { t } = useLingui();
   const format = useFormatters();
-  return value === null ? { text: t`Wybierz datę`, picked: false } : { text: format.dateWithWeekday(value), picked: true };
+  if (value === null) return { text: t`Wybierz datę`, picked: false };
+  return { text: format.dateWithWeekday(value), picked: true };
 }
 
 /** The field's label above its platform control. */
@@ -31,6 +33,39 @@ export function DateFieldShell({ label, children }: { label: string; children: R
       <Text style={dateFieldStyles.label}>{label}</Text>
       {children}
     </View>
+  );
+}
+
+/** The field's control as a button: the day (or the muted placeholder) and a calendar icon. */
+export function DateFieldButton({
+  label,
+  value,
+  invalid,
+  accessibilityHint,
+  onPress,
+}: {
+  label: string;
+  value: LocalDate | null;
+  invalid: boolean;
+  accessibilityHint?: string;
+  onPress: () => void;
+}) {
+  const { theme } = useUnistyles();
+  const { text, picked } = useDateFieldText(value);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${text}`}
+      accessibilityHint={accessibilityHint}
+      onPress={onPress}
+      style={({ pressed }) => [
+        dateFieldStyles.control,
+        invalid && dateFieldStyles.controlInvalid,
+        pressed && dateFieldStyles.pressed,
+      ]}>
+      <Text style={[dateFieldStyles.value, !picked && dateFieldStyles.placeholder]}>{text}</Text>
+      <Icon name="Calendar" size={theme.font.sizeMd} color={theme.colors.textMuted} />
+    </Pressable>
   );
 }
 
