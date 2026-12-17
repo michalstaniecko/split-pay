@@ -4,10 +4,12 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { DateField } from '@/components/date-field';
 import { FormScrollView } from '@/components/form-scroll-view';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { GroupAvatar } from '@/components/group-avatar';
+import { todayLocalDate } from '@/features/entries/expense-draft';
 import { useCreateGroup } from '@/features/groups/groups-query';
 import {
   BASE_CURRENCIES,
@@ -20,6 +22,9 @@ import {
   type PersonDraft,
   parseLocalGroupDraft,
   parseNewGroupDraft,
+  tripEndOpensOn,
+  withTripEnd,
+  withTripStart,
 } from '@/features/groups/new-group-form';
 import { deviceMemberName } from '@/features/offline/device-member-name';
 import { LocalDataNotice } from '@/features/offline/local-data-notice';
@@ -47,11 +52,13 @@ export default function NewGroupScreen() {
   const [me, setMe] = useState<PersonDraft>(() => ({ id: randomUUID(), name: storedName ?? '' }));
   const [people, setPeople] = useState<PersonDraft[]>(() => [newPerson()]);
   const createGroup = useCreateGroup();
+  const [today] = useState(todayLocalDate);
 
   const update = (patch: Partial<NewGroupDraft>) => {
     setDraft((d) => ({ ...d, ...patch }));
     setErrors((current) => current.filter((field) => !(field in patch)));
   };
+  const updateDates = (next: NewGroupDraft) => update({ startDate: next.startDate, endDate: next.endDate });
   const updatePerson = (personId: string, name: string) => {
     setPeople((current) => current.map((p) => (p.id === personId ? { ...p, name } : p)));
     setErrors((current) => current.filter((field) => field !== 'people'));
@@ -93,8 +100,8 @@ export default function NewGroupScreen() {
     emoji: t`Wybierz emoji.`,
     color: t`Wybierz kolor.`,
     baseCurrency: t`Wybierz walutę.`,
-    startDate: t`Podaj datę początku w formacie RRRR-MM-DD.`,
-    endDate: t`Podaj datę końca (RRRR-MM-DD), nie wcześniejszą niż początek.`,
+    startDate: t`Wybierz datę początku.`,
+    endDate: t`Wybierz datę końca, nie wcześniejszą niż początek.`,
     deviceMember: t`Podaj swoje imię.`,
     people: t`Imię może mieć najwyżej 60 znaków.`,
   };
@@ -231,31 +238,25 @@ export default function NewGroupScreen() {
           </View>
 
           {draft.hasDates ? (
-            // TODO: native date pickers; typed ISO dates keep the form working on every platform for now.
             <View style={styles.dates}>
-              <View style={[styles.field, styles.flex]}>
-                <Text style={styles.label}>{t`Od`}</Text>
-                <TextInput
-                  value={draft.startDate}
-                  onChangeText={(startDate) => update({ startDate })}
-                  placeholder={t`RRRR-MM-DD`}
-                  placeholderTextColor={theme.colors.textMuted}
-                  keyboardType="numbers-and-punctuation"
-                  maxLength={10}
-                  style={[styles.input, errors.includes('startDate') && styles.inputInvalid]}
+              <View style={styles.field}>
+                <DateField
+                  label={t`Od`}
+                  value={draft.startDate || null}
+                  opensOn={today}
+                  invalid={errors.includes('startDate')}
+                  onChange={(startDate) => updateDates(withTripStart(draft, startDate))}
                 />
                 {errorFor('startDate')}
               </View>
-              <View style={[styles.field, styles.flex]}>
-                <Text style={styles.label}>{t`Do`}</Text>
-                <TextInput
-                  value={draft.endDate}
-                  onChangeText={(endDate) => update({ endDate })}
-                  placeholder={t`RRRR-MM-DD`}
-                  placeholderTextColor={theme.colors.textMuted}
-                  keyboardType="numbers-and-punctuation"
-                  maxLength={10}
-                  style={[styles.input, errors.includes('endDate') && styles.inputInvalid]}
+              <View style={styles.field}>
+                <DateField
+                  label={t`Do`}
+                  value={draft.endDate || null}
+                  opensOn={tripEndOpensOn(draft, today)}
+                  minimumDate={draft.startDate || undefined}
+                  invalid={errors.includes('endDate')}
+                  onChange={(endDate) => updateDates(withTripEnd(draft, endDate))}
                 />
                 {errorFor('endDate')}
               </View>
@@ -371,7 +372,6 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.textMuted,
   },
   dates: {
-    flexDirection: 'row',
     gap: theme.space(3),
   },
   addPerson: {
