@@ -20,6 +20,16 @@ An app for splitting expenses between friends. pnpm monorepo (Turborepo), TypeSc
 - Releases: when asked for a production build or a test release (TestFlight, Play internal), run `pnpm release:ios` / `pnpm release:android` from the repo root (try `--dry-run` first); never improvise the manual steps. See *Building and releases* in `apps/mobile/AGENTS.md`.
 - Production deploys: `pnpm deploy:prod` from the repo root (`--dry-run` first); never call the Coolify API or read its token by hand. See *Deploys* in `docs/runbook.md`.
 
+## Naming: branches, commits, PRs
+
+- Branch: `<type>/<issue>-<short-desc>`, kebab-case, English; drop `<issue>` when there is none. E.g. `fix/164-otp-rate-limit`, `feat/website-contact-page`.
+- Types: `feat`, `fix`, `docs`, `chore`, `refactor`, `ci`.
+- PR title = the commit on `main` (squash merge only): `<type>(<scope>): <summary>` (Conventional Commits).
+  - Scope: `mobile`, `api`, `website`, `shared`, `ui`, `store`, `adr`; omit when the change spans apps.
+  - Summary: English, lowercase, no trailing period, says what changes. Issue number in parentheses at the end: `fix(api): cap sign-in codes per email (#164)`. GitHub appends the PR number.
+  - Releases: `chore(mobile): release 1.0.0 — iOS build N, Android versionCode M`; bumps only: `chore(mobile): bump …`.
+- PR body: `## Summary` (what and why; root cause for fixes), `## Evidence` (before/after, `pnpm typecheck && pnpm test` result), `### Test plan` (checkboxes), then `Closes #N`.
+
 ## Agent skills
 
 ### Issue tracker
