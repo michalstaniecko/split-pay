@@ -16,6 +16,7 @@ An app for splitting expenses between friends. pnpm monorepo (Turborepo), TypeSc
 - Amounts are integers in the currency's minor units — never floats (ADR-0003).
 - RTL-safe styles: `start`/`end`, not `left`/`right`.
 - Code, names and documentation in English.
+- Self-documenting code: express intent through classes, interfaces, types, modules and descriptive names, not comments. Before writing a comment, extract a well-named function, type or module instead. Comments only for the non-obvious *why* (a workaround, a platform quirk, a link to an issue or ADR), never for *what* the code does.
 - Before finishing a task: `pnpm typecheck && pnpm test`.
 - Releases: when asked for a production build or a test release (TestFlight, Play internal), run `pnpm release:ios` / `pnpm release:android` from the repo root (try `--dry-run` first); never improvise the manual steps. See *Building and releases* in `apps/mobile/AGENTS.md`.
 - Production deploys: `pnpm deploy:prod` from the repo root (`--dry-run` first); never call the Coolify API or read its token by hand. See *Deploys* in `docs/runbook.md`.
