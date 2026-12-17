@@ -2,8 +2,9 @@ import { useLingui } from '@lingui/react/macro';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Pressable, Switch, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { GroupAvatar } from '@/components/group-avatar';
@@ -101,177 +102,175 @@ export default function NewGroupScreen() {
     errors.includes(field) ? <Text style={styles.error}>{fieldError[field]}</Text> : null;
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <View style={styles.preview}>
-          <GroupAvatar emoji={draft.emoji} color={draft.color} size={64} />
-        </View>
+    <FormScrollView style={styles.flex} contentContainerStyle={styles.content}>
+      <View style={styles.preview}>
+        <GroupAvatar emoji={draft.emoji} color={draft.color} size={64} />
+      </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>{t`Nazwa`}</Text>
-          <TextInput
-            value={draft.name}
-            onChangeText={(name) => update({ name })}
-            placeholder={t`np. Mazury 2026`}
-            placeholderTextColor={theme.colors.textMuted}
-            maxLength={80}
-            autoFocus
-            returnKeyType="done"
-            style={[styles.input, errors.includes('name') && styles.inputInvalid]}
-          />
-          {errorFor('name')}
-        </View>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t`Nazwa`}</Text>
+        <TextInput
+          value={draft.name}
+          onChangeText={(name) => update({ name })}
+          placeholder={t`np. Mazury 2026`}
+          placeholderTextColor={theme.colors.textMuted}
+          maxLength={80}
+          autoFocus
+          returnKeyType="done"
+          style={[styles.input, errors.includes('name') && styles.inputInvalid]}
+        />
+        {errorFor('name')}
+      </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>{t`Emoji`}</Text>
-          <View style={styles.chips} accessibilityRole="radiogroup">
-            {GROUP_EMOJIS.map((emoji) => (
-              <Pressable
-                key={emoji}
-                accessibilityRole="radio"
-                accessibilityLabel={emoji}
-                accessibilityState={{ checked: draft.emoji === emoji }}
-                onPress={() => update({ emoji })}
-                style={[styles.emojiChip, draft.emoji === emoji && styles.chipSelected]}>
-                <Text style={styles.emoji}>{emoji}</Text>
-              </Pressable>
-            ))}
-          </View>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t`Emoji`}</Text>
+        <View style={styles.chips} accessibilityRole="radiogroup">
+          {GROUP_EMOJIS.map((emoji) => (
+            <Pressable
+              key={emoji}
+              accessibilityRole="radio"
+              accessibilityLabel={emoji}
+              accessibilityState={{ checked: draft.emoji === emoji }}
+              onPress={() => update({ emoji })}
+              style={[styles.emojiChip, draft.emoji === emoji && styles.chipSelected]}>
+              <Text style={styles.emoji}>{emoji}</Text>
+            </Pressable>
+          ))}
         </View>
+      </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>{t`Kolor`}</Text>
-          <View style={styles.chips} accessibilityRole="radiogroup">
-            {GROUP_COLORS.map((color) => (
-              <Pressable
-                key={color}
-                accessibilityRole="radio"
-                accessibilityLabel={color}
-                accessibilityState={{ checked: draft.color === color }}
-                onPress={() => update({ color })}
-                style={[styles.colorChip, { backgroundColor: color }, draft.color === color && styles.colorSelected]}
-              />
-            ))}
-          </View>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t`Kolor`}</Text>
+        <View style={styles.chips} accessibilityRole="radiogroup">
+          {GROUP_COLORS.map((color) => (
+            <Pressable
+              key={color}
+              accessibilityRole="radio"
+              accessibilityLabel={color}
+              accessibilityState={{ checked: draft.color === color }}
+              onPress={() => update({ color })}
+              style={[styles.colorChip, { backgroundColor: color }, draft.color === color && styles.colorSelected]}
+            />
+          ))}
         </View>
+      </View>
 
-        <View style={styles.field}>
-          <Text style={styles.label}>{t`Waluta bazowa`}</Text>
-          <View style={styles.chips} accessibilityRole="radiogroup">
-            {BASE_CURRENCIES.map((currency) => (
-              <Pressable
-                key={currency}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: draft.baseCurrency === currency }}
-                onPress={() => update({ baseCurrency: currency })}
-                style={[styles.textChip, draft.baseCurrency === currency && styles.chipSelected]}>
-                <Text style={styles.chipLabel}>{currency}</Text>
-              </Pressable>
-            ))}
-          </View>
+      <View style={styles.field}>
+        <Text style={styles.label}>{t`Waluta bazowa`}</Text>
+        <View style={styles.chips} accessibilityRole="radiogroup">
+          {BASE_CURRENCIES.map((currency) => (
+            <Pressable
+              key={currency}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: draft.baseCurrency === currency }}
+              onPress={() => update({ baseCurrency: currency })}
+              style={[styles.textChip, draft.baseCurrency === currency && styles.chipSelected]}>
+              <Text style={styles.chipLabel}>{currency}</Text>
+            </Pressable>
+          ))}
         </View>
+      </View>
 
-        {local ? (
-          <>
-            {/* My name is asked once per device; later local groups use the stored one. */}
-            {storedName === null ? (
-              <View style={styles.field}>
-                <Text style={styles.label}>{t`Twoje imię`}</Text>
-                <TextInput
-                  value={me.name}
-                  onChangeText={(name) => {
-                    setMe((m) => ({ ...m, name }));
-                    setErrors((current) => current.filter((field) => field !== 'deviceMember'));
-                  }}
-                  placeholder={t`np. Kasia`}
-                  placeholderTextColor={theme.colors.textMuted}
-                  maxLength={60}
-                  accessibilityLabel={t`Twoje imię`}
-                  style={[styles.input, errors.includes('deviceMember') && styles.inputInvalid]}
-                />
-                {errorFor('deviceMember')}
-              </View>
-            ) : null}
+      {local ? (
+        <>
+          {/* My name is asked once per device; later local groups use the stored one. */}
+          {storedName === null ? (
             <View style={styles.field}>
-              <Text style={styles.label}>{t`Pozostałe osoby`}</Text>
-              {people.map((person, index) => (
-                <TextInput
-                  key={person.id}
-                  value={person.name}
-                  onChangeText={(name) => updatePerson(person.id, name)}
-                  placeholder={t`Imię`}
-                  placeholderTextColor={theme.colors.textMuted}
-                  maxLength={60}
-                  accessibilityLabel={t`Osoba ${index + 1}`}
-                  style={styles.input}
-                />
-              ))}
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setPeople((current) => [...current, newPerson()])}
-                style={styles.addPerson}>
-                <Text style={styles.addPersonLabel}>{t`+ Dodaj osobę`}</Text>
-              </Pressable>
-              {errorFor('people')}
-            </View>
-            {storedName === null ? <LocalDataNotice /> : null}
-          </>
-        ) : (
-          <>
-            <View style={styles.switchRow}>
-              <View style={styles.flex}>
-                <Text style={styles.switchLabel}>{t`Wyjazd z datami`}</Text>
-                <Text style={styles.hint}>{t`Daty pozwalają dzielić koszty według obecności.`}</Text>
-              </View>
-              <Switch
-                value={draft.hasDates}
-                onValueChange={(hasDates) => update({ hasDates, startDate: draft.startDate, endDate: draft.endDate })}
-                accessibilityLabel={t`Wyjazd z datami`}
+              <Text style={styles.label}>{t`Twoje imię`}</Text>
+              <TextInput
+                value={me.name}
+                onChangeText={(name) => {
+                  setMe((m) => ({ ...m, name }));
+                  setErrors((current) => current.filter((field) => field !== 'deviceMember'));
+                }}
+                placeholder={t`np. Kasia`}
+                placeholderTextColor={theme.colors.textMuted}
+                maxLength={60}
+                accessibilityLabel={t`Twoje imię`}
+                style={[styles.input, errors.includes('deviceMember') && styles.inputInvalid]}
               />
+              {errorFor('deviceMember')}
             </View>
+          ) : null}
+          <View style={styles.field}>
+            <Text style={styles.label}>{t`Pozostałe osoby`}</Text>
+            {people.map((person, index) => (
+              <TextInput
+                key={person.id}
+                value={person.name}
+                onChangeText={(name) => updatePerson(person.id, name)}
+                placeholder={t`Imię`}
+                placeholderTextColor={theme.colors.textMuted}
+                maxLength={60}
+                accessibilityLabel={t`Osoba ${index + 1}`}
+                style={styles.input}
+              />
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setPeople((current) => [...current, newPerson()])}
+              style={styles.addPerson}>
+              <Text style={styles.addPersonLabel}>{t`+ Dodaj osobę`}</Text>
+            </Pressable>
+            {errorFor('people')}
+          </View>
+          {storedName === null ? <LocalDataNotice /> : null}
+        </>
+      ) : (
+        <>
+          <View style={styles.switchRow}>
+            <View style={styles.flex}>
+              <Text style={styles.switchLabel}>{t`Wyjazd z datami`}</Text>
+              <Text style={styles.hint}>{t`Daty pozwalają dzielić koszty według obecności.`}</Text>
+            </View>
+            <Switch
+              value={draft.hasDates}
+              onValueChange={(hasDates) => update({ hasDates, startDate: draft.startDate, endDate: draft.endDate })}
+              accessibilityLabel={t`Wyjazd z datami`}
+            />
+          </View>
 
-            {draft.hasDates ? (
-              // TODO: native date pickers; typed ISO dates keep the form working on every platform for now.
-              <View style={styles.dates}>
-                <View style={[styles.field, styles.flex]}>
-                  <Text style={styles.label}>{t`Od`}</Text>
-                  <TextInput
-                    value={draft.startDate}
-                    onChangeText={(startDate) => update({ startDate })}
-                    placeholder={t`RRRR-MM-DD`}
-                    placeholderTextColor={theme.colors.textMuted}
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={10}
-                    style={[styles.input, errors.includes('startDate') && styles.inputInvalid]}
-                  />
-                  {errorFor('startDate')}
-                </View>
-                <View style={[styles.field, styles.flex]}>
-                  <Text style={styles.label}>{t`Do`}</Text>
-                  <TextInput
-                    value={draft.endDate}
-                    onChangeText={(endDate) => update({ endDate })}
-                    placeholder={t`RRRR-MM-DD`}
-                    placeholderTextColor={theme.colors.textMuted}
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={10}
-                    style={[styles.input, errors.includes('endDate') && styles.inputInvalid]}
-                  />
-                  {errorFor('endDate')}
-                </View>
+          {draft.hasDates ? (
+            // TODO: native date pickers; typed ISO dates keep the form working on every platform for now.
+            <View style={styles.dates}>
+              <View style={[styles.field, styles.flex]}>
+                <Text style={styles.label}>{t`Od`}</Text>
+                <TextInput
+                  value={draft.startDate}
+                  onChangeText={(startDate) => update({ startDate })}
+                  placeholder={t`RRRR-MM-DD`}
+                  placeholderTextColor={theme.colors.textMuted}
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={10}
+                  style={[styles.input, errors.includes('startDate') && styles.inputInvalid]}
+                />
+                {errorFor('startDate')}
               </View>
-            ) : null}
-          </>
-        )}
+              <View style={[styles.field, styles.flex]}>
+                <Text style={styles.label}>{t`Do`}</Text>
+                <TextInput
+                  value={draft.endDate}
+                  onChangeText={(endDate) => update({ endDate })}
+                  placeholder={t`RRRR-MM-DD`}
+                  placeholderTextColor={theme.colors.textMuted}
+                  keyboardType="numbers-and-punctuation"
+                  maxLength={10}
+                  style={[styles.input, errors.includes('endDate') && styles.inputInvalid]}
+                />
+                {errorFor('endDate')}
+              </View>
+            </View>
+          ) : null}
+        </>
+      )}
 
-        {createGroup.isError ? (
-          <Text style={styles.error}>{t`Nie udało się utworzyć grupy. Spróbuj ponownie.`}</Text>
-        ) : null}
+      {createGroup.isError ? (
+        <Text style={styles.error}>{t`Nie udało się utworzyć grupy. Spróbuj ponownie.`}</Text>
+      ) : null}
 
-        <Button label={t`Utwórz grupę`} onPress={submit} loading={createGroup.isPending} />
-        <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      <Button label={t`Utwórz grupę`} onPress={submit} loading={createGroup.isPending} />
+      <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
+    </FormScrollView>
   );
 }
 

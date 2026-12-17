@@ -4,8 +4,9 @@ import { onlineManager, useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { Icon } from '@/components/icon';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
@@ -271,18 +272,13 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
     errors.includes(field) && fieldError[field] !== '' ? <Text style={styles.error}>{fieldError[field]}</Text> : null;
 
   return (
-    // No KeyboardAvoidingView: in an iOS form sheet it left the sheet blank whenever the form
-    // rendered on the first frame (group already cached, e.g. opened from the Conversation).
-    <ScrollView
-      nestedScrollEnabled
+    <FormScrollView
       // Store screenshot mode (store/README.md): `?scroll=`; stripped from builds without the flag.
       {...(process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1'
         ? require('@/features/screenshots/screenshot-link').screenshotFormScrollProps
         : null)}
       style={styles.flex}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets>
+      contentContainerStyle={styles.content}>
       <Text style={styles.heading}>
         {editing ? (income ? t`Edytuj wpływ` : t`Edytuj wydatek`) : income ? t`Nowy wpływ` : t`Nowy wydatek`}
       </Text>
@@ -494,7 +490,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
           onClose={() => setCurrencyPickerOpen(false)}
         />
       ) : null}
-    </ScrollView>
+    </FormScrollView>
   );
 }
 

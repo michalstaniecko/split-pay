@@ -3,9 +3,10 @@ import { availableGroupActions } from '@split-pay/shared';
 import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
+import { FormScrollView } from '@/components/form-scroll-view';
 import { GroupNotFound } from '@/components/group-not-found';
 import { Icon } from '@/components/icon';
 import { TextInput } from '@/components/text-input';
@@ -72,78 +73,72 @@ function AddPeople({ group }: { group: GroupDetail }) {
   const finish = () => toConversation(group.id);
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView
-        nestedScrollEnabled
-        style={styles.flex}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled">
-        <View style={styles.header}>
-          <Text style={styles.heading} accessibilityRole="header">
-            {t`Dodaj osoby do „${group.name}”`}
-          </Text>
-          <Text style={styles.muted}>{t`Wydatki podzielisz z osobami, które są w grupie.`}</Text>
+    <FormScrollView style={styles.flex} contentContainerStyle={styles.content}>
+      <View style={styles.header}>
+        <Text style={styles.heading} accessibilityRole="header">
+          {t`Dodaj osoby do „${group.name}”`}
+        </Text>
+        <Text style={styles.muted}>{t`Wydatki podzielisz z osobami, które są w grupie.`}</Text>
+      </View>
+
+      {shareable ? (
+        <View style={styles.section}>
+          <Text style={styles.label}>{t`Zaproś przez link`}</Text>
+          <GroupSharePanel groupId={group.id} groupName={group.name} />
         </View>
+      ) : null}
 
-        {shareable ? (
-          <View style={styles.section}>
-            <Text style={styles.label}>{t`Zaproś przez link`}</Text>
-            <GroupSharePanel groupId={group.id} groupName={group.name} />
-          </View>
-        ) : null}
-
-        {open ? (
-          <View style={styles.section}>
-            <Text style={styles.label}>{actions.claiming ? t`Dodaj osobę bez konta` : t`Dodaj osobę`}</Text>
-            {/* Nobody can claim a member of a local group (ADR-0021). */}
-            {actions.claiming ? (
-              <Text style={styles.muted}>{t`Wpisujesz za nią wydatki. Później może przejąć swój profil.`}</Text>
-            ) : null}
-            {added.length > 0 ? (
-              <View style={styles.added} accessibilityLabel={t`Dodane osoby`}>
-                {added.map((person) => (
-                  <View key={person.id} style={styles.addedRow}>
-                    <Icon name="Check" size={theme.font.sizeMd} color={theme.colors.positive} />
-                    <Text style={styles.addedName} numberOfLines={1}>
-                      {person.displayName}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ) : null}
-            <View style={styles.addRow}>
-              <TextInput
-                value={name}
-                onChangeText={(value) => {
-                  setName(value);
-                  setInvalid(false);
-                }}
-                onSubmitEditing={() => add()}
-                submitBehavior="submit"
-                placeholder={t`Imię`}
-                accessibilityLabel={t`Imię`}
-                placeholderTextColor={theme.colors.textMuted}
-                maxLength={60}
-                returnKeyType="done"
-                style={[styles.input, invalid && styles.inputInvalid]}
-              />
-              <View style={styles.addButton}>
-                <Button variant="secondary" label={t`Dodaj`} onPress={() => add()} loading={addMember.isPending} />
-              </View>
+      {open ? (
+        <View style={styles.section}>
+          <Text style={styles.label}>{actions.claiming ? t`Dodaj osobę bez konta` : t`Dodaj osobę`}</Text>
+          {/* Nobody can claim a member of a local group (ADR-0021). */}
+          {actions.claiming ? (
+            <Text style={styles.muted}>{t`Wpisujesz za nią wydatki. Później może przejąć swój profil.`}</Text>
+          ) : null}
+          {added.length > 0 ? (
+            <View style={styles.added} accessibilityLabel={t`Dodane osoby`}>
+              {added.map((person) => (
+                <View key={person.id} style={styles.addedRow}>
+                  <Icon name="Check" size={theme.font.sizeMd} color={theme.colors.positive} />
+                  <Text style={styles.addedName} numberOfLines={1}>
+                    {person.displayName}
+                  </Text>
+                </View>
+              ))}
             </View>
-            {invalid ? <Text style={styles.error}>{t`Podaj imię.`}</Text> : null}
-            {addMember.isError ? <Text style={styles.error}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
+          ) : null}
+          <View style={styles.addRow}>
+            <TextInput
+              value={name}
+              onChangeText={(value) => {
+                setName(value);
+                setInvalid(false);
+              }}
+              onSubmitEditing={() => add()}
+              submitBehavior="submit"
+              placeholder={t`Imię`}
+              accessibilityLabel={t`Imię`}
+              placeholderTextColor={theme.colors.textMuted}
+              maxLength={60}
+              returnKeyType="done"
+              style={[styles.input, invalid && styles.inputInvalid]}
+            />
+            <View style={styles.addButton}>
+              <Button variant="secondary" label={t`Dodaj`} onPress={() => add()} loading={addMember.isPending} />
+            </View>
           </View>
-        ) : (
-          <Text style={styles.muted}>{t`Do zarchiwizowanej grupy nie można dodawać osób.`}</Text>
-        )}
-
-        <View style={styles.actions}>
-          <Button label={t`Gotowe`} onPress={() => (open ? add(finish) : finish())} disabled={addMember.isPending} />
-          <Button variant="secondary" label={t`Zrobię to później`} onPress={finish} />
+          {invalid ? <Text style={styles.error}>{t`Podaj imię.`}</Text> : null}
+          {addMember.isError ? <Text style={styles.error}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
         </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      ) : (
+        <Text style={styles.muted}>{t`Do zarchiwizowanej grupy nie można dodawać osób.`}</Text>
+      )}
+
+      <View style={styles.actions}>
+        <Button label={t`Gotowe`} onPress={() => (open ? add(finish) : finish())} disabled={addMember.isPending} />
+        <Button variant="secondary" label={t`Zrobię to później`} onPress={finish} />
+      </View>
+    </FormScrollView>
   );
 }
 
