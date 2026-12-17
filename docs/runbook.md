@@ -292,24 +292,28 @@ Both Caddyfiles set security headers on every response (#161), the admin panel (
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Content-Security-Policy` (website pages) | Enforced, full policy: no scripts, inline styles, everything else from `'self'`, `frame-ancestors 'none'` (`apps/website/docker/Caddyfile`, snippet `website_csp`) |
-| `Content-Security-Policy` (web app paths) | Enforced, only `frame-ancestors 'none'; base-uri 'self'; object-src 'none'` (`apps/mobile/docker/Caddyfile`) |
-| `Content-Security-Policy-Report-Only` (web app paths) | The full policy: scripts from `'self'`, inline styles (react-native-web, Unistyles), images from `'self'`, `data:`, `blob:` and `https://*.r2.cloudflarestorage.com` (presigned photo URLs), `connect-src` `'self'`, `blob:` (picked photo read before upload), `API_URL`, `https://*.r2.cloudflarestorage.com` (presigned photo upload) and `https://*.ingest.de.sentry.io` |
+| `Content-Security-Policy` (web app paths) | Enforced, full policy (`apps/mobile/docker/Caddyfile`): scripts from `'self'`, inline styles (react-native-web, Unistyles), images from `'self'`, `data:`, `blob:` and `https://*.r2.cloudflarestorage.com` (presigned photo URLs), `connect-src` `'self'`, `blob:` (picked photo read before upload), `API_URL`, `https://*.r2.cloudflarestorage.com` (presigned photo upload) and `https://*.ingest.de.sentry.io`; `frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'none'` |
 
-The web app's full policy is report-only until a browser run shows it breaks nothing: browsers log violations to the console but block nothing. Its `connect-src` takes the API origin from the web app's runtime `API_URL`, so `API_URL` must be the public API origin (the one in `EXPO_PUBLIC_API_URL`). The website's Caddy replaces, rather than duplicates, `X-Frame-Options`, `nosniff` and `Referrer-Policy` on the paths it forwards, and leaves the web app's CSP headers alone.
+The web app's policy was report-only until a browser run against production (2026-12-17: `/sign-in`, `/admin`, `/blocked`, `/g/<token>`, signed out) showed no violation except one expected `script-src` `eval` message: zod probes `new Function("")` to decide whether to JIT its validators, catches the refusal and runs without it. Expect that one message in the console on every load; nothing breaks. Its `connect-src` takes the API origin from the web app's runtime `API_URL`, so `API_URL` must be the public API origin (the one in `EXPO_PUBLIC_API_URL`). The website's Caddy replaces, rather than duplicates, `X-Frame-Options`, `nosniff` and `Referrer-Policy` on the paths it forwards, and leaves the web app's CSP headers alone.
 
-To enforce the web app's policy: on staging, open `/g/<token>` (a group with receipt photos and avatars) and `/admin` (signed in, with an open photo report), and check the browser console for `[Report Only]` CSP messages. Add any source a legitimate request needs, then move the policy from `Content-Security-Policy-Report-Only` into `Content-Security-Policy` in `apps/mobile/docker/Caddyfile`. A Sentry project's *Security Headers* endpoint can collect reports via `report-uri`, if wanted.
+When the web app starts loading something new (another API, CDN, font host or storage provider), add its origin to the matching directive in `apps/mobile/docker/Caddyfile`, or browsers will block it. If a change breaks the web app, look for `Refused to …` CSP errors in the browser console on `/g/<token>` (a group with receipt photos and avatars) and on `/admin` (signed in, with an open photo report). To trial a policy change without blocking, send it as `Content-Security-Policy-Report-Only` first. A Sentry project's *Security Headers* endpoint can collect reports via `report-uri`, if wanted.
 
 Check a deployment:
 
 ```sh
-curl -sI https://<host>/admin | grep -iE 'content-security|x-frame|x-content-type|referrer'   # all four (CSP twice: enforced + report-only)
+curl -sI https://<host>/admin | grep -iE 'content-security|x-frame|x-content-type|referrer'   # all four
 curl -sI https://<host>/      | grep -iE 'content-security|x-frame|x-content-type|referrer'   # the website's CSP
 curl -sI https://<host>/      | grep -i strict-transport-security                              # HSTS, see below
 ```
 
-**HSTS** (`Strict-Transport-Security`) is not set by the Caddyfiles: TLS ends at Coolify's proxy (Traefik), which must send it. Run the last command above against `tabwick.app` and `api.tabwick.app`; the check is on the [Before production](#before-production) list. Last checked: 2026-12-14, **missing** on both `tabwick.app` and `api.tabwick.app` (no `Strict-Transport-Security` header; `http://tabwick.app/` answers 308 to HTTPS). Adding it in Coolify: #198.
+**HSTS** (`Strict-Transport-Security`) is not set by the Caddyfiles: TLS ends at Coolify's proxy (Traefik), which sends it, so it only ever goes out over HTTPS (#198). Traefik headers middlewares `hsts-www` (website and web app, `tabwick.app`) and `hsts-api` (`api.tabwick.app`), attached in Coolify's *Container Labels* to the HTTPS routers. Rolled out with `max-age=300` on 2026-12-14, then raised.
 
-If it is missing, add it in Coolify's proxy (Traefik headers middleware) rather than in the Caddyfiles, so it only ever goes out over HTTPS.
+| Host | Header | Checked |
+|---|---|---|
+| `https://tabwick.app/` (also `/admin`, `/sign-in`, `/g/*`) | `max-age=31536000` | 2026-12-17 |
+| `https://api.tabwick.app/version` | `max-age=31536000` | 2026-12-17 |
+
+No `includeSubDomains` and no `preload`: preload is hard to undo, and `includeSubDomains` needs every `*.tabwick.app` host on HTTPS first. If the header disappears, check the middleware labels on `www-prod-split-pay` and `api-prod-split-pay`.
 
 ### Deploys
 
@@ -602,4 +606,4 @@ GitHub Actions needs none of them: CI tests run against a Postgres service and a
 - [ ] App Store Connect record for `app.tabwick` and a first production iOS build in TestFlight.
 - [x] Push credentials (`PUSH_SENDER=expo`): Expo project, APNs key assigned to `app.tabwick`, FCM V1 key, `google-services.json`, `PUSH_SENDER` and `EXPO_ACCESS_TOKEN` on production; checked phone to phone on iOS and Android (2026-12-15, see [Push notifications](#push-notifications)).
 - [ ] Photo uploads work on R2 (#63).
-- [ ] HSTS sent for `tabwick.app` and `api.tabwick.app` (see [Security headers](#security-headers)); record the value and date there (#161, #198).
+- [x] HSTS sent for `tabwick.app` and `api.tabwick.app`: `max-age=31536000`, checked 2026-12-17 (see [Security headers](#security-headers); #161, #198).
