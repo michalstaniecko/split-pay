@@ -1,61 +1,57 @@
 import { useLingui } from '@lingui/react/macro';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Text, View } from 'react-native';
+import { useState } from 'react';
+import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { useLocale } from '@/i18n/locale-provider';
-import {
-  DateFieldButton,
-  DateFieldShell,
-  type DateFieldProps,
-  dateFieldStyles as styles,
-  useDateFieldText,
-} from './date-field-shell';
+import { DateFieldButton, DateFieldShell, type DateFieldProps, dateFieldStyles as styles } from './date-field-shell';
 import { localDateOf, pickerDateOf } from './date-field-value';
 
 /**
- * iOS (Android and web have their own files): the picked day with its weekday
- * next to the system's compact picker. Before a day is picked the field is a
- * placeholder button that picks `opensOn`: the compact picker can't be empty,
- * and it reports no change when the day it already shows is chosen again.
+ * iOS (Android and web have their own files): the field opens the system's
+ * inline calendar right below it, as Calendar and Reminders do; picking a day
+ * closes it. Opening an empty field picks `opensOn` first, because the
+ * calendar reports no change when the day it already shows is chosen again.
  */
 export function DateField({ label, value, onChange, opensOn, minimumDate, invalid = false }: DateFieldProps) {
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const { locale } = useLocale();
-  const { text } = useDateFieldText(value);
+  const [open, setOpen] = useState(false);
 
-  if (value === null) {
-    return (
-      <DateFieldShell label={label}>
-        <DateFieldButton
-          label={label}
-          value={value}
-          invalid={invalid}
-          accessibilityHint={t`Ustawia datę, którą potem możesz zmienić.`}
-          onPress={() => onChange(opensOn)}
-        />
-      </DateFieldShell>
-    );
-  }
+  const toggle = () => {
+    if (value === null) onChange(opensOn);
+    setOpen((current) => !current);
+  };
 
   return (
     <DateFieldShell label={label}>
-      <View style={[styles.control, invalid && styles.controlInvalid]}>
-        <Text style={styles.value} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {text}
-        </Text>
-        <DateTimePicker
-          mode="date"
-          display="compact"
-          value={pickerDateOf(value)}
-          minimumDate={minimumDate === undefined ? undefined : pickerDateOf(minimumDate)}
-          locale={locale}
-          accentColor={theme.colors.primary}
-          themeVariant={theme.scheme}
-          accessibilityLabel={`${label}: ${text}`}
-          onValueChange={(_event, date) => onChange(localDateOf(date))}
-        />
-      </View>
+      <DateFieldButton
+        label={label}
+        value={value}
+        invalid={invalid}
+        expanded={open}
+        accessibilityHint={value === null ? t`Ustawia datę, którą potem możesz zmienić.` : undefined}
+        onPress={toggle}
+      />
+      {open ? (
+        <View style={styles.calendar}>
+          <DateTimePicker
+            mode="date"
+            display="inline"
+            value={pickerDateOf(value ?? opensOn)}
+            minimumDate={minimumDate === undefined ? undefined : pickerDateOf(minimumDate)}
+            locale={locale}
+            accentColor={theme.colors.primary}
+            themeVariant={theme.scheme}
+            accessibilityLabel={label}
+            onValueChange={(_event, date) => {
+              onChange(localDateOf(date));
+              setOpen(false);
+            }}
+          />
+        </View>
+      ) : null}
     </DateFieldShell>
   );
 }
