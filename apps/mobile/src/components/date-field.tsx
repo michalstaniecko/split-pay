@@ -1,10 +1,15 @@
 import { useLingui } from '@lingui/react/macro';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
-import { Icon } from '@/components/icon';
 import { useLocale } from '@/i18n/locale-provider';
-import { DateFieldShell, type DateFieldProps, dateFieldStyles as styles, useDateFieldText } from './date-field-shell';
+import {
+  DateFieldButton,
+  DateFieldShell,
+  type DateFieldProps,
+  dateFieldStyles as styles,
+  useDateFieldText,
+} from './date-field-shell';
 import { localDateOf, pickerDateOf } from './date-field-value';
 
 /**
@@ -22,15 +27,13 @@ export function DateField({ label, value, onChange, opensOn, minimumDate, invali
   if (value === null) {
     return (
       <DateFieldShell label={label}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${label}: ${text}`}
+        <DateFieldButton
+          label={label}
+          value={value}
+          invalid={invalid}
           accessibilityHint={t`Ustawia datę, którą potem możesz zmienić.`}
           onPress={() => onChange(opensOn)}
-          style={({ pressed }) => [styles.control, invalid && styles.controlInvalid, pressed && styles.pressed]}>
-          <Text style={[styles.value, styles.placeholder]}>{text}</Text>
-          <Icon name="Calendar" size={theme.font.sizeMd} color={theme.colors.textMuted} />
-        </Pressable>
+        />
       </DateFieldShell>
     );
   }

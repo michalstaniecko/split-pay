@@ -50,8 +50,9 @@ export function withTripStart(draft: NewGroupDraft, startDate: LocalDate): NewGr
   return { ...draft, startDate, endDate: endBeforeStart ? startDate : draft.endDate };
 }
 
-export function withTripEnd(draft: NewGroupDraft, endDate: LocalDate): NewGroupDraft {
-  return { ...draft, endDate };
+/** Turning the trip switch on starts both dates empty, so a trip never reuses days picked before. */
+export function withTripSwitch(draft: NewGroupDraft, hasDates: boolean): NewGroupDraft {
+  return hasDates ? { ...draft, hasDates, startDate: '', endDate: '' } : { ...draft, hasDates };
 }
 
 /** The day the end picker shows before an end is picked: the start, or today without one. */
