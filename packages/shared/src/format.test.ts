@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatAmount, formatDate, formatDayParts } from './format';
+import { formatAmount, formatDate, formatDateWithWeekday, formatDayParts } from './format';
 
 // Intl separates groups and the currency symbol with (narrow) no-break spaces;
 // normalise them so the expectations stay readable.
@@ -62,5 +62,17 @@ describe('formatDayParts', () => {
   it('does not shift the day with the device time zone', () => {
     // 1 January 2026 is a Thursday.
     expect(formatDayParts('2026-01-01', 'en')).toEqual({ weekday: 'Thu', day: '1', month: 'Jan' });
+  });
+});
+
+describe('formatDateWithWeekday', () => {
+  it('formats a calendar date with a short weekday and month', () => {
+    // 17 December 2026 is a Thursday.
+    expect(formatDateWithWeekday('2026-12-17', 'pl')).toBe('czw., 17 gru 2026');
+    expect(formatDateWithWeekday('2026-12-17', 'en')).toBe('Thu, Dec 17, 2026');
+  });
+
+  it('does not shift the day with the device time zone', () => {
+    expect(formatDateWithWeekday('2026-01-01', 'en')).toBe('Thu, Jan 1, 2026');
   });
 });

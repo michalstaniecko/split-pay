@@ -6,6 +6,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { DateField } from '@/components/date-field';
 import { FormScrollView } from '@/components/form-scroll-view';
 import { Icon } from '@/components/icon';
 import { TextInput } from '@/components/text-input';
@@ -241,7 +242,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
     amount: t`Podaj kwotę większą od zera.`,
     title: t`Podaj tytuł.`,
     payer: income ? t`Wybierz, kto otrzymuje pieniądze.` : t`Wybierz, kto zapłacił.`,
-    date: t`Podaj datę w formacie RRRR-MM-DD.`,
+    date: t`Wybierz datę.`,
     rate: t`Podaj kurs większy od zera, np. 4,3215.`,
     // The split and payer sections show what doesn't add up themselves.
     payerAmounts: '',
@@ -256,6 +257,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
           ? t`Offline: ostatni zapisany kurs EBC z ${format.date(rates.data.table.ratesDate)}.`
           : t`Kurs EBC z ${format.date(rates.data.table.ratesDate)}.`
         : t`Brak kursu EBC dla tej daty — wpisz go ręcznie.`;
+  const pickedDate = LocalDate.safeParse(form.date.trim()).success ? form.date.trim() : null;
   const details = expenseDetailsSummary(form, receipt, todayLocalDate());
   const detailsSummary = [
     details.date.kind === 'today'
@@ -427,17 +429,12 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
             </View>
 
             <View style={styles.field}>
-              {/* TODO: native date picker; a typed ISO date works on every platform for now (as in the group form). */}
-              <Text style={styles.label}>{t`Data`}</Text>
-              <TextInput
-                value={form.date}
-                onChangeText={(date) => update(withDate(form, date, group.members), ['date', 'split'])}
-                placeholder={t`RRRR-MM-DD`}
-                accessibilityLabel={t`Data`}
-                placeholderTextColor={theme.colors.textMuted}
-                keyboardType="numbers-and-punctuation"
-                maxLength={10}
-                style={[styles.input, errors.includes('date') && styles.inputInvalid]}
+              <DateField
+                label={t`Data`}
+                value={pickedDate}
+                opensOn={todayLocalDate()}
+                invalid={errors.includes('date')}
+                onChange={(date) => update(withDate(form, date, group.members), ['date', 'split'])}
               />
               {errorFor('date')}
             </View>
