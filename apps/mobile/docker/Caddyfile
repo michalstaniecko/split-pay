@@ -16,12 +16,13 @@
 	# /_expo only; react-native-web and Unistyles inject <style> ('unsafe-inline');
 	# photos are presigned R2 GETs and expo-image previews blob: and data: URIs; fetches
 	# go to the API (API_URL), Sentry's EU ingest, R2 (presigned photo PUT) and blob: (a
-	# picked photo is read with fetch before upload). No 'unsafe-eval': zod probes
-	# `new Function("")` once, catches the refusal and validates without JIT, so the
-	# console shows one script-src 'eval' message per page load; that one is expected.
+	# picked photo is read with fetch before upload). No 'unsafe-eval': the web app sets
+	# zod's `jitless` (src/lib/zod-config.web.ts), so zod never probes `new Function`.
+	# Violations go to CSP_REPORT_URI (Sentry), if set: entrypoint.sh turns it into
+	# CSP_REPORT ("; report-uri <url>", or empty).
 	header {
 		defer
-		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.r2.cloudflarestorage.com; font-src 'self' data:; connect-src 'self' blob: {$API_URL} https://*.r2.cloudflarestorage.com https://*.ingest.de.sentry.io; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.r2.cloudflarestorage.com; font-src 'self' data:; connect-src 'self' blob: {$API_URL} https://*.r2.cloudflarestorage.com https://*.ingest.de.sentry.io; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'{$CSP_REPORT}"
 		X-Frame-Options DENY
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin

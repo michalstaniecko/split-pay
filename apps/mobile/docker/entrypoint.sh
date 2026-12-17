@@ -9,6 +9,8 @@
 #   APPLE_BUNDLE_ID              default app.tabwick
 #   ANDROID_PACKAGE              default app.tabwick
 #   ANDROID_SHA256_FINGERPRINTS  signing certificate SHA-256 fingerprint(s), comma-separated
+#   CSP_REPORT_URI               optional https URL for CSP violation reports (Sentry's Security
+#                                Headers endpoint, docs/runbook.md "Security headers")
 set -eu
 
 if [ -z "${API_URL:-}" ]; then
@@ -18,6 +20,18 @@ fi
 # Caddy's reverse_proxy takes an origin only: drop a trailing slash.
 API_URL="${API_URL%/}"
 export API_URL
+
+# Appended to the CSP in the Caddyfile as "; report-uri <url>"; empty = no reports.
+CSP_REPORT=""
+if [ -n "${CSP_REPORT_URI:-}" ]; then
+  case "$CSP_REPORT_URI" in
+    https://*[\ \;,\"]* | *[[:space:]]*)
+      echo "web: CSP_REPORT_URI must be one URL without spaces, ';', ',' or quotes; not sending CSP reports" >&2 ;;
+    https://*) CSP_REPORT="; report-uri $CSP_REPORT_URI" ;;
+    *) echo "web: CSP_REPORT_URI must start with https://; not sending CSP reports" >&2 ;;
+  esac
+fi
+export CSP_REPORT
 
 dir=/srv/assoc/.well-known
 mkdir -p "$dir"

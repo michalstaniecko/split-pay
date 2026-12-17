@@ -1,4 +1,6 @@
-// Error reporting first, so failures while loading the app are reported (off without a DSN).
+// zod without JIT on the web (strict CSP); must run before any schema is built.
+import './src/lib/zod-config';
+// Then error reporting, so failures while loading the app are reported (off without a DSN).
 import './src/lib/start-error-reporting';
 // Intl polyfills must load before Lingui evaluates any message.
 import './src/i18n/polyfills';
