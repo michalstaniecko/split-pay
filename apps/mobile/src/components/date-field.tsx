@@ -1,9 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useUnistyles } from 'react-native-unistyles';
 import { useLocale } from '@/i18n/locale-provider';
+import { useRevealInForm } from './form-scroll-reveal';
 import { DateFieldButton, DateFieldShell, type DateFieldProps, dateFieldStyles as styles } from './date-field-shell';
 import { localDateOf, pickerDateOf } from './date-field-value';
 
@@ -12,12 +13,15 @@ import { localDateOf, pickerDateOf } from './date-field-value';
  * inline calendar right below it, as Calendar and Reminders do; picking a day
  * closes it. Opening an empty field picks `opensOn` first, because the
  * calendar reports no change when the day it already shows is chosen again.
+ * The opened calendar scrolls the form so it is fully visible.
  */
 export function DateField({ label, value, onChange, opensOn, minimumDate, invalid = false }: DateFieldProps) {
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const { locale } = useLocale();
   const [open, setOpen] = useState(false);
+  const calendar = useRef<ComponentRef<typeof View>>(null);
+  const revealInForm = useRevealInForm();
 
   const toggle = () => {
     if (value === null) onChange(opensOn);
@@ -35,7 +39,12 @@ export function DateField({ label, value, onChange, opensOn, minimumDate, invali
         onPress={toggle}
       />
       {open ? (
-        <View style={styles.calendar}>
+        <View
+          ref={calendar}
+          style={styles.calendar}
+          onLayout={() => {
+            if (calendar.current) revealInForm(calendar.current);
+          }}>
           <DateTimePicker
             mode="date"
             display="inline"
