@@ -49,7 +49,7 @@ function Drawer({ group, balances }: { group: GroupDetail; balances: GroupBalanc
     });
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView nestedScrollEnabled style={styles.container} contentContainerStyle={styles.content}>
       <BalancesView
         balances={balances}
         members={group.members}

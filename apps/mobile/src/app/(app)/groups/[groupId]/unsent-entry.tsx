@@ -33,7 +33,7 @@ export default function UnsentEntrySheet() {
   if (outbox.isPending) return <ActivityIndicator style={styles.content} color={theme.colors.primary} />;
   if (!state || state.status !== 'failed') {
     return (
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
         <Text style={styles.body}>{t`Ten wpis nie czeka już na wysłanie.`}</Text>
         <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
       </ScrollView>
@@ -55,7 +55,7 @@ export default function UnsentEntrySheet() {
   const created = state.change === 'create';
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
       <Text style={styles.heading} accessibilityRole="header">
         {created ? t`Nie udało się dodać wpisu` : t`Nie udało się zapisać zmiany`}
       </Text>

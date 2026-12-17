@@ -64,7 +64,7 @@ function EntryDetail({ group, entry, entries }: { group: GroupDetail; entry: Ent
   const edited = t`edytowano ${format.dateTime(entry.updatedAt)}`;
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
       <EntryDetailBody
         entry={entry}
         baseCurrency={group.baseCurrency}
