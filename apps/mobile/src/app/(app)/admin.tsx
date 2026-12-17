@@ -4,7 +4,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Image } from 'expo-image';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles, withUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { TextInput } from '@/components/text-input';
 import { adminLogDetails, adminLogTargetEmail } from '@/features/moderation/admin-log';
@@ -23,6 +23,13 @@ import {
 import { photoCacheKey } from '@/features/photos/member-avatar';
 import { useFormatters } from '@/i18n/use-formatters';
 import { confirmAction } from '@/lib/confirm';
+
+/**
+ * expo-image is not a `react-native` component, so on the web it can't read a
+ * Unistyles style (the values are hidden, applied as a class): the preview
+ * rendered 0 px high (#213). `withUnistyles` applies the class for it.
+ */
+const ReportPhoto = withUnistyles(Image);
 
 /**
  * Admin panel (#27): open photo reports (remove the photo, dismiss the
@@ -363,7 +370,7 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
   return (
     <View style={styles.card}>
       {photo?.url ? (
-        <Image
+        <ReportPhoto
           source={{ uri: photo.url, cacheKey: photoCacheKey(photo.url) }}
           style={styles.photo}
           contentFit="contain"
