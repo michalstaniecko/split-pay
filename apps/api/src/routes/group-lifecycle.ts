@@ -1,9 +1,9 @@
-import { canDeleteGroup, canLeaveGroup, Id, settleUp } from '@split-pay/shared';
+import { canDeleteGroup, canLeaveGroup, Id, memberRemovalRefusal, settleUp } from '@split-pay/shared';
 import { and, eq, isNotNull, isNull } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type { Db } from '../db/client';
-import { entries, groups, members } from '../db/schema';
+import { entries, groupNotificationSettings, groups, members } from '../db/schema';
 import type { AuthEnv } from '../middleware/require-user';
 import { memberIdOfUser, recordChange } from './change-log';
 import { toEntryDto } from './entries';
@@ -39,8 +39,9 @@ export const rejectWritesToArchived = ({ db }: { db: Db }) =>
 
 /**
  * Group lifecycle, mounted at `/groups/:groupId` inside the groups sub-app:
- * archive / unarchive (any member, ADR-0008), leave (zero balance only) and
- * permanent deletion (owner only — see `canDeleteGroup`).
+ * archive / unarchive (any member, ADR-0008), leave (zero balance only),
+ * removing another member's account (any member, ADR-0032) and permanent
+ * deletion (owner only — see `canDeleteGroup`).
  */
 export const groupLifecycleRoutes = ({ db }: { db: Db }) =>
   new Hono<AuthEnv>()
@@ -127,6 +128,65 @@ export const groupLifecycleRoutes = ({ db }: { db: Db }) =>
       });
       if (!result.left) return c.json({ error: 'non_zero_balance' as const, balance: result.balance }, 409);
       return c.json({ left: true as const }, 200);
+    })
+    /**
+     * Removes another member's account from the group (#220, ADR-0032): the
+     * member stays, without an account under the same name, as after leaving,
+     * whatever its balance. The removed user loses access (404, the group drops
+     * out of `GET /groups`) and their notification setting for the group goes.
+     * Not a ban: they can rejoin or claim the member via the group link.
+     * 404 unknown member / not my group; 400 `use_leave` for yourself; 409
+     * `no_account` for a member without an account; 403 `owner` for the owner's
+     * member. An archived group answers 409 `archived` (middleware).
+     */
+    .post('/members/:memberId/remove', async (c) => {
+      const userId = c.get('user').id;
+      const group = await findMyGroup(db, c.req.param('groupId'), userId);
+      const memberId = c.req.param('memberId');
+      if (!group || !Id.safeParse(memberId).success) return c.json({ error: 'not_found' as const }, 404);
+      const result = await db.transaction(async (tx) => {
+        const memberRows = await tx
+          .select({ id: members.id, userId: members.userId })
+          .from(members)
+          .where(eq(members.groupId, group.id));
+        const me = memberRows.find((m) => m.userId === userId);
+        const target = memberRows.find((m) => m.id === memberId);
+        if (!me || !target) return { error: 'not_found' as const };
+        const refusal = memberRemovalRefusal(group, target, me.id);
+        if (refusal) return { error: refusal };
+        const removedUserId = target.userId!;
+        const [removed] = await tx
+          .update(members)
+          .set({ userId: null })
+          .where(and(eq(members.id, target.id), eq(members.userId, removedUserId)))
+          .returning({ id: members.id });
+        // Removed concurrently.
+        if (!removed) return { error: 'no_account' as const };
+        await tx
+          .delete(groupNotificationSettings)
+          .where(and(eq(groupNotificationSettings.groupId, group.id), eq(groupNotificationSettings.userId, removedUserId)));
+        await recordChange(tx, {
+          kind: 'member.remove',
+          groupId: group.id,
+          targetId: target.id,
+          actorMemberId: me.id,
+          before: null,
+          after: null,
+        });
+        return { error: null };
+      });
+      switch (result.error) {
+        case null:
+          return c.json({ removed: true as const }, 200);
+        case 'not_found':
+          return c.json({ error: 'not_found' as const }, 404);
+        case 'use_leave':
+          return c.json({ error: 'use_leave' as const }, 400);
+        case 'no_account':
+          return c.json({ error: 'no_account' as const }, 409);
+        case 'owner':
+          return c.json({ error: 'owner' as const }, 403);
+      }
     })
     /**
      * Permanently deletes the group with its members, entries, links and

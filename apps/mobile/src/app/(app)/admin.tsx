@@ -268,6 +268,9 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
     'user.unblock': t`Odblokowanie konta`,
     'entitlement.grant': t`Przyznanie braku reklam`,
     'entitlement.revoke': t`Usunięcie braku reklam`,
+    'entry.redact': t`Ukrycie tytułu wpisu`,
+    'member.redact': t`Ukrycie imienia osoby`,
+    'group.redact': t`Ukrycie nazwy grupy`,
   };
   const label = (labels as Record<string, string | undefined>)[entry.action] ?? entry.action;
   const details = adminLogDetails(entry);

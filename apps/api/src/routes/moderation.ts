@@ -1,6 +1,15 @@
 import { zValidator } from '@hono/zod-validator';
-import { AccountBlockRequest, AdFreeGrantRequest, Id, isGrantActive, PhotoReportRequest } from '@split-pay/shared';
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
+import {
+  AccountBlockRequest,
+  AdFreeGrantRequest,
+  ContentReportRequest,
+  DEFAULT_GROUP_EMOJI,
+  Id,
+  isGrantActive,
+  REDACTED_TEXT,
+  type ReportTargetKind,
+} from '@split-pay/shared';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { type AnyPgColumn, alias } from 'drizzle-orm/pg-core';
 import { Hono, type MiddlewareHandler } from 'hono';
 import { z } from 'zod';
@@ -10,9 +19,14 @@ import {
   accountBlocks,
   type AdminActionKind,
   adminActions,
+  changes,
+  claims,
+  contentReports,
+  entries,
+  groups,
   members,
-  photoReports,
   photos,
+  type ReportSnapshot,
   session,
   user,
 } from '../db/schema';
@@ -24,13 +38,15 @@ import { findMyGroup } from './group-access';
 import { deletePhotos, READ_URL_SECONDS } from './photos';
 
 /**
- * Content reporting and moderation (#27, DSA; SPEC "Photos").
- * - `POST /reports`: anyone signed in reports a photo they can see — a
- *   receipt of their group, the avatar of someone sharing a group with them.
- *   Anything else is 404 (existence not revealed); the answer carries
- *   nothing beyond "reported", so a report grants no access.
+ * Content reporting and moderation (#27, #220, DSA, App Store 1.2; ADR-0032).
+ * - `POST /reports`: anyone signed in reports what they can see — a receipt
+ *   of their group, the avatar of someone sharing a group with them, an
+ *   entry, a member or a group of theirs. Anything else is 404 (existence
+ *   not revealed); the answer carries nothing beyond "reported", so a report
+ *   grants no access.
  * - `/admin/*`: app-wide admins (ADMIN_EMAILS allowlist, no group roles —
- *   ADR-0008) review open reports, remove photos, dismiss reports,
+ *   ADR-0008) review open reports, remove photos, redact entry titles,
+ *   member names and group names (not undoable), dismiss reports,
  *   block/unblock accounts, and read the admin action log (#185). A block is on the account's email, so it
  *   outlives account deletion (#160). A blocked account loses its sessions (401). It
  *   can sign in again, but that session reaches only `/me` and account
@@ -87,7 +103,7 @@ const AdminActionsQuery = z.object({
     .transform(Number)
     .pipe(z.number().int().min(1).max(ADMIN_LOG_MAX_LIMIT))
     .optional(),
-  /** The user, photo or report acted on. */
+  /** The user, photo, report, entry, member or group acted on. */
   targetId: Id.optional(),
   action: z.enum(ADMIN_ACTION_KINDS).optional(),
   /** The admin who acted; case and surrounding whitespace don't matter. */
@@ -117,30 +133,108 @@ async function visiblePhoto(db: Db, photoId: string, userId: string) {
   return photo.uploadedBy === userId || (await shareAGroup(db, userId, photo.uploadedBy)) ? photo : undefined;
 }
 
-/** Reporting a photo, mounted at `/reports`. */
+/** What a new report is about: its target, the account behind it and the text to keep. */
+interface ReportTarget {
+  targetId: string;
+  photoKind: 'receipt' | 'avatar' | null;
+  groupId: string | null;
+  reportedUserId: string | null;
+  snapshot: ReportSnapshot | null;
+}
+
+/** The account with this id, if it still exists (an entry author's `createdBy` has no FK). */
+async function existingUserId(db: Db, userId: string | null): Promise<string | null> {
+  if (!userId) return null;
+  const [row] = await db.select({ id: user.id }).from(user).where(eq(user.id, userId));
+  return row?.id ?? null;
+}
+
+/** The reported target, if `userId` can see it in the app; `undefined` answers 404. */
+async function visibleTarget(db: Db, request: ContentReportRequest, userId: string): Promise<ReportTarget | undefined> {
+  if (request.kind === 'photo') {
+    const photo = await visiblePhoto(db, request.photoId, userId);
+    if (!photo) return undefined;
+    return { targetId: photo.id, photoKind: photo.kind, groupId: photo.groupId, reportedUserId: photo.uploadedBy, snapshot: null };
+  }
+  const group = await findMyGroup(db, request.groupId, userId);
+  if (!group) return undefined;
+  if (request.kind === 'entry') {
+    const [entry] = await db
+      .select({ id: entries.id, title: entries.title, createdBy: entries.createdBy })
+      .from(entries)
+      .where(and(eq(entries.id, request.entryId), eq(entries.groupId, group.id)));
+    if (!entry) return undefined;
+    return {
+      targetId: entry.id,
+      photoKind: null,
+      groupId: group.id,
+      reportedUserId: await existingUserId(db, entry.createdBy),
+      snapshot: { title: entry.title },
+    };
+  }
+  if (request.kind === 'member') {
+    const [member] = await db
+      .select()
+      .from(members)
+      .where(and(eq(members.id, request.memberId), eq(members.groupId, group.id)));
+    if (!member) return undefined;
+    return {
+      targetId: member.id,
+      photoKind: null,
+      groupId: group.id,
+      reportedUserId: member.userId,
+      snapshot: { displayName: member.displayName },
+    };
+  }
+  const [owner] = await db.select({ userId: members.userId }).from(members).where(eq(members.id, group.ownerMemberId));
+  return {
+    targetId: group.id,
+    photoKind: null,
+    groupId: group.id,
+    reportedUserId: owner?.userId ?? null,
+    snapshot: { name: group.name, emoji: group.emoji },
+  };
+}
+
+/** Reporting a photo, an entry, a member or a group (#220), mounted at `/reports`. */
 export const reportRoutes = ({ db, requireUser }: { db: Db; requireUser: MiddlewareHandler<AuthEnv> }) =>
-  new Hono<AuthEnv>().use(requireUser).post('/', zValidator('json', PhotoReportRequest), async (c) => {
+  new Hono<AuthEnv>().use(requireUser).post('/', zValidator('json', ContentReportRequest), async (c) => {
     const reporterId = c.get('user').id;
-    const { photoId, reason, details } = c.req.valid('json');
-    const photo = await visiblePhoto(db, photoId, reporterId);
-    if (!photo) return c.json(notFound, 404);
-    // One open report per reporter and photo; repeating it changes nothing.
+    const request = c.req.valid('json');
+    const target = await visibleTarget(db, request, reporterId);
+    if (!target) return c.json(notFound, 404);
+    // One open report per reporter and target; repeating it changes nothing.
     const [open] = await db
-      .select({ id: photoReports.id })
-      .from(photoReports)
-      .where(and(eq(photoReports.photoId, photoId), eq(photoReports.reporterId, reporterId), isNull(photoReports.resolvedAt)));
+      .select({ id: contentReports.id })
+      .from(contentReports)
+      .where(
+        and(
+          eq(contentReports.targetKind, request.kind),
+          eq(contentReports.targetId, target.targetId),
+          eq(contentReports.reporterId, reporterId),
+          isNull(contentReports.resolvedAt),
+        ),
+      );
     if (!open) {
-      await db.insert(photoReports).values({
-        photoId,
-        photoKind: photo.kind,
-        reportedUserId: photo.uploadedBy,
+      await db.insert(contentReports).values({
+        targetKind: request.kind,
+        ...target,
         reporterId,
-        reason,
-        details,
+        reason: request.reason,
+        details: request.details,
       });
     }
     return c.json({ reported: true as const }, 201);
   });
+
+/** Kinds of history changes whose `before`/`after` hold an entry. */
+const ENTRY_CHANGE_KINDS = ['entry.create', 'entry.edit', 'entry.delete', 'entry.restore'] as const;
+/** Kinds of history changes whose `before`/`after` hold a member name. */
+const MEMBER_NAME_CHANGE_KINDS = ['member.add', 'member.join', 'member.rename'] as const;
+
+/** `column` with its string field `key` replaced by `value` (null clears it); other snapshots unchanged. */
+const withField = (column: typeof changes.before | typeof changes.after, key: string, value: string | null) =>
+  sql`case when jsonb_typeof(${column} -> ${key}::text) = 'string' then jsonb_set(${column}, array[${key}::text], coalesce(to_jsonb(${value}::text), 'null'::jsonb)) else ${column} end`;
 
 /** The admin panel API, mounted at `/admin`. */
 export const adminRoutes = ({
@@ -159,55 +253,148 @@ export const adminRoutes = ({
 }) => {
   const reporter = alias(user, 'reporter');
   const reported = alias(user, 'reported');
-  const closeReports = (tx: Tx, where: ReturnType<typeof and>, resolution: 'removed' | 'dismissed', adminEmail: string) =>
+  /** Closes the open reports of one target. */
+  const closeReports = (
+    tx: Tx,
+    target: { kind: ReportTargetKind; id: string } | { reportId: string },
+    resolution: 'removed' | 'dismissed',
+    adminEmail: string,
+  ) =>
     tx
-      .update(photoReports)
+      .update(contentReports)
       .set({ resolvedAt: new Date(), resolution, resolvedBy: adminEmail })
-      .where(and(where, isNull(photoReports.resolvedAt)))
-      .returning({ id: photoReports.id });
+      .where(
+        and(
+          'reportId' in target
+            ? eq(contentReports.id, target.reportId)
+            : and(eq(contentReports.targetKind, target.kind), eq(contentReports.targetId, target.id)),
+          isNull(contentReports.resolvedAt),
+        ),
+      )
+      .returning({ id: contentReports.id });
+
+  /** The current state of the reported targets, by kind (null in each map = gone). */
+  const currentTargets = async (rows: { targetKind: ReportTargetKind; targetId: string }[]) => {
+    const ids = (kind: ReportTargetKind) => [...new Set(rows.filter((r) => r.targetKind === kind).map((r) => r.targetId))];
+    const [photoIds, entryIds, memberIds, groupIds] = [ids('photo'), ids('entry'), ids('member'), ids('group')];
+    const [photoRows, entryRows, memberRows, groupRows] = await Promise.all([
+      photoIds.length ? db.select().from(photos).where(inArray(photos.id, photoIds)) : [],
+      entryIds.length
+        ? db
+            .select({ id: entries.id, kind: entries.kind, title: entries.title, deletedAt: entries.deletedAt })
+            .from(entries)
+            .where(inArray(entries.id, entryIds))
+        : [],
+      memberIds.length
+        ? db.select({ id: members.id, displayName: members.displayName }).from(members).where(inArray(members.id, memberIds))
+        : [],
+      groupIds.length
+        ? db.select({ id: groups.id, name: groups.name, emoji: groups.emoji }).from(groups).where(inArray(groups.id, groupIds))
+        : [],
+    ]);
+    return {
+      photos: new Map(photoRows.map((r) => [r.id, r])),
+      entries: new Map(entryRows.map((r) => [r.id, r])),
+      members: new Map(memberRows.map((r) => [r.id, r])),
+      groups: new Map(groupRows.map((r) => [r.id, r])),
+    };
+  };
 
   return (
     new Hono<AuthEnv>()
       .use(requireUser)
       .use(requireAdmin)
       // Every mutating route below writes `admin_actions` in its transaction (#166).
-      /** Open reports, oldest first, with a short-lived URL of the photo (null once removed). */
+      /**
+       * Open reports, oldest first. `target` by `kind` (#220): `snapshot` is the reported text at
+       * report time, `current` what is there now (null once removed); a photo's `current.url` is
+       * short-lived. `photo` is the photo target as before #220 (null for other kinds), for older
+       * app builds.
+       */
       .get('/reports', async (c) => {
         const rows = await db
           .select({
-            report: photoReports,
-            photo: photos,
+            report: contentReports,
             reporter: { id: reporter.id, email: reporter.email },
             reported: { id: reported.id, email: reported.email, name: reported.name },
             blockedAt: accountBlocks.blockedAt,
           })
-          .from(photoReports)
-          .leftJoin(photos, eq(photos.id, photoReports.photoId))
-          .leftJoin(reporter, eq(reporter.id, photoReports.reporterId))
-          .leftJoin(reported, eq(reported.id, photoReports.reportedUserId))
+          .from(contentReports)
+          .leftJoin(reporter, eq(reporter.id, contentReports.reporterId))
+          .leftJoin(reported, eq(reported.id, contentReports.reportedUserId))
           .leftJoin(accountBlocks, eq(accountBlocks.email, normalizedEmailOf(reported.email)))
-          .where(isNull(photoReports.resolvedAt))
-          .orderBy(asc(photoReports.createdAt));
-        const reports = await Promise.all(
-          rows.map(async (r) => ({
-            id: r.report.id,
-            reason: r.report.reason,
-            details: r.report.details,
-            createdAt: r.report.createdAt.toISOString(),
-            photo: r.photo
+          .where(isNull(contentReports.resolvedAt))
+          .orderBy(asc(contentReports.createdAt));
+        const current = await currentTargets(rows.map((r) => r.report));
+        const photoTarget = async (r: (typeof rows)[number]['report']) => {
+          const photo = current.photos.get(r.targetId);
+          return {
+            kind: 'photo' as const,
+            id: r.targetId,
+            groupId: r.groupId,
+            photoKind: photo?.kind ?? r.photoKind,
+            snapshot: null,
+            current: photo
               ? {
-                  id: r.photo.id,
-                  kind: r.photo.kind,
-                  groupId: r.photo.groupId,
-                  entryId: r.photo.entryId,
-                  url: storage
-                    ? await storage.signedReadUrl(r.photo.objectKey, { expiresInSeconds: READ_URL_SECONDS })
-                    : null,
+                  entryId: photo.entryId,
+                  url: storage ? await storage.signedReadUrl(photo.objectKey, { expiresInSeconds: READ_URL_SECONDS }) : null,
                 }
               : null,
-            reporter: r.reporter,
-            reportedUser: r.reported ? { ...r.reported, blocked: r.blockedAt !== null } : null,
-          })),
+          };
+        };
+        const target = async (r: (typeof rows)[number]['report']) => {
+          switch (r.targetKind) {
+            case 'photo':
+              return photoTarget(r);
+            case 'entry': {
+              const entry = current.entries.get(r.targetId);
+              return {
+                kind: 'entry' as const,
+                id: r.targetId,
+                groupId: r.groupId,
+                snapshot: r.snapshot as { title: string | null } | null,
+                current: entry ? { entryKind: entry.kind, title: entry.title, deleted: entry.deletedAt !== null } : null,
+              };
+            }
+            case 'member': {
+              const member = current.members.get(r.targetId);
+              return {
+                kind: 'member' as const,
+                id: r.targetId,
+                groupId: r.groupId,
+                snapshot: r.snapshot as { displayName: string | null } | null,
+                current: member ? { displayName: member.displayName } : null,
+              };
+            }
+            case 'group': {
+              const group = current.groups.get(r.targetId);
+              return {
+                kind: 'group' as const,
+                id: r.targetId,
+                groupId: r.groupId,
+                snapshot: r.snapshot as { name: string; emoji: string } | null,
+                current: group ? { name: group.name, emoji: group.emoji } : null,
+              };
+            }
+          }
+        };
+        const reports = await Promise.all(
+          rows.map(async (r) => {
+            const t = await target(r.report);
+            return {
+              id: r.report.id,
+              reason: r.report.reason,
+              details: r.report.details,
+              createdAt: r.report.createdAt.toISOString(),
+              target: t,
+              photo:
+                t.kind === 'photo' && t.current
+                  ? { id: t.id, kind: t.photoKind ?? 'receipt', groupId: t.groupId, entryId: t.current.entryId, url: t.current.url }
+                  : null,
+              reporter: r.reporter,
+              reportedUser: r.reported ? { ...r.reported, blocked: r.blockedAt !== null } : null,
+            };
+          }),
         );
         return c.json({ reports }, 200);
       })
@@ -217,7 +404,7 @@ export const adminRoutes = ({
         if (!Id.safeParse(reportId).success) return c.json(notFound, 404);
         const adminEmail = c.get('user').email;
         const dismissed = await db.transaction(async (tx) => {
-          const closed = await closeReports(tx, eq(photoReports.id, reportId), 'dismissed', adminEmail);
+          const closed = await closeReports(tx, { reportId }, 'dismissed', adminEmail);
           if (closed.length === 0) return false;
           await recordAdminAction(tx, { adminEmail, action: 'report.dismiss', targetId: reportId });
           return true;
@@ -237,7 +424,7 @@ export const adminRoutes = ({
         const adminEmail = c.get('user').email;
         await db.transaction(async (tx) => {
           await deletePhotos(tx, storage, [photo]);
-          const closed = await closeReports(tx, eq(photoReports.photoId, photoId), 'removed', adminEmail);
+          const closed = await closeReports(tx, { kind: 'photo', id: photoId }, 'removed', adminEmail);
           await recordAdminAction(tx, {
             adminEmail,
             action: 'photo.delete',
@@ -252,6 +439,94 @@ export const adminRoutes = ({
           });
         });
         return c.json({ removed: true as const }, 200);
+      })
+      /**
+       * Redacts an entry's title (#220, ADR-0032): it becomes "—" (`REDACTED_TEXT`), also in the
+       * entry's change history, so no undo brings it back. `version` + 1 so delta sync carries it.
+       * Closes the entry's open reports. Not undoable. 400 `nothing_to_redact` for a settlement (no title).
+       */
+      .post('/entries/:entryId/redact', async (c) => {
+        const entryId = c.req.param('entryId');
+        if (!Id.safeParse(entryId).success) return c.json(notFound, 404);
+        const [entry] = await db.select().from(entries).where(eq(entries.id, entryId));
+        if (!entry) return c.json(notFound, 404);
+        if (entry.kind === 'settlement') return c.json({ error: 'nothing_to_redact' as const }, 400);
+        const adminEmail = c.get('user').email;
+        await db.transaction(async (tx) => {
+          await tx
+            .update(entries)
+            .set({ title: REDACTED_TEXT, version: sql`${entries.version} + 1` })
+            .where(eq(entries.id, entryId));
+          await tx
+            .update(changes)
+            .set({ before: withField(changes.before, 'title', REDACTED_TEXT), after: withField(changes.after, 'title', REDACTED_TEXT) })
+            .where(and(eq(changes.groupId, entry.groupId), eq(changes.targetId, entryId), inArray(changes.kind, [...ENTRY_CHANGE_KINDS])));
+          const closed = await closeReports(tx, { kind: 'entry', id: entryId }, 'removed', adminEmail);
+          await recordAdminAction(tx, {
+            adminEmail,
+            action: 'entry.redact',
+            targetId: entryId,
+            details: { groupId: entry.groupId, closedReports: closed.map((r) => r.id) },
+          });
+        });
+        return c.json({ redacted: true as const }, 200);
+      })
+      /**
+       * Redacts a member's name (#220, ADR-0032): it becomes the "Deleted user" marker (`null`,
+       * ADR-0019), also in its change history and on its claims. Closes the member's open reports.
+       * Not undoable; members can name a member without an account again.
+       */
+      .post('/members/:memberId/redact', async (c) => {
+        const memberId = c.req.param('memberId');
+        if (!Id.safeParse(memberId).success) return c.json(notFound, 404);
+        const [member] = await db.select().from(members).where(eq(members.id, memberId));
+        if (!member) return c.json(notFound, 404);
+        const adminEmail = c.get('user').email;
+        await db.transaction(async (tx) => {
+          await tx.update(members).set({ displayName: null }).where(eq(members.id, memberId));
+          await tx
+            .update(changes)
+            .set({ before: withField(changes.before, 'displayName', null), after: withField(changes.after, 'displayName', null) })
+            .where(
+              and(eq(changes.groupId, member.groupId), eq(changes.targetId, memberId), inArray(changes.kind, [...MEMBER_NAME_CHANGE_KINDS])),
+            );
+          await tx.update(claims).set({ claimerName: null }).where(eq(claims.memberId, memberId));
+          const closed = await closeReports(tx, { kind: 'member', id: memberId }, 'removed', adminEmail);
+          await recordAdminAction(tx, {
+            adminEmail,
+            action: 'member.redact',
+            targetId: memberId,
+            details: { groupId: member.groupId, userId: member.userId, closedReports: closed.map((r) => r.id) },
+          });
+        });
+        return c.json({ redacted: true as const }, 200);
+      })
+      /**
+       * Redacts a group's name and emoji (#220, ADR-0032): the name becomes "—", the emoji the
+       * default one, also in the group's `group.create` change. Closes the group's open reports.
+       * Not undoable.
+       */
+      .post('/groups/:groupId/redact', async (c) => {
+        const groupId = c.req.param('groupId');
+        if (!Id.safeParse(groupId).success) return c.json(notFound, 404);
+        const [group] = await db.select({ id: groups.id }).from(groups).where(eq(groups.id, groupId));
+        if (!group) return c.json(notFound, 404);
+        const adminEmail = c.get('user').email;
+        await db.transaction(async (tx) => {
+          await tx.update(groups).set({ name: REDACTED_TEXT, emoji: DEFAULT_GROUP_EMOJI }).where(eq(groups.id, groupId));
+          await tx
+            .update(changes)
+            .set({ after: sql`jsonb_build_object('name', ${REDACTED_TEXT}::text, 'emoji', ${DEFAULT_GROUP_EMOJI}::text)` })
+            .where(and(eq(changes.groupId, groupId), eq(changes.kind, 'group.create')));
+          const closed = await closeReports(tx, { kind: 'group', id: groupId }, 'removed', adminEmail);
+          await recordAdminAction(tx, {
+            adminEmail,
+            action: 'group.redact',
+            targetId: groupId,
+            details: { closedReports: closed.map((r) => r.id) },
+          });
+        });
+        return c.json({ redacted: true as const }, 200);
       })
       /**
        * Blocked accounts (to unblock them). A block whose email has no account (deleted) is
