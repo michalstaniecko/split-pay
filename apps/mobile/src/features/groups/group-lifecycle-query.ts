@@ -43,6 +43,22 @@ export function useLeaveGroup(groupId: string) {
 }
 
 /**
+ * Removes another member's account from the group (#220, ADR-0032): the member
+ * stays, without an account. Refreshes the group, so its members, history and
+ * balances show the change. The API's refusals (`use_leave`, `no_account`,
+ * `owner`, `archived`) mirror `memberRemovalRefusal`, which hides the button.
+ */
+export function useRemoveMember(groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (memberId: string) =>
+      parseResponse(api.groups[':groupId'].members[':memberId'].remove.$post({ param: { groupId, memberId } })),
+    // Not awaited: the sheet closes at once, before the refreshed member (now without an account) shows up in it.
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: groupKeys.detail(groupId) }),
+  });
+}
+
+/**
  * Permanently deletes the group (DELETE /groups/:groupId) — owner only. A
  * local group is deleted from the device database at once (ADR-0021).
  */

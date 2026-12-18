@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import type { ReportReason } from '@split-pay/shared';
+import { memberName, REDACTED_TEXT, type ReportReason } from '@split-pay/shared';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Image } from 'expo-image';
@@ -21,6 +21,7 @@ import {
   useAdminActions,
 } from '@/features/moderation/moderation-query';
 import { photoCacheKey } from '@/features/photos/member-avatar';
+import { useLocale } from '@/i18n/locale-provider';
 import { useFormatters } from '@/i18n/use-formatters';
 import { confirmAction } from '@/lib/confirm';
 
@@ -32,8 +33,9 @@ import { confirmAction } from '@/lib/confirm';
 const ReportPhoto = withUnistyles(Image);
 
 /**
- * Admin panel (#27): open photo reports (remove the photo, dismiss the
- * report, block the uploader), blocked accounts (unblock), ad-free
+ * Admin panel (#27): open reports of photos, entries, members and groups
+ * (remove the photo or redact the text, #220; dismiss the report, block the
+ * reported user), blocked accounts (unblock), ad-free
  * accounts (grant by email, revoke an admin grant; #135) and the admin action
  * log (#185), all of it or one blocked account's entries. Reached from
  * Profile, and on the web at `/admin` (ADR-0028); the API allows it only to
@@ -340,6 +342,7 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
 function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnType<typeof useAdminActions> }) {
   const { t } = useLingui();
   const format = useFormatters();
+  const { locale } = useLocale();
   const reasons: Record<ReportReason, string> = {
     illegal: t`Treści nielegalne`,
     sexual: t`Nagość lub treści seksualne`,
@@ -349,9 +352,8 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
     spam: t`Spam`,
     other: t`Inny powód`,
   };
-  const photo = report.photo;
+  const target = report.target;
   const account = report.reportedUser;
-  const kind = photo?.kind === 'avatar' ? t`Zdjęcie profilowe` : t`Zdjęcie paragonu`;
   // One `block` mutation serves every card: show its error only on the card it was for.
   const blockFailed = actions.block.isError && account !== null && actions.block.variables?.userId === account.id;
   const blockError = () => {
@@ -366,41 +368,153 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
   };
 
   // `confirmAction`, not `Alert.alert`: the panel also runs in a browser (ADR-0028).
-  const confirm = async (title: string, onConfirm: () => void) => {
-    if (await confirmAction({ title, confirmLabel: t`Potwierdź`, cancelLabel: t`Anuluj` })) onConfirm();
+  const confirm = async (title: string, onConfirm: () => void, message?: string) => {
+    if (await confirmAction({ title, message, confirmLabel: t`Potwierdź`, cancelLabel: t`Anuluj` })) onConfirm();
   };
+  const irreversible = t`Tekst zniknie też z historii zmian grupy. Tego nie da się cofnąć.`;
+  const name = (displayName: string | null) => memberName({ displayName }, locale);
+  const email = account?.email ?? '—';
+
+  /** What the card shows and offers per target kind (#220): the reported text, what is there now, the removal. */
+  const view = (() => {
+    switch (target.kind) {
+      case 'photo': {
+        const kind = target.photoKind === 'avatar' ? t`Zdjęcie profilowe` : t`Zdjęcie paragonu`;
+        const photo = target.current;
+        return {
+          kind,
+          author: t`Zdjęcie dodano: ${account?.email ?? '—'}`,
+          content: photo?.url ? (
+            <ReportPhoto
+              source={{ uri: photo.url, cacheKey: photoCacheKey(photo.url) }}
+              style={styles.photo}
+              contentFit="contain"
+              accessibilityLabel={kind}
+            />
+          ) : photo ? null : (
+            <Text style={styles.muted}>{t`Zdjęcie zostało już usunięte.`}</Text>
+          ),
+          remove: photo
+            ? {
+                label: t`Usuń zdjęcie`,
+                mutation: actions.removePhoto,
+                run: () => void confirm(t`Usunąć zdjęcie?`, () => actions.removePhoto.mutate(target.id)),
+              }
+            : null,
+        };
+      }
+      case 'entry': {
+        const entry = target.current;
+        const reported = target.snapshot?.title ?? REDACTED_TEXT;
+        const currentTitle = entry?.title ?? REDACTED_TEXT;
+        return {
+          kind: t`Wpis`,
+          author: t`Autor wpisu: ${email}`,
+          content: (
+            <ReportedText
+              reported={t`Zgłoszony tytuł: ${reported}`}
+              now={
+                !entry
+                  ? t`Wpis został usunięty na stałe.`
+                  : entry.deleted
+                    ? t`Wpis jest usunięty w grupie (można go przywrócić).`
+                    : t`Tytuł teraz: ${currentTitle}`
+              }
+            />
+          ),
+          // A settlement has no title (400 `nothing_to_redact`).
+          remove:
+            entry && entry.entryKind !== 'settlement'
+              ? {
+                  label: t`Ukryj tytuł wpisu`,
+                  mutation: actions.redactEntry,
+                  run: () =>
+                    void confirm(t`Ukryć tytuł wpisu?`, () => actions.redactEntry.mutate(target.id), irreversible),
+                }
+              : null,
+        };
+      }
+      case 'member': {
+        const member = target.current;
+        const reported = name(target.snapshot?.displayName ?? null);
+        const currentName = member ? name(member.displayName) : '';
+        return {
+          kind: t`Osoba`,
+          author: account ? t`Konto osoby: ${email}` : t`Osoba bez konta`,
+          content: (
+            <ReportedText
+              reported={t`Zgłoszone imię: ${reported}`}
+              now={member ? t`Imię teraz: ${currentName}` : t`Tej osoby nie ma już w grupie.`}
+            />
+          ),
+          remove:
+            member && member.displayName !== null
+              ? {
+                  label: t`Ukryj imię osoby`,
+                  mutation: actions.redactMember,
+                  run: () =>
+                    void confirm(t`Ukryć imię osoby?`, () => actions.redactMember.mutate(target.id), irreversible),
+                }
+              : null,
+        };
+      }
+      case 'group': {
+        const group = target.current;
+        const reported = target.snapshot ? `${target.snapshot.emoji} ${target.snapshot.name}` : '—';
+        const currentName = group ? `${group.emoji} ${group.name}` : '';
+        return {
+          kind: t`Grupa`,
+          author: t`Konto właściciela grupy: ${email}`,
+          content: (
+            <ReportedText
+              reported={t`Zgłoszona nazwa: ${reported}`}
+              now={group ? t`Nazwa teraz: ${currentName}` : t`Grupa została usunięta.`}
+            />
+          ),
+          remove: group
+            ? {
+                label: t`Ukryj nazwę grupy`,
+                mutation: actions.redactGroup,
+                run: () =>
+                  void confirm(t`Ukryć nazwę i emoji grupy?`, () => actions.redactGroup.mutate(target.id), irreversible),
+              }
+            : null,
+        };
+      }
+    }
+  })();
+  const { remove } = view;
+  const { groupId } = target;
+  const removeFailed = remove !== null && remove.mutation.isError && remove.mutation.variables === target.id;
 
   return (
     <View style={styles.card}>
-      {photo?.url ? (
-        <ReportPhoto
-          source={{ uri: photo.url, cacheKey: photoCacheKey(photo.url) }}
-          style={styles.photo}
-          contentFit="contain"
-          accessibilityLabel={kind}
-        />
-      ) : (
-        <Text style={styles.muted}>{t`Zdjęcie zostało już usunięte.`}</Text>
-      )}
+      {view.content}
       <Text style={styles.title}>{reasons[report.reason]}</Text>
       {report.details ? <Text style={styles.text}>{report.details}</Text> : null}
       <Text style={styles.muted}>
-        {kind} · {format.date(report.createdAt.slice(0, 10))}
+        {view.kind} · {format.date(report.createdAt.slice(0, 10))}
       </Text>
+      {groupId ? (
+        <Text style={styles.muted} selectable>
+          {t`Grupa: ${groupId}`}
+        </Text>
+      ) : null}
       <Text style={styles.muted} selectable>
         {t`Zgłoszenie od: ${report.reporter?.email ?? '—'}`}
       </Text>
       <Text style={styles.muted} selectable>
-        {t`Zdjęcie dodano: ${account?.email ?? '—'}`}
+        {view.author}
         {account?.blocked ? ` · ${t`konto zablokowane`}` : ''}
       </Text>
-      {photo ? (
+      {remove ? (
         <Button
-          label={t`Usuń zdjęcie`}
-          loading={actions.removePhoto.isPending && actions.removePhoto.variables === photo.id}
-          onPress={() => void confirm(t`Usunąć zdjęcie?`, () => actions.removePhoto.mutate(photo.id))}
+          label={remove.label}
+          loading={remove.mutation.isPending && remove.mutation.variables === target.id}
+          onPress={remove.run}
         />
       ) : null}
+      {removeFailed ? <Text style={styles.error}>{t`Nie udało się. Spróbuj ponownie.`}</Text> : null}
       <Button
         variant="secondary"
         label={t`Odrzuć zgłoszenie`}
@@ -421,6 +535,20 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
       ) : null}
       {blockFailed ? <Text style={styles.error}>{blockError()}</Text> : null}
     </View>
+  );
+}
+
+/** A reported text (as reported, #220) and what the target shows now. */
+function ReportedText({ reported, now }: { reported: string; now: string }) {
+  return (
+    <>
+      <Text style={styles.text} selectable>
+        {reported}
+      </Text>
+      <Text style={styles.muted} selectable>
+        {now}
+      </Text>
+    </>
   );
 }
 

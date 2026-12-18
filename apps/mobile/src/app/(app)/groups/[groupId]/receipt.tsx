@@ -54,7 +54,7 @@ export default function ReceiptViewer() {
       {receipt ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/report-photo', params: { photoId: receipt.photoId } })}
+          onPress={() => router.push({ pathname: '/report', params: { kind: 'photo', photoId: receipt.photoId } })}
           hitSlop={12}
           style={[styles.report, { top: insets.top + 12 }]}>
           <Text style={styles.text}>{t`Zgłoś`}</Text>

@@ -10,8 +10,9 @@ import {
 import { DetailedError, parseResponse } from 'hono/client';
 import { photoKeys } from '@/features/photos/photos-query';
 import { api } from '@/lib/api';
+import type { ReportTarget } from './moderation';
 
-/** Content reporting and the admin panel (#27). Admin data is online-only. */
+/** Content reporting and the admin panel (#27, #220). Admin data is online-only. */
 export const moderationKeys = {
   all: ['admin'] as const,
   reports: () => [...moderationKeys.all, 'reports'] as const,
@@ -23,10 +24,13 @@ export const moderationKeys = {
   log: (targetId: string | null) => [...moderationKeys.logs(), targetId] as const,
 };
 
-/** Reports a photo the user can see. The answer says nothing more than "reported". */
-export const useReportPhoto = () =>
+/**
+ * Reports a photo, an entry, a member or a group the user can see (#27, #220).
+ * The answer says nothing more than "reported".
+ */
+export const useReport = () =>
   useMutation({
-    mutationFn: (input: { photoId: string; reason: ReportReason; details: string }) =>
+    mutationFn: (input: ReportTarget & { reason: ReportReason; details: string }) =>
       parseResponse(api.reports.$post({ json: input })),
   });
 
@@ -145,8 +149,32 @@ export function useAdminActions() {
     mutationFn: (userId: string) => parseResponse(api.admin.users[':userId'].block.$delete({ param: { userId } })),
     onSuccess,
   });
+  // Redactions (#220, ADR-0032): replace the reported text and close the target's reports. Not undoable.
+  const redactEntry = useMutation({
+    mutationFn: (entryId: string) => parseResponse(api.admin.entries[':entryId'].redact.$post({ param: { entryId } })),
+    onSuccess,
+  });
+  const redactMember = useMutation({
+    mutationFn: (memberId: string) =>
+      parseResponse(api.admin.members[':memberId'].redact.$post({ param: { memberId } })),
+    onSuccess,
+  });
+  const redactGroup = useMutation({
+    mutationFn: (groupId: string) => parseResponse(api.admin.groups[':groupId'].redact.$post({ param: { groupId } })),
+    onSuccess,
+  });
   const adFree = adFreeMutations(queryClient);
   const grantAdFree = useMutation(adFree.grant);
   const revokeAdFree = useMutation(adFree.revoke);
-  return { removePhoto, dismissReport, block, unblock, grantAdFree, revokeAdFree };
+  return {
+    removePhoto,
+    dismissReport,
+    block,
+    unblock,
+    redactEntry,
+    redactMember,
+    redactGroup,
+    grantAdFree,
+    revokeAdFree,
+  };
 }

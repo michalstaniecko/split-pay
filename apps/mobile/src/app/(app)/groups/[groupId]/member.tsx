@@ -1,21 +1,29 @@
 import { useLingui } from '@lingui/react/macro';
-import { availableGroupActions } from '@split-pay/shared';
+import { availableGroupActions, canRenameMember, memberName, memberRemovalRefusal } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { GroupNotFound } from '@/components/group-not-found';
+import { myMemberId } from '@/features/entries/conversation';
+import { useRemoveMember } from '@/features/groups/group-lifecycle-query';
 import { parseMemberName } from '@/features/groups/member-form';
 import { type GroupDetailData, groupQuery, useAddMember, useRenameMember } from '@/features/groups/groups-query';
+import { useLocale } from '@/i18n/locale-provider';
+import { authClient } from '@/lib/auth-client';
 import { closeSheet } from '@/lib/close-sheet';
+import { confirmAction } from '@/lib/confirm';
 
 /**
  * Sheet from Group info: adds a member without an account (no `memberId`) or
- * renames one (`memberId`). ADR-0007, ADR-0008.
+ * renames one (`memberId`). ADR-0007, ADR-0008. A member I may not rename
+ * (someone else's account, or any member of an archived group) gets
+ * "Zgłoś osobę" and "Usuń z grupy" instead (#220, ADR-0032); a member without
+ * an account, "Zgłoś osobę" under the form. Neither in a local group (ADR-0021).
  */
 export default function MemberSheet() {
   const { theme } = useUnistyles();
@@ -24,7 +32,72 @@ export default function MemberSheet() {
 
   if (group.isPending) return <ActivityIndicator style={styles.loading} color={theme.colors.primary} />;
   if (group.isError) return <GroupNotFound error={group.error} onRetry={() => void group.refetch()} />;
-  return <MemberForm key={memberId ?? 'new'} group={group.data} memberId={memberId} />;
+  return <MemberSheetContent key={memberId ?? 'new'} group={group.data} memberId={memberId} />;
+}
+
+function MemberSheetContent({ group, memberId }: { group: GroupDetailData; memberId: string | undefined }) {
+  const userId = authClient.useSession().data?.user.id;
+  const member = memberId ? group.members.find((m) => m.id === memberId) : undefined;
+  // As Group info decides (`memberRows`): while the session loads, only members without an account.
+  const renamable =
+    !member || group.local || (userId === undefined ? member.userId === null : canRenameMember(member, userId));
+  if (member && (!renamable || group.archivedAt !== null)) return <MemberActions group={group} memberId={member.id} />;
+  return <MemberForm group={group} memberId={memberId} />;
+}
+
+/** Opens "Zgłoś osobę" in place of this sheet; `null` when the member cannot be reported (me, a local group). */
+function useReportMember(group: GroupDetailData, memberId: string | undefined) {
+  const userId = authClient.useSession().data?.user.id;
+  if (!memberId || !availableGroupActions(group).reporting) return null;
+  if (memberId === myMemberId(group, userId)) return null;
+  return () => router.replace({ pathname: '/report', params: { kind: 'member', groupId: group.id, memberId } });
+}
+
+/**
+ * Another member I cannot rename: "Zgłoś osobę" and, for someone else's
+ * account (not the owner's, not in an archived group), "Usuń z grupy" with a
+ * confirmation. Removal is not a ban: the member stays, without an account.
+ */
+function MemberActions({ group, memberId }: { group: GroupDetailData; memberId: string }) {
+  const { t } = useLingui();
+  const { locale } = useLocale();
+  const userId = authClient.useSession().data?.user.id;
+  const remove = useRemoveMember(group.id);
+  const report = useReportMember(group, memberId);
+  const member = group.members.find((m) => m.id === memberId);
+  if (!member) return null;
+  const name = memberName(member, locale);
+  const me = myMemberId(group, userId);
+  const removable =
+    availableGroupActions(group).reporting &&
+    group.archivedAt === null &&
+    me !== null &&
+    memberRemovalRefusal(group, member, me) === null;
+
+  const confirmRemove = async () => {
+    const confirmed = await confirmAction({
+      title: t`Usunąć ${name} z grupy?`,
+      message: t`${name} straci dostęp do grupy. Zostanie w niej pod tym samym imieniem jako osoba bez konta, a wpisy i salda się nie zmienią. Może wrócić przez link grupy, dopóki go nie unieważnisz.`,
+      confirmLabel: t`Usuń z grupy`,
+      cancelLabel: t`Anuluj`,
+    });
+    if (confirmed) remove.mutate(member.id, { onSuccess: closeSheet });
+  };
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>{name}</Text>
+      {report ? <Button variant="secondary" label={t`Zgłoś osobę`} onPress={report} /> : null}
+      {removable ? (
+        <>
+          <Button variant="secondary" label={t`Usuń z grupy`} loading={remove.isPending} onPress={() => void confirmRemove()} />
+          <Text style={styles.hint}>{t`Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem.`}</Text>
+        </>
+      ) : null}
+      {remove.isError ? <Text style={styles.error}>{t`Nie udało się usunąć osoby z grupy. Spróbuj ponownie.`}</Text> : null}
+      <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+    </View>
+  );
 }
 
 function MemberForm({ group, memberId }: { group: GroupDetailData; memberId: string | undefined }) {
@@ -36,6 +109,7 @@ function MemberForm({ group, memberId }: { group: GroupDetailData; memberId: str
   // A removed name (ADR-0019) starts empty: renaming replaces the marker with a name.
   const [name, setName] = useState(existing?.displayName ?? '');
   const [invalid, setInvalid] = useState(false);
+  const report = useReportMember(group, existing?.id);
   const addMember = useAddMember(group.id);
   const renameMember = useRenameMember(group.id);
   const mutation = existing ? renameMember : addMember;
@@ -90,6 +164,15 @@ function MemberForm({ group, memberId }: { group: GroupDetailData; memberId: str
       {mutation.isError ? <Text style={styles.error}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
       <Button label={existing ? t`Zapisz` : t`Dodaj`} onPress={submit} loading={mutation.isPending} />
       <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
+      {report ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={t`Wysyła zgłoszenie do administratorów`}
+          onPress={report}
+          style={({ pressed }) => [styles.report, pressed && styles.pressed]}>
+          <Text style={styles.reportLabel}>{t`Zgłoś osobę`}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -136,5 +219,18 @@ const styles = StyleSheet.create((theme) => ({
   error: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.negative,
+  },
+  report: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+  },
+  reportLabel: {
+    fontSize: theme.font.sizeSm,
+    color: theme.colors.textMuted,
+    textDecorationLine: 'underline',
+  },
+  pressed: {
+    opacity: 0.6,
   },
 }));

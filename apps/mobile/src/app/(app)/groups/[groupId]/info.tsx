@@ -74,7 +74,12 @@ function GroupInfo({ group }: { group: GroupDetail }) {
         {rows.map((row) => (
           <View key={row.id} style={styles.memberLine}>
             <ReportableMemberAvatar groupId={group.id} member={row} url={avatars?.get(row.id)} size={32} filled initialSize={14} />
-            <MemberItem row={row} accountBadge={actions.claiming} onPress={() => openMemberSheet(row.id)} />
+            <MemberItem
+              row={row}
+              accountBadge={actions.claiming}
+              // Someone else opens "Zgłoś osobę" / "Usuń z grupy" (#220); not in a local group.
+              onPress={row.canRename || (actions.reporting && !row.isMe) ? () => openMemberSheet(row.id) : undefined}
+            />
             {!archived && actions.claiming && row.withoutAccount ? <PersonalClaimLinkButton groupId={group.id} groupName={group.name} member={row} /> : null}
           </View>
         ))}
@@ -146,8 +151,19 @@ function StatsSection({ groupId }: { groupId: string }) {
   );
 }
 
-/** A member: name, badges (me, without account); tappable when I may rename them. */
-function MemberItem({ row, accountBadge, onPress }: { row: MemberRow; accountBadge: boolean; onPress: () => void }) {
+/**
+ * A member: name, badges (me, without account); tappable (`onPress`) when I may
+ * rename them or report / remove them (#220).
+ */
+function MemberItem({
+  row,
+  accountBadge,
+  onPress,
+}: {
+  row: MemberRow;
+  accountBadge: boolean;
+  onPress: (() => void) | undefined;
+}) {
   const { t } = useLingui();
   const badges = [
     row.isMe ? t`Ty` : null,
@@ -163,11 +179,11 @@ function MemberItem({ row, accountBadge, onPress }: { row: MemberRow; accountBad
           {badge}
         </Text>
       ))}
-      {row.canRename ? <Text style={styles.chevron}>{t`Zmień`}</Text> : null}
+      {onPress ? <Text style={styles.chevron}>{row.canRename ? t`Zmień` : t`Więcej`}</Text> : null}
     </>
   );
   const label = [row.displayName, ...badges].join(', ');
-  if (!row.canRename) {
+  if (!onPress) {
     return (
       <View style={styles.memberRow} accessible accessibilityLabel={label}>
         {content}
@@ -178,7 +194,7 @@ function MemberItem({ row, accountBadge, onPress }: { row: MemberRow; accountBad
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={t`Zmień imię`}
+      accessibilityHint={row.canRename ? t`Zmień imię` : t`Zgłoszenie osoby i usunięcie z grupy`}
       onPress={onPress}
       style={({ pressed }) => [styles.memberRow, pressed && styles.pressed]}>
       {content}

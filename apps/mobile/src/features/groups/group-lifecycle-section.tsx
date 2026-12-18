@@ -8,20 +8,16 @@ import { balancesQuery } from '@/features/balances/balances-query';
 import { myMemberId } from '@/features/entries/conversation';
 import { useFormatters } from '@/i18n/use-formatters';
 import { authClient } from '@/lib/auth-client';
+import { goToInbox } from '@/lib/go-to-inbox';
 import { leaveState } from './group-lifecycle';
 import { useDeleteGroup, useLeaveGroup, useSetGroupArchived } from './group-lifecycle-query';
 import type { GroupDetail } from './groups-query';
 
-/** Back to the inbox after leaving or deleting the group. */
-function goToInbox() {
-  if (router.canDismiss()) router.dismissAll();
-  else router.replace('/');
-}
-
 /**
  * The bottom of Group info (SPEC "Group and account lifecycle"): "Opuść
  * grupę" (blocked with a warning while my balance isn't zero), then archive /
- * unarchive (any member) and permanent deletion (owner only, with confirmation).
+ * unarchive (any member), "Zgłoś grupę" (#220, its name and emoji to the
+ * admins) and permanent deletion (owner only, with confirmation).
  * A local group (ADR-0021) can only be deleted — by anyone holding the phone,
  * at once and without undo.
  */
@@ -113,6 +109,16 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
               : t`Grupa stanie się tylko do odczytu: nikt nie doda, nie zmieni ani nie usunie wpisów.`}
           </Text>
           {archive.isError ? <Text style={styles.warning}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
+        </View>
+      ) : null}
+      {actions.reporting ? (
+        <View style={styles.block}>
+          <Action
+            label={t`Zgłoś grupę`}
+            disabled={false}
+            onPress={() => router.push({ pathname: '/report', params: { kind: 'group', groupId: group.id } })}
+          />
+          <Text style={styles.hint}>{t`Nazwa lub emoji grupy łamie zasady? Zgłoś to administratorom.`}</Text>
         </View>
       ) : null}
       {mayDelete ? (

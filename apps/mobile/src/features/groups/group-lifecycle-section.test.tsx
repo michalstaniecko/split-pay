@@ -66,6 +66,10 @@ describe('GroupLifecycleSection', () => {
     const local = { ...group, local: true, ownerMemberId: 'someone-else' } as GroupDetail;
     const html = renderLifecycle(local);
     expect(html.match(label('Usuń grupę'))?.[1]).toBe('#F04438');
-    expect(html).not.toMatch(/Usuń grupę na zawsze|Opuść grupę|Archiwizuj grupę/);
+    expect(html).not.toMatch(/Usuń grupę na zawsze|Opuść grupę|Archiwizuj grupę|Zgłoś grupę/);
+  });
+
+  it('a synced group can be reported (#220)', () => {
+    expect(renderLifecycle().match(label('Zgłoś grupę'))?.[1]).toBe('#7C3AED');
   });
 });
