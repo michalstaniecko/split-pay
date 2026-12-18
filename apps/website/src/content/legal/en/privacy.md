@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 description: How Tabwick handles your data, who processes it, how long we keep it and how to delete your account.
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 
 This policy explains how the Tabwick app (iOS, Android and the group preview on the web) and the website tabwick.app handle personal data. Tabwick is published by iHumbak. To delete your account, go straight to [Deleting your account](#delete-account). The rules for using the app are in the [terms of service](/terms).
@@ -22,7 +22,7 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 
 **Notifications.** If you allow push notifications: your device's push token, its platform (iOS or Android) and the app language, plus your notification settings.
 
-**Reports and moderation.** If you report a photo: the reason, any details you write, who reported it and whose photo it is. If an account is blocked: its email address, the reason, which administrator blocked it and when. Every action of our administrators (removing a photo, dismissing a report, blocking or unblocking an account, granting or removing ad-free) is recorded in an action log: which administrator, what they did, to which account, photo or report, and the details, such as the reason for a block or the email address of the account concerned.
+**Reports and moderation.** If you report a photo, an entry, a member or a group: the reason, any details you write, who reported it, which account added the content, and for text a copy of what was reported (an entry's title, a member's name, or a group's name and emoji) as it was at that moment. If an account is blocked: its email address, the reason, which administrator blocked it and when. Every action of our administrators (removing a photo, removing reported text from an entry, member or group, dismissing a report, blocking or unblocking an account, granting or removing ad-free) is recorded in an action log: which administrator, what they did, to which account, photo or report, and the details, such as the reason for a block, the removed text or the email address of the account concerned. When an administrator removes reported text, it is also removed from the group's change history.
 
 **Error reports.** When the app or the server fails, an error report with technical details (app version, device and system type, the failing request) and your account's internal ID, but not your email, name or IP address.
 
@@ -39,7 +39,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 - **Members of your groups** see the group's content, the names and avatars of its members, receipt photos, and the payout details of users in groups they share with you (so they know where to send money).
 - **Anyone holding a group link** can open the group preview on the web: the group's name, members' names, balances, the settle-up and the list of entries with amounts. The preview shows no photos, email addresses or payout details. Group links can be forwarded, so share them only with people you trust; any member can revoke the link.
 - **Link previews.** When a group link is pasted into a messenger, the preview shows the group's name and number of members.
-- **Our administrator** sees reported photos when handling a report, the blocked accounts and the action log.
+- **Our administrator** sees the reported content when handling a report (the photo, or the copy of the reported text and the content in its group), the blocked accounts and the action log.
 
 ## Why we process it
 
@@ -47,7 +47,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 |---|---|---|
 | Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
 | Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
-| Handling reports of illegal content and moderation | Reports, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
+| Handling reports of illegal content and moderation | Reports with copies of the reported text, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
 | Keeping a blocked user out, also after they delete their account | Email address of a blocked account, the reason and date of the block | Art. 6(1)(f): our legitimate interest in preventing abuse of the service |
 | Accountability of moderation and security of the service | Administrator action log | Art. 6(1)(f): our legitimate interest in a secure service and in being able to check and explain moderation decisions |
 | Backups | All data in the database | Art. 6(1)(f): protecting data against loss |
@@ -80,10 +80,10 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 ## How long we keep it
 
 - **Account data** (email, name, avatar, payout details, sessions, push tokens, notification settings): until you delete your account. A session ends when you sign out or it expires.
-- **Group content:** as long as the group exists. Deleting a group is permanent. Group content stays after you leave a group or delete your account, because other members' balances depend on it (see [Deleting your account](#delete-account)).
+- **Group content:** as long as the group exists. Deleting a group is permanent. Group content stays after you leave a group, another member removes you from it, or you delete your account, because other members' balances depend on it (see [Deleting your account](#delete-account)).
 - **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
 - **Avatars:** deleted with your account or when you replace them.
-- **Reports:** kept as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.
+- **Reports:** kept, with the copy of the reported text, as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.
 - **Account blocks:** as long as the block is active, also after the account is deleted (see [Deleting your account](#delete-account)). When we lift a block, we delete it together with the email address.
 - **Administrator action log:** 12 months from each entry; older entries are deleted by a daily job.
 - **Database backups:** kept for 7 days, then overwritten.

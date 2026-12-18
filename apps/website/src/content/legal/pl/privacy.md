@@ -1,7 +1,7 @@
 ---
 title: Polityka prywatności
 description: Jak Tabwick przetwarza Twoje dane, kto je przetwarza, jak długo je przechowujemy i jak usunąć konto.
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 
 Ta polityka wyjaśnia, jak aplikacja Tabwick (iOS, Android oraz podgląd grupy w przeglądarce) i strona tabwick.app przetwarzają dane osobowe. Wydawcą Tabwick jest iHumbak. Jeśli chcesz usunąć konto, przejdź od razu do sekcji [Usuwanie konta](#delete-account). Zasady korzystania z aplikacji opisuje [regulamin](/pl/terms).
@@ -22,7 +22,7 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 
 **Powiadomienia.** Jeśli zgodzisz się na powiadomienia push: token powiadomień urządzenia, jego system (iOS lub Android) i język aplikacji oraz Twoje ustawienia powiadomień.
 
-**Zgłoszenia i moderacja.** Jeśli zgłosisz zdjęcie: powód, ewentualny opis, kto zgłosił i czyje to zdjęcie. Jeśli konto zostanie zablokowane: jego adres e-mail, powód, który administrator je zablokował i kiedy. Każde działanie naszych administratorów (usunięcie zdjęcia, odrzucenie zgłoszenia, zablokowanie lub odblokowanie konta, przyznanie lub odebranie konta bez reklam) zapisujemy w dzienniku działań: który administrator, co zrobił, w odniesieniu do jakiego konta, zdjęcia lub zgłoszenia, oraz szczegóły, np. powód blokady albo adres e-mail konta, którego to dotyczyło.
+**Zgłoszenia i moderacja.** Jeśli zgłosisz zdjęcie, wpis, członka lub grupę: powód, ewentualny opis, kto zgłosił, które konto dodało treść, a w przypadku tekstu – kopię zgłoszonej treści (tytułu wpisu, nazwy członka albo nazwy i emoji grupy) z chwili zgłoszenia. Jeśli konto zostanie zablokowane: jego adres e-mail, powód, który administrator je zablokował i kiedy. Każde działanie naszych administratorów (usunięcie zdjęcia, usunięcie zgłoszonego tekstu z wpisu, członka lub grupy, odrzucenie zgłoszenia, zablokowanie lub odblokowanie konta, przyznanie lub odebranie konta bez reklam) zapisujemy w dzienniku działań: który administrator, co zrobił, w odniesieniu do jakiego konta, zdjęcia lub zgłoszenia, oraz szczegóły, np. powód blokady, usunięty tekst albo adres e-mail konta, którego to dotyczyło. Gdy administrator usuwa zgłoszony tekst, znika on także z historii zmian grupy.
 
 **Raporty błędów.** Gdy aplikacja lub serwer napotka błąd – raport z danymi technicznymi (wersja aplikacji, rodzaj urządzenia i systemu, żądanie, które się nie powiodło) i wewnętrznym identyfikatorem Twojego konta, ale bez adresu e-mail, nazwy i adresu IP.
 
@@ -39,7 +39,7 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 - **Członkowie Twoich grup** widzą zawartość grupy, nazwy i zdjęcia profilowe członków, zdjęcia paragonów oraz dane do spłaty użytkowników, z którymi mają wspólną grupę (żeby wiedzieć, dokąd przelać pieniądze).
 - **Każdy, kto ma link grupy**, może otworzyć podgląd grupy w przeglądarce: nazwę grupy, nazwy członków, salda, rozliczenie i listę wpisów z kwotami. Podgląd nie pokazuje zdjęć, adresów e-mail ani danych do spłaty. Link można przekazać dalej, więc udostępniaj go tylko zaufanym osobom; każdy członek może go unieważnić.
 - **Podgląd linku.** Gdy wkleisz link grupy w komunikatorze, podgląd pokaże nazwę grupy i liczbę członków.
-- **Nasz administrator** widzi zgłoszone zdjęcia, gdy rozpatruje zgłoszenie, a także zablokowane konta i dziennik działań.
+- **Nasz administrator** widzi zgłoszoną treść, gdy rozpatruje zgłoszenie (zdjęcie albo kopię zgłoszonego tekstu i treść w danej grupie), a także zablokowane konta i dziennik działań.
 
 ## W jakim celu i na jakiej podstawie
 
@@ -47,7 +47,7 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 |---|---|---|
 | Działanie aplikacji: konto, logowanie, grupy, salda, synchronizacja, powiadomienia | Konto, zawartość grup, zdjęcia, dane do spłaty, sesje, tokeny powiadomień | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
 | Bezpieczeństwo usługi, zapobieganie nadużyciom, naprawianie błędów | Sesje (adres IP, identyfikator klienta), raporty błędów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej i sprawnej usłudze |
-| Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
+| Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia z kopiami zgłoszonego tekstu, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
 | Niedopuszczenie zablokowanego użytkownika z powrotem, także po usunięciu przez niego konta | Adres e-mail zablokowanego konta, powód i data blokady | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w zapobieganiu nadużyciom |
 | Rozliczalność moderacji i bezpieczeństwo usługi | Dziennik działań administratorów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej usłudze oraz w możliwości sprawdzenia i wyjaśnienia decyzji moderacyjnych |
 | Kopie zapasowe | Wszystkie dane w bazie | Art. 6 ust. 1 lit. f: ochrona danych przed utratą |
@@ -80,10 +80,10 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 ## Jak długo przechowujemy dane
 
 - **Dane konta** (e-mail, nazwa, zdjęcie profilowe, dane do spłaty, sesje, tokeny powiadomień, ustawienia powiadomień): do usunięcia konta. Sesja kończy się, gdy się wylogujesz lub gdy wygaśnie.
-- **Zawartość grup:** dopóki grupa istnieje. Usunięcie grupy jest nieodwracalne. Zawartość grupy zostaje po Twoim wyjściu z grupy lub usunięciu konta, bo zależą od niej salda pozostałych członków (zob. [Usuwanie konta](#delete-account)).
+- **Zawartość grup:** dopóki grupa istnieje. Usunięcie grupy jest nieodwracalne. Zawartość grupy zostaje po Twoim wyjściu z grupy, usunięciu Cię z niej przez innego członka lub usunięciu konta, bo zależą od niej salda pozostałych członków (zob. [Usuwanie konta](#delete-account)).
 - **Zdjęcia paragonów:** usuwamy je 365 dni po zarchiwizowaniu grupy. Zdjęcia z usuniętych grup oraz zdjęcia, które w ciągu doby nie zostały dołączone do wpisu ani ustawione jako zdjęcie profilowe, usuwa codzienne zadanie.
 - **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
-- **Zgłoszenia:** przechowujemy jako zapis decyzji moderacyjnej; po usunięciu konta zgłaszającego lub zgłoszonego usuwamy powiązanie z tym kontem.
+- **Zgłoszenia:** przechowujemy wraz z kopią zgłoszonego tekstu jako zapis decyzji moderacyjnej; po usunięciu konta zgłaszającego lub zgłoszonego usuwamy powiązanie z tym kontem.
 - **Blokady kont:** dopóki blokada obowiązuje, także po usunięciu konta (zob. [Usuwanie konta](#delete-account)). Gdy zdejmujemy blokadę, usuwamy ją razem z adresem e-mail.
 - **Dziennik działań administratorów:** 12 miesięcy od dokonania wpisu; starsze wpisy usuwa codzienne zadanie.
 - **Kopie zapasowe bazy:** przez 7 dni, potem są nadpisywane.

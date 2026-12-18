@@ -1,7 +1,7 @@
 ---
 title: Regulamin
 description: Zasady korzystania z Tabwick, usuwania konta i zgłaszania nielegalnych treści.
-updated: 2026-12-14
+updated: 2026-12-18
 ---
 
 Ten regulamin określa zasady korzystania z Tabwick – aplikacji do dzielenia wydatków ze znajomymi – na iOS, Androidzie i przez podgląd grupy w przeglądarce. Tabwick udostępnia iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, VAT PL6462645510 („my”). Zakładając konto lub korzystając z aplikacji, akceptujesz ten regulamin. Sposób przetwarzania Twoich danych opisuje [polityka prywatności](/pl/privacy).
@@ -51,6 +51,7 @@ Z Tabwick możesz też korzystać **bez konta**, w grupach lokalnych. Istnieją 
 ## Grupy i treści
 
 - Każdy członek grupy może dodawać, edytować i usuwać wpisy oraz zmieniać nazwy członków bez konta. Zmiany trafiają do historii zmian i można je cofnąć. Tylko właściciel grupy (osoba, która ją założyła) może ją trwale usunąć; każdy może opuścić grupę, gdy jego saldo wynosi zero, a każdy członek może ją zarchiwizować.
+- Każdy członek może **usunąć z grupy konto innego członka** (**Usuń z grupy**), z wyjątkiem konta właściciela. Ten członek zostaje w grupie jako członek bez konta z tą samą nazwą, więc wpisy i salda się nie zmieniają. Usunięta osoba traci dostęp do grupy i jej powiadomień, ale to nie jest blokada: może ponownie dołączyć przez link grupy, chyba że ktoś z członków go unieważni.
 - Możesz dodawać **członków bez konta** – osoby wpisane z nazwy. Mogą one później przejąć swój profil przez link grupy, jego kod QR albo osobisty link przejęcia i przejąć całą jego historię.
 - **Link grupy** pozwala dołączyć do grupy w aplikacji, a każdemu, kto go ma, otworzyć **podgląd grupy** w przeglądarce: nazwy członków, salda, rozliczenie i listę wpisów z kwotami, bez zdjęć, adresów e-mail i danych do spłaty. Udostępniaj link tylko zaufanym osobom. Każdy członek może go unieważnić i wygenerować nowy.
 - **Dane do spłaty** (konto bankowe, telefon do BLIK) wpisane w Profilu widzą członkowie Twoich wspólnych grup, żeby mogli Ci oddać pieniądze.
@@ -69,11 +70,11 @@ Nie wolno używać Tabwick, aby:
 
 Przestrzegamy unijnego aktu o usługach cyfrowych (DSA).
 
-**Zdjęcia w aplikacji.** Jeśli jesteś zalogowany, możesz zgłosić zdjęcie paragonu (**Zgłoś** w podglądzie zdjęcia) albo zdjęcie profilowe członka (przytrzymaj zdjęcie w **Informacjach o grupie** i wybierz **Zgłoś zdjęcie profilowe**). Wybierz powód: treści nielegalne; nagość lub treści seksualne; przemoc lub drastyczne treści; nękanie lub mowa nienawiści; naruszenie czyjejś prywatności; spam albo inny powód. Możesz dodać opis (do 1000 znaków). To samo zdjęcie możesz zgłosić ponownie dopiero po rozpatrzeniu poprzedniego zgłoszenia.
+**W aplikacji.** Po zalogowaniu możesz zgłosić treści w swoich grupach: zdjęcie paragonu lub zdjęcie profilowe członka, tytuł wpisu, nazwę członka albo nazwę lub emoji grupy. Wybierz powód: treści nielegalne; nagość lub treści seksualne; przemoc lub drastyczne treści; nękanie lub mowa nienawiści; naruszenie czyjejś prywatności; spam albo inny powód. Możesz dodać opis (do 1000 znaków). Razem ze zgłoszeniem zapisujemy kopię zgłoszonego tekstu, żeby móc go ocenić, nawet jeśli później się zmieni. Osoba, której dotyczy zgłoszenie, nie dostaje powiadomienia. Tę samą treść możesz zgłosić ponownie dopiero po rozpatrzeniu poprzedniego zgłoszenia. Grupy lokalne nie są nikomu udostępniane i nie da się ich zgłosić.
 
-**Inne treści lub zgłoszenie bez aplikacji.** Aby zgłosić inną treść (np. nazwę, wpis lub podgląd grupy) albo jeśli nie masz konta, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) i podaj: gdzie znajduje się treść (np. link grupy i wpis), dlaczego uważasz ją za nielegalną, swoje imię i nazwisko oraz adres e-mail (chyba że zgłaszasz materiały przedstawiające seksualne wykorzystywanie dzieci) oraz oświadczenie, że zgłaszasz w dobrej wierze, a podane informacje są prawdziwe i kompletne. Potwierdzamy otrzymanie zgłoszeń wysłanych e-mailem.
+**Inne treści lub zgłoszenie bez aplikacji.** Aby zgłosić inną treść (np. coś, co widzisz w podglądzie grupy) albo jeśli nie masz konta, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) i podaj: gdzie znajduje się treść (np. link grupy i wpis), dlaczego uważasz ją za nielegalną, swoje imię i nazwisko oraz adres e-mail (chyba że zgłaszasz materiały przedstawiające seksualne wykorzystywanie dzieci) oraz oświadczenie, że zgłaszasz w dobrej wierze, a podane informacje są prawdziwe i kompletne. Potwierdzamy otrzymanie zgłoszeń wysłanych e-mailem.
 
-**Jak rozpatrujemy zgłoszenia.** Każde zgłoszenie sprawdza człowiek (nie system automatyczny), starannie i bez zbędnej zwłoki. Jeśli treść jest nielegalna lub narusza regulamin, możemy usunąć zdjęcie lub zablokować konto, które je dodało. Nie podejmujemy decyzji w sposób zautomatyzowany. Jeśli dowiemy się o informacjach wskazujących na zagrożenie czyjegoś życia lub bezpieczeństwa, powiadomimy właściwe organy.
+**Jak rozpatrujemy zgłoszenia.** Każde zgłoszenie sprawdza człowiek (nie system automatyczny), starannie i bez zbędnej zwłoki. Jeśli treść jest nielegalna lub narusza regulamin, możemy ją usunąć lub zablokować konto, które ją dodało. Usunięcie zdjęcia oznacza jego skasowanie, a usunięcie tekstu – zastąpienie go, także w historii zmian: tytuł wpisu zmieniamy na „—”, nazwę członka zastępujemy napisem „Usunięte konto”, a nazwę grupy zmieniamy na „—” i przywracamy domyślne emoji. Tego nie da się cofnąć. Nie podejmujemy decyzji w sposób zautomatyzowany. Jeśli dowiemy się o informacjach wskazujących na zagrożenie czyjegoś życia lub bezpieczeństwa, powiadomimy właściwe organy.
 
 **Punkt kontaktowy.** Dla organów, Komisji Europejskiej i użytkowników naszym punktem kontaktowym w rozumieniu DSA jest [privacy@tabwick.app](mailto:privacy@tabwick.app). Komunikujemy się po polsku i angielsku.
 
@@ -81,7 +82,7 @@ Przestrzegamy unijnego aktu o usługach cyfrowych (DSA).
 
 Możemy usunąć treść lub zablokować konto, które narusza prawo lub ten regulamin, zwłaszcza przy powtarzających się lub poważnych naruszeniach. Zablokowany użytkownik nadal może się zalogować, ale widzi tylko ekran **Konto zablokowane**, z którego może się wylogować lub usunąć konto. Jego grupy i wpisy zostają dla pozostałych członków. Blokada jest przypisana do adresu e-mail konta i obowiązuje także po jego usunięciu, więc nowe konto z tym samym adresem od razu jest zablokowane. Przechowujemy ją wraz z adresem e-mail, dopóki jej nie zdejmiemy.
 
-Aplikacja nie powiadamia automatycznie o decyzjach moderacyjnych. Jeśli usunęliśmy Twoje zdjęcie lub zablokowaliśmy Twoje konto albo jeśli coś zgłosiłeś i chcesz poznać wynik, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) – przekażemy Ci decyzję, jej uzasadnienie i podstawę.
+Aplikacja nie powiadamia automatycznie o decyzjach moderacyjnych. Jeśli usunęliśmy Twoją treść lub zablokowaliśmy Twoje konto albo jeśli coś zgłosiłeś i chcesz poznać wynik, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) – przekażemy Ci decyzję, jej uzasadnienie i podstawę.
 
 **Odwołania.** Każdą decyzję moderacyjną, a także odmowę podjęcia działań w sprawie Twojego zgłoszenia, możesz zakwestionować w ciągu 6 miesięcy, pisząc na [privacy@tabwick.app](mailto:privacy@tabwick.app) i wyjaśniając, dlaczego się nie zgadzasz. Odwołanie rozpatruje osoba, która nie podjęła pierwotnej decyzji, a odpowiedź wysyłamy e-mailem. Możesz też dochodzić swoich praw przed sądem.
 

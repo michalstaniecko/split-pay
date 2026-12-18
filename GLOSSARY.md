@@ -43,24 +43,36 @@ The member who created the group; the only one who can permanently delete it. Ow
 _Avoid_: Admin, founder
 
 **Deleted user** (PL: Usunięte konto):
-The name shown, in the viewer's own language, for a member whose user deleted their account and chose to remove their name too. Stored as a marker, not text. By default a deleted account keeps its member's last name instead.
+The name shown, in the viewer's own language, for a member whose user deleted their account and chose to remove their name too, or whose name an admin redacted. Stored as a marker, not text. By default a deleted account keeps its member's last name instead.
 _Avoid_: Anonymous, unknown person (that is only a fallback for missing "added by" data)
 
 **Former member** (PL: Osoby, które opuściły grupę):
 A member who left the group. Their entries and balance stay in the group.
 _Avoid_: Ex-member, removed member
 
+**Remove from group** (PL: Usuń z grupy):
+Any member cutting another member's account off a group (never the owner's member). The member stays as a member without an account with the same name, so entries and balances are intact; a non-zero balance does not stop it. Not a ban: the removed user can rejoin or claim the member through the group link until a member revokes it.
+_Avoid_: Kick, ban, delete member
+
 **Blocked user** (PL: Konto zablokowane):
 A user an admin has cut off from all groups for breaking the rules. They can still sign in, but can only sign out or delete their account. The block is on their email, so deleting the account and signing in again does not lift it.
 _Avoid_: Banned user, suspended account
 
 **Admin** (PL: Administrator):
-An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews photo reports, blocks and unblocks users, grants ad-free. Admins cannot be blocked.
+An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews reports, redacts reported content, blocks and unblocks users, grants ad-free. Admins cannot be blocked.
 _Avoid_: Moderator role, group admin, owner
 
 **Admin panel** (PL: Panel administratora):
 Where admins moderate: in the app from Profile, and in a browser at `/admin` — the only place with sign-in on the web.
 _Avoid_: Dashboard, back office
+
+**Report** (PL: Zgłoszenie):
+A signed-in member's complaint about a photo, an entry (title), a member (name) or a group (name, emoji), with a reason and a snapshot of the reported text, sent to the admin panel. The reported user is not told.
+_Avoid_: Flag, complaint, ticket
+
+**Redaction** (PL: Usunięcie treści):
+An admin replacing reported text: an entry's title becomes "—", a member's name becomes "Deleted user", a group's name becomes "—" and its emoji is reset. It also scrubs the old text from the change history and cannot be undone.
+_Avoid_: Censoring, editing (by an admin)
 
 **Admin action log** (PL: Dziennik działań administratorów):
 The append-only record of every change an admin made: who, what, to which photo, report or user, and when. Kept after the photo or account is gone, for 12 months.
