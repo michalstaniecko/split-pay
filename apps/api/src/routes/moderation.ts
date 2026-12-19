@@ -11,7 +11,7 @@ import {
   type AdminActionKind,
   adminActions,
   members,
-  photoReports,
+  contentReports,
   photos,
   session,
   user,
@@ -126,13 +126,13 @@ export const reportRoutes = ({ db, requireUser }: { db: Db; requireUser: Middlew
     if (!photo) return c.json(notFound, 404);
     // One open report per reporter and photo; repeating it changes nothing.
     const [open] = await db
-      .select({ id: photoReports.id })
-      .from(photoReports)
-      .where(and(eq(photoReports.photoId, photoId), eq(photoReports.reporterId, reporterId), isNull(photoReports.resolvedAt)));
+      .select({ id: contentReports.id })
+      .from(contentReports)
+      .where(and(eq(contentReports.targetId, photoId), eq(contentReports.reporterId, reporterId), isNull(contentReports.resolvedAt)));
     if (!open) {
-      await db.insert(photoReports).values({
-        photoId,
-        photoKind: photo.kind,
+      await db.insert(contentReports).values({
+        kind: photo.kind,
+        targetId: photoId,
         reportedUserId: photo.uploadedBy,
         reporterId,
         reason,
@@ -161,10 +161,10 @@ export const adminRoutes = ({
   const reported = alias(user, 'reported');
   const closeReports = (tx: Tx, where: ReturnType<typeof and>, resolution: 'removed' | 'dismissed', adminEmail: string) =>
     tx
-      .update(photoReports)
+      .update(contentReports)
       .set({ resolvedAt: new Date(), resolution, resolvedBy: adminEmail })
-      .where(and(where, isNull(photoReports.resolvedAt)))
-      .returning({ id: photoReports.id });
+      .where(and(where, isNull(contentReports.resolvedAt)))
+      .returning({ id: contentReports.id });
 
   return (
     new Hono<AuthEnv>()
@@ -175,19 +175,19 @@ export const adminRoutes = ({
       .get('/reports', async (c) => {
         const rows = await db
           .select({
-            report: photoReports,
+            report: contentReports,
             photo: photos,
             reporter: { id: reporter.id, email: reporter.email },
             reported: { id: reported.id, email: reported.email, name: reported.name },
             blockedAt: accountBlocks.blockedAt,
           })
-          .from(photoReports)
-          .leftJoin(photos, eq(photos.id, photoReports.photoId))
-          .leftJoin(reporter, eq(reporter.id, photoReports.reporterId))
-          .leftJoin(reported, eq(reported.id, photoReports.reportedUserId))
+          .from(contentReports)
+          .leftJoin(photos, eq(photos.id, contentReports.targetId))
+          .leftJoin(reporter, eq(reporter.id, contentReports.reporterId))
+          .leftJoin(reported, eq(reported.id, contentReports.reportedUserId))
           .leftJoin(accountBlocks, eq(accountBlocks.email, normalizedEmailOf(reported.email)))
-          .where(isNull(photoReports.resolvedAt))
-          .orderBy(asc(photoReports.createdAt));
+          .where(isNull(contentReports.resolvedAt))
+          .orderBy(asc(contentReports.createdAt));
         const reports = await Promise.all(
           rows.map(async (r) => ({
             id: r.report.id,
@@ -217,7 +217,7 @@ export const adminRoutes = ({
         if (!Id.safeParse(reportId).success) return c.json(notFound, 404);
         const adminEmail = c.get('user').email;
         const dismissed = await db.transaction(async (tx) => {
-          const closed = await closeReports(tx, eq(photoReports.id, reportId), 'dismissed', adminEmail);
+          const closed = await closeReports(tx, eq(contentReports.id, reportId), 'dismissed', adminEmail);
           if (closed.length === 0) return false;
           await recordAdminAction(tx, { adminEmail, action: 'report.dismiss', targetId: reportId });
           return true;
@@ -237,7 +237,7 @@ export const adminRoutes = ({
         const adminEmail = c.get('user').email;
         await db.transaction(async (tx) => {
           await deletePhotos(tx, storage, [photo]);
-          const closed = await closeReports(tx, eq(photoReports.photoId, photoId), 'removed', adminEmail);
+          const closed = await closeReports(tx, eq(contentReports.targetId, photoId), 'removed', adminEmail);
           await recordAdminAction(tx, {
             adminEmail,
             action: 'photo.delete',
