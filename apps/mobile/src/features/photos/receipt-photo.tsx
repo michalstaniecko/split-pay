@@ -4,21 +4,35 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { RemovedAfterReportNotice } from '@/features/moderation/removed-after-report-notice';
 import { photoCacheKey } from './member-avatar';
 import { receiptsQuery } from './photos-query';
 
 /**
  * The receipt photo in the entry detail sheet; tap opens the full-screen
- * viewer. Renders nothing for an entry without a receipt.
+ * viewer. A receipt an admin removed after a report says so; nothing for an
+ * entry without a receipt.
  */
 export function ReceiptPhoto({ groupId, entryId }: { groupId: string; entryId: string }) {
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const receipts = useQuery(receiptsQuery(groupId));
   const receipt = receipts.data?.get(entryId);
+  const removedByReport = useQuery({
+    ...receiptsQuery(groupId),
+    select: (data) => data.removedByReport.includes(entryId),
+  }).data;
 
   if (receipts.isPending) return <ActivityIndicator color={theme.colors.primary} />;
   if (receipts.isError) return <Text style={styles.muted}>{t`Nie udało się wczytać zdjęcia paragonu.`}</Text>;
+  if (removedByReport) {
+    return (
+      <View style={styles.section}>
+        <Text style={styles.title}>{t`Paragon`}</Text>
+        <RemovedAfterReportNotice />
+      </View>
+    );
+  }
   if (!receipt) return null;
   return (
     <View style={styles.section}>

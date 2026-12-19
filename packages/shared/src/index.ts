@@ -20,6 +20,7 @@ export * from './paid-back';
 export * from './payout-details';
 export * from './photos';
 export * from './rates';
+export * from './redaction';
 export * from './reports';
 export * from './settle-up';
 export * from './settle-up-summary';

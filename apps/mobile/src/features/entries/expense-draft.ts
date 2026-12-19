@@ -7,6 +7,7 @@ import {
   equalExpenseDefaults,
   ExchangeRate,
   type Group,
+  isRedacted,
   LocalDate,
   type Member,
   minorUnitDigits,
@@ -42,9 +43,15 @@ export function todayLocalDate(now: Date = new Date()): LocalDate {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-/** Send is enabled when the amount is > 0 and the title is not empty. */
+/** A title someone typed: not empty and not the redaction marker (ADR-0032). */
+function isTypedTitle(title: string): boolean {
+  const trimmed = title.trim();
+  return trimmed !== '' && !isRedacted(trimmed);
+}
+
+/** Send is enabled when the amount is > 0 and the title is typed (`isTypedTitle`). */
 export function canSendComposer(draft: ComposerDraft, digits: number): boolean {
-  return parseAmountInput(draft.amount, digits) !== null && draft.title.trim() !== '';
+  return parseAmountInput(draft.amount, digits) !== null && isTypedTitle(draft.title);
 }
 
 /**
@@ -61,7 +68,7 @@ export function composerExpense(input: {
   today: LocalDate;
 }): NewExpense | null {
   const amount = parseAmountInput(input.draft.amount, minorUnitDigits(input.group.baseCurrency));
-  if (amount === null || input.draft.title.trim() === '' || input.myMemberId === null) return null;
+  if (amount === null || !isTypedTitle(input.draft.title) || input.myMemberId === null) return null;
   return equalExpenseDefaults({
     id: input.id,
     title: input.draft.title,

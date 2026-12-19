@@ -13,7 +13,7 @@ import { and, count, eq, gt, inArray, isNotNull, isNull, sql } from 'drizzle-orm
 import { type Context, Hono, type MiddlewareHandler } from 'hono';
 import { z } from 'zod';
 import type { Db } from '../db/client';
-import { entries, members, type PhotoKind, photos } from '../db/schema';
+import { avatarRemovals, contentReports, entries, members, type PhotoKind, photos } from '../db/schema';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage, PresignedUpload } from '../storage/object-storage';
 import { findMyGroup } from './group-access';
@@ -226,7 +226,10 @@ export async function deletePhotos(db: Tx, storage: ObjectStorage | undefined, r
  */
 export const receiptRoutes = ({ db, storage }: { db: Db; storage: ObjectStorage | undefined }) =>
   new Hono<AuthEnv>()
-    /** Read URLs of the receipts of the group's live entries (thumbnails, entry detail). */
+    /**
+     * Read URLs of the receipts of the group's live entries (thumbnails, entry detail), and the
+     * entries whose receipt an admin removed after a report (`removedByReport`, #220).
+     */
     .get('/', async (c) => {
       const group = await findMyGroup(db, c.req.param('groupId'), c.get('user').id);
       if (!group) return c.json({ error: 'not_found' as const }, 404);
@@ -236,11 +239,23 @@ export const receiptRoutes = ({ db, storage }: { db: Db; storage: ObjectStorage 
         .from(entries)
         .innerJoin(photos, and(eq(photos.id, entries.receiptPhotoId), eq(photos.groupId, group.id)))
         .where(and(eq(entries.groupId, group.id), isNull(entries.deletedAt)));
+      const removed = await db
+        .selectDistinct({ entryId: entries.id })
+        .from(entries)
+        .innerJoin(
+          contentReports,
+          and(
+            eq(contentReports.targetKind, 'photo'),
+            eq(contentReports.targetId, entries.receiptPhotoId),
+            eq(contentReports.resolution, 'removed'),
+          ),
+        )
+        .where(and(eq(entries.groupId, group.id), isNull(entries.deletedAt)));
       const expiresAt = readExpiry();
       const receipts = await Promise.all(
         rows.map(async (r) => ({ photoId: r.photoId, entryId: r.entryId, url: await readUrl(storage, r.key) })),
       );
-      return c.json({ receipts, expiresAt }, 200);
+      return c.json({ receipts, removedByReport: removed.map((r) => r.entryId), expiresAt }, 200);
     })
     /**
      * An upload URL for a receipt of entry `entryId` (which may not exist
@@ -278,7 +293,10 @@ export const receiptRoutes = ({ db, storage }: { db: Db; storage: ObjectStorage 
       return c.json({ photoId: checked.row.id }, 200);
     });
 
-/** Avatars of a group's members (`/groups/:groupId/avatars`), for everyone in the group. */
+/**
+ * Avatars of a group's members (`/groups/:groupId/avatars`), for everyone in the group, and the
+ * members whose avatar an admin removed after a report (`removedByReport`, #220).
+ */
 export const groupAvatarRoutes = ({ db, storage }: { db: Db; storage: ObjectStorage | undefined }) =>
   new Hono<AuthEnv>().get('/', async (c) => {
     const group = await findMyGroup(db, c.req.param('groupId'), c.get('user').id);
@@ -292,11 +310,16 @@ export const groupAvatarRoutes = ({ db, storage }: { db: Db; storage: ObjectStor
         and(eq(photos.uploadedBy, members.userId), eq(photos.kind, 'avatar'), isNotNull(photos.attachedAt)),
       )
       .where(eq(members.groupId, group.id));
+    const removed = await db
+      .select({ memberId: members.id })
+      .from(members)
+      .innerJoin(avatarRemovals, eq(avatarRemovals.userId, members.userId))
+      .where(eq(members.groupId, group.id));
     const expiresAt = readExpiry();
     const avatars = await Promise.all(
       rows.map(async (r) => ({ memberId: r.memberId, photoId: r.photoId, url: await readUrl(storage, r.key) })),
     );
-    return c.json({ avatars, expiresAt }, 200);
+    return c.json({ avatars, removedByReport: removed.map((r) => r.memberId), expiresAt }, 200);
   });
 
 /** The current avatar of a user (at most one attached avatar photo). */
@@ -307,7 +330,10 @@ async function currentAvatars(db: Tx, userId: Id) {
     .where(and(eq(photos.uploadedBy, userId), eq(photos.kind, 'avatar'), isNotNull(photos.attachedAt)));
 }
 
-/** My avatar (Profile), mounted at `/me/avatar`. */
+/**
+ * My avatar (Profile), mounted at `/me/avatar`. `removedByReport`: an admin removed my last
+ * avatar after a report (#220); setting or removing one myself clears it.
+ */
 export const myAvatarRoutes = ({
   db,
   requireUser,
@@ -325,8 +351,10 @@ export const myAvatarRoutes = ({
       .use(requireUser)
       .get('/', async (c) => {
         if (!storage) return c.json(storageUnavailable, 503);
-        const [row] = await currentAvatars(db, c.get('user').id);
-        return c.json({ avatar: await avatarDto(storage, row) }, 200);
+        const userId = c.get('user').id;
+        const [row] = await currentAvatars(db, userId);
+        const [removal] = await db.select().from(avatarRemovals).where(eq(avatarRemovals.userId, userId));
+        return c.json({ avatar: await avatarDto(storage, row), removedByReport: removal !== undefined }, 200);
       })
       /** An upload URL for a new avatar; set it with `PUT /me/avatar` after uploading. */
       .post('/uploads', zValidator('json', PhotoUploadRequest), async (c) => {
@@ -354,13 +382,16 @@ export const myAvatarRoutes = ({
         if (!row) return c.json({ error: 'not_found' as const }, 404);
         const previous = (await currentAvatars(db, userId)).filter((p) => p.id !== row.id);
         await deletePhotos(db, storage, previous);
-        return c.json({ avatar: await avatarDto(storage, row) }, 200);
+        await db.delete(avatarRemovals).where(eq(avatarRemovals.userId, userId));
+        return c.json({ avatar: await avatarDto(storage, row), removedByReport: false }, 200);
       })
       /** Removes my avatar (members show the initial again). */
       .delete('/', async (c) => {
         if (!storage) return c.json(storageUnavailable, 503);
-        await deletePhotos(db, storage, await currentAvatars(db, c.get('user').id));
-        return c.json({ avatar: null }, 200);
+        const userId = c.get('user').id;
+        await deletePhotos(db, storage, await currentAvatars(db, userId));
+        await db.delete(avatarRemovals).where(eq(avatarRemovals.userId, userId));
+        return c.json({ avatar: null, removedByReport: false }, 200);
       })
   );
 };

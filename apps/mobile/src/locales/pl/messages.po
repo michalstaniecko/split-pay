@@ -1854,6 +1854,10 @@ msgstr "Tobie"
 msgid "Transport"
 msgstr "Transport"
 
+#: src/features/moderation/removed-after-report-notice.tsx
+msgid "Treść usunięta po zgłoszeniu."
+msgstr "Treść usunięta po zgłoszeniu."
+
 #: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
 msgid "Treści nielegalne"
@@ -2109,6 +2113,10 @@ msgstr "Usunięta blokada: {by} · {at}"
 #: src/app/(app)/admin.tsx
 msgid "Usunięte konto"
 msgstr "Usunięte konto"
+
+#: src/app/(app)/groups/[groupId]/info.tsx
+msgid "usunięte po zgłoszeniu"
+msgstr "usunięte po zgłoszeniu"
 
 #: src/app/(app)/admin.tsx
 msgid "Usunięte przyznanie: {by} · {at} · {expiry}"
@@ -2660,6 +2668,10 @@ msgstr "Zdjęcie paragonu"
 #: src/app/(app)/admin.tsx
 msgid "Zdjęcie profilowe"
 msgstr "Zdjęcie profilowe"
+
+#: src/features/moderation/removed-after-report-notice.tsx
+msgid "Zdjęcie profilowe usunięte po zgłoszeniu."
+msgstr "Zdjęcie profilowe usunięte po zgłoszeniu."
 
 #. placeholder {0}: member.displayName
 #: src/features/moderation/reportable-member-avatar.tsx

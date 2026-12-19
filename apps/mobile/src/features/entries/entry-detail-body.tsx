@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import {
   convert,
   type Entry,
+  isRedacted,
   type Expense,
   linkedExpenseOf,
   paidBackStatus,
@@ -12,6 +13,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Section } from '@/components/section';
+import { RemovedAfterReportNotice } from '@/features/moderation/removed-after-report-notice';
 import { formatRate } from '@/features/rates/rate-format';
 import { useLocale } from '@/i18n/locale-provider';
 import { useFormatters } from '@/i18n/use-formatters';
@@ -72,6 +74,7 @@ export function EntryDetailBody({
         <CategoryIcon category={entry.category} size={theme.font.sizeLg} />
         <Text style={styles.heading}>{entry.title}</Text>
       </View>
+      {isRedacted(entry.title) ? <RemovedAfterReportNotice /> : null}
       <Text style={styles.amount}>{amount(entry.amount)}</Text>
       {currencyRows}
       <Row label={t`Kategoria`}>{labels.category[entry.category]}</Row>

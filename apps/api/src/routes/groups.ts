@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { zValidator } from '@hono/zod-validator';
-import { canRenameMember, Id, type Member, MemberAttendanceUpdate, MemberRename, NewGroup, NewMember } from '@split-pay/shared';
+import { canRenameMember, Id, isRedacted, type Member, MemberAttendanceUpdate, MemberRename, NewGroup, NewMember } from '@split-pay/shared';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { Hono, type MiddlewareHandler } from 'hono';
 import type { SessionUser } from '../auth';
@@ -48,9 +48,10 @@ export const toMemberDto = (m: MemberRow): Member => ({
   attendance: m.attendance,
 });
 
-/** The owner's member name: the account name, else the email's local part. */
+/** The owner's member name: the account name (unless it is the redaction marker), else the email's local part. */
 export function ownerDisplayName(user: Pick<SessionUser, 'name' | 'email'>): string {
-  const name = user.name.trim() || user.email.split('@')[0] || user.email;
+  const accountName = user.name.trim();
+  const name = (isRedacted(accountName) ? '' : accountName) || user.email.split('@')[0] || user.email;
   return name.slice(0, 60);
 }
 

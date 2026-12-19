@@ -1,4 +1,4 @@
-import { type CurrencyCode, MemberName, NewGroup } from '@split-pay/shared';
+import { type CurrencyCode, NewGroup, NewMemberName } from '@split-pay/shared';
 import type { NewLocalGroup } from '@/features/offline/local-group-store';
 
 /** Emoji offered in the create-group form (no free emoji input in the MVP). */
@@ -77,7 +77,7 @@ export type ParsedLocalGroup = { ok: true; value: NewLocalGroup } | { ok: false;
 /**
  * The create-group input of a local group (ADR-0021): the group fields
  * (never trip dates), the device member ("Ja") and the people typed in —
- * rows left empty are skipped. Every name is a `MemberName` (at most 60
+ * rows left empty are skipped. Every name is a `NewMemberName` (at most 60
  * characters); a person's that isn't reports `people`.
  */
 export function parseLocalGroupDraft(
@@ -87,10 +87,10 @@ export function parseLocalGroupDraft(
   people: readonly PersonDraft[],
 ): ParsedLocalGroup {
   const group = parseNewGroupDraft({ ...draft, hasDates: false }, id);
-  const me = MemberName.safeParse(deviceMember.name);
+  const me = NewMemberName.safeParse(deviceMember.name);
   const others = people
     .filter((p) => p.name.trim() !== '')
-    .map((p) => ({ id: p.id, name: MemberName.safeParse(p.name) }));
+    .map((p) => ({ id: p.id, name: NewMemberName.safeParse(p.name) }));
   const errors: LocalGroupField[] = group.ok ? [] : (group.errors as LocalGroupField[]);
   if (!me.success) errors.push('deviceMember');
   if (others.some((p) => !p.name.success)) errors.push('people');

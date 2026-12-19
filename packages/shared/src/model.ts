@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CurrencyCode, ExchangeRate, MinorAmount, PositiveMinorAmount, isUnitRate } from './money';
+import { isRedacted } from './redaction';
 
 /**
  * Data model of group entries (expense, income, settlement).
@@ -10,6 +11,13 @@ import { CurrencyCode, ExchangeRate, MinorAmount, PositiveMinorAmount, isUnitRat
  */
 
 export const Id = z.uuid();
+
+/**
+ * Text people type (a title, a name) is never the redaction marker alone, so
+ * it cannot pass for content an admin removed (ADR-0032). Stored data keeps
+ * the plain field: redacted rows hold the marker.
+ */
+const typedText = (field: z.ZodString) => field.refine((text) => !isRedacted(text), 'Reserved for redacted content');
 export type Id = z.infer<typeof Id>;
 
 /** Calendar date of the trip without a time zone: "YYYY-MM-DD". */
@@ -73,8 +81,10 @@ export function normalizeAttendance(ranges: readonly AttendanceRange[]): Attenda
   return result;
 }
 
-/** A member's name as typed by people (adding, renaming, joining). */
+/** A member's name as stored; may be the redaction marker. */
 export const MemberName = z.string().trim().min(1).max(60);
+/** A member's name as typed by people (adding, renaming). */
+export const NewMemberName = typedText(MemberName);
 
 export const Member = z.object({
   id: Id,
@@ -97,13 +107,13 @@ export type Member = z.infer<typeof Member>;
  * `userId` — an account is linked only by claiming.
  */
 export const NewMember = Member.pick({ id: true }).extend({
-  displayName: MemberName,
+  displayName: NewMemberName,
   attendance: Attendance.nullable().optional(),
 });
 export type NewMember = z.infer<typeof NewMember>;
 
 /** Renaming a member. */
-export const MemberRename = z.object({ displayName: MemberName });
+export const MemberRename = z.object({ displayName: NewMemberName });
 export type MemberRename = z.infer<typeof MemberRename>;
 
 /**
@@ -153,7 +163,9 @@ export const NewGroup = GroupFields.pick({
   baseCurrency: true,
   startDate: true,
   endDate: true,
-}).superRefine(checkGroupDates);
+})
+  .extend({ name: typedText(GroupFields.shape.name) })
+  .superRefine(checkGroupDates);
 export type NewGroup = z.infer<typeof NewGroup>;
 
 // ── Categories ───────────────────────────────────────────────────────────────
@@ -245,8 +257,10 @@ const MoneyFields = {
   rateToBase: ExchangeRate,
 };
 
+const EntryTitle = z.string().trim().min(1).max(120);
+
 const SplitFields = {
-  title: z.string().trim().min(1).max(120),
+  title: EntryTitle,
   category: Category,
   split: Split,
   receiptPhotoId: Id.nullable(),
@@ -347,8 +361,8 @@ const serverOwned = {
  * runs every `Entry` rule.
  */
 export const NewEntry = z.discriminatedUnion('kind', [
-  Expense.omit(serverOwned),
-  Income.omit(serverOwned),
+  Expense.omit(serverOwned).extend({ title: typedText(EntryTitle) }),
+  Income.omit(serverOwned).extend({ title: typedText(EntryTitle) }),
   SettlementFields.omit(serverOwned),
 ]);
 export type NewEntry = z.infer<typeof NewEntry>;
@@ -410,7 +424,7 @@ export const NewQuickBill = z
     groupId: Id,
     expenseId: Id,
     /** Group name and expense title. */
-    title: z.string().trim().min(1).max(80),
+    title: typedText(z.string().trim().min(1).max(80)),
     amount: PositiveMinorAmount,
     /** The new group's base currency, also the expense currency. */
     currency: CurrencyCode,

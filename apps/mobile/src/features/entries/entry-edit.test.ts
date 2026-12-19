@@ -69,6 +69,10 @@ const refund: Income = {
 };
 
 describe('expenseFormFromEntry', () => {
+  it('opens a redacted entry with an empty title, so saving needs a new one', () => {
+    expect(expenseFormFromEntry({ ...pizza, title: '—' }).title).toBe('');
+  });
+
   it('opens the form with the entry as entered', () => {
     expect(expenseFormFromEntry(pizza)).toEqual({
       amount: '123.45',

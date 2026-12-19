@@ -4,6 +4,7 @@ import {
   Entry,
   type Expense,
   type Income,
+  isRedacted,
   type MemberAmount,
   type Member,
   type MinorAmount,
@@ -69,7 +70,8 @@ export function expenseFormFromEntry(entry: FormEntry): ExpenseForm {
   const several = holders(entry).length > 1;
   return {
     amount: decimalText(entry.amount, digits, '.'),
-    title: entry.title,
+    // A redacted title (ADR-0032) starts empty: saving needs a new one.
+    title: isRedacted(entry.title) ? '' : entry.title,
     payerMemberId: mainHolder(entry),
     date: entry.date,
     category: entry.category,

@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { availableGroupActions, canRenameMember, memberName, memberRemovalRefusal } from '@split-pay/shared';
+import { availableGroupActions, canRenameMember, isRedacted, memberName, memberRemovalRefusal } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -11,8 +11,10 @@ import { Button } from '@/components/button';
 import { GroupNotFound } from '@/components/group-not-found';
 import { myMemberId } from '@/features/entries/conversation';
 import { useRemoveMember } from '@/features/groups/group-lifecycle-query';
+import { RemovedAfterReportNotice } from '@/features/moderation/removed-after-report-notice';
 import { parseMemberName } from '@/features/groups/member-form';
 import { type GroupDetailData, groupQuery, useAddMember, useRenameMember } from '@/features/groups/groups-query';
+import { groupAvatarsQuery } from '@/features/photos/photos-query';
 import { useLocale } from '@/i18n/locale-provider';
 import { authClient } from '@/lib/auth-client';
 import { closeSheet } from '@/lib/close-sheet';
@@ -64,6 +66,10 @@ function MemberActions({ group, memberId }: { group: GroupDetailData; memberId: 
   const userId = authClient.useSession().data?.user.id;
   const remove = useRemoveMember(group.id);
   const report = useReportMember(group, memberId);
+  const avatarRemovedByReport = useQuery({
+    ...groupAvatarsQuery(group.id),
+    select: (data) => data.removedByReport.includes(memberId),
+  }).data;
   const member = group.members.find((m) => m.id === memberId);
   if (!member) return null;
   const name = memberName(member, locale);
@@ -87,6 +93,8 @@ function MemberActions({ group, memberId }: { group: GroupDetailData; memberId: 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{name}</Text>
+      {isRedacted(member.displayName) ? <RemovedAfterReportNotice /> : null}
+      {avatarRemovedByReport ? <RemovedAfterReportNotice content="avatar" /> : null}
       {report ? <Button variant="secondary" label={t`Zgłoś osobę`} onPress={report} /> : null}
       {removable ? (
         <>
@@ -106,8 +114,9 @@ function MemberForm({ group, memberId }: { group: GroupDetailData; memberId: str
   const existing = memberId ? group.members.find((m) => m.id === memberId) : undefined;
   // One id per form: a retry after a lost response cannot add the member twice.
   const [id] = useState(() => randomUUID());
-  // A removed name (ADR-0019) starts empty: renaming replaces the marker with a name.
-  const [name, setName] = useState(existing?.displayName ?? '');
+  // A removed (ADR-0019) or redacted name starts empty: renaming replaces the marker with a name.
+  const currentName = existing?.displayName ?? null;
+  const [name, setName] = useState(currentName === null || isRedacted(currentName) ? '' : currentName);
   const [invalid, setInvalid] = useState(false);
   const report = useReportMember(group, existing?.id);
   const addMember = useAddMember(group.id);
@@ -142,6 +151,7 @@ function MemberForm({ group, memberId }: { group: GroupDetailData; memberId: str
         {existing ? t`Zmień imię` : claiming ? t`Dodaj osobę bez konta` : t`Dodaj osobę`}
       </Text>
       {/* Nobody can claim a member of a local group (ADR-0021). */}
+      {existing && isRedacted(existing.displayName) ? <RemovedAfterReportNotice /> : null}
       {existing || !claiming ? null : (
         <Text style={styles.hint}>{t`Wpisujesz za nią wydatki. Później może przejąć swój profil.`}</Text>
       )}

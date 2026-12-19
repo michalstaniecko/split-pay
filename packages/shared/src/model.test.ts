@@ -16,6 +16,8 @@ import {
 } from './model';
 import { ANIA, BARTEK, KASIA, TOMEK, USER, expense, group, member, members, settlement, uuid } from './test-fixtures';
 import { convert } from './money';
+import { toNewEntry } from './entry-edit';
+import { isRedacted, REDACTED_TEXT } from './redaction';
 
 describe('Entry', () => {
   const valid = expense({
@@ -411,5 +413,54 @@ describe('NewEntry / entryFromNew', () => {
 
   it('runs the Entry cross-field checks', () => {
     expect(entryFromNew({ ...input, payers: [{ memberId: ANIA, amount: 1 }] }, meta).success).toBe(false);
+  });
+});
+
+describe('the redaction marker (ADR-0032)', () => {
+  const redacted = expense({
+    title: REDACTED_TEXT,
+    amount: 10_000,
+    payers: [{ memberId: ANIA, amount: 10_000 }],
+    split: { mode: 'equal', memberIds: [ANIA, BARTEK] },
+  });
+  const newGroup = { id: uuid(920), name: 'Mazury', emoji: '⛵', color: '#1E88E5', baseCurrency: 'PLN', startDate: null, endDate: null };
+  const quickBill = {
+    groupId: uuid(921),
+    expenseId: uuid(922),
+    title: 'Pizza',
+    amount: 12_000,
+    currency: 'PLN',
+    date: '2026-11-23',
+    color: '#1E88E5',
+    people: [{ id: uuid(923), displayName: 'Kasia' }],
+  };
+
+  it('cannot be typed as a title or a name, also with spaces around it', () => {
+    expect(NewEntry.safeParse(toNewEntry(redacted)).success).toBe(false);
+    expect(NewEntry.safeParse({ ...toNewEntry(redacted), title: ` ${REDACTED_TEXT} ` }).success).toBe(false);
+    expect(NewGroup.safeParse({ ...newGroup, name: REDACTED_TEXT }).success).toBe(false);
+    expect(NewMember.safeParse({ id: ANIA, displayName: REDACTED_TEXT }).success).toBe(false);
+    expect(MemberRename.safeParse({ displayName: ` ${REDACTED_TEXT}` }).success).toBe(false);
+    expect(NewQuickBill.safeParse({ ...quickBill, title: REDACTED_TEXT }).success).toBe(false);
+    expect(NewQuickBill.safeParse({ ...quickBill, people: [{ id: uuid(923), displayName: REDACTED_TEXT }] }).success).toBe(false);
+  });
+
+  it('is still accepted inside other text', () => {
+    expect(NewEntry.safeParse({ ...toNewEntry(redacted), title: `Pizza ${REDACTED_TEXT} Kasia` }).success).toBe(true);
+    expect(MemberRename.safeParse({ displayName: `${REDACTED_TEXT}${REDACTED_TEXT}` }).success).toBe(true);
+  });
+
+  it('stays valid in stored data, where redactions put it', () => {
+    expect(Entry.safeParse(redacted).success).toBe(true);
+    expect(Member.safeParse({ ...member(ANIA, 'Ania'), displayName: REDACTED_TEXT }).success).toBe(true);
+    expect(Group.safeParse({ ...group, name: REDACTED_TEXT }).success).toBe(true);
+  });
+});
+
+describe('isRedacted', () => {
+  it('is true only for the redaction marker', () => {
+    expect(isRedacted(REDACTED_TEXT)).toBe(true);
+    expect(isRedacted('Pizza')).toBe(false);
+    expect(isRedacted(null)).toBe(false);
   });
 });
