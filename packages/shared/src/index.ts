@@ -1,4 +1,5 @@
 export * from './account';
+export * from './app-version';
 export * from './ads';
 export * from './attendance';
 export * from './category';
