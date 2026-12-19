@@ -50,7 +50,7 @@ None. Everything is free; the app shows ads.
 
 ## Screen recording
 
-On a physical iPhone on the latest iOS, the submitted build (1.0.1) freshly installed. Control Center → Screen Recording; one take, a few minutes, no cuts. Prepare a second account on another phone (or simulator) to join the group in step 5.
+On a physical iPhone on the latest iOS, the submitted build (1.0.0, build 14) freshly installed. Control Center → Screen Recording; one take, a few minutes, no cuts. Prepare a second account on another phone (or simulator) to join the group in step 5.
 
 1. Launch the app from the home screen; the recording must start here.
 2. Ad consent / ATT prompts if they appear: answer them on camera.
