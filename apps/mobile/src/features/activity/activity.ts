@@ -1,4 +1,4 @@
-import type { ActivityItem, ActivityPage } from '@split-pay/shared';
+import type { ReceivedActivityItem, ReceivedActivityPage } from '@/features/history/received-change';
 
 /**
  * The bell's unread dot (SPEC "Inbox"): someone else changed something after
@@ -43,12 +43,12 @@ export function createActivitySeenStore(storage: KeyValueStorage) {
 }
 
 /** The loaded pages as one list (newest first) and all their member names. */
-export function flattenActivityPages(pages: readonly ActivityPage[]): {
-  items: ActivityItem[];
+export function flattenActivityPages(pages: readonly ReceivedActivityPage[]): {
+  items: ReceivedActivityItem[];
   memberNames: Record<string, string>;
 } {
   const seen = new Set<string>();
-  const items: ActivityItem[] = [];
+  const items: ReceivedActivityItem[] = [];
   const memberNames: Record<string, string> = {};
   for (const page of pages) {
     Object.assign(memberNames, page.memberNames);
@@ -67,7 +67,7 @@ export function flattenActivityPages(pages: readonly ActivityPage[]): {
  * the entry's bubble when the change is about an entry that is still there
  * (a deleted entry has no bubble).
  */
-export function activityTarget(item: ActivityItem): { groupId: string; entryId?: string } {
+export function activityTarget(item: ReceivedActivityItem): { groupId: string; entryId?: string } {
   switch (item.kind) {
     case 'entry.create':
     case 'entry.edit':

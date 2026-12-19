@@ -1,5 +1,4 @@
 import { useLingui } from '@lingui/react/macro';
-import type { Change } from '@split-pay/shared';
 import { router } from 'expo-router';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
@@ -12,13 +11,14 @@ import { authClient } from '@/lib/auth-client';
 import { describeChange } from './describe-change';
 import { canUndo, type UndoFailure, undoFailure, undoLosesAccess } from './history';
 import { useUndoChange } from './history-query';
+import type { ReceivedChange } from './received-change';
 
 /**
  * One change in the change history (#20): what happened (with "before →
  * after" lines for edits), who and when, and "Cofnij" while it can be undone
  * (confirmed first; the undo is itself a new row on top).
  */
-export function ChangeRow({ group, change }: { group: GroupDetail; change: Change }) {
+export function ChangeRow({ group, change }: { group: GroupDetail; change: ReceivedChange }) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const format = useFormatters();

@@ -3,7 +3,7 @@ import type { enqueueDelete, enqueueEdit } from '../offline/offline-changes';
 import { conversationItems } from './conversation';
 import type { useDeleteEntry, useEditEntry } from './entries-query';
 import type { editScreen, entryActions } from './entry-edit';
-import { knownEntries, parseEntries, parseEntry, type UnsupportedEntry } from './received-entry';
+import { knownEntries, parseEntries, parseEntry, receivedKind, type UnsupportedEntry } from './received-entry';
 
 const GROUP = '00000000-0000-4000-8000-000000000100';
 const ANIA = '00000000-0000-4000-8000-000000000001';
@@ -64,6 +64,18 @@ describe('parseEntry', () => {
   it('gives null when not even a list row can be placed', () => {
     expect(parseEntry({ kind: 'loan', id: 'not-a-uuid' })).toBeNull();
     expect(parseEntry('garbage')).toBeNull();
+  });
+});
+
+describe('receivedKind', () => {
+  it("keeps the kinds this build knows and reads any other as unsupported (the inbox preview's)", () => {
+    expect(['expense', 'income', 'settlement', 'loan', 'toString'].map(receivedKind)).toEqual([
+      'expense',
+      'income',
+      'settlement',
+      'unsupported',
+      'unsupported',
+    ]);
   });
 });
 

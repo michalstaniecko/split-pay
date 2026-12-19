@@ -61,6 +61,12 @@ export function parseEntry(payload: unknown): ReceivedEntry | null {
 export const parseEntries = (payloads: readonly unknown[]): ReceivedEntry[] =>
   payloads.flatMap((payload) => parseEntry(payload) ?? []);
 
+const ENTRY_KINDS = { expense: true, income: true, settlement: true } satisfies Record<Entry['kind'], true>;
+
+/** An entry kind from the API (e.g. the inbox preview's), `unsupported` when this build doesn't know it. */
+export const receivedKind = (kind: string): ReceivedEntry['kind'] =>
+  Object.hasOwn(ENTRY_KINDS, kind) ? (kind as Entry['kind']) : 'unsupported';
+
 /** An entry route answered with an entry this build can't read (ADR-0033). */
 export class UnsupportedEntryError extends Error {
   constructor() {

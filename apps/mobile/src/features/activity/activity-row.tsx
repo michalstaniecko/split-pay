@@ -1,11 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import { type ActivityItem, type ActivityPage, memberName as nameOf } from '@split-pay/shared';
+import { type ActivityPage, memberName as nameOf } from '@split-pay/shared';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { GroupAvatar } from '@/components/group-avatar';
 import { useEntryLabels } from '@/features/entries/use-entry-labels';
 import { describeChange } from '@/features/history/describe-change';
+import type { ReceivedActivityItem } from '@/features/history/received-change';
 import { useLocale } from '@/i18n/locale-provider';
 import { useFormatters } from '@/i18n/use-formatters';
 import { activityTarget } from './activity';
@@ -15,7 +16,7 @@ import { activityTarget } from './activity';
  * history's wording, #20), who and when. Tapping opens the group's
  * Conversation, scrolled to the entry's bubble when there is one.
  */
-export function ActivityRow({ item, memberNames }: { item: ActivityItem; memberNames: ActivityPage['memberNames'] }) {
+export function ActivityRow({ item, memberNames }: { item: ReceivedActivityItem; memberNames: ActivityPage['memberNames'] }) {
   const { t } = useLingui();
   const { locale } = useLocale();
   const format = useFormatters();

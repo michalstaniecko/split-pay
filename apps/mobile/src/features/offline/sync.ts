@@ -1,6 +1,6 @@
 import { onlineManager } from '@tanstack/react-query';
 import { DetailedError, parseResponse } from 'hono/client';
-import { requireKnownEntry } from '@/features/entries/received-entry';
+import { receivedKind, requireKnownEntry } from '@/features/entries/received-entry';
 import { api } from '@/lib/api';
 import { localDatabases } from './local-session';
 import {
@@ -144,7 +144,7 @@ export function syncGroupList(): Promise<void> {
     if (!onlineManager.isOnline()) throw new OfflineError();
     await flushNow();
     const db = await localDatabases.userDb();
-    const items = (await parseResponse(api.groups.$get())) as CachedGroupListItem[];
+    const items = ((await parseResponse(api.groups.$get())) as CachedGroupListItem[]).map(withReceivedPreview);
     const stale = await groupsNeedingSync(db, items);
     await saveGroupList(db, items);
     void pullInBackground(stale);
@@ -153,6 +153,10 @@ export function syncGroupList(): Promise<void> {
   });
   return listSync;
 }
+
+/** An inbox item whose preview is of a kind this build doesn't know reads as unsupported (ADR-0033). */
+const withReceivedPreview = (item: CachedGroupListItem): CachedGroupListItem =>
+  item.lastEntry ? { ...item, lastEntry: { ...item.lastEntry, kind: receivedKind(item.lastEntry.kind) } } : item;
 
 async function pullInBackground(groupIds: readonly string[]) {
   for (const groupId of groupIds) {

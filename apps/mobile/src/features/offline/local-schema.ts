@@ -1,4 +1,5 @@
 import type { Entry, Member, NewEntry } from '@split-pay/shared';
+import type { ReceivedEntry } from '@/features/entries/received-entry';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 /*
@@ -33,7 +34,7 @@ export interface CachedGroup {
 /** The inbox preview of a group's most recently added entry (API `lastEntry`). */
 export interface EntryPreview {
   id: string;
-  kind: Entry['kind'];
+  kind: ReceivedEntry['kind'];
   title: string | null;
   amount: number;
   currency: string;

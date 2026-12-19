@@ -2555,6 +2555,10 @@ msgstr "Zaktualizuj"
 msgid "Zaktualizuj aplikację"
 msgstr "Zaktualizuj aplikację"
 
+#: src/features/entries/unsupported-entry-text.ts
+msgid "Zaktualizuj aplikację, aby zobaczyć ten wpis"
+msgstr "Zaktualizuj aplikację, aby zobaczyć ten wpis"
+
 #: src/app/(app)/admin.tsx
 msgid "zakup"
 msgstr "zakup"
