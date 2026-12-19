@@ -100,7 +100,7 @@ Proof standards:
   ```
 
   Then query the relevant table and save the output into the run folder.
-- **Mocks.** Push, email and photos are off on this stack: there is no push service, OTP codes go to the log, and S3 is not set, so photo routes answer 503. A change that touches photos needs `pnpm s3:up` plus `S3_*` variables added to `api_env` in the helper. Say which boundary was not exercised.
+- **Mocks.** Push, email and photos are off on this stack: there is no push service, OTP codes go to the log, and S3 is not set, so photo routes answer 503. For a change that touches photos, run `pnpm s3:up`, then `VERIFY_S3=1 $B up`: the API then uses the local store from `compose.yaml`. Say which boundary was not exercised.
 - **Report a FAIL as a FAIL.** Include the exit code, the failing step and its screenshot. Never loosen a flow to make it pass.
 
 ## Cleanup
