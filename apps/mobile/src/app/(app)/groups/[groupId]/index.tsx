@@ -94,6 +94,8 @@ export default function ConversationScreen() {
   const session = authClient.useSession();
   const me = group.data ? findMyMemberId(group.data, session.data?.user.id) : null;
 
+  // A refetch that fails keeps the old data: no header actions for a group I lost access to (#220).
+  const shown = group.isError ? undefined : group.data;
   const openInfo = () => router.push({ pathname: '/groups/[groupId]/info', params: { groupId } });
   const openShare = () => router.push({ pathname: '/groups/[groupId]/share', params: { groupId } });
 
@@ -102,23 +104,23 @@ export default function ConversationScreen() {
       <Stack.Screen
         options={{
           headerTitle: () =>
-            group.data ? (
+            shown ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={t`${group.data.name}, informacje o grupie`}
+                accessibilityLabel={t`${shown.name}, informacje o grupie`}
                 onPress={openInfo}
                 style={styles.title}>
-                <GroupAvatar emoji={group.data.emoji} color={group.data.color} size={32} />
+                <GroupAvatar emoji={shown.emoji} color={shown.color} size={32} />
                 <Text style={styles.titleText} numberOfLines={1}>
-                  {group.data.name}
+                  {shown.name}
                 </Text>
               </Pressable>
             ) : null,
           headerRight: () =>
-            group.data ? (
+            shown ? (
               <View style={styles.headerButtons}>
                 {/* A local group has no group link (ADR-0021); an archived one is closed to joining. */}
-                {availableGroupActions(group.data).groupLink && canShareLinks(group.data) ? (
+                {availableGroupActions(shown).groupLink && canShareLinks(shown) ? (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={t`Zaproś do grupy`}

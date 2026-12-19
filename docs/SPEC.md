@@ -45,8 +45,9 @@ Confirmed decisions about the shapes in `packages/shared` (the source of truth f
 ## Permissions
 
 - Every group member can add, edit and delete any expense, income and settlement, and rename any member without an account. A member with an account can be renamed only by its own user. No roles ([ADR-0008](./adr/0008-no-roles-full-change-history.md)).
-- Every change goes into the **change history** (who, what, when) with the ability to undo.
-- The **owner** has only one extra permission: permanently deleting the group.
+- Every member can **remove another member's account from the group** ("Usuń z grupy"), except the owner's member (see [Group and account lifecycle](#group-and-account-lifecycle)).
+- Every change goes into the **change history** (who, what, when) with the ability to undo. The exception is an admin's redaction of reported content, which also scrubs the old text from the history and cannot be undone (see [Reporting and moderation](#reporting-and-moderation)).
+- The **owner** has only one extra permission: permanently deleting the group. The owner's member also cannot be removed from the group by others.
 
 ## Expenses and splitting
 
@@ -174,14 +175,35 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
 - On the phone: downscaling (e.g. 1600 px), compression, EXIF stripping (including GPS).
 - Access only for group members via short-lived signed URLs. Logged-out web visitors do not see photos.
 - Limits: file size, number of photos per expense, daily limit per account. MVP values (`PHOTO_LIMITS` in `@split-pay/shared`): 3 MB per photo, 5 receipt uploads per entry (retakes count; an entry shows one receipt), 50 uploads per account in 24 hours. Receipts are downscaled to 1600 px, avatars to 512 px.
-- A "Report" button on a photo, an admin panel for reviewing reports, account blocking. The admin panel is in the app (Profile) and in a browser at `/admin` ([ADR-0028](./adr/0028-admin-panel-on-the-web.md)). Moderation decisions send no notifications to the reporter or the blocked user. A blocked user can still sign in, but sees only a "Konto zablokowane" screen whose only actions are signing out and account deletion ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)).
+- A "Report" button on a photo (see [Reporting and moderation](#reporting-and-moderation)).
 - Retention: receipt photos deleted one year (365 days) after the group is archived, by a daily job; it also removes photos of deleted groups and uploads never attached to an entry or set as avatar within a day. Avatars are deleted with the account.
-- Moderation data after account deletion (#180): a block keeps the normalized email until an admin unblocks it (the unblock deletes the row, [ADR-0029](./adr/0029-blocks-keyed-by-email.md)); admin action log entries are deleted 12 months after they were written, by a daily job ([ADR-0030](./adr/0030-append-only-admin-action-log.md)).
 - CSAM scanning: **none in the MVP**; apply for Microsoft PhotoDNA at the public store launch.
+
+## Reporting and moderation
+
+([ADR-0028](./adr/0028-admin-panel-on-the-web.md), [ADR-0029](./adr/0029-blocks-keyed-by-email.md), [ADR-0030](./adr/0030-append-only-admin-action-log.md), [ADR-0032](./adr/0032-member-removal-is-not-a-ban-one-content-reports-table.md))
+
+- **What can be reported in the app** (signed in, synced groups only — local groups have no reporting):
+  - a **photo**: a receipt photo ("Zgłoś" in the photo viewer) or a member's avatar;
+  - an **entry** (expense, income, settlement): its title;
+  - a **member**: its name;
+  - a **group**: its name and emoji.
+- A report carries a reason (illegal content; nudity or sexual content; violence or graphic content; harassment or hate speech; violates someone's privacy; spam; other) and optional details (up to 1000 characters). It stores a **snapshot** of the reported text, so the admin sees what was reported even after it is edited, redacted or deleted. The same target can be reported again by the same person only after their previous report is resolved.
+- Reports go to the **admin panel**, in the app (Profile) and in a browser at `/admin` (ADR-0028). The reported user is not notified. Anything else, or reports from people without the app, go by email to privacy@tabwick.app (terms → reporting).
+- All kinds live in one `content_reports` table (it replaced `photo_reports`). The **reported user** is the account behind the target: the photo's uploader, the entry's author, the member's account, the group owner's account; there is none when that member has no account.
+- **Admin actions** on a report:
+  - **dismiss**;
+  - **block the account** of the reported user (ADR-0029);
+  - **delete the photo** (photo reports);
+  - **redact** the text: an entry's title becomes "—"; a member's name is cleared to the "Usunięte konto" / "Deleted user" marker ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)); a group's name becomes "—" and its emoji is reset.
+- A redaction also scrubs the old text from the group's change history, so members cannot undo it; the admin cannot undo it either. Every admin action is recorded in the admin action log (ADR-0030).
+- Moderation decisions send no notifications to the reporter, the reported user or the blocked user. A blocked user can still sign in, but sees only a "Konto zablokowane" screen whose only actions are signing out and account deletion ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)).
+- Moderation data after account deletion (#180): a report keeps its snapshot, without the link to the deleted account; a block keeps the normalized email until an admin unblocks it (the unblock deletes the row, ADR-0029); admin action log entries are deleted 12 months after they were written, by a daily job (ADR-0030).
 
 ## Group and account lifecycle
 
 - **"Opuść grupę"** in Group info, above archive / delete. You cannot leave a group with a non-zero balance (warning + block). Leaving keeps your member as a member without an account (same name), so entries and balances stay intact and it can be claimed again.
+- **"Usuń z grupy"** in a member's sheet in Group info: any member can remove another member's account from the group, except the owner's member ([ADR-0032](./adr/0032-member-removal-is-not-a-ban-one-content-reports-table.md)). The outcome is the same as leaving: the member stays as a member without an account with the same name, so entries and balances stay intact. Unlike leaving, it is allowed with a non-zero balance. It is recorded in the change history. The removed user loses access to the group and its notifications. It is **not a ban**: they can rejoin or claim the member again through the group link unless a member revokes it; the admin block is the ban.
 - A group can be **archived** (read-only) and unarchived by any member. In an archived group only leaving, permanent deletion, revoking the group link and the notifications toggle still work; everything else requires unarchiving.
 - Only the owner can permanently delete a group. Ownership follows the owner's member (claiming it makes you the owner). If the owner member has no account — the owner deleted their account or left — every member may delete the group.
 - **Account deletion** (Apple requirement, GDPR) offers two choices ([ADR-0010](./adr/0010-account-deletion-turns-into-member-without-account.md), [ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)):
@@ -253,7 +275,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 - **Balance banner** on top → **drawer** with balances and suggested transfers. My transfer: **"Oddaj"** → recipient's payout details with copy buttons, editable prefilled amount, "Zapisz spłatę" (posts a settlement message). A transfer owed to me: **"Przypomnij"** (nudge) — hidden for members without an account (no push); once per 24 h per member and group, until then disabled with "przypomniano dziś". **"Inna spłata"** at the bottom of the drawer opens the same sheet with from / to / amount pickers, for a settlement outside the suggested transfers. The drawer also holds the **settle-up summary** actions "Udostępnij" and "Kopiuj" (see Settle-up). The settle sheet ("Oddaj", "Inna spłata", "Oznacz jako zwrócone", and "Edytuj" on a settlement) has an optional **"Za co?"** field: none by default (a plain settlement), or one expense picked from the open shares, meaning expenses where from is a participant, to is a payer and part of the share is still unpaid, newest first, filtered by the chosen from / to, all of them when neither is chosen. Picking one fills from / to / amount; changing from / to so the expense no longer fits clears it.
 - Archived group: the composer is replaced by a "Grupa zarchiwizowana" bar; long-press offers only Historia and Kopiuj kwotę; the drawer hides "Oddaj", "Inna spłata" and "Przypomnij"; expense detail hides "Oznacz jako zwrócone".
 
-**Group info** — tapping the group header or `⋯`: members and members without an account (with attendance), group link + QR, **Stats** (days × people table, categories), change history, settings (debt simplification, base currency, dates, notifications), "Opuść grupę", archive / delete.
+**Group info** — tapping the group header or `⋯`: members and members without an account (with attendance; a member's sheet offers "Usuń z grupy" for another member's account), group link + QR, **Stats** (days × people table, categories), change history, settings (debt simplification, base currency, dates, notifications), "Opuść grupę", archive / delete.
 
 **Adding an expense** — the key flow, goal: **3 taps + amount**.
 

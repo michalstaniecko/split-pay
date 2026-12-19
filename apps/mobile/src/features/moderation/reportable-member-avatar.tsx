@@ -31,7 +31,7 @@ export function ReportableMemberAvatar({
   const avatar = <MemberAvatar name={member.displayName} url={url} size={size} filled={filled} initialSize={initialSize} />;
   if (!photoId) return avatar;
 
-  const report = () => router.push({ pathname: '/report-photo', params: { photoId } });
+  const report = () => router.push({ pathname: '/report', params: { kind: 'photo', photoId } });
   return (
     <Pressable
       accessibilityRole="button"

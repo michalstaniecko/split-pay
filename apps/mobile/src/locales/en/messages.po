@@ -30,7 +30,7 @@ msgstr "{0} (coming soon)"
 msgid "{0}, {label}: zapłacone {1}, zużyte {2}"
 msgstr "{0}, {label}: paid {1}, consumed {2}"
 
-#. placeholder {0}: group.data.name
+#. placeholder {0}: shown.name
 #: src/app/(app)/groups/[groupId]/index.tsx
 msgid "{0}, informacje o grupie"
 msgstr "{0}, group info"
@@ -87,6 +87,10 @@ msgstr "{memberCount, plural, one {# person in the group} other {# people in the
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "{name} (Ty)"
 msgstr "{name} (you)"
+
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "{name} straci dostęp do grupy. Zostanie w niej pod tym samym imieniem jako osoba bez konta, a wpisy i salda się nie zmienią. Może wrócić przez link grupy, dopóki go nie unieważnisz."
+msgstr "{name} will lose access to the group. They stay in it under the same name as a member without an account, and entries and balances don't change. They can come back through the group link until you revoke it."
 
 #: src/features/claims/personal-claim-link-button.tsx
 msgid "{name}, to Twój link do grupy „{groupName}” w Tabwick: {url}"
@@ -146,7 +150,19 @@ msgstr "+ Add a person without an account"
 msgid "admin"
 msgstr "admin"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
+msgid "Administrator sprawdzi tę grupę i w razie potrzeby ukryje jej nazwę."
+msgstr "An administrator will review this group and hide its name if needed."
+
+#: src/app/(app)/report.tsx
+msgid "Administrator sprawdzi tę osobę i w razie potrzeby ukryje jej imię lub zablokuje konto."
+msgstr "An administrator will review this person and hide their name or block their account if needed."
+
+#: src/app/(app)/report.tsx
+msgid "Administrator sprawdzi ten wpis i w razie potrzeby ukryje jego tytuł."
+msgstr "An administrator will review this entry and hide its title if needed."
+
+#: src/app/(app)/report.tsx
 msgid "Administrator sprawdzi to zdjęcie i w razie potrzeby je usunie."
 msgstr "An administrator will review this photo and remove it if needed."
 
@@ -175,7 +191,7 @@ msgstr "Alcohol"
 #: src/app/(app)/new.tsx
 #: src/app/(app)/profile.tsx
 #: src/app/(app)/quick-bill.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 #: src/features/claims/claim-messages.tsx
 #: src/features/group-link/group-link-section.tsx
 #: src/features/groups/attendance-grid-view.tsx
@@ -190,6 +206,10 @@ msgstr "Cancel"
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Archiwizuj grupę"
 msgstr "Archive group"
+
+#: src/app/(app)/admin.tsx
+msgid "Autor wpisu: {email}"
+msgstr "Entry author: {email}"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Bez daty"
@@ -474,7 +494,7 @@ msgstr "Join as a new person"
 msgid "Dołączenie do grupy: {name}"
 msgstr "Joined the group: {name}"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Dziękujemy za zgłoszenie"
 msgstr "Thanks for your report"
 
@@ -543,6 +563,10 @@ msgstr "Top amount: paid, bottom: consumed."
 msgid "Gotowe"
 msgstr "Done"
 
+#: src/app/(app)/admin.tsx
+msgid "Grupa"
+msgstr "Group"
+
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Grupa albo wpis już nie istnieje lub nie masz do nich dostępu."
 msgstr "The group or the entry no longer exists, or you no longer have access to it."
@@ -571,6 +595,10 @@ msgstr "Group archived"
 msgid "Grupa zniknie z Twojej listy. Twoje wpisy zostaną w grupie."
 msgstr "The group will disappear from your list. Your entries stay in the group."
 
+#: src/app/(app)/admin.tsx
+msgid "Grupa została usunięta."
+msgstr "The group has been deleted."
+
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Grupa została zarchiwizowana — nie można już w niej nic zmieniać."
 msgstr "The group was archived, so nothing in it can be changed any more."
@@ -578,6 +606,10 @@ msgstr "The group was archived, so nothing in it can be changed any more."
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Grupa, jej członkowie i wszystkie wpisy znikną z tego telefonu. Tego nie da się cofnąć."
 msgstr "The group, its members and all entries will be removed from this phone. This can't be undone."
+
+#: src/app/(app)/admin.tsx
+msgid "Grupa: {groupId}"
+msgstr "Group: {groupId}"
 
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Grupę założono: {owner}"
@@ -615,6 +647,10 @@ msgstr "Name"
 msgid "Imię może mieć najwyżej 60 znaków."
 msgstr "A name can have at most 60 characters."
 
+#: src/app/(app)/admin.tsx
+msgid "Imię teraz: {currentName}"
+msgstr "Name now: {currentName}"
+
 #: src/app/(app)/quick-bill.tsx
 msgid "Imię, potem Enter"
 msgstr "Name, then Enter"
@@ -634,7 +670,7 @@ msgid "Inne"
 msgstr "Other"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Inny powód"
 msgstr "Something else"
 
@@ -749,9 +785,17 @@ msgstr "Ad-free accounts"
 msgid "Konto nie było zablokowane."
 msgstr "The account was not blocked."
 
+#: src/app/(app)/admin.tsx
+msgid "Konto osoby: {email}"
+msgstr "Person's account: {email}"
+
 #: src/app/blocked.tsx
 msgid "Konto usuniesz w aplikacji."
 msgstr "You can delete the account in the app."
+
+#: src/app/(app)/admin.tsx
+msgid "Konto właściciela grupy: {email}"
+msgstr "Group owner's account: {email}"
 
 #: src/app/(app)/admin.tsx
 msgid "konto zablokowane"
@@ -874,7 +918,7 @@ msgid "Motyw"
 msgstr "Theme"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Nagość lub treści seksualne"
 msgstr "Nudity or sexual content"
 
@@ -894,7 +938,7 @@ msgid "Należy ci się {amount}"
 msgstr "You are owed {amount}"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Narusza czyjąś prywatność"
 msgstr "Violates someone's privacy"
 
@@ -902,8 +946,16 @@ msgstr "Violates someone's privacy"
 msgid "Nazwa"
 msgstr "Name"
 
+#: src/features/groups/group-lifecycle-section.tsx
+msgid "Nazwa lub emoji grupy łamie zasady? Zgłoś to administratorom."
+msgstr "Does the group's name or emoji break the rules? Report it to the administrators."
+
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+msgid "Nazwa teraz: {currentName}"
+msgstr "Name now: {currentName}"
+
+#: src/app/(app)/admin.tsx
+#: src/app/(app)/report.tsx
 msgid "Nękanie lub mowa nienawiści"
 msgstr "Harassment or hate speech"
 
@@ -996,6 +1048,10 @@ msgstr "Couldn't delete the group."
 msgid "Nie udało się usunąć konta. Spróbuj ponownie."
 msgstr "Couldn't delete the account. Please try again."
 
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "Nie udało się usunąć osoby z grupy. Spróbuj ponownie."
+msgstr "Couldn't remove the person from the group. Try again."
+
 #: src/app/(app)/groups/[groupId]/index.tsx
 msgid "Nie udało się usunąć wpisu. Spróbuj ponownie."
 msgstr "Couldn't delete the entry. Try again."
@@ -1063,7 +1119,7 @@ msgstr "Couldn't send the code. Please try again."
 msgid "Nie udało się wysłać zdjęcia. Spróbuj ponownie."
 msgstr "Couldn't upload the photo. Try again."
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Nie udało się wysłać zgłoszenia. Spróbuj ponownie."
 msgstr "Couldn't send the report. Try again."
 
@@ -1099,6 +1155,10 @@ msgstr "Couldn't save the change"
 #: src/features/profile/payout-details-section.tsx
 msgid "Nie udało się zapisać. Spróbuj ponownie."
 msgstr "Couldn't save. Please try again."
+
+#: src/app/(app)/admin.tsx
+msgid "Nie udało się. Spróbuj ponownie."
+msgstr "That didn't work. Try again."
 
 #: src/features/entries/entry-bubble.tsx
 #: src/features/settlements/settlement-system-message.tsx
@@ -1243,6 +1303,7 @@ msgid "Opuszczenie grupy: {name}"
 msgstr "Left the group: {name}"
 
 #: src/app/(app)/_layout.tsx
+#: src/app/(app)/admin.tsx
 msgid "Osoba"
 msgstr "Person"
 
@@ -1250,6 +1311,14 @@ msgstr "Person"
 #: src/app/(app)/new-group.tsx
 msgid "Osoba {0}"
 msgstr "Person {0}"
+
+#: src/app/(app)/admin.tsx
+msgid "Osoba bez konta"
+msgstr "Member without an account"
+
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
+msgstr "The person stays in the group without an account, with the same entries and balance."
 
 #: src/app/(app)/admin.tsx
 msgid "Otwarte zgłoszenia"
@@ -1414,7 +1483,7 @@ msgstr "Push notifications"
 msgid "Powiadomienia z tej grupy"
 msgstr "Notifications from this group"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Powód zgłoszenia"
 msgstr "Reason for the report"
 
@@ -1465,7 +1534,7 @@ msgid "Przejmij profil osoby bez konta razem z historią wydatków."
 msgstr "Claim the profile of a member without an account, with their expense history."
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Przemoc lub drastyczne treści"
 msgstr "Violence or graphic content"
 
@@ -1577,7 +1646,7 @@ msgid "Skopiowano kwotę"
 msgstr "Amount copied"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Spam"
 msgstr "Spam"
 
@@ -1669,7 +1738,7 @@ msgstr "Stats"
 msgid "Systemowy"
 msgstr "System"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Szczegóły (opcjonalnie)"
 msgstr "Details (optional)"
 
@@ -1698,6 +1767,7 @@ msgstr "Tabwick, version {version}"
 msgid "Tego wpisu już nie ma."
 msgstr "This entry no longer exists."
 
+#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Tej osoby nie ma już w grupie."
 msgstr "This person is no longer in the group."
@@ -1705,6 +1775,10 @@ msgstr "This person is no longer in the group."
 #: src/features/history/change-row.tsx
 msgid "Tej zmiany nie można cofnąć."
 msgstr "This change can't be undone."
+
+#: src/app/(app)/admin.tsx
+msgid "Tekst zniknie też z historii zmian grupy. Tego nie da się cofnąć."
+msgstr "The text also disappears from the group's change history. This can't be undone."
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/profile/payout-details-section.tsx
@@ -1781,7 +1855,7 @@ msgid "Transport"
 msgstr "Transport"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Treści nielegalne"
 msgstr "Illegal content"
 
@@ -1850,6 +1924,10 @@ msgstr "Only this person can change their own name."
 msgid "Tytuł"
 msgstr "Title"
 
+#: src/app/(app)/admin.tsx
+msgid "Tytuł teraz: {currentTitle}"
+msgstr "Title now: {currentTitle}"
+
 #: src/features/history/describe-change.ts
 msgid "Tytuł: {value}"
 msgstr "Title: {value}"
@@ -1870,6 +1948,42 @@ msgstr "Shares"
 #: src/features/entries/entry-detail-body.tsx
 msgid "Udziały · {0}"
 msgstr "Shares · {0}"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukryć imię osoby?"
+msgstr "Hide the person's name?"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukryć nazwę i emoji grupy?"
+msgstr "Hide the group's name and emoji?"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukryć tytuł wpisu?"
+msgstr "Hide the entry's title?"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukrycie imienia osoby"
+msgstr "Person's name hidden"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukrycie nazwy grupy"
+msgstr "Group name hidden"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukrycie tytułu wpisu"
+msgstr "Entry title hidden"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukryj imię osoby"
+msgstr "Hide person's name"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukryj nazwę grupy"
+msgstr "Hide group name"
+
+#: src/app/(app)/admin.tsx
+msgid "Ukryj tytuł wpisu"
+msgstr "Hide entry title"
 
 #: src/features/group-link/group-link-section.tsx
 msgid "Unieważnij i utwórz nowy"
@@ -1933,11 +2047,19 @@ msgstr "Delete permanently"
 msgid "Usuń wpis"
 msgstr "Remove the entry"
 
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "Usuń z grupy"
+msgstr "Remove from group"
+
 #: src/app/(app)/admin.tsx
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
 msgid "Usuń zdjęcie"
 msgstr "Remove photo"
+
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "Usunąć {name} z grupy?"
+msgstr "Remove {name} from the group?"
 
 #. placeholder {0}: grant.email
 #: src/app/(app)/admin.tsx
@@ -1971,6 +2093,10 @@ msgstr "Deleting your account removes your email, sign-in methods, profile photo
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Usunięcie wpisu"
 msgstr "Deleting the entry"
+
+#: src/features/history/describe-change.ts
+msgid "Usunięcie z grupy: {name}"
+msgstr "Removed from the group: {name}"
 
 #: src/app/(app)/admin.tsx
 msgid "Usunięcie zdjęcia"
@@ -2078,6 +2204,10 @@ msgstr "Support Tabwick on GitHub Sponsors"
 msgid "Widzą je tylko osoby z Twoich grup, gdy mają Ci oddać pieniądze."
 msgstr "Only people in your groups see them, when they owe you money."
 
+#: src/app/(app)/groups/[groupId]/info.tsx
+msgid "Więcej"
+msgstr "More"
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Więcej szczegółów"
 msgstr "More details"
@@ -2095,10 +2225,15 @@ msgid "Włączono upraszczanie długów"
 msgstr "Debt simplification turned on"
 
 #: src/app/(app)/_layout.tsx
+#: src/app/(app)/admin.tsx
 #: src/app/g/[token]/_layout.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Wpis"
 msgstr "Entry"
+
+#: src/app/(app)/admin.tsx
+msgid "Wpis jest usunięty w grupie (można go przywrócić)."
+msgstr "The entry is deleted in the group (it can be restored)."
 
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Wpis nie został dodany."
@@ -2115,6 +2250,10 @@ msgstr "The entry was not deleted."
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Wpis o tym identyfikatorze już istnieje w innej grupie."
 msgstr "An entry with this ID already exists in another group."
+
+#: src/app/(app)/admin.tsx
+msgid "Wpis został usunięty na stałe."
+msgstr "The entry has been permanently deleted."
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
@@ -2161,6 +2300,10 @@ msgstr "Income {amount}: {title}. Received by {recipients}. {date}."
 #: src/app/g/[token]/index.tsx
 msgid "Wróć"
 msgstr "Back"
+
+#: src/components/group-not-found.tsx
+msgid "Wróć do listy grup"
+msgstr "Back to groups"
 
 #: src/features/entries/use-entry-labels.ts
 msgid "Wspólne + osobiste"
@@ -2319,9 +2462,14 @@ msgstr "Send {name} a personal link"
 msgid "Wyślij zaproszenie"
 msgstr "Send invite"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Wyślij zgłoszenie"
 msgstr "Send report"
+
+#: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "Wysyła zgłoszenie do administratorów"
+msgstr "Sends a report to the administrators"
 
 #: src/features/photos/receipt-field.tsx
 msgid "Z galerii"
@@ -2424,7 +2572,7 @@ msgstr "Reports closed: {0}"
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/app/(app)/groups/[groupId]/share.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
 #: src/features/entries/currency-picker.tsx
 #: src/features/entries/day-strip-modal.tsx
@@ -2526,12 +2674,27 @@ msgstr "The photo has already been removed."
 msgid "ze zdjęciem paragonu"
 msgstr "with a receipt photo"
 
+#: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/receipt.tsx
 msgid "Zgłoś"
 msgstr "Report"
 
-#: src/app/(app)/_layout.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
+#: src/features/groups/group-lifecycle-section.tsx
+msgid "Zgłoś grupę"
+msgstr "Report group"
+
+#: src/app/(app)/groups/[groupId]/member.tsx
+#: src/app/(app)/report.tsx
+msgid "Zgłoś osobę"
+msgstr "Report person"
+
+#: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
+#: src/app/(app)/report.tsx
+msgid "Zgłoś wpis"
+msgstr "Report entry"
+
+#: src/app/(app)/report.tsx
 msgid "Zgłoś zdjęcie"
 msgstr "Report photo"
 
@@ -2547,6 +2710,26 @@ msgstr "Report"
 #: src/app/(app)/admin.tsx
 msgid "Zgłoszenie od: {0}"
 msgstr "Reported by: {0}"
+
+#: src/app/(app)/groups/[groupId]/info.tsx
+msgid "Zgłoszenie osoby i usunięcie z grupy"
+msgstr "Report the person or remove them from the group"
+
+#: src/app/(app)/report.tsx
+msgid "Zgłoszenie trafi do administratorów aplikacji. Zgłaszana osoba nie dostanie powiadomienia."
+msgstr "The report goes to the app's administrators. The reported person won't be notified."
+
+#: src/app/(app)/admin.tsx
+msgid "Zgłoszona nazwa: {reported}"
+msgstr "Reported name: {reported}"
+
+#: src/app/(app)/admin.tsx
+msgid "Zgłoszone imię: {reported}"
+msgstr "Reported name: {reported}"
+
+#: src/app/(app)/admin.tsx
+msgid "Zgłoszony tytuł: {reported}"
+msgstr "Reported title: {reported}"
 
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Zmień"

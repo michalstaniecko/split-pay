@@ -71,3 +71,37 @@ export function reportablePhoto(
   if (member.isMe) return null;
   return avatars?.get(member.id)?.photoId ?? null;
 }
+
+/** What the "Zgłoś" sheet reports (#220); the body of `POST /reports` without the reason. */
+export type ReportTarget =
+  | { kind: 'photo'; photoId: string }
+  | { kind: 'entry'; groupId: string; entryId: string }
+  | { kind: 'member'; groupId: string; memberId: string }
+  | { kind: 'group'; groupId: string };
+
+/** The route params of the "Zgłoś" sheet: `kind` and the ids that kind needs. */
+export type ReportParams = Partial<Record<'kind' | 'photoId' | 'groupId' | 'entryId' | 'memberId', string>>;
+
+/**
+ * Reads the report target from the sheet's route params; `null` when an id
+ * the kind needs is missing (nothing to send). No `kind` is a photo, as the
+ * links before #220 had only `photoId`.
+ */
+export function reportTarget(params: ReportParams): ReportTarget | null {
+  const { kind = 'photo', photoId, groupId, entryId, memberId } = params;
+  switch (kind) {
+    case 'photo':
+      return photoId ? { kind, photoId } : null;
+    case 'entry':
+      return groupId && entryId ? { kind, groupId, entryId } : null;
+    case 'member':
+      return groupId && memberId ? { kind, groupId, memberId } : null;
+    case 'group':
+      return groupId ? { kind, groupId } : null;
+    default:
+      return null;
+  }
+}
+
+/** The "Zgłoś" sheet's params for a target (the inverse of `reportTarget`). */
+export const reportParams = (target: ReportTarget): ReportParams => ({ ...target });

@@ -27,6 +27,7 @@ import { closeSheet } from '@/lib/close-sheet';
  * "edytowano" opens the entry's change history (#20).
  * The receipt photo (#26) opens a full-screen viewer.
  * A local group (ADR-0021) has neither: "edytowano" is plain text there.
+ * "Zgłoś wpis" (#220, App Store 1.2) opens the report sheet; not in a local group.
  */
 export default function EntryDetailSheet() {
   const { t } = useLingui();
@@ -109,6 +110,17 @@ function EntryDetail({ group, entry, entries }: { group: GroupDetail; entry: Ent
         />
       ) : null}
       <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+      {actions.reporting ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={t`Wysyła zgłoszenie do administratorów`}
+          onPress={() =>
+            router.replace({ pathname: '/report', params: { kind: 'entry', groupId: group.id, entryId: entry.id } })
+          }
+          style={({ pressed }) => [styles.report, pressed && styles.pressed]}>
+          <Text style={styles.reportLabel}>{t`Zgłoś wpis`}</Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 }
@@ -135,6 +147,16 @@ const styles = StyleSheet.create((theme) => ({
   },
   link: {
     color: theme.colors.primary,
+    textDecorationLine: 'underline',
+  },
+  report: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+  },
+  reportLabel: {
+    fontSize: theme.font.sizeSm,
+    color: theme.colors.textMuted,
     textDecorationLine: 'underline',
   },
   pressed: {
