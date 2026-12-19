@@ -1,7 +1,7 @@
 ---
 title: Terms of service
 description: The rules for using Tabwick, deleting your account and reporting illegal content.
-updated: 2026-12-14
+updated: 2026-12-19
 ---
 
 These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, VAT PL6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
@@ -53,6 +53,7 @@ You can also use Tabwick **without an account**, in local groups. They exist onl
 - Every member of a group can add, edit and delete entries and rename members without an account. Changes are recorded in the change history and can be undone. Only the group's owner can delete the group permanently; anyone can leave a group once their balance is zero, and any member can archive it.
 - You can add **members without an account**: people you enter by name. They can later claim their profile through the group link, its QR code or a personal claim link, and take over its history.
 - A **group link** lets people join the group in the app, and lets anyone holding it open the **group preview** on the web: members' names, balances, the settle-up and the list of entries with amounts, without photos, email addresses or payout details. Share the link only with people you trust. Any member can revoke it and generate a new one.
+- Any member can **remove another person from the group** (tap their name in **Group info**, then **Remove from group**). That person loses access to the group but stays in it as a member without an account under the same name, so entries and balances don't change. This can't be undone, but they can rejoin through the group link unless a member revokes it.
 - **Payout details** (bank account, BLIK phone) you enter in your Profile are shown to members of the groups you share, so they can pay you back.
 - You are responsible for what you add. Add only content you have the right to share, and only data of other people that is needed to split expenses with them.
 
@@ -69,11 +70,19 @@ Do not use Tabwick to:
 
 We comply with the EU Digital Services Act (DSA).
 
-**Photos in the app.** If you are signed in, you can report a receipt photo (**Report** in the photo viewer) or a member's avatar (long-press the avatar in **Group info**, then **Report profile photo**). Choose a reason: illegal content; nudity or sexual content; violence or graphic content; harassment or hate speech; violates someone's privacy; spam; or something else. You can add details (up to 1000 characters). You can report the same photo again only after your previous report is resolved.
+**Content in the app.** If you are signed in, you can report:
 
-**Anything else, or without the app.** To report other content (for example a name, an entry or a group preview), or if you don't have an account, email [privacy@tabwick.app](mailto:privacy@tabwick.app) with: where the content is (for example the group link and the entry), why you believe it is illegal, your name and email address (unless you are reporting child sexual abuse material), and a statement that you make the report in good faith and that the information in it is accurate and complete. We confirm receipt of reports sent by email.
+- a receipt photo: **Report** in the photo viewer;
+- a member's avatar: tap the avatar in **Group info**, then **Report profile photo**;
+- an entry: **Report entry** in the entry's details;
+- a member's name: tap the name in **Group info**, then **Report member**;
+- the group's name or emoji: **Report group** at the bottom of **Group info**.
 
-**How we handle reports.** A person (not an automated system) reviews each report, diligently and without undue delay. If the content is illegal or breaks these terms, we may remove the photo or block the account that added it. We do not use automated decision-making. If we become aware of information suggesting a threat to someone's life or safety, we inform the relevant authorities.
+Choose a reason: illegal content; nudity or sexual content; violence or graphic content; harassment or hate speech; violates someone's privacy; spam; or something else. You can add details (up to 1000 characters). You can report the same content again only after your previous report is resolved. The person you report is not told.
+
+**Outside the app, or without an account.** To report content you can't report in the app (for example a group preview on the web), or if you don't have an account, email [privacy@tabwick.app](mailto:privacy@tabwick.app) with: where the content is (for example the group link and the entry), why you believe it is illegal, your name and email address (unless you are reporting child sexual abuse material), and a statement that you make the report in good faith and that the information in it is accurate and complete. We confirm receipt of reports sent by email.
+
+**How we handle reports.** A person (not an automated system) reviews each report, diligently and without undue delay. If the content is illegal or breaks these terms, we may remove the photo or the entry, replace a member's or group's name with a neutral one, or block the account responsible for it. We do not use automated decision-making. If we become aware of information suggesting a threat to someone's life or safety, we inform the relevant authorities.
 
 **Single point of contact.** For authorities, the European Commission and users, our point of contact under the DSA is [privacy@tabwick.app](mailto:privacy@tabwick.app). We communicate in Polish and English.
 
@@ -81,7 +90,7 @@ We comply with the EU Digital Services Act (DSA).
 
 We may remove content or block an account that breaks the law or these terms, in particular for repeated or serious violations. A blocked user can still sign in, but sees only the **Account blocked** screen, from which they can sign out or delete the account. Their groups and entries stay for the other members. A block is tied to the account's email address and stays after the account is deleted, so a new account with the same address starts out blocked. We keep it, with the email address, until we lift the block.
 
-The app does not automatically notify you of a moderation decision. If your photo was removed or your account blocked, or if you reported content and want to know the outcome, email [privacy@tabwick.app](mailto:privacy@tabwick.app): we will tell you the decision, the reasons for it and what it was based on.
+The app does not automatically notify you of a moderation decision. If we removed or changed content you added, or blocked your account, or if you reported content and want to know the outcome, email [privacy@tabwick.app](mailto:privacy@tabwick.app): we will tell you the decision, the reasons for it and what it was based on.
 
 **Appeals.** You can contest any moderation decision, or our refusal to act on your report, within 6 months by emailing [privacy@tabwick.app](mailto:privacy@tabwick.app) and explaining why you disagree. A person who did not make the original decision reviews it, and we reply by email. You can also go to court.
 

@@ -47,15 +47,19 @@ The name shown, in the viewer's own language, for a member whose user deleted th
 _Avoid_: Anonymous, unknown person (that is only a fallback for missing "added by" data)
 
 **Former member** (PL: Osoby, które opuściły grupę):
-A member who left the group. Their entries and balance stay in the group.
+A member whose user left the group or was removed from it by another member. The member stays as a member without an account, so their entries and balance stay in the group.
 _Avoid_: Ex-member, removed member
+
+**Remove from group** (PL: Usuń z grupy):
+A member taking another member's account out of the group. Any member can do it, whatever the balance; it is recorded in the change history and cannot be undone. The member stays as a member without an account under the same name, a former member. Not a ban: the person can rejoin through the group link unless it is revoked. Removing yourself is leaving.
+_Avoid_: Kick, ban, delete member
 
 **Blocked user** (PL: Konto zablokowane):
 A user an admin has cut off from all groups for breaking the rules. They can still sign in, but can only sign out or delete their account. The block is on their email, so deleting the account and signing in again does not lift it.
 _Avoid_: Banned user, suspended account
 
 **Admin** (PL: Administrator):
-An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews photo reports, blocks and unblocks users, grants ad-free. Admins cannot be blocked.
+An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews reports, removes reported content, blocks and unblocks users, grants ad-free. Admins cannot be blocked.
 _Avoid_: Moderator role, group admin, owner
 
 **Admin panel** (PL: Panel administratora):
@@ -63,8 +67,12 @@ Where admins moderate: in the app from Profile, and in a browser at `/admin` —
 _Avoid_: Dashboard, back office
 
 **Admin action log** (PL: Dziennik działań administratorów):
-The append-only record of every change an admin made: who, what, to which photo, report or user, and when. Kept after the photo or account is gone, for 12 months.
+The append-only record of every change an admin made: who, what, to which photo, entry, member, group, report or user, and when. Kept after the photo or account is gone, for 12 months.
 _Avoid_: Audit trail, history (history is a group's change history)
+
+**Report** (PL: Zgłoszenie):
+A signed-in member's request that admins review a receipt photo, an avatar, an entry, a member's name or a group's name and emoji. It keeps a copy of the reported text and the account answerable for it. An admin removes the content, dismisses the report, or blocks the account.
+_Avoid_: Flag, complaint
 
 **Claim** (PL: Przejęcie):
 Linking a member without account to a user, transferring their whole history in the group to that user.
