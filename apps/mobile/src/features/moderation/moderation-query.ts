@@ -10,6 +10,7 @@ import {
 import { DetailedError, parseResponse } from 'hono/client';
 import { photoKeys } from '@/features/photos/photos-query';
 import { api } from '@/lib/api';
+import { type ReportTarget, reportRequest } from './report-target';
 
 /** Content reporting and the admin panel (#27). Admin data is online-only. */
 export const moderationKeys = {
@@ -23,11 +24,15 @@ export const moderationKeys = {
   log: (targetId: string | null) => [...moderationKeys.logs(), targetId] as const,
 };
 
-/** Reports a photo the user can see. The answer says nothing more than "reported". */
-export const useReportPhoto = () =>
+/** Reports content the user can see (#27, #220). The answer says nothing more than "reported". */
+export const useReport = () =>
   useMutation({
-    mutationFn: (input: { photoId: string; reason: ReportReason; details: string }) =>
-      parseResponse(api.reports.$post({ json: input })),
+    mutationFn: (input: { target: ReportTarget; reason: ReportReason; details: string }) => {
+      const request = reportRequest(input.target, input);
+      return request.endpoint === 'photo'
+        ? parseResponse(api.reports.$post({ json: request.json }))
+        : parseResponse(api.groups[':groupId'].reports.$post({ param: { groupId: request.groupId }, json: request.json }));
+    },
   });
 
 /** Avatars of a group's members with their photo ids (same cache as `groupAvatarsQuery`). */

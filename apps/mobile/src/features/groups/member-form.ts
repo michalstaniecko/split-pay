@@ -1,4 +1,4 @@
-import { canRenameMember, type Member, MemberRename } from '@split-pay/shared';
+import { availableGroupActions, canRenameMember, type Member, MemberRename } from '@split-pay/shared';
 import type { GroupIdentity } from './group-identity';
 import type { Named } from './member-name';
 
@@ -50,3 +50,30 @@ export function memberRows(
     canRename: myUserId === undefined ? member.userId === null : canRenameMember(member, myUserId),
   }));
 }
+
+/** What I can do with a member from Group info and the member sheet. */
+export interface MemberActions {
+  rename: boolean;
+  /** Report the member's name to the admins (#220). */
+  report: boolean;
+  /** Remove their account from the group (#220, ADR-0032); they stay as a member without an account. */
+  removeFromGroup: boolean;
+}
+
+/**
+ * The actions on a member: renaming as `memberRows` allows, but not in an
+ * archived group (read-only); reporting and removing anyone but me, in a
+ * synced group (`availableGroupActions`), archived or not. Only a member with
+ * an account can be removed — there is no account to remove otherwise.
+ */
+export function memberActions(row: MemberRow, group: { local?: boolean; archivedAt: string | null }): MemberActions {
+  const actions = availableGroupActions(group);
+  return {
+    rename: row.canRename && group.archivedAt === null,
+    report: actions.reporting && !row.isMe,
+    removeFromGroup: actions.removingMembers && !row.isMe && !row.withoutAccount,
+  };
+}
+
+/** Whether the member offers anything at all, so its row opens the member sheet. */
+export const hasMemberActions = (actions: MemberActions) => actions.rename || actions.report || actions.removeFromGroup;

@@ -7,21 +7,29 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { FormScrollView } from '@/components/form-scroll-view';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
-import { useReportPhoto } from '@/features/moderation/moderation-query';
+import { useReport } from '@/features/moderation/moderation-query';
+import { type ReportTarget, reportTargetFromParams } from '@/features/moderation/report-target';
 import { closeSheet } from '@/lib/close-sheet';
 
 /**
- * "Zgłoś zdjęcie" (#27, DSA): a reason and optional details for a receipt
- * photo or an avatar, sent to the admins. Opened from the receipt viewer and
- * from a member's avatar in Group info.
+ * "Zgłoś …" (#27, #220, DSA): a reason and optional details for a photo, an
+ * entry, a member's name or a group (`ReportTarget`), sent to the admins; the
+ * reported person isn't told. Opened from the receipt viewer, entry detail,
+ * the member sheet, a member's avatar and Group info.
  */
-export default function ReportPhotoSheet() {
+export default function ReportSheet() {
   const { t } = useLingui();
   const { theme } = useUnistyles();
-  const { photoId } = useLocalSearchParams<{ photoId: string }>();
+  const target = reportTargetFromParams(useLocalSearchParams());
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
-  const report = useReportPhoto();
+  const report = useReport();
+  const titles: Record<ReportTarget['kind'], string> = {
+    photo: t`Zgłoś zdjęcie`,
+    entry: t`Zgłoś wpis`,
+    member: t`Zgłoś członka`,
+    group: t`Zgłoś grupę`,
+  };
 
   const labels: Record<ReportReason, string> = {
     illegal: t`Treści nielegalne`,
@@ -37,7 +45,7 @@ export default function ReportPhotoSheet() {
     return (
       <View style={styles.container}>
         <Text style={styles.title}>{t`Dziękujemy za zgłoszenie`}</Text>
-        <Text style={styles.text}>{t`Administrator sprawdzi to zdjęcie i w razie potrzeby je usunie.`}</Text>
+        <Text style={styles.text}>{t`Administrator sprawdzi zgłoszenie i w razie potrzeby usunie tę treść.`}</Text>
         <Button label={t`Zamknij`} onPress={closeSheet} />
       </View>
     );
@@ -45,7 +53,7 @@ export default function ReportPhotoSheet() {
 
   return (
     <FormScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>{t`Zgłoś zdjęcie`}</Text>
+      <Text style={styles.title}>{target ? titles[target.kind] : t`Zgłoś`}</Text>
       <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel={t`Powód zgłoszenia`}>
         {REPORT_REASONS.map((value) => {
           const selected = value === reason;
@@ -74,9 +82,9 @@ export default function ReportPhotoSheet() {
       {report.isError ? <Text style={styles.error}>{t`Nie udało się wysłać zgłoszenia. Spróbuj ponownie.`}</Text> : null}
       <Button
         label={t`Wyślij zgłoszenie`}
-        disabled={!reason || !photoId}
+        disabled={!reason || !target}
         loading={report.isPending}
-        onPress={() => reason && photoId && report.mutate({ photoId, reason, details })}
+        onPress={() => reason && target && report.mutate({ target, reason, details })}
       />
       <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
     </FormScrollView>

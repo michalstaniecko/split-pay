@@ -88,6 +88,10 @@ msgstr "{memberCount, plural, one {# person in the group} other {# people in the
 msgid "{name} (Ty)"
 msgstr "{name} (you)"
 
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "{name} straci dostęp do grupy i zostanie w niej jako członek bez konta. Wpisy i salda się nie zmienią. Tego nie można cofnąć, ale {name} może wrócić przez link grupy, dopóki go nie unieważnisz."
+msgstr "{name} will lose access to the group and stay in it as a member without an account. Entries and balances won't change. This can't be undone, but {name} can come back through the group link until you revoke it."
+
 #: src/features/claims/personal-claim-link-button.tsx
 msgid "{name}, to Twój link do grupy „{groupName}” w Tabwick: {url}"
 msgstr "{name}, here is your link to the “{groupName}” group in Tabwick: {url}"
@@ -146,9 +150,9 @@ msgstr "+ Add a person without an account"
 msgid "admin"
 msgstr "admin"
 
-#: src/app/(app)/report-photo.tsx
-msgid "Administrator sprawdzi to zdjęcie i w razie potrzeby je usunie."
-msgstr "An administrator will review this photo and remove it if needed."
+#: src/app/(app)/report.tsx
+msgid "Administrator sprawdzi zgłoszenie i w razie potrzeby usunie tę treść."
+msgstr "An admin will review the report and remove the content if needed."
 
 #: src/app/(app)/admin.tsx
 #: src/app/(auth)/sign-in.tsx
@@ -175,7 +179,7 @@ msgstr "Alcohol"
 #: src/app/(app)/new.tsx
 #: src/app/(app)/profile.tsx
 #: src/app/(app)/quick-bill.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 #: src/features/claims/claim-messages.tsx
 #: src/features/group-link/group-link-section.tsx
 #: src/features/groups/attendance-grid-view.tsx
@@ -474,7 +478,7 @@ msgstr "Join as a new person"
 msgid "Dołączenie do grupy: {name}"
 msgstr "Joined the group: {name}"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Dziękujemy za zgłoszenie"
 msgstr "Thanks for your report"
 
@@ -634,7 +638,7 @@ msgid "Inne"
 msgstr "Other"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Inny powód"
 msgstr "Something else"
 
@@ -874,7 +878,7 @@ msgid "Motyw"
 msgstr "Theme"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Nagość lub treści seksualne"
 msgstr "Nudity or sexual content"
 
@@ -894,7 +898,7 @@ msgid "Należy ci się {amount}"
 msgstr "You are owed {amount}"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Narusza czyjąś prywatność"
 msgstr "Violates someone's privacy"
 
@@ -910,8 +914,12 @@ msgstr "Member name"
 msgid "Nazwa grupy"
 msgstr "Group name"
 
+#: src/features/groups/group-lifecycle-section.tsx
+msgid "Nazwa lub emoji łamią zasady? Zgłoś to administratorom; nikt w grupie się o tym nie dowie."
+msgstr "Name or emoji break the rules? Report it to the admins; nobody in the group will know."
+
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Nękanie lub mowa nienawiści"
 msgstr "Harassment or hate speech"
 
@@ -1008,6 +1016,10 @@ msgstr "Couldn't delete the account. Please try again."
 msgid "Nie udało się usunąć wpisu. Spróbuj ponownie."
 msgstr "Couldn't delete the entry. Try again."
 
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "Nie udało się usunąć z grupy. Spróbuj ponownie."
+msgstr "Couldn't remove from the group. Try again."
+
 #: src/app/(app)/new-group.tsx
 msgid "Nie udało się utworzyć grupy. Spróbuj ponownie."
 msgstr "Could not create the group. Try again."
@@ -1071,7 +1083,7 @@ msgstr "Couldn't send the code. Please try again."
 msgid "Nie udało się wysłać zdjęcia. Spróbuj ponownie."
 msgstr "Couldn't upload the photo. Try again."
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Nie udało się wysłać zgłoszenia. Spróbuj ponownie."
 msgstr "Couldn't send the report. Try again."
 
@@ -1267,6 +1279,10 @@ msgstr "Open reports"
 msgid "Otwiera historię wpisu"
 msgstr "Opens the entry's history"
 
+#: src/app/(app)/groups/[groupId]/info.tsx
+msgid "Otwiera opcje członka"
+msgstr "Opens the member's options"
+
 #: src/features/entries/entry-bubble.tsx
 msgid "Otwiera pasek dni"
 msgstr "Opens the day strip"
@@ -1422,7 +1438,7 @@ msgstr "Push notifications"
 msgid "Powiadomienia z tej grupy"
 msgstr "Notifications from this group"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Powód zgłoszenia"
 msgstr "Reason for the report"
 
@@ -1473,7 +1489,7 @@ msgid "Przejmij profil osoby bez konta razem z historią wydatków."
 msgstr "Claim the profile of a member without an account, with their expense history."
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Przemoc lub drastyczne treści"
 msgstr "Violence or graphic content"
 
@@ -1585,7 +1601,7 @@ msgid "Skopiowano kwotę"
 msgstr "Amount copied"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Spam"
 msgstr "Spam"
 
@@ -1677,7 +1693,7 @@ msgstr "Stats"
 msgid "Systemowy"
 msgstr "System"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Szczegóły (opcjonalnie)"
 msgstr "Details (optional)"
 
@@ -1789,7 +1805,7 @@ msgid "Transport"
 msgstr "Transport"
 
 #: src/app/(app)/admin.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Treści nielegalne"
 msgstr "Illegal content"
 
@@ -1946,11 +1962,19 @@ msgstr "Remove name"
 msgid "Usuń wpis"
 msgstr "Remove the entry"
 
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "Usuń z grupy"
+msgstr "Remove from group"
+
 #: src/app/(app)/admin.tsx
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
 msgid "Usuń zdjęcie"
 msgstr "Remove photo"
+
+#: src/app/(app)/groups/[groupId]/member.tsx
+msgid "Usunąć {name} z grupy?"
+msgstr "Remove {name} from the group?"
 
 #. placeholder {0}: grant.email
 #: src/app/(app)/admin.tsx
@@ -2107,6 +2131,10 @@ msgstr "Support Tabwick on GitHub Sponsors"
 #: src/features/profile/payout-details-section.tsx
 msgid "Widzą je tylko osoby z Twoich grup, gdy mają Ci oddać pieniądze."
 msgstr "Only people in your groups see them, when they owe you money."
+
+#: src/app/(app)/groups/[groupId]/info.tsx
+msgid "Więcej"
+msgstr "More"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Więcej szczegółów"
@@ -2350,7 +2378,7 @@ msgstr "Send {name} a personal link"
 msgid "Wyślij zaproszenie"
 msgstr "Send invite"
 
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 msgid "Wyślij zgłoszenie"
 msgstr "Send report"
 
@@ -2455,7 +2483,7 @@ msgstr "Reports closed: {0}"
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/app/(app)/groups/[groupId]/share.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/report.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
 #: src/features/entries/currency-picker.tsx
 #: src/features/entries/day-strip-modal.tsx
@@ -2560,12 +2588,28 @@ msgstr "The photo has already been removed."
 msgid "ze zdjęciem paragonu"
 msgstr "with a receipt photo"
 
+#: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/receipt.tsx
+#: src/app/(app)/report.tsx
 msgid "Zgłoś"
 msgstr "Report"
 
-#: src/app/(app)/_layout.tsx
-#: src/app/(app)/report-photo.tsx
+#: src/app/(app)/groups/[groupId]/member.tsx
+#: src/app/(app)/report.tsx
+msgid "Zgłoś członka"
+msgstr "Report member"
+
+#: src/app/(app)/report.tsx
+#: src/features/groups/group-lifecycle-section.tsx
+msgid "Zgłoś grupę"
+msgstr "Report group"
+
+#: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
+#: src/app/(app)/report.tsx
+msgid "Zgłoś wpis"
+msgstr "Report entry"
+
+#: src/app/(app)/report.tsx
 msgid "Zgłoś zdjęcie"
 msgstr "Report photo"
 

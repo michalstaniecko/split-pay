@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
+import { reportRoute } from '@/features/moderation/report-target';
 import { photoCacheKey } from '@/features/photos/member-avatar';
 import { receiptsQuery } from '@/features/photos/photos-query';
 import { closeSheet } from '@/lib/close-sheet';
@@ -54,7 +55,7 @@ export default function ReceiptViewer() {
       {receipt ? (
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/report-photo', params: { photoId: receipt.photoId } })}
+          onPress={() => router.push(reportRoute({ kind: 'photo', photoId: receipt.photoId }))}
           hitSlop={12}
           style={[styles.report, { top: insets.top + 12 }]}>
           <Text style={styles.text}>{t`Zgłoś`}</Text>

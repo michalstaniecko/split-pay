@@ -15,7 +15,13 @@ import { AttendanceGridView } from '@/features/groups/attendance-grid-view';
 import { GroupLifecycleSection } from '@/features/groups/group-lifecycle-section';
 import { GroupSettingsSection } from '@/features/groups/group-settings-section';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
-import { type MemberRow, memberRows } from '@/features/groups/member-form';
+import {
+  hasMemberActions,
+  type MemberActions,
+  type MemberRow,
+  memberActions,
+  memberRows,
+} from '@/features/groups/member-form';
 import { HistorySection } from '@/features/history/history-section';
 import { ReportableMemberAvatar } from '@/features/moderation/reportable-member-avatar';
 import { LocalDataNotice } from '@/features/offline/local-data-notice';
@@ -46,7 +52,7 @@ function GroupInfo({ group }: { group: GroupDetail }) {
   // An archived group is read-only and closed to joining: no links, no adding or renaming members.
   const archived = !canShareLinks(group);
   const actions = availableGroupActions(group);
-  const rows = memberRows(group, session?.user.id).map((row) => (archived ? { ...row, canRename: false } : row));
+  const rows = memberRows(group, session?.user.id);
   const openMemberSheet = (memberId?: string) =>
     router.push({
       pathname: '/groups/[groupId]/member',
@@ -74,7 +80,12 @@ function GroupInfo({ group }: { group: GroupDetail }) {
         {rows.map((row) => (
           <View key={row.id} style={styles.memberLine}>
             <ReportableMemberAvatar groupId={group.id} member={row} url={avatars?.get(row.id)} size={32} filled initialSize={14} />
-            <MemberItem row={row} accountBadge={actions.claiming} onPress={() => openMemberSheet(row.id)} />
+            <MemberItem
+              row={row}
+              actions={memberActions(row, group)}
+              accountBadge={actions.claiming}
+              onPress={() => openMemberSheet(row.id)}
+            />
             {!archived && actions.claiming && row.withoutAccount ? <PersonalClaimLinkButton groupId={group.id} groupName={group.name} member={row} /> : null}
           </View>
         ))}
@@ -146,8 +157,18 @@ function StatsSection({ groupId }: { groupId: string }) {
   );
 }
 
-/** A member: name, badges (me, without account); tappable when I may rename them. */
-function MemberItem({ row, accountBadge, onPress }: { row: MemberRow; accountBadge: boolean; onPress: () => void }) {
+/** A member: name, badges (me, without account); tappable when I may rename, report or remove them. */
+function MemberItem({
+  row,
+  actions,
+  accountBadge,
+  onPress,
+}: {
+  row: MemberRow;
+  actions: MemberActions;
+  accountBadge: boolean;
+  onPress: () => void;
+}) {
   const { t } = useLingui();
   const badges = [
     row.isMe ? t`Ty` : null,
@@ -163,11 +184,11 @@ function MemberItem({ row, accountBadge, onPress }: { row: MemberRow; accountBad
           {badge}
         </Text>
       ))}
-      {row.canRename ? <Text style={styles.chevron}>{t`Zmień`}</Text> : null}
+      {hasMemberActions(actions) ? <Text style={styles.chevron}>{actions.rename ? t`Zmień` : t`Więcej`}</Text> : null}
     </>
   );
   const label = [row.displayName, ...badges].join(', ');
-  if (!row.canRename) {
+  if (!hasMemberActions(actions)) {
     return (
       <View style={styles.memberRow} accessible accessibilityLabel={label}>
         {content}
@@ -178,7 +199,7 @@ function MemberItem({ row, accountBadge, onPress }: { row: MemberRow; accountBad
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={t`Zmień imię`}
+      accessibilityHint={actions.rename ? t`Zmień imię` : t`Otwiera opcje członka`}
       onPress={onPress}
       style={({ pressed }) => [styles.memberRow, pressed && styles.pressed]}>
       {content}

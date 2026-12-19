@@ -156,11 +156,11 @@ export default function AppLayout() {
           <Stack.Screen name="profile" options={{ title: t`Profil` }} />
           <Stack.Screen name="groups/[groupId]/stats" options={{ title: t`Statystyki` }} />
           <Stack.Screen name="groups/[groupId]/history" options={{ title: t`Historia zmian` }} />
-          {/* Content reporting + admin panel (#27). */}
+          {/* Content reporting + admin panel (#27, #220). */}
           <Stack.Screen
-            name="report-photo"
+            name="report"
             options={{
-              title: t`Zgłoś zdjęcie`,
+              title: t`Zgłoś`,
               presentation: 'formSheet',
               sheetAllowedDetents: [0.75, 1],
               sheetGrabberVisible: true,

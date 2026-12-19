@@ -11,6 +11,7 @@ import { EntryDetailBody } from '@/features/entries/entry-detail-body';
 import { editScreen, lockedOffline } from '@/features/entries/entry-edit';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
 import { addedBy as addedByName } from '@/features/groups/member-name';
+import { reportRoute } from '@/features/moderation/report-target';
 import { useIsOnline } from '@/features/offline/use-offline-sync';
 import { ReceiptPhoto } from '@/features/photos/receipt-photo';
 import { useFormatters } from '@/i18n/use-formatters';
@@ -26,7 +27,8 @@ import { closeSheet } from '@/lib/close-sheet';
  * zwrócone" (ADR-0025); a settlement, the expense it pays back.
  * "edytowano" opens the entry's change history (#20).
  * The receipt photo (#26) opens a full-screen viewer.
- * A local group (ADR-0021) has neither: "edytowano" is plain text there.
+ * "Zgłoś wpis" (#220) reports it to the admins.
+ * A local group (ADR-0021) has none of these: "edytowano" is plain text there.
  */
 export default function EntryDetailSheet() {
   const { t } = useLingui();
@@ -109,6 +111,14 @@ function EntryDetail({ group, entry, entries }: { group: GroupDetail; entry: Ent
         />
       ) : null}
       <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+      {actions.reporting ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.replace(reportRoute({ kind: 'entry', groupId: group.id, entryId: entry.id }))}
+          style={({ pressed }) => [styles.report, pressed && styles.pressed]}>
+          <Text style={styles.reportLabel}>{t`Zgłoś wpis`}</Text>
+        </Pressable>
+      ) : null}
     </ScrollView>
   );
 }
@@ -139,5 +149,14 @@ const styles = StyleSheet.create((theme) => ({
   },
   pressed: {
     opacity: 0.6,
+  },
+  report: {
+    alignSelf: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+  },
+  reportLabel: {
+    fontSize: theme.font.sizeSm,
+    color: theme.colors.textMuted,
   },
 }));

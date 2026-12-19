@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { memberRows, parseMemberName } from './member-form';
+import { hasMemberActions, type MemberRow, memberActions, memberRows, parseMemberName } from './member-form';
 
 const GROUP = '7f0c4f53-2a7e-4c55-9a5c-0b8f3a3f1b11';
 const ANIA = '00000000-0000-4000-8000-000000000001';
@@ -56,5 +56,55 @@ describe('memberRows', () => {
       { id: ANIA, displayName: 'Ania', isOwner: false, isMe: true, withoutAccount: true, canRename: true },
       { id: TOMEK, displayName: 'Tomek', isOwner: false, isMe: false, withoutAccount: true, canRename: true },
     ]);
+  });
+});
+
+describe('memberActions (#220)', () => {
+  const row = (overrides: Partial<MemberRow>): MemberRow => ({
+    id: BARTEK,
+    displayName: 'Bartek',
+    isOwner: false,
+    isMe: false,
+    withoutAccount: false,
+    canRename: false,
+    ...overrides,
+  });
+  const synced = { archivedAt: null };
+
+  it('offers reporting and removing another member with an account', () => {
+    expect(memberActions(row({}), synced)).toEqual({ rename: false, report: true, removeFromGroup: true });
+  });
+
+  it('a member without an account can be renamed and reported, not removed', () => {
+    expect(memberActions(row({ withoutAccount: true, canRename: true }), synced)).toEqual({
+      rename: true,
+      report: true,
+      removeFromGroup: false,
+    });
+  });
+
+  it('I can only rename myself', () => {
+    const me = memberActions(row({ isMe: true, canRename: true }), synced);
+    expect(me).toEqual({ rename: true, report: false, removeFromGroup: false });
+    expect(hasMemberActions(me)).toBe(true);
+  });
+
+  it('an archived group keeps reporting and removing but not renaming', () => {
+    expect(memberActions(row({ withoutAccount: true, canRename: true }), { archivedAt: '2026-12-01T10:00:00.000Z' })).toEqual({
+      rename: false,
+      report: true,
+      removeFromGroup: false,
+    });
+    expect(memberActions(row({ isMe: true, canRename: true }), { archivedAt: '2026-12-01T10:00:00.000Z' })).toSatisfy(
+      (actions: ReturnType<typeof memberActions>) => !hasMemberActions(actions),
+    );
+  });
+
+  it('a local group has nobody to report to and no accounts: renaming only', () => {
+    expect(memberActions(row({ withoutAccount: true, canRename: true }), { local: true, archivedAt: null })).toEqual({
+      rename: true,
+      report: false,
+      removeFromGroup: false,
+    });
   });
 });

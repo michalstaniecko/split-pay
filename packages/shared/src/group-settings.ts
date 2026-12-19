@@ -39,6 +39,10 @@ export interface GroupActions {
   stats: boolean;
   /** Leaving the group. */
   leaving: boolean;
+  /** Reporting entries, members and the group to the admins (#220). */
+  reporting: boolean;
+  /** Removing another member's account from the group (#220, ADR-0032). */
+  removingMembers: boolean;
   /**
    * A group owner and the owner-only rules (deleting the group). Without one,
    * whoever holds the phone may delete the group.
@@ -67,6 +71,8 @@ export function availableGroupActions(group: { local?: boolean }): GroupActions 
     foreignCurrencies: synced,
     stats: synced,
     leaving: synced,
+    reporting: synced,
+    removingMembers: synced,
     ownership: synced,
   };
 }

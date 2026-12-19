@@ -5,6 +5,7 @@ import { Alert, Pressable } from 'react-native';
 import { MemberAvatar } from '@/features/photos/member-avatar';
 import { groupAvatarPhotosQuery } from './moderation-query';
 import { reportablePhoto } from './moderation';
+import { reportRoute } from './report-target';
 
 /**
  * A member's avatar in Group info. Someone else's photo is tappable and
@@ -31,7 +32,7 @@ export function ReportableMemberAvatar({
   const avatar = <MemberAvatar name={member.displayName} url={url} size={size} filled={filled} initialSize={initialSize} />;
   if (!photoId) return avatar;
 
-  const report = () => router.push({ pathname: '/report-photo', params: { photoId } });
+  const report = () => router.push(reportRoute({ kind: 'photo', photoId }));
   return (
     <Pressable
       accessibilityRole="button"

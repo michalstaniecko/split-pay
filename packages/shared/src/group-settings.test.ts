@@ -27,6 +27,8 @@ describe('availableGroupActions', () => {
     ['foreignCurrencies', true, false],
     ['stats', true, false],
     ['leaving', true, false],
+    ['reporting', true, false],
+    ['removingMembers', true, false],
     ['ownership', true, false],
   ] as const)('%s: synced %s, local %s', (action, synced, local) => {
     expect(availableGroupActions({ local: false })[action]).toBe(synced);
@@ -50,6 +52,8 @@ describe('availableGroupActions', () => {
       'pushSettings',
       'receiptPhotos',
       'reminders',
+      'removingMembers',
+      'reporting',
       'stats',
       'tripDates',
     ]);

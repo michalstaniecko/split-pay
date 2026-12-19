@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { balancesQuery } from '@/features/balances/balances-query';
+import { reportRoute } from '@/features/moderation/report-target';
 import { myMemberId } from '@/features/entries/conversation';
 import { useFormatters } from '@/i18n/use-formatters';
 import { authClient } from '@/lib/auth-client';
@@ -21,7 +22,8 @@ function goToInbox() {
 /**
  * The bottom of Group info (SPEC "Group and account lifecycle"): "Opuść
  * grupę" (blocked with a warning while my balance isn't zero), then archive /
- * unarchive (any member) and permanent deletion (owner only, with confirmation).
+ * unarchive (any member), "Zgłoś grupę" (#220) and permanent deletion (owner
+ * only, with confirmation).
  * A local group (ADR-0021) can only be deleted — by anyone holding the phone,
  * at once and without undo.
  */
@@ -113,6 +115,16 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
               : t`Grupa stanie się tylko do odczytu: nikt nie doda, nie zmieni ani nie usunie wpisów.`}
           </Text>
           {archive.isError ? <Text style={styles.warning}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
+        </View>
+      ) : null}
+      {actions.reporting ? (
+        <View style={styles.block}>
+          <Action
+            label={t`Zgłoś grupę`}
+            disabled={false}
+            onPress={() => router.push(reportRoute({ kind: 'group', groupId: group.id }))}
+          />
+          <Text style={styles.hint}>{t`Nazwa lub emoji łamią zasady? Zgłoś to administratorom; nikt w grupie się o tym nie dowie.`}</Text>
         </View>
       ) : null}
       {mayDelete ? (

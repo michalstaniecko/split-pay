@@ -43,6 +43,19 @@ export function useLeaveGroup(groupId: string) {
 }
 
 /**
+ * Removes another member's account from the group (#220, ADR-0032): they lose
+ * access and stay as a member without an account. Online only, like leaving.
+ */
+export function useRemoveMemberAccount(groupId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (memberId: string) =>
+      parseResponse(api.groups[':groupId'].members[':memberId'].account.$delete({ param: { groupId, memberId } })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: groupKeys.detail(groupId) }),
+  });
+}
+
+/**
  * Permanently deletes the group (DELETE /groups/:groupId) — owner only. A
  * local group is deleted from the device database at once (ADR-0021).
  */
