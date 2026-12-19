@@ -24,7 +24,7 @@
     "android": {
       "package": "app.tabwick",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 11,
+      "versionCode": 13,
       "icon": "./assets/images/android-icon-legacy.png",
       "adaptiveIcon": {
         "backgroundColor": "#7C3AED",
