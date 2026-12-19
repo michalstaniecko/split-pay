@@ -63,13 +63,3 @@ export function requiresUpdate(client: ClientVersion, minSupported: MinSupported
   if (client.kind === 'current' || client.platform === 'web') return false;
   return compareVersions(client.version, minSupported[client.platform]) < 0;
 }
-
-/**
- * `GET /app-config`: what the app reads on start, before and without signing in.
- * `notices` are filled in by #239; until then always empty.
- */
-export const AppConfig = z.object({
-  minSupported: MinSupported,
-  notices: z.array(z.unknown()),
-});
-export type AppConfig = z.output<typeof AppConfig>;
