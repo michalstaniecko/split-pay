@@ -51,7 +51,10 @@ export function useRemoveMemberAccount(groupId: string) {
   return useMutation({
     mutationFn: (memberId: string) =>
       parseResponse(api.groups[':groupId'].members[':memberId'].account.$delete({ param: { groupId, memberId } })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: groupKeys.detail(groupId) }),
+    // Not awaited: the refetch turns the removed member's sheet into the rename form, which unmounts the caller before its `mutate` onSuccess (closing the sheet) could run.
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: groupKeys.detail(groupId) });
+    },
   });
 }
 
