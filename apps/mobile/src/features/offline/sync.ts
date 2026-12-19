@@ -1,6 +1,6 @@
-import type { Entry } from '@split-pay/shared';
 import { onlineManager } from '@tanstack/react-query';
 import { DetailedError, parseResponse } from 'hono/client';
+import { requireKnownEntry } from '@/features/entries/received-entry';
 import { api } from '@/lib/api';
 import { localDatabases } from './local-session';
 import {
@@ -46,30 +46,30 @@ async function sendOp(op: OutboxOp): Promise<SendOutcome> {
   const entries = api.groups[':groupId'].entries;
   const param = { groupId: op.groupId, entryId: op.entryId };
   try {
-    let entry: Entry;
+    let answer: unknown;
     switch (op.change) {
       case 'create':
         if (!op.payload) return { type: 'failed', error: 'invalid_entry' };
-        entry = await parseResponse(entries.$post({ param: { groupId: op.groupId }, json: op.payload }));
+        answer = await parseResponse(entries.$post({ param: { groupId: op.groupId }, json: op.payload }));
         break;
       case 'edit':
         if (!op.payload || op.baseVersion === null) return { type: 'failed', error: 'invalid_entry' };
-        entry = await parseResponse(
+        answer = await parseResponse(
           entries[':entryId'].$put({ param, json: { baseVersion: op.baseVersion, entry: op.payload } }),
         );
         break;
       case 'delete':
-        entry = await parseResponse(
+        answer = await parseResponse(
           entries[':entryId'].$delete({ param, query: { baseVersion: String(op.baseVersion ?? 0) } }),
         );
         break;
       case 'restore':
-        entry = await parseResponse(
+        answer = await parseResponse(
           entries[':entryId'].restore.$post({ param, json: { baseVersion: op.baseVersion ?? 0 } }),
         );
         break;
     }
-    return { type: 'sent', entry };
+    return { type: 'sent', entry: requireKnownEntry(answer) };
   } catch (error) {
     return classifySendError(error);
   }

@@ -11,6 +11,7 @@ import {
 import { activeClaims, type ClaimLike } from '../claims/claims';
 import type { GroupIdentity } from '../groups/group-identity';
 import { todayLocalDate } from './expense-draft';
+import { knownEntries, type ReceivedEntry, type UnsupportedEntry } from './received-entry';
 
 /**
  * My member in a group: the one linked to my account (`null` when signed out
@@ -67,6 +68,13 @@ export interface EntryItem {
   baseAmount: number | null;
 }
 
+/** An unsupported entry in its place (ADR-0033): "Update the app to see this entry". */
+export interface UnsupportedItem {
+  type: 'unsupported';
+  key: string;
+  entry: UnsupportedEntry;
+}
+
 /** A claim system message ("Przejęcie profilu Tomek: Tomek", #18). */
 export interface ClaimItem<C extends ClaimLike = ClaimLike> {
   type: 'claim';
@@ -74,7 +82,7 @@ export interface ClaimItem<C extends ClaimLike = ClaimLike> {
   claim: C;
 }
 
-export type ConversationItem<C extends ClaimLike = ClaimLike> = DayItem | EntryItem | ClaimItem<C>;
+export type ConversationItem<C extends ClaimLike = ClaimLike> = DayItem | EntryItem | UnsupportedItem | ClaimItem<C>;
 
 /** Who "sent" an entry, largest amount first (ties by member id — deterministic). */
 function holders(entry: Entry): MemberAmount[] {
@@ -84,7 +92,7 @@ function holders(entry: Entry): MemberAmount[] {
 }
 
 /** A row before day separators: its day, the time it happened, a tie-breaker. */
-type Message<C> = { date: LocalDate; at: string; id: string } & ({ entry: Entry } | { claim: C });
+type Message<C> = { date: LocalDate; at: string; id: string } & ({ entry: ReceivedEntry } | { claim: C });
 
 const byConversationOrder = (a: Message<unknown>, b: Message<unknown>) =>
   a.date.localeCompare(b.date) || a.at.localeCompare(b.at) || a.id.localeCompare(b.id);
@@ -94,10 +102,11 @@ const byConversationOrder = (a: Message<unknown>, b: Message<unknown>) =>
  * time (ADR-0017), each day opened by a separator with the day's total.
  * Active claims are system messages on the (device-local) day they happened,
  * placed by claim time. `stickyHeaderIndices` are the separators' indices
- * (FlashList prop). Deleted entries and undone claims are not shown.
+ * (FlashList prop). Deleted entries and undone claims are not shown. An
+ * unsupported entry keeps its place but counts in no day total.
  */
 export function conversationItems<C extends ClaimLike = ClaimLike>(
-  entries: readonly Entry[],
+  entries: readonly ReceivedEntry[],
   context: {
     members: readonly { id: string; displayName: string }[];
     myMemberId: string | null;
@@ -118,7 +127,7 @@ export function conversationItems<C extends ClaimLike = ClaimLike>(
       claim,
     })),
   ].sort(byConversationOrder);
-  const totals = dailyTotals(live, context.baseCurrency);
+  const totals = dailyTotals(knownEntries(live), context.baseCurrency);
   const names = new Map(context.members.map((m) => [m.id, m.displayName]));
   const items: ConversationItem<C>[] = [];
   const stickyHeaderIndices: number[] = [];
@@ -135,6 +144,10 @@ export function conversationItems<C extends ClaimLike = ClaimLike>(
       continue;
     }
     const { entry } = message;
+    if (entry.kind === 'unsupported') {
+      items.push({ type: 'unsupported', key: entry.id, entry });
+      continue;
+    }
     const senders = holders(entry);
     const me = context.myMemberId;
     items.push({

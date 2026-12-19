@@ -61,6 +61,23 @@ export function parseEntry(payload: unknown): ReceivedEntry | null {
 export const parseEntries = (payloads: readonly unknown[]): ReceivedEntry[] =>
   payloads.flatMap((payload) => parseEntry(payload) ?? []);
 
+/** An entry route answered with an entry this build can't read (ADR-0033). */
+export class UnsupportedEntryError extends Error {
+  constructor() {
+    super('unsupported_entry');
+  }
+}
+
+/**
+ * The answer of an entry route (create, edit, delete, restore). This build
+ * only changes entries it knows, so it only accepts a known entry back.
+ */
+export function requireKnownEntry(payload: unknown): Entry {
+  const entry = parseKnownEntry(payload);
+  if (!entry) throw new UnsupportedEntryError();
+  return entry;
+}
+
 export const isKnownEntry = (entry: ReceivedEntry): entry is Entry => entry.kind !== 'unsupported';
 
 /** The entries this build knows: what balances, totals and edits may use. */

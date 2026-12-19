@@ -1,7 +1,7 @@
 import {
   availableGroupActions,
   type CurrencyCode,
-  Entry,
+  type Entry,
   type Expense,
   type Income,
   isRedacted,
@@ -12,6 +12,7 @@ import {
 } from '@split-pay/shared';
 import { DetailedError } from 'hono/client';
 import { decimalSeparator } from '../../i18n/locale';
+import { parseKnownEntry } from './received-entry';
 import { type ExpenseForm, type ExpenseGroup, type ParsedExpenseForm, parseExpenseForm } from './expense-draft';
 import { initialPayersForm, initialSplitForm, type SplitForm } from './split-form';
 
@@ -118,8 +119,7 @@ export function versionConflictEntry(error: unknown): Entry | null {
   if (!(error instanceof DetailedError) || error.statusCode !== 409) return null;
   const data = (error.detail as { data?: unknown } | undefined)?.data as { error?: unknown; entry?: unknown } | undefined;
   if (data?.error !== 'version_conflict') return null;
-  const entry = Entry.safeParse(data.entry);
-  return entry.success ? entry.data : null;
+  return parseKnownEntry(data.entry);
 }
 
 export type EntryAction = 'edit' | 'delete' | 'history' | 'copyAmount';

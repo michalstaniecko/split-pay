@@ -38,6 +38,7 @@ const entry = (groupId: string, title: string, overrides: Partial<Entry> = {}): 
     groupId,
     version: 1,
     createdBy: ANIA,
+    createdByMember: null,
     createdAt: at,
     updatedAt: at,
     deletedAt: null,
@@ -87,7 +88,7 @@ describe('inbox search', () => {
     const results = await searchInbox(db, 'PIZZ');
 
     expect(results.groups).toEqual([]);
-    expect(results.entries.map((e) => [e.entryId, e.groupId, e.title])).toEqual(
+    expect(results.entries.map((e) => [e.entryId, e.groupId, e.kind === 'unsupported' ? null : e.title])).toEqual(
       expect.arrayContaining([
         [pizza.id, G1, 'Pizza'],
         [pizzaAgain.id, G2, 'Pizza na wynos'],

@@ -1,4 +1,5 @@
 import { type Entry, type Member, toNewEntry } from '@split-pay/shared';
+import { parseEntries, parseEntry, type ReceivedEntry } from '@/features/entries/received-entry';
 import { and, asc, eq, inArray, isNull, notInArray } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import type { LocalDb } from './local-db';
@@ -13,10 +14,10 @@ export type CachedGroupListItem = CachedGroup & { lastEntry: EntryPreview | null
 export type CachedGroupDetail = CachedGroup & { members: Member[] };
 /** Whether a group is a local group (ADR-0021) — added on reading; false for everything from the API. */
 export type Locality = { local: boolean };
-/** One delta sync response (API `GET /groups/:groupId/sync`). */
+/** One delta sync response (API `GET /groups/:groupId/sync`); its entries are parsed one by one when applied. */
 export interface GroupDelta {
   group: CachedGroupDetail;
-  entries: Entry[];
+  entries: readonly unknown[];
   cursor: string | null;
 }
 
@@ -33,17 +34,31 @@ export const previewOf = (e: Entry): EntryPreview => ({
   createdAt: e.createdAt,
 });
 
-/** An entry as its cache row. */
-export const entryRow = (e: Entry) => ({
+/** The title an unsupported entry's payload carries, so search still finds it. */
+const payloadTitle = (payload: unknown): string | null => {
+  const title = (payload as { title?: unknown }).title;
+  return typeof title === 'string' ? title : null;
+};
+
+/** An entry as its cache row; an unsupported one keeps the payload as received. */
+export const entryRow = (e: ReceivedEntry) => ({
   id: e.id,
   groupId: e.groupId,
   date: e.date,
   createdAt: e.createdAt,
   updatedAt: e.updatedAt,
   deletedAt: e.deletedAt,
-  title: e.kind === 'settlement' ? null : e.title,
-  data: e,
+  title: e.kind === 'unsupported' ? payloadTitle(e.payload) : e.kind === 'settlement' ? null : e.title,
+  unsupported: e.kind === 'unsupported',
+  data: e.kind === 'unsupported' ? e.payload : e,
 });
+
+/**
+ * A cache row as an entry. A known one was parsed before it was stored; an
+ * unsupported one is parsed again, so an updated build reads it as known.
+ */
+export const storedEntry = (row: { unsupported: boolean; data: unknown }): ReceivedEntry | null =>
+  row.unsupported ? parseEntry(row.data) : (row.data as Entry);
 
 const groupRow = ({
   members: _members,
@@ -105,7 +120,8 @@ export async function readSyncCursor(db: LocalDb, groupId: string): Promise<stri
  * until the server accepts or the user resolves it (#23).
  */
 export async function applyGroupDelta(db: LocalDb, delta: GroupDelta, now = new Date()): Promise<void> {
-  const { group, entries, cursor } = delta;
+  const { group, cursor } = delta;
+  const entries = parseEntries(delta.entries);
   const pending = new Set(
     entries.length === 0
       ? []
@@ -151,8 +167,8 @@ export async function readGroupList(db: LocalDb): Promise<(CachedGroupListItem &
     )
     .where(isNull(localEntries.deletedAt))
     .orderBy(asc(localEntries.createdAt));
-  // Ordered oldest first: the last one written per group is its newest.
-  const newestQueued = new Map(queued.map((r) => [r.groupId, r.data]));
+  // Ordered oldest first: the last one written per group is its newest. Queued creates were written by this build.
+  const newestQueued = new Map(queued.map((r) => [r.groupId, r.data as Entry]));
 
   return groups
     .map((g): CachedGroupListItem & Locality => {
@@ -185,7 +201,7 @@ export async function groupsNeedingSync(db: LocalDb, listed: readonly CachedGrou
 }
 
 /** Stores the server's copy of one entry (accepted change). */
-export async function saveEntry(db: LocalDb, entry: Entry): Promise<void> {
+export async function saveEntry(db: LocalDb, entry: ReceivedEntry): Promise<void> {
   const values = entryRow(entry);
   await db.insert(localEntries).values(values).onConflictDoUpdate({ target: localEntries.id, set: values });
 }
@@ -212,13 +228,13 @@ export async function isGroupSynced(db: LocalDb, groupId: string): Promise<boole
 }
 
 /** The group's live entries in Conversation order (entry date, then creation time), queued ones included. */
-export async function readEntries(db: LocalDb, groupId: string): Promise<Entry[]> {
+export async function readEntries(db: LocalDb, groupId: string): Promise<ReceivedEntry[]> {
   const rows = await db
-    .select({ data: localEntries.data })
+    .select({ unsupported: localEntries.unsupported, data: localEntries.data })
     .from(localEntries)
     .where(and(eq(localEntries.groupId, groupId), isNull(localEntries.deletedAt)))
     .orderBy(asc(localEntries.date), asc(localEntries.createdAt), asc(localEntries.id));
-  return rows.map((r) => r.data);
+  return rows.flatMap((r) => storedEntry(r) ?? []);
 }
 
 /**

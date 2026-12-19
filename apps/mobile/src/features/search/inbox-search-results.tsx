@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { GroupAvatar } from '@/components/group-avatar';
 import { useFormatters } from '@/i18n/use-formatters';
+import { unsupportedEntryText } from '@/features/entries/unsupported-entry-text';
 import type { EntrySearchHit } from './inbox-search';
 import { inboxSearchQuery } from './inbox-search-query';
 
@@ -64,12 +65,13 @@ export function InboxSearchResults({ query }: { query: string }) {
 
 function EntryResultRow({ hit }: { hit: EntrySearchHit }) {
   const format = useFormatters();
+  const place = `${hit.group.name} · ${format.date(hit.date)}`;
   return (
     <ResultRow
       emoji={hit.group.emoji}
       color={hit.group.color}
-      title={hit.title}
-      detail={`${hit.group.name} · ${format.date(hit.date)} · ${format.amount(hit.amount, hit.currency)}`}
+      title={hit.kind === 'unsupported' ? unsupportedEntryText() : hit.title}
+      detail={hit.kind === 'unsupported' ? place : `${place} · ${format.amount(hit.amount, hit.currency)}`}
       onPress={() =>
         router.push({ pathname: '/groups/[groupId]', params: { groupId: hit.groupId, entryId: hit.entryId } })
       }

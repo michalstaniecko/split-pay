@@ -2,20 +2,23 @@ import type { CurrencyCode, Entry, Id, LocalDate, MinorAmount } from '@split-pay
 import { and, isNotNull, isNull } from 'drizzle-orm';
 import type { LocalDb } from '../offline/local-db';
 import { type CachedGroup, localEntries, localGroups } from '../offline/local-schema';
-import { byLastActivity } from '../offline/local-store';
+import { byLastActivity, storedEntry } from '../offline/local-store';
 
-/** An entry whose title matched; opening it scrolls its group's Conversation to the bubble. */
-export interface EntrySearchHit {
+/**
+ * An entry whose title matched; opening it scrolls its group's Conversation
+ * to the bubble. An unsupported entry (ADR-0033) matches on the title in its
+ * payload but shows nothing of it.
+ */
+export type EntrySearchHit = {
   entryId: Id;
   groupId: Id;
-  title: string;
-  kind: Entry['kind'];
-  amount: MinorAmount;
-  currency: CurrencyCode;
   date: LocalDate;
   /** The group it belongs to, for the result row. */
   group: Pick<CachedGroup, 'name' | 'emoji' | 'color'>;
-}
+} & (
+  | { kind: Entry['kind']; title: string; amount: MinorAmount; currency: CurrencyCode }
+  | { kind: 'unsupported' }
+);
 
 /** What the inbox search found (SPEC "Inbox": "Szukaj grup i wydatków"). */
 export interface InboxSearchResults {
@@ -71,26 +74,27 @@ async function searchOne(
   const groupById = new Map(groups.map((g) => [g.id, g]));
 
   const rows = await db
-    .select({ title: localEntries.title, data: localEntries.data })
+    .select({ title: localEntries.title, unsupported: localEntries.unsupported, data: localEntries.data })
     .from(localEntries)
     .where(and(isNull(localEntries.deletedAt), isNotNull(localEntries.title)));
 
   const entries: { hit: EntrySearchHit; createdAt: string }[] = [];
-  for (const { title, data } of rows) {
-    const group = groupById.get(data.groupId);
-    if (!group || title === null || !fold(title).includes(needle)) continue;
+  for (const row of rows) {
+    const entry = storedEntry(row);
+    const group = entry && groupById.get(entry.groupId);
+    if (!entry || !group || row.title === null || !fold(row.title).includes(needle)) continue;
+    const place = {
+      entryId: entry.id,
+      groupId: entry.groupId,
+      date: entry.date,
+      group: { name: group.name, emoji: group.emoji, color: group.color },
+    };
     entries.push({
-      createdAt: data.createdAt,
-      hit: {
-        entryId: data.id,
-        groupId: data.groupId,
-        title,
-        kind: data.kind,
-        amount: data.amount,
-        currency: data.currency,
-        date: data.date,
-        group: { name: group.name, emoji: group.emoji, color: group.color },
-      },
+      createdAt: entry.createdAt,
+      hit:
+        entry.kind === 'unsupported'
+          ? { ...place, kind: 'unsupported' }
+          : { ...place, kind: entry.kind, title: row.title, amount: entry.amount, currency: entry.currency },
     });
   }
 

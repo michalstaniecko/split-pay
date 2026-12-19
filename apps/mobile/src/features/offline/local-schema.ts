@@ -80,9 +80,15 @@ export const localEntries = sqliteTable(
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
     deletedAt: text(),
-    /** For local search (SPEC: inbox search runs on SQLite). Null for settlements. */
+    /** For local search (SPEC: inbox search runs on SQLite). Null for settlements and unsupported entries. */
     title: text(),
-    data: text({ mode: 'json' }).$type<Entry>().notNull(),
+    /**
+     * An unsupported entry (ADR-0033): `data` is the API's payload as received,
+     * parsed again on every read so an updated build shows it without a resync.
+     * Otherwise `data` is an `Entry` this build already parsed.
+     */
+    unsupported: integer({ mode: 'boolean' }).notNull().default(false),
+    data: text({ mode: 'json' }).$type<unknown>().notNull(),
   },
   (t) => [index('entries_group_id_date_idx').on(t.groupId, t.date, t.createdAt)],
 );

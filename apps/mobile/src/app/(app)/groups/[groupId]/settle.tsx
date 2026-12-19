@@ -26,7 +26,7 @@ import { GroupNotFound } from '@/components/group-not-found';
 import { memberPayoutDetailsQuery } from '@/features/balances/balances-query';
 import { cleanAmountInput } from '@/features/entries/amount-input';
 import { myMemberId } from '@/features/entries/conversation';
-import { entriesQuery, useCreateEntry, useEditEntry } from '@/features/entries/entries-query';
+import { knownEntriesQuery, useCreateEntry, useEditEntry } from '@/features/entries/entries-query';
 import { versionConflictEntry } from '@/features/entries/entry-edit';
 import { todayLocalDate } from '@/features/entries/expense-draft';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
@@ -82,7 +82,7 @@ export default function SettleSheet() {
   }>();
   const group = useGroup(groupId);
   // Every mode needs the entries: "Za co?" lists the open shares.
-  const entries = useQuery(entriesQuery(groupId));
+  const entries = useQuery(knownEntriesQuery(groupId));
   const { data: session } = authClient.useSession();
 
   if (group.isError) return <GroupNotFound error={group.error} onRetry={() => void group.refetch()} />;

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ActivityIndicator, ScrollView, Text } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
-import { entriesQuery } from '@/features/entries/entries-query';
+import { knownEntriesQuery } from '@/features/entries/entries-query';
 import type { OutboxEntryState } from '@/features/offline/outbox';
 import { outboxQuery, useDiscardOutbox, useRetryOutbox } from '@/features/offline/outbox-query';
 import { useFormatters } from '@/i18n/use-formatters';
@@ -22,7 +22,7 @@ export default function UnsentEntrySheet() {
   const format = useFormatters();
   const { groupId, entryId } = useLocalSearchParams<{ groupId: string; entryId: string }>();
   const outbox = useQuery(outboxQuery(groupId));
-  const entries = useQuery(entriesQuery(groupId));
+  const entries = useQuery(knownEntriesQuery(groupId));
   const retry = useRetryOutbox(groupId);
   const discard = useDiscardOutbox(groupId);
   // Kept once seen: retrying or discarding must not blank the sheet while it closes.
