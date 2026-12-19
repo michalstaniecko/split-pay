@@ -31,12 +31,13 @@ export interface OutboxEntryState {
  * Maps a failed request to a `SendOutcome`. Anything that isn't a definite
  * answer about the operation itself is retried later: network errors, 401
  * (the session layer signs out; the outbox survives for the next sign-in),
- * 408, 429 and 5xx.
+ * 408, 426 (this build is too old: the outbox is sent after the update,
+ * ADR-0033), 429 and 5xx.
  */
 export function classifySendError(error: unknown): Exclude<SendOutcome, { type: 'sent' }> {
   if (!(error instanceof DetailedError) || typeof error.statusCode !== 'number') return { type: 'retry_later' };
   const status = error.statusCode;
-  if (status === 401 || status === 408 || status === 429 || status >= 500) return { type: 'retry_later' };
+  if ([401, 408, 426, 429].includes(status) || status >= 500) return { type: 'retry_later' };
   const data = (error.detail as { data?: unknown } | undefined)?.data as { error?: unknown; entry?: unknown } | undefined;
   if (status === 409 && data?.error === 'version_conflict') {
     const current = Entry.safeParse(data.entry);

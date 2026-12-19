@@ -245,9 +245,9 @@ describe('classifySendError', () => {
   const http = (status: number, data: unknown) =>
     new DetailedError(`${status}`, { statusCode: status, detail: { data } });
 
-  it('network failures, 401, 408, 429 and 5xx are retried later', () => {
+  it('network failures, 401, 408, 426, 429 and 5xx are retried later', () => {
     expect(classifySendError(new TypeError('Network request failed'))).toEqual({ type: 'retry_later' });
-    for (const status of [401, 408, 429, 500, 503]) {
+    for (const status of [401, 408, 426, 429, 500, 503]) {
       expect(classifySendError(http(status, { error: 'x' }))).toEqual({ type: 'retry_later' });
     }
   });
