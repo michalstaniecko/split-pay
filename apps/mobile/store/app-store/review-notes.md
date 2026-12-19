@@ -10,7 +10,7 @@ Attach the screen recording to the reply; its script is under *Screen recording*
 
 ```text
 1. SCREEN RECORDING
-Attached: recorded on an iPhone running the latest iOS. It starts at app launch and shows sign-in with the demo account, creating a group, adding members and expenses, a receipt photo, settle-up, reporting a photo, leaving a group and deleting the account.
+Attached: recorded on an iPhone running the latest iOS. It starts at app launch and shows sign-in with the demo account, creating a group, adding members and expenses, a receipt photo, settle-up, reporting an entry, a person, a group and a photo, removing a member from a group, leaving a group and deleting the account.
 
 2. PURPOSE AND AUDIENCE
 Tabwick splits shared expenses between friends: a dinner, a shared flat or a multi-day trip. Each member adds what they paid; the app splits it (equally, by amounts, by shares, by days present on a trip) and computes the fewest transfers to settle up. Audience: adults and teens who share costs with friends, flatmates or travel companions. It replaces spreadsheets and mental arithmetic.
@@ -24,7 +24,8 @@ Then:
 - On the group list, start a new item and pick "New group"; add members without an account (friends who don't use the app).
 - Type an amount and a description in the group conversation and send: the expense is split. The full-form button next to the input opens the full form (payers, split modes, currency, category, receipt photo).
 - Group info (tap the group name) shows balances, settle-up, stats, history, the group link, "Leave group", archive and delete.
-- Report content: open a receipt photo or a member's avatar and tap "Report". Reports go to our moderators (admin panel); they remove content and block accounts. Other content can be reported to privacy@tabwick.app, as the terms of service say.
+- Report content (all user-generated content can be reported in the app): open an entry and tap "Report entry"; in Group info open a member and tap "Report person"; in Group info tap "Report group"; open a receipt photo or an avatar and tap "Report". Reports go to our moderators, who hide the content and block accounts. The reported user is not notified.
+- Block an abusive user: in Group info open the member and tap "Remove from group". They lose access to the group and its notifications at once; revoking the group link keeps them out. Users can also leave a group ("Leave group").
 - Delete the account: Profile (avatar in the top bar) > "Delete account". It deletes the account in the app, with no email or support contact needed. The demo account can be deleted; the next sign-in creates a fresh one.
 
 4. EXTERNAL SERVICES
@@ -49,16 +50,21 @@ None. Everything is free; the app shows ads.
 
 ## Screen recording
 
-On a physical iPhone on the latest iOS, a fresh install of the submitted build. Control Center → Screen Recording; keep it to a few minutes, no cuts.
+On a physical iPhone on the latest iOS, the submitted build (1.0.1) freshly installed. Control Center → Screen Recording; one take, a few minutes, no cuts. Prepare a second account on another phone (or simulator) to join the group in step 5.
 
-1. Launch the app from the home screen (the recording must start here).
-2. Accept or decline the ad consent / ATT prompts if they appear.
-3. Tap **Sign in**, enter the demo email, **Send code**, enter the demo code.
-4. Create a group, add two members without an account.
-5. Add an expense from the conversation input, then one from the full form with a receipt photo and a different split mode.
-6. Open Group info: balances, settle-up, record a settlement; show stats and history.
-7. Open the receipt photo → **Report** → send. Do the same on a member's avatar if one is set.
-8. Show the group link / QR code.
-9. **Leave group** (with a zero balance) or delete the group.
-10. Profile → **Delete account** → confirm. Show that the app returns to the start screen.
-11. Optional: **Continue without an account** and create a local group.
+1. Launch the app from the home screen; the recording must start here.
+2. Ad consent / ATT prompts if they appear: answer them on camera.
+3. **Sign in** → demo email → **Send code** → demo code.
+4. Create a group; add one member without an account.
+5. Show the group link / QR code; the second account joins through it (off camera is fine, the member appears in the group).
+6. Add an expense from the conversation input; then one from the full form with a receipt photo and a non-equal split.
+7. Group info: balances, settle-up, record a settlement; show stats and history.
+8. Reporting (Guideline 1.2), each one sent:
+   - open an entry → **Report entry**,
+   - Group info → the second account's member → **More** → **Report person**,
+   - Group info → **Report group**,
+   - open the receipt photo → **Report**.
+9. Blocking: Group info → the second account's member → **Remove from group** → confirm. Optionally revoke the group link.
+10. **Leave group** (balance must be zero) or delete the group.
+11. Profile (avatar in the top bar) → **Delete account** → confirm; the app returns to the start screen.
+12. Optional: **Continue without an account** and create a local group.
