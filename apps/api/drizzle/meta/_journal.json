@@ -148,6 +148,20 @@
       "when": 1797608858347,
       "tag": "0020_content_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797704412688,
+      "tag": "0021_redacted_member_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797705627170,
+      "tag": "0022_avatar_removals",
+      "breakpoints": true
     }
   ]
 }

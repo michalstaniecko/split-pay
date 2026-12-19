@@ -1,6 +1,6 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { availableGroupActions, type GroupActions } from '@split-pay/shared';
+import { availableGroupActions, type GroupActions, isRedacted } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
@@ -17,6 +17,7 @@ import { GroupSettingsSection } from '@/features/groups/group-settings-section';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
 import { type MemberRow, memberRows } from '@/features/groups/member-form';
 import { HistorySection } from '@/features/history/history-section';
+import { RemovedAfterReportNotice } from '@/features/moderation/removed-after-report-notice';
 import { ReportableMemberAvatar } from '@/features/moderation/reportable-member-avatar';
 import { LocalDataNotice } from '@/features/offline/local-data-notice';
 import { groupAvatarsQuery } from '@/features/photos/photos-query';
@@ -64,6 +65,7 @@ function GroupInfo({ group }: { group: GroupDetail }) {
       <View style={styles.header}>
         <GroupAvatar emoji={group.emoji} color={group.color} size={72} />
         <Text style={styles.name}>{group.name}</Text>
+        {isRedacted(group.name) ? <RemovedAfterReportNotice /> : null}
         <Text style={styles.muted}>{dates ? `${dates} · ${group.baseCurrency}` : group.baseCurrency}</Text>
       </View>
       {group.local ? <LocalDataNotice /> : null}
@@ -168,6 +170,7 @@ function MemberItem({
   const badges = [
     row.isMe ? t`Ty` : null,
     accountBadge && row.withoutAccount ? t`bez konta` : null,
+    isRedacted(row.displayName) ? t`usunięte po zgłoszeniu` : null,
   ].filter((badge): badge is string => badge !== null);
   const content = (
     <>

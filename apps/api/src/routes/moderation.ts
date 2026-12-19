@@ -19,6 +19,7 @@ import {
   accountBlocks,
   type AdminActionKind,
   adminActions,
+  avatarRemovals,
   changes,
   claims,
   contentReports,
@@ -232,9 +233,9 @@ const ENTRY_CHANGE_KINDS = ['entry.create', 'entry.edit', 'entry.delete', 'entry
 /** Kinds of history changes whose `before`/`after` hold a member name. */
 const MEMBER_NAME_CHANGE_KINDS = ['member.add', 'member.join', 'member.rename'] as const;
 
-/** `column` with its string field `key` replaced by `value` (null clears it); other snapshots unchanged. */
-const withField = (column: typeof changes.before | typeof changes.after, key: string, value: string | null) =>
-  sql`case when jsonb_typeof(${column} -> ${key}::text) = 'string' then jsonb_set(${column}, array[${key}::text], coalesce(to_jsonb(${value}::text), 'null'::jsonb)) else ${column} end`;
+/** `column` with its string field `key` replaced by `value`; other snapshots unchanged. */
+const withField = (column: typeof changes.before | typeof changes.after, key: string, value: string) =>
+  sql`case when jsonb_typeof(${column} -> ${key}::text) = 'string' then jsonb_set(${column}, array[${key}::text], to_jsonb(${value}::text)) else ${column} end`;
 
 /** The admin panel API, mounted at `/admin`. */
 export const adminRoutes = ({
@@ -413,7 +414,8 @@ export const adminRoutes = ({
         return c.json({ dismissed: true as const }, 200);
       })
       /**
-       * Removes a photo (bucket object + row) and closes its open reports. If the transaction
+       * Removes a photo (bucket object + row) and closes its open reports. An avatar removed
+       * after a report is recorded (`avatarRemovals`) so the app can say so. If the transaction
        * fails after the bucket delete, the row stays without its object, as before #166.
        */
       .delete('/photos/:photoId', async (c) => {
@@ -425,6 +427,12 @@ export const adminRoutes = ({
         await db.transaction(async (tx) => {
           await deletePhotos(tx, storage, [photo]);
           const closed = await closeReports(tx, { kind: 'photo', id: photoId }, 'removed', adminEmail);
+          if (photo.kind === 'avatar' && photo.uploadedBy && closed.length > 0) {
+            await tx
+              .insert(avatarRemovals)
+              .values({ userId: photo.uploadedBy })
+              .onConflictDoUpdate({ target: avatarRemovals.userId, set: { removedAt: new Date() } });
+          }
           await recordAdminAction(tx, {
             adminEmail,
             action: 'photo.delete',
@@ -472,8 +480,9 @@ export const adminRoutes = ({
         return c.json({ redacted: true as const }, 200);
       })
       /**
-       * Redacts a member's name (#220, ADR-0032): it becomes the "Deleted user" marker (`null`,
-       * ADR-0019), also in its change history and on its claims. Closes the member's open reports.
+       * Redacts a member's name (#220, ADR-0032): it becomes "—" (`REDACTED_TEXT`), also in its
+       * change history and on its claims. Not the "Deleted user" marker (`null`, ADR-0019): the
+       * account was not deleted. Closes the member's open reports.
        * Not undoable; members can name a member without an account again.
        */
       .post('/members/:memberId/redact', async (c) => {
@@ -483,14 +492,17 @@ export const adminRoutes = ({
         if (!member) return c.json(notFound, 404);
         const adminEmail = c.get('user').email;
         await db.transaction(async (tx) => {
-          await tx.update(members).set({ displayName: null }).where(eq(members.id, memberId));
+          await tx.update(members).set({ displayName: REDACTED_TEXT }).where(eq(members.id, memberId));
           await tx
             .update(changes)
-            .set({ before: withField(changes.before, 'displayName', null), after: withField(changes.after, 'displayName', null) })
+            .set({
+              before: withField(changes.before, 'displayName', REDACTED_TEXT),
+              after: withField(changes.after, 'displayName', REDACTED_TEXT),
+            })
             .where(
               and(eq(changes.groupId, member.groupId), eq(changes.targetId, memberId), inArray(changes.kind, [...MEMBER_NAME_CHANGE_KINDS])),
             );
-          await tx.update(claims).set({ claimerName: null }).where(eq(claims.memberId, memberId));
+          await tx.update(claims).set({ claimerName: REDACTED_TEXT }).where(eq(claims.memberId, memberId));
           const closed = await closeReports(tx, { kind: 'member', id: memberId }, 'removed', adminEmail);
           await recordAdminAction(tx, {
             adminEmail,

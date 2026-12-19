@@ -47,6 +47,10 @@ describe('canSendComposer', () => {
     expect(canSendComposer({ amount: '', title: 'Pizza' }, 2)).toBe(false);
     expect(canSendComposer({ amount: '12', title: '  ' }, 2)).toBe(false);
   });
+
+  it('refuses a title that is just the redaction marker', () => {
+    expect(canSendComposer({ amount: '12', title: ' — ' }, 2)).toBe(false);
+  });
 });
 
 describe('composerExpense', () => {

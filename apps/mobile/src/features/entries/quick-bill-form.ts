@@ -1,4 +1,4 @@
-import { type CurrencyCode, type LocalDate, MemberName, minorUnitDigits, NewQuickBill } from '@split-pay/shared';
+import { type CurrencyCode, type LocalDate, minorUnitDigits, NewMemberName, NewQuickBill } from '@split-pay/shared';
 import { BASE_CURRENCIES, type PersonDraft } from '../groups/new-group-form';
 import type { NewLocalQuickBill } from '../offline/local-group-store';
 import { cleanAmountInput, parseAmountInput } from './amount-input';
@@ -94,7 +94,7 @@ export function parseLocalQuickBillDraft(
 ): ParsedLocalQuickBill {
   const { deviceMember, ...rest } = context;
   const bill = parseQuickBillDraft(draft, rest);
-  const me = MemberName.safeParse(deviceMember.name);
+  const me = NewMemberName.safeParse(deviceMember.name);
   if (bill.ok && me.success) {
     return { ok: true, value: { ...bill.value, deviceMember: { id: deviceMember.id, displayName: me.data } } };
   }

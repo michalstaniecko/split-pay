@@ -48,9 +48,6 @@ export const ContentReportRequest = z.union([
 ]);
 export type ContentReportRequest = z.output<typeof ContentReportRequest>;
 
-/** What an admin redaction leaves in place of a reported entry title or group name (#220). */
-export const REDACTED_TEXT = '—';
-
 /** The emoji a redacted group gets back: the first one the create-group form offers. */
 export const DEFAULT_GROUP_EMOJI = '👥';
 

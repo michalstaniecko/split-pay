@@ -290,16 +290,16 @@ describe('content reporting, admin panel, account blocking (#27)', () => {
       expect((await client(admin).admin.entries[':entryId'].redact.$post({ param: { entryId: randomUUID() } })).status).toBe(404);
     });
 
-    it('redacting a member clears its name to the "Deleted user" marker, also in the history, and is logged', async () => {
+    it("redacting a member sets its name to '—', not the \"Deleted user\" marker, also in the history, and is logged", async () => {
       const { ania, admin, groupId, bartekMemberId } = await setup();
       await reportContent(ania, { kind: 'member', groupId, memberId: bartekMemberId, reason: 'harassment', details: '' });
 
       expect((await client(admin).admin.members[':memberId'].redact.$post({ param: { memberId: bartekMemberId } })).status).toBe(200);
 
       const group = await parseResponse(client(ania).groups[':groupId'].$get({ param: { groupId } }));
-      expect(group.members.find((m) => m.id === bartekMemberId)).toMatchObject({ displayName: null });
+      expect(group.members.find((m) => m.id === bartekMemberId)).toMatchObject({ displayName: '—' });
       const join = (await history(ania, groupId)).find((c) => c.kind === 'member.join' && c.targetId === bartekMemberId);
-      expect(join).toMatchObject({ after: { displayName: null } });
+      expect(join).toMatchObject({ after: { displayName: '—' } });
       expect((await openReports(admin)).reports).toEqual([]);
       expect((await adminLog(admin, bartekMemberId))[0]).toMatchObject({ action: 'member.redact', details: { groupId } });
     });
@@ -349,40 +349,55 @@ describe('content reporting, admin panel, account blocking (#27)', () => {
   });
 
   describe('moderation', () => {
-    it('removing a reported photo deletes it from storage, closes its reports and drops it from the receipts list', async () => {
-      const { ania, bartek, admin, groupId, receipt } = await setup();
+    it('removing a reported receipt deletes it from storage, closes its reports and lists its entry as removed by report', async () => {
+      const { ania, bartek, admin, groupId, entryId, receipt } = await setup();
       await report(bartek, { photoId: receipt.photoId });
 
       const res = await client(admin).admin.photos[':photoId'].$delete({ param: { photoId: receipt.photoId } });
       expect(res.status).toBe(200);
       expect(storage.objects.has(receipt.key)).toBe(false);
       expect((await openReports(admin)).reports).toEqual([]);
-      const { receipts } = await parseResponse(
+      const { receipts, removedByReport } = await parseResponse(
         client(ania).groups[':groupId'].receipts.$get({ param: { groupId } }),
       );
       expect(receipts).toEqual([]);
+      expect(removedByReport).toEqual([entryId]);
       expect(
         (await client(admin).admin.photos[':photoId'].$delete({ param: { photoId: receipt.photoId } })).status,
       ).toBe(404);
     });
 
-    it('removing a reported avatar clears it for the group', async () => {
-      const { ania, bartek, admin, groupId, avatar } = await setup();
+    it('removing a reported avatar clears it for the group and says it was removed after a report', async () => {
+      const { ania, bartek, admin, groupId, bartekMemberId, avatar } = await setup();
       await report(ania, { photoId: avatar.photoId });
       await client(admin).admin.photos[':photoId'].$delete({ param: { photoId: avatar.photoId } });
-      expect((await parseResponse(client(bartek).me.avatar.$get())).avatar).toBeNull();
-      const { avatars } = await parseResponse(client(ania).groups[':groupId'].avatars.$get({ param: { groupId } }));
-      expect(avatars).toEqual([]);
+      expect(await parseResponse(client(bartek).me.avatar.$get())).toEqual({ avatar: null, removedByReport: true });
+      const groupAvatars = () => parseResponse(client(ania).groups[':groupId'].avatars.$get({ param: { groupId } }));
+      expect(await groupAvatars()).toMatchObject({ avatars: [], removedByReport: [bartekMemberId] });
+
+      const issued = await parseResponse(client(bartek).me.avatar.uploads.$post({ json: { contentType: 'image/jpeg', size: 1000 } }));
+      storage.put(issued.upload);
+      await parseResponse(client(bartek).me.avatar.$put({ json: { photoId: issued.photoId } }));
+      expect((await parseResponse(client(bartek).me.avatar.$get())).removedByReport).toBe(false);
+      expect((await groupAvatars()).removedByReport).toEqual([]);
+    });
+
+    it('an avatar removed without a report is not marked as removed after a report', async () => {
+      const { bartek, admin, avatar } = await setup();
+      await client(admin).admin.photos[':photoId'].$delete({ param: { photoId: avatar.photoId } });
+      expect(await parseResponse(client(bartek).me.avatar.$get())).toEqual({ avatar: null, removedByReport: false });
     });
 
     it('dismissing a report closes it and keeps the photo', async () => {
-      const { bartek, admin, receipt } = await setup();
+      const { ania, bartek, admin, groupId, receipt } = await setup();
       await report(bartek, { photoId: receipt.photoId });
       const [open] = (await openReports(admin)).reports;
       const res = await client(admin).admin.reports[':reportId'].dismiss.$post({ param: { reportId: open!.id } });
       expect(res.status).toBe(200);
       expect((await openReports(admin)).reports).toEqual([]);
       expect(storage.objects.has(receipt.key)).toBe(true);
+      const { removedByReport } = await parseResponse(client(ania).groups[':groupId'].receipts.$get({ param: { groupId } }));
+      expect(removedByReport).toEqual([]);
     });
   });
 

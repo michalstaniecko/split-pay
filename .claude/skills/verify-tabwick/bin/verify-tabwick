@@ -92,7 +92,15 @@ api_env() {
     REVIEW_ACCOUNT_EMAIL="$REVIEW_EMAIL" \
     REVIEW_ACCOUNT_OTP="$REVIEW_OTP" \
     S3_ENDPOINT= SENTRY_DSN= ZEPTOMAIL_TOKEN= PUSH_SENDER= \
+    $(s3_env) \
     "$@"
+}
+
+# VERIFY_S3=1: photos on, against the local store from `pnpm s3:up` (compose.yaml).
+s3_env() {
+  [ "${VERIFY_S3:-}" = 1 ] || return 0
+  echo S3_ENDPOINT=http://localhost:9000 S3_REGION=us-east-1 S3_BUCKET=splitpay-photos \
+    S3_ACCESS_KEY_ID=splitpay S3_SECRET_ACCESS_KEY=splitpay-secret S3_FORCE_PATH_STYLE=true
 }
 
 app_env() {

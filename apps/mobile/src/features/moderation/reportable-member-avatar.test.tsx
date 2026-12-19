@@ -6,6 +6,7 @@ import { render } from '../../test/native-stub';
 vi.mock('react-native', async () => ({ ...(await import('../../test/native-stub')).reactNative, Alert: {} }));
 vi.mock('react-native-unistyles', async () => (await import('../../test/native-stub')).unistyles);
 vi.mock('expo-image', () => ({ Image: () => <img alt="" /> }));
+vi.mock('@/components/icon', async () => (await import('../../test/native-stub')).icon);
 vi.mock('expo-router', () => ({ router: {} }));
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: undefined }) }));
 vi.mock('./moderation-query', () => ({ groupAvatarPhotosQuery: () => ({}) }));

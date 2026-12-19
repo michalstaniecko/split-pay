@@ -44,3 +44,15 @@ export const photos = pgTable(
     check('photos_kind_check', sql`${t.kind} in ('receipt', 'avatar')`),
   ],
 );
+
+/**
+ * Accounts whose avatar an admin removed after a report (#220, ADR-0032): the
+ * app says so next to their initial until they set or remove an avatar
+ * themselves. Goes with the account.
+ */
+export const avatarRemovals = pgTable('avatar_removals', {
+  userId: uuid()
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  removedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+});

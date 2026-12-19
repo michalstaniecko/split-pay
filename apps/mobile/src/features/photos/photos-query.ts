@@ -24,13 +24,16 @@ export const photoKeys = {
   myAvatar: () => ['me', 'avatar'] as const,
 };
 
-/** Signed URLs of the receipts of the group's live entries, by entry id; a local group has no photos (ADR-0021). */
+/**
+ * Signed URLs of the receipts of the group's live entries, by entry id; a local group has no photos (ADR-0021).
+ * `removedByReport`: entries whose receipt an admin removed after a report (#220).
+ */
 export const receiptsQuery = (groupId: string) =>
   queryOptions({
     queryKey: photoKeys.receipts(groupId),
     queryFn: () =>
       onGroupSource(groupId, {
-        local: async () => ({ receipts: [] }),
+        local: async () => ({ receipts: [], removedByReport: [] as string[] }),
         synced: () => parseResponse(api.groups[':groupId'].receipts.$get({ param: { groupId } })),
       }),
     select: (data) => new Map(data.receipts.map((r) => [r.entryId, { photoId: r.photoId, url: r.url }])),
@@ -39,13 +42,16 @@ export const receiptsQuery = (groupId: string) =>
     retry: false,
   });
 
-/** Signed URLs of the avatars of the group's members, by member id; none in a local group (ADR-0021). */
+/**
+ * Signed URLs of the avatars of the group's members, by member id; none in a local group (ADR-0021).
+ * `removedByReport`: members whose avatar an admin removed after a report (#220).
+ */
 export const groupAvatarsQuery = (groupId: string) =>
   queryOptions({
     queryKey: photoKeys.groupAvatars(groupId),
     queryFn: () =>
       onGroupSource(groupId, {
-        local: async () => ({ avatars: [] }),
+        local: async () => ({ avatars: [], removedByReport: [] as string[] }),
         synced: () => parseResponse(api.groups[':groupId'].avatars.$get({ param: { groupId } })),
       }),
     select: (data) => new Map(data.avatars.map((a) => [a.memberId, a.url])),
@@ -54,11 +60,12 @@ export const groupAvatarsQuery = (groupId: string) =>
     retry: false,
   });
 
-/** My avatar (Profile, inbox header); `null` = none. */
+/** My avatar (Profile, inbox header); `null` = none. This `select` drops `removedByReport`; `AvatarSection` selects it itself. */
 export const myAvatarQuery = () =>
   queryOptions({
     queryKey: photoKeys.myAvatar(),
-    queryFn: async () => (await parseResponse(api.me.avatar.$get())).avatar,
+    queryFn: () => parseResponse(api.me.avatar.$get()),
+    select: (data) => data.avatar,
     staleTime: URL_STALE_MS,
     refetchInterval: URL_REFRESH_MS,
     retry: false,
@@ -122,10 +129,10 @@ export function useSetAvatar() {
         api.me.avatar.uploads.$post({ json: { contentType: 'image/jpeg', size: photo.size } }),
       );
       await uploadToBucket(issued.upload, photo);
-      return (await parseResponse(api.me.avatar.$put({ json: { photoId: issued.photoId } }))).avatar;
+      return parseResponse(api.me.avatar.$put({ json: { photoId: issued.photoId } }));
     },
-    onSuccess: async (avatar) => {
-      queryClient.setQueryData(photoKeys.myAvatar(), avatar);
+    onSuccess: async (mine) => {
+      queryClient.setQueryData(photoKeys.myAvatar(), mine);
       await queryClient.invalidateQueries({ predicate: (q) => isGroupAvatarsKey(q.queryKey) });
     },
   });
@@ -136,8 +143,8 @@ export function useRemoveAvatar() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => parseResponse(api.me.avatar.$delete()),
-    onSuccess: async () => {
-      queryClient.setQueryData(photoKeys.myAvatar(), null);
+    onSuccess: async (mine) => {
+      queryClient.setQueryData(photoKeys.myAvatar(), mine);
       await queryClient.invalidateQueries({ predicate: (q) => isGroupAvatarsKey(q.queryKey) });
     },
   });
