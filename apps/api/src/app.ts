@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { createMiddleware } from 'hono/factory';
 import { logger } from 'hono/logger';
-import { everyVersionSupported } from './app-config';
+import { everyVersionSupported, noticesFor } from './app-config';
 import type { Auth } from './auth';
 import type { Db } from './db/client';
 import { entitlementsOf } from './entitlements';
@@ -122,8 +122,10 @@ export const createApp = ({
       .get('/version', (c) => c.json({ commit }))
       /** Feature flags. Public: the app reads them before and without signing in. */
       .get('/flags', (c) => c.json<FeatureFlags>({ ...flags }))
-      /** What the app checks on start (ADR-0033). Public and open to every version, like `/flags`. */
-      .get('/app-config', (c) => c.json<AppConfig>({ minSupported, notices: [] }))
+      /** What the app checks on start, with the notices for the calling build (ADR-0033). Public and open to every version, like `/flags`. */
+      .get('/app-config', async (c) =>
+        c.json<AppConfig>({ minSupported, notices: await noticesFor(db, c.get('clientVersion'), new Date()) }),
+      )
       /**
        * The signed-in user. `blocked`: the app shows only "Konto zablokowane" (#48).
        * `entitlements`: the active ones, e.g. `ad_free` (#131).

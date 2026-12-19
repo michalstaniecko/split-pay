@@ -349,6 +349,37 @@ Raising it locks everyone below it out until they update, so it is the last step
 
 To undo, lower or clear the variable and **Restart**. Apps already showing the update screen leave it on their next start.
 
+### In-app notices
+
+The API shows notices to chosen app versions, as a banner above the group list in the inbox or as a modal shown once ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)). A notice is a row in `app_notices`; until the admin panel has a form, insert it with SQL in the `split-pay-postgres` **Terminal** (`psql -U postgres -d splitpay_production`). `/app-config` serves a row to a store build when:
+
+- its platform is in `platforms` (`ios`, `android`; the web never gets notices);
+- its version is at most `max_version` and at least `min_version` (if set), both `MAJOR.MINOR.PATCH`;
+- now is at or after `starts_at` and before `ends_at` (either may be null).
+
+A soft update prompt for everyone on 1.3.0 or older, with a button to the store page:
+
+```sql
+INSERT INTO app_notices (max_version, platforms, presentation, dismissible, action, text)
+VALUES (
+  '1.3.0',
+  '{ios,android}',
+  'banner',              -- or 'modal', shown once
+  true,                  -- false: the banner stays until the notice ends
+  '"store"',             -- the store page; '{"url": "https://…"}' for a link; NULL for no button
+  '{"en": {"title": "A new version is available", "body": "Update for the latest fixes.", "actionLabel": "Update"},
+    "pl": {"title": "Nowa wersja aplikacji", "body": "Zaktualizuj, żeby mieć najnowsze poprawki.", "actionLabel": "Zaktualizuj"}}'
+)
+RETURNING id;
+```
+
+`text.en` is required; the app falls back to it when the app's language has no text. To target one broken version, set `min_version` and `max_version` to it. Times are `timestamptz`, e.g. `ends_at = '2027-02-01 00:00+01'`.
+
+- **Check:** `curl -s -H 'X-App-Platform: ios' -H 'X-App-Version: 1.3.0' https://api.tabwick.app/app-config` lists the notice. A row that does not parse (a version like `1.3`, no `en` text) is left out and logged as `[app-notices] row <id> is not a valid notice` in the API's **Logs**.
+- **When apps see it:** on their next start or within the hour. The app keeps the last answer for its own version, so an update prompt disappears as soon as the user updates.
+- **End a notice:** `UPDATE app_notices SET ends_at = now() WHERE id = '<id>';`.
+- **Change the text:** fix a typo in place. To show the notice again to people who dismissed it, end it and insert a new one: dismissals are kept on the device by `id`.
+
 ### Troubleshooting
 
 | Symptom | Cause |

@@ -162,6 +162,13 @@
       "when": 1797705627170,
       "tag": "0022_avatar_removals",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797718793372,
+      "tag": "0023_app_notices",
+      "breakpoints": true
     }
   ]
 }

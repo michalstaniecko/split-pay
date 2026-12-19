@@ -67,7 +67,7 @@ type AppNotice = {
 };
 ```
 
-- **The API filters, the app only shows.** `/app-config` returns only the notices that apply to the request's `ClientVersion`. The filter is a pure function, `noticeAppliesTo(notice, client)`, in `packages/shared`. If the app filtered, its rules would be frozen in every build, and a criterion added later (a locale, signed-in users only) would be ignored by old builds, which would then show the notice to everyone.
+- **The API filters, the app only shows.** `/app-config` returns only the notices that apply to the request's `ClientVersion`. The filter is a pure function, `noticeAppliesTo(notice, client, now)`, in `packages/shared`, with the time passed in so it stays pure. Web and requests without version headers get no notices, because `platforms` names only store builds. If the app filtered, its rules would be frozen in every build, and a criterion added later (a locale, signed-in users only) would be ignored by old builds, which would then show the notice to everyone.
 - **The soft update prompt is a notice.** There is no separate `recommendedVersion`: a notice with `action: 'store'` and `maxVersion` set to the last old version does the job. The hard block stays `minSupported`, because it cannot be dismissed.
 - **Rendering stays generic.** Plain text (title, body, an optional button), no markdown or HTML. An unknown `presentation` falls back to a banner. A notice that does not parse is skipped, and the others are still shown.
 - **The banner sits above the group list in the inbox.** A modal is shown once. A dismissible notice is hidden after dismissal, kept on the device by `id`. A non-dismissible banner stays while the notice is active. To show the same content again, create a new notice with a new `id`.

@@ -1,22 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
-import { isAppPlatform } from '@split-pay/shared';
-import Constants from 'expo-constants';
 import { openURL } from 'expo-linking';
-import { Platform, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Button } from '@/components/button';
-import { webUrl } from '@/lib/web-url';
-import { storePageUrl } from './store-page';
-
-/** Store listings, inlined at build time like the web footer's. */
-const updatePageUrl = isAppPlatform(Platform.OS)
-  ? storePageUrl(Platform.OS, {
-      appStore: process.env.EXPO_PUBLIC_APP_STORE_URL,
-      playStore: process.env.EXPO_PUBLIC_PLAY_STORE_URL,
-      androidPackage: Constants.expoConfig?.android?.package,
-      website: webUrl,
-    })
-  : undefined;
+import { thisBuildStorePage } from './this-build';
 
 /**
  * "Zaktualizuj aplikację" (ADR-0033): the only screen of a build below the
@@ -25,6 +12,7 @@ const updatePageUrl = isAppPlatform(Platform.OS)
  */
 export function UpdateRequiredScreen() {
   const { t } = useLingui();
+  const storePage = thisBuildStorePage;
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
       <View style={styles.content}>
@@ -34,7 +22,7 @@ export function UpdateRequiredScreen() {
         <Text style={styles.body}>
           {t`Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj ją, żeby dalej korzystać z grup. Zmiany zapisane bez internetu zostaną wysłane po aktualizacji.`}
         </Text>
-        {updatePageUrl ? <Button label={t`Zaktualizuj`} onPress={() => void openURL(updatePageUrl)} /> : null}
+        {storePage ? <Button label={t`Zaktualizuj`} onPress={() => void openURL(storePage)} /> : null}
       </View>
     </ScrollView>
   );

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AppConfig,
   type AppVersion,
   clientVersionOf,
   compareVersions,
@@ -88,18 +87,5 @@ describe('requiresUpdate', () => {
   it('never gates the web or a request without version headers', () => {
     expect(requiresUpdate({ kind: 'app', platform: 'web', version: v('0.0.1') }, minSupported)).toBe(false);
     expect(requiresUpdate({ kind: 'current' }, minSupported)).toBe(false);
-  });
-});
-
-describe('AppConfig', () => {
-  it('parses the /app-config response', () => {
-    expect(AppConfig.parse({ minSupported: { ios: '1.0.0', android: '1.0.1' }, notices: [] })).toEqual({
-      minSupported: { ios: '1.0.0', android: '1.0.1' },
-      notices: [],
-    });
-  });
-
-  it('rejects a minimum that is not a version', () => {
-    expect(AppConfig.safeParse({ minSupported: { ios: 'latest', android: '1.0.0' }, notices: [] }).success).toBe(false);
   });
 });

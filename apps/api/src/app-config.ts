@@ -1,4 +1,14 @@
-import { type AppVersion, type MinSupported, parseAppVersion } from '@split-pay/shared';
+import {
+  AppNotice,
+  type AppVersion,
+  type ClientVersion,
+  type MinSupported,
+  noticeAppliesTo,
+  parseAppVersion,
+} from '@split-pay/shared';
+import { desc } from 'drizzle-orm';
+import type { Db } from './db/client';
+import { appNotices } from './db/schema';
 
 const NO_MINIMUM = parseAppVersion('0.0.0')!;
 
@@ -19,4 +29,36 @@ export function minSupportedFromEnv(env: Record<string, string | undefined>): Mi
     return version;
   };
   return { ios: read('MIN_APP_VERSION_IOS'), android: read('MIN_APP_VERSION_ANDROID') };
+}
+
+type AppNoticeRow = typeof appNotices.$inferSelect;
+
+const noticeFields = (row: AppNoticeRow) => ({
+  id: row.id,
+  maxVersion: row.maxVersion,
+  minVersion: row.minVersion ?? undefined,
+  platforms: row.platforms,
+  startsAt: row.startsAt?.toISOString(),
+  endsAt: row.endsAt?.toISOString(),
+  presentation: row.presentation,
+  dismissible: row.dismissible,
+  action: row.action ?? undefined,
+  text: row.text,
+});
+
+/**
+ * The notices `client` sees at `now` (ADR-0033), newest first. Rows are typed
+ * in by hand with SQL, so each is parsed; one that does not parse is logged
+ * and left out.
+ */
+export async function noticesFor(db: Db, client: ClientVersion, now: Date): Promise<AppNotice[]> {
+  const rows = await db.select().from(appNotices).orderBy(desc(appNotices.createdAt));
+  return rows.flatMap((row) => {
+    const notice = AppNotice.safeParse(noticeFields(row));
+    if (!notice.success) {
+      console.error(`[app-notices] row ${row.id} is not a valid notice`, notice.error.issues);
+      return [];
+    }
+    return noticeAppliesTo(notice.data, client, now) ? [notice.data] : [];
+  });
 }
