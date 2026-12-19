@@ -1,6 +1,6 @@
-import type { Entry } from '@split-pay/shared';
 import { onlineManager } from '@tanstack/react-query';
 import { DetailedError, parseResponse } from 'hono/client';
+import { receivedKind, requireKnownEntry } from '@/features/entries/received-entry';
 import { api } from '@/lib/api';
 import { localDatabases } from './local-session';
 import {
@@ -46,30 +46,30 @@ async function sendOp(op: OutboxOp): Promise<SendOutcome> {
   const entries = api.groups[':groupId'].entries;
   const param = { groupId: op.groupId, entryId: op.entryId };
   try {
-    let entry: Entry;
+    let answer: unknown;
     switch (op.change) {
       case 'create':
         if (!op.payload) return { type: 'failed', error: 'invalid_entry' };
-        entry = await parseResponse(entries.$post({ param: { groupId: op.groupId }, json: op.payload }));
+        answer = await parseResponse(entries.$post({ param: { groupId: op.groupId }, json: op.payload }));
         break;
       case 'edit':
         if (!op.payload || op.baseVersion === null) return { type: 'failed', error: 'invalid_entry' };
-        entry = await parseResponse(
+        answer = await parseResponse(
           entries[':entryId'].$put({ param, json: { baseVersion: op.baseVersion, entry: op.payload } }),
         );
         break;
       case 'delete':
-        entry = await parseResponse(
+        answer = await parseResponse(
           entries[':entryId'].$delete({ param, query: { baseVersion: String(op.baseVersion ?? 0) } }),
         );
         break;
       case 'restore':
-        entry = await parseResponse(
+        answer = await parseResponse(
           entries[':entryId'].restore.$post({ param, json: { baseVersion: op.baseVersion ?? 0 } }),
         );
         break;
     }
-    return { type: 'sent', entry };
+    return { type: 'sent', entry: requireKnownEntry(answer) };
   } catch (error) {
     return classifySendError(error);
   }
@@ -144,7 +144,7 @@ export function syncGroupList(): Promise<void> {
     if (!onlineManager.isOnline()) throw new OfflineError();
     await flushNow();
     const db = await localDatabases.userDb();
-    const items = (await parseResponse(api.groups.$get())) as CachedGroupListItem[];
+    const items = ((await parseResponse(api.groups.$get())) as CachedGroupListItem[]).map(withReceivedPreview);
     const stale = await groupsNeedingSync(db, items);
     await saveGroupList(db, items);
     void pullInBackground(stale);
@@ -153,6 +153,10 @@ export function syncGroupList(): Promise<void> {
   });
   return listSync;
 }
+
+/** An inbox item whose preview is of a kind this build doesn't know reads as unsupported (ADR-0033). */
+const withReceivedPreview = (item: CachedGroupListItem): CachedGroupListItem =>
+  item.lastEntry ? { ...item, lastEntry: { ...item.lastEntry, kind: receivedKind(item.lastEntry.kind) } } : item;
 
 async function pullInBackground(groupIds: readonly string[]) {
   for (const groupId of groupIds) {

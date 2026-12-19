@@ -2,7 +2,6 @@ import { t } from '@lingui/core/macro';
 import {
   type Attendance,
   type Category,
-  type Change,
   changedEntryFields,
   type Entry,
   formatAmount,
@@ -12,6 +11,8 @@ import {
   resolveSplit,
   type SplitMode,
 } from '@split-pay/shared';
+import { unsupportedEntryText } from '@/features/entries/unsupported-entry-text';
+import type { ReceivedChange } from './received-change';
 
 export interface ChangeDescriptionContext {
   locale: string;
@@ -32,7 +33,7 @@ export interface ChangeDescription {
  * language. Impersonal ("Dodano wydatek …") — who did it is shown next to it,
  * so the Polish copy needs no gendered verb forms.
  */
-export function describeChange(change: Change, context: ChangeDescriptionContext): ChangeDescription {
+export function describeChange(change: ReceivedChange, context: ChangeDescriptionContext): ChangeDescription {
   const only = (title: string): ChangeDescription => ({ title, details: [] });
   const entryText = (entry: Entry) => entryPhrase(entry, context);
   const withAmount = (entry: Entry) => `${entryText(entry)}, ${formatAmount(entry.amount, entry.currency, context.locale)}`;
@@ -69,6 +70,8 @@ export function describeChange(change: Change, context: ChangeDescriptionContext
       const what = entryText(change.after);
       return { title: t`Zmieniono ${what}`, details: entryEditDetails(change.before, change.after, context) };
     }
+    case 'entry.unsupported':
+      return only(unsupportedEntryText());
     case 'member.add': {
       const name = memberName(change.after, context.locale);
       return only(t`Dodano osobę bez konta: ${name}`);

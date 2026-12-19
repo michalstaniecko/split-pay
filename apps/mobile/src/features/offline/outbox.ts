@@ -1,6 +1,7 @@
-import { Entry, type NewEntry } from '@split-pay/shared';
+import type { Entry, NewEntry } from '@split-pay/shared';
 import { and, asc, count, eq, inArray } from 'drizzle-orm';
 import { DetailedError } from 'hono/client';
+import { parseKnownEntry, UnsupportedEntryError } from '@/features/entries/received-entry';
 import type { LocalDb } from './local-db';
 import { type Batch, entryRow } from './local-store';
 import { localEntries, localOutbox, type OutboxChange, type OutboxStatus } from './local-schema';
@@ -32,16 +33,18 @@ export interface OutboxEntryState {
  * answer about the operation itself is retried later: network errors, 401
  * (the session layer signs out; the outbox survives for the next sign-in),
  * 408, 426 (this build is too old: the outbox is sent after the update,
- * ADR-0033), 429 and 5xx.
+ * ADR-0033), 429 and 5xx. An accepted change answered with an entry this
+ * build can't read fails for good: resending would not change the answer.
  */
 export function classifySendError(error: unknown): Exclude<SendOutcome, { type: 'sent' }> {
+  if (error instanceof UnsupportedEntryError) return { type: 'failed', error: error.message };
   if (!(error instanceof DetailedError) || typeof error.statusCode !== 'number') return { type: 'retry_later' };
   const status = error.statusCode;
   if ([401, 408, 426, 429].includes(status) || status >= 500) return { type: 'retry_later' };
   const data = (error.detail as { data?: unknown } | undefined)?.data as { error?: unknown; entry?: unknown } | undefined;
   if (status === 409 && data?.error === 'version_conflict') {
-    const current = Entry.safeParse(data.entry);
-    if (current.success) return { type: 'conflict', current: current.data };
+    const current = parseKnownEntry(data.entry);
+    if (current) return { type: 'conflict', current };
   }
   return { type: 'failed', error: typeof data?.error === 'string' ? data.error : `http_${status}` };
 }

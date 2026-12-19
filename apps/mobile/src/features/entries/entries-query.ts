@@ -26,6 +26,7 @@ import { invalidateOutbox } from '@/features/offline/outbox-query';
 import { attemptSync, flushNow, syncGroup } from '@/features/offline/sync';
 import { api } from '@/lib/api';
 import { lockedOffline, versionConflictEntry } from './entry-edit';
+import { knownEntries, type ReceivedEntry, requireKnownEntry } from './received-entry';
 
 /** Entry query keys live under the group's key, so invalidating the group refreshes them too. */
 export const entryKeys = {
@@ -53,6 +54,12 @@ export const entriesQuery = (groupId: string) =>
       }),
     networkMode: 'always',
   });
+
+/**
+ * The group's entries this build knows (ADR-0033): what forms, totals and
+ * summaries read, so an unsupported entry can't be edited or counted.
+ */
+export const knownEntriesQuery = (groupId: string) => queryOptions({ ...entriesQuery(groupId), select: knownEntries });
 
 /**
  * The network options of an entry mutation: it writes the device database
@@ -105,7 +112,7 @@ export function useCreateEntry(groupId: string) {
         },
       }),
     onSuccess: async (entry) => {
-      queryClient.setQueryData(entryKeys.list(groupId), (old: Entry[] | undefined) =>
+      queryClient.setQueryData(entryKeys.list(groupId), (old: ReceivedEntry[] | undefined) =>
         old && !old.some((e) => e.id === entry.id) ? [...old, entry] : old,
       );
       if (!localResults.has(entry)) void flushNow().catch(() => undefined);
@@ -177,7 +184,7 @@ async function confirmChange(queryClient: ReturnType<typeof useQueryClient>, gro
 
 /** Puts the server's copy of an entry into the cached list (deleted ones leave it). */
 function cacheEntry(queryClient: ReturnType<typeof useQueryClient>, groupId: string, entry: Entry) {
-  queryClient.setQueryData(entryKeys.list(groupId), (old: Entry[] | undefined) => {
+  queryClient.setQueryData(entryKeys.list(groupId), (old: ReceivedEntry[] | undefined) => {
     if (!old) return old;
     const others = old.filter((e) => e.id !== entry.id);
     return entry.deletedAt === null ? [...others, entry] : others;
@@ -201,12 +208,14 @@ export function useEditEntry(groupId: string) {
       changeEntry(groupId, base, {
         local: (db) => editLocalEntry(db, base, input),
         queued: (db, now) => enqueueEdit(db, base, input, now),
-        send: () =>
-          parseResponse(
-            api.groups[':groupId'].entries[':entryId'].$put({
-              param: { groupId, entryId: base.id },
-              json: { baseVersion: base.version, entry: input },
-            }),
+        send: async () =>
+          requireKnownEntry(
+            await parseResponse(
+              api.groups[':groupId'].entries[':entryId'].$put({
+                param: { groupId, entryId: base.id },
+                json: { baseVersion: base.version, entry: input },
+              }),
+            ),
           ),
       }),
     onSuccess: async (entry) => {
@@ -246,17 +255,19 @@ export function useDeleteEntry(groupId: string) {
       changeEntry(groupId, entry, {
         local: (db) => deleteLocalEntry(db, entry),
         queued: (db, now) => enqueueDelete(db, entry, now),
-        send: () =>
-          parseResponse(
-            api.groups[':groupId'].entries[':entryId'].$delete({
-              param: { groupId, entryId: entry.id },
-              query: { baseVersion: String(entry.version) },
-            }),
+        send: async () =>
+          requireKnownEntry(
+            await parseResponse(
+              api.groups[':groupId'].entries[':entryId'].$delete({
+                param: { groupId, entryId: entry.id },
+                query: { baseVersion: String(entry.version) },
+              }),
+            ),
           ),
       }),
     onMutate: async (entry) => {
       await queryClient.cancelQueries({ queryKey: entryKeys.list(groupId) });
-      queryClient.setQueryData(entryKeys.list(groupId), (old: Entry[] | undefined) =>
+      queryClient.setQueryData(entryKeys.list(groupId), (old: ReceivedEntry[] | undefined) =>
         old?.filter((e) => e.id !== entry.id),
       );
     },
@@ -291,12 +302,14 @@ export function useRestoreEntry(groupId: string) {
       changeEntry(groupId, deleted, {
         local: (db) => restoreLocalEntry(db, deleted),
         queued: (db, now) => enqueueRestore(db, deleted, now),
-        send: () =>
-          parseResponse(
-            api.groups[':groupId'].entries[':entryId'].restore.$post({
-              param: { groupId, entryId: deleted.id },
-              json: { baseVersion: deleted.version },
-            }),
+        send: async () =>
+          requireKnownEntry(
+            await parseResponse(
+              api.groups[':groupId'].entries[':entryId'].restore.$post({
+                param: { groupId, entryId: deleted.id },
+                json: { baseVersion: deleted.version },
+              }),
+            ),
           ),
       }),
     onSuccess: async (entry) => {

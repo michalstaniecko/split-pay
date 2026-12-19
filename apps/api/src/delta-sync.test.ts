@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Entry, NewEntry } from '@split-pay/shared';
+import { Entry, type NewEntry } from '@split-pay/shared';
 import { eq } from 'drizzle-orm';
 import { parseResponse } from 'hono/client';
 import { describe, expect, it } from 'vitest';
@@ -66,6 +66,15 @@ describe('delta sync (GET /groups/:groupId/sync)', () => {
     expect(body.entries).toEqual(expect.arrayContaining([pizza, deleted]));
     expect(body.entries.find((e) => e.id === beer.id)?.deletedAt).not.toBeNull();
     expect(body.cursor).toBe([pizza.updatedAt, deleted.updatedAt].sort().at(-1));
+  });
+
+  it('sends entries that the app reads in full: each passes the shared Entry schema unchanged (ADR-0033)', async () => {
+    const { add, remove, changes } = await setup();
+    await add('Pizza');
+    await remove(await add('Piwo'));
+
+    const body = await parseResponse(changes());
+    for (const entry of body.entries) expect(Entry.parse(entry)).toEqual(entry);
   });
 
   it('with `since` returns only entries changed after it (minus the overlap window)', async () => {

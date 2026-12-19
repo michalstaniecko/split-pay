@@ -2,6 +2,7 @@ import type { ActivityPage } from '@split-pay/shared';
 import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { parseResponse } from 'hono/client';
 import { useSyncExternalStore } from 'react';
+import { parseActivityPage } from '@/features/history/received-change';
 import { api } from '@/lib/api';
 import { deviceStorage } from '@/lib/device-storage';
 import { createActivitySeenStore, hasUnreadActivity } from './activity';
@@ -17,7 +18,9 @@ export const activityQuery = () =>
   infiniteQueryOptions({
     queryKey: activityKeys.feed(),
     queryFn: async ({ pageParam }) =>
-      (await parseResponse(api.activity.$get({ query: pageParam ? { cursor: pageParam } : {} }))) as ActivityPage,
+      parseActivityPage(
+        (await parseResponse(api.activity.$get({ query: pageParam ? { cursor: pageParam } : {} }))) as ActivityPage,
+      ),
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.nextCursor,
   });

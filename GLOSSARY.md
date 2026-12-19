@@ -111,6 +111,10 @@ A link pointing to a specific member without account to be claimed. Without the 
 The common name for an expense, an income and a settlement — everything that changes balances in a group.
 _Avoid_: Transaction, operation, record
 
+**Unsupported entry** (PL: Nieobsługiwany wpis):
+An entry this version of the app can't read, because a newer version added its kind or split mode. It keeps its place in lists as "Update the app to see this entry", can't be edited or deleted from this version, and never counts in balances computed on the device.
+_Avoid_: Unknown entry, broken entry
+
 **Expense** (PL: Wydatek):
 A payment made by one or more payers, split into members' shares.
 _Avoid_: Bill, transaction, cost

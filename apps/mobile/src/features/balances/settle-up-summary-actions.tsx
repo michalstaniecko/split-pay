@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Share, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { Button } from '@/components/button';
-import { entriesQuery } from '@/features/entries/entries-query';
+import { knownEntriesQuery } from '@/features/entries/entries-query';
 import type { GroupDetail } from '@/features/groups/groups-query';
 import { useLocale } from '@/i18n/locale-provider';
 import { type GroupBalances, memberPayoutDetailsQuery } from './balances-query';
@@ -22,7 +22,7 @@ const COPIED_MS = 2000;
 export function SettleUpSummaryActions({ group, balances }: { group: GroupDetail; balances: GroupBalances }) {
   const { t } = useLingui();
   const { locale } = useLocale();
-  const entries = useQuery(entriesQuery(group.id));
+  const entries = useQuery(knownEntriesQuery(group.id));
   // A local group has no payout details (ADR-0021): nothing to look up.
   const recipients = availableGroupActions(group).payoutDetails
     ? [...new Set(balances.transfers.map((transfer) => transfer.to))]

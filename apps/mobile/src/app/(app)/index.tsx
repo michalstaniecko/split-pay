@@ -10,6 +10,7 @@ import { GroupAvatar } from '@/components/group-avatar';
 import { Icon } from '@/components/icon';
 import { AdBanner } from '@/features/ads/ad-banner';
 import { InboxNotices } from '@/features/app-notices/inbox-notices';
+import { unsupportedEntryText } from '@/features/entries/unsupported-entry-text';
 import { inboxSections } from '@/features/groups/group-lifecycle';
 import { useGroupUnread } from '@/features/groups/group-unread-store';
 import { type GroupListItem, groupsQuery } from '@/features/groups/groups-query';
@@ -140,9 +141,11 @@ function InboxRow({ group }: { group: GroupListItem }) {
   const last = group.lastEntry;
   // Bold with a dot when others added entries since I last opened it here; no counters (#40).
   const unread = useGroupUnread(group.id, group.lastEntryByOthersAt);
-  const preview = last
-    ? `${last.title ?? t`Spłata`} · ${format.amount(last.amount, last.currency)}`
-    : (dates ?? t`Brak wpisów`);
+  const preview = !last
+    ? (dates ?? t`Brak wpisów`)
+    : last.kind === 'unsupported'
+      ? unsupportedEntryText()
+      : `${last.title ?? t`Spłata`} · ${format.amount(last.amount, last.currency)}`;
   return (
     // Not `<Link asChild>`: its Slot spreads the child's style as an object, which drops this
     // `({ pressed }) => …` style function and leaves the row unstyled.

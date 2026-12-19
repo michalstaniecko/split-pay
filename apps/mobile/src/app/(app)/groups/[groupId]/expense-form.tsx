@@ -16,7 +16,7 @@ import { composerStore } from '@/features/entries/composer-store';
 import { myMemberId } from '@/features/entries/conversation';
 import { CategoryIcon } from '@/features/entries/category-icon-view';
 import { CurrencyPicker } from '@/features/entries/currency-picker';
-import { entriesQuery, useCreateEntry, useEditEntry } from '@/features/entries/entries-query';
+import { knownEntriesQuery, useCreateEntry, useEditEntry } from '@/features/entries/entries-query';
 import {
   editedEntry,
   expenseFormFromEntry,
@@ -82,7 +82,7 @@ export default function ExpenseFormSheet() {
   const { theme } = useUnistyles();
   const { groupId, entryId } = useLocalSearchParams<{ groupId: string; entryId?: string }>();
   const group = useGroup(groupId);
-  const entries = useQuery({ ...entriesQuery(groupId), enabled: entryId !== undefined });
+  const entries = useQuery({ ...knownEntriesQuery(groupId), enabled: entryId !== undefined });
   if (group.isPending || (entryId !== undefined && entries.isPending)) {
     return <ActivityIndicator style={styles.loading} color={theme.colors.primary} />;
   }

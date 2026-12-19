@@ -140,7 +140,7 @@ describe('conversationItems', () => {
     // Tests run in any time zone: map timestamps to UTC dates.
     const context = { members, myMemberId: ANIA, baseCurrency: 'PLN', localDate: (iso: string) => iso.slice(0, 10) };
     const keys = (items: ConversationItem[]) =>
-      items.map((i) => (i.type === 'day' ? `day ${i.date} ${i.total}` : i.type === 'entry' ? i.entry.id : `claim ${i.claim.id}`));
+      items.map((i) => (i.type === 'day' ? `day ${i.date} ${i.total}` : i.type === 'claim' ? `claim ${i.claim.id}` : i.entry.id));
 
     it('are system messages among the entries of their day, ordered by claim time', () => {
       const midday = claim(1, '2026-07-11T12:00:00.000Z');

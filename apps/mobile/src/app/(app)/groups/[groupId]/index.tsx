@@ -46,7 +46,9 @@ import {
   entryActions,
   versionConflictEntry,
 } from '@/features/entries/entry-edit';
+import { knownEntries, type ReceivedEntry } from '@/features/entries/received-entry';
 import { UndoSnackbar } from '@/features/entries/undo-snackbar';
+import { UnsupportedEntryMessage } from '@/features/entries/unsupported-entry-message';
 import { canShareLinks } from '@/features/group-link/group-link';
 import { useMarkGroupSeen } from '@/features/groups/group-unread-store';
 import { AddPeopleBanner } from '@/features/groups/add-people-banner';
@@ -207,7 +209,7 @@ function Conversation({
   focusEntryId,
 }: {
   group: GroupDetail;
-  entries: Entry[];
+  entries: ReceivedEntry[];
   claims: Claim[];
   me: string | null;
   focusEntryId: string | undefined;
@@ -230,7 +232,8 @@ function Conversation({
   );
   const jumpToDay = (index: number) => void listRef.current?.scrollToIndex({ index, animated: true, viewPosition: 0 });
 
-  const actions = useEntryActionHandler(group, entries);
+  const known = useMemo(() => knownEntries(entries), [entries]);
+  const actions = useEntryActionHandler(group, known);
   const conflicts = useEntryConflicts(group.id);
   const outbox = useOutboxState(group.id);
   // Receipt thumbnails and payer avatars (#26); without them bubbles show initials only.
@@ -273,13 +276,15 @@ function Conversation({
               <DaySeparator item={item} baseCurrency={group.baseCurrency} onPress={() => setStripDay(item.date)} />
             ) : item.type === 'claim' ? (
               <ClaimMessage group={group} claim={item.claim} />
+            ) : item.type === 'unsupported' ? (
+              <UnsupportedEntryMessage />
             ) : item.entry.kind === 'settlement' ? (
               // Settlements are system messages, not bubbles (ADR-0017).
               <SettlementSystemMessage
                 entry={item.entry}
                 members={group.members}
                 myMemberId={me}
-                expense={linkedExpenseOf(item.entry, entries)}
+                expense={linkedExpenseOf(item.entry, known)}
                 highlighted={item.entry.id === highlightId}
                 onPress={() => openEntry(item.entry.id)}
                 onLongPress={() => actions.openMenu(item.entry)}

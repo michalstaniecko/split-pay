@@ -17,6 +17,7 @@ import {
   validateEntryInGroup,
 } from '@split-pay/shared';
 import { and, desc, eq, isNull, max } from 'drizzle-orm';
+import { knownEntries } from '@/features/entries/received-entry';
 import type { LocalDb } from './local-db';
 import { type CachedGroup, type EntryPreview, localEntries, localGroups, localMembers } from './local-schema';
 import {
@@ -332,7 +333,8 @@ async function refreshInboxRow(db: LocalDb, groupId: string, activityAt?: Date):
     .where(and(eq(localEntries.groupId, groupId), isNull(localEntries.deletedAt)))
     .orderBy(desc(localEntries.createdAt), desc(localEntries.id))
     .limit(1);
-  const lastEntry = latest ? previewOf(latest.data) : null;
+  // A local group only ever holds entries this build wrote (ADR-0033).
+  const lastEntry = latest ? previewOf(latest.data as Entry) : null;
   if (!activityAt) {
     await db.update(localGroups).set({ lastEntry }).where(eq(localGroups.id, groupId));
     return;
@@ -353,7 +355,7 @@ export async function readLocalBalances(
 ): Promise<SettleUp & { baseCurrency: CurrencyCode; simplifyDebts: boolean }> {
   const group = await requireLocalGroup(db, groupId);
   const { balances, transfers } = settleUp(
-    await readEntries(db, groupId),
+    knownEntries(await readEntries(db, groupId)),
     group,
     group.members.map((m) => m.id),
   );

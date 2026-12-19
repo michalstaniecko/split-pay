@@ -3,6 +3,7 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { parseResponse } from 'hono/client';
 import { groupKeys } from '@/features/groups/groups-query';
 import { api } from '@/lib/api';
+import { parseChange } from './received-change';
 
 export const historyKeys = {
   /** Under the group's detail key: any group invalidation refreshes the history too. */
@@ -15,9 +16,11 @@ export const historyQuery = (groupId: string, entryId?: string) =>
   queryOptions({
     queryKey: historyKeys.list(groupId, entryId),
     queryFn: async () =>
-      (await parseResponse(
-        api.groups[':groupId'].changes.$get({ param: { groupId }, query: entryId ? { entryId } : {} }),
-      )) as Change[],
+      (
+        (await parseResponse(
+          api.groups[':groupId'].changes.$get({ param: { groupId }, query: entryId ? { entryId } : {} }),
+        )) as Change[]
+      ).map(parseChange),
   });
 
 /**

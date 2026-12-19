@@ -7,6 +7,8 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { GroupNotFound } from '@/components/group-not-found';
 import { entriesQuery } from '@/features/entries/entries-query';
+import { knownEntries } from '@/features/entries/received-entry';
+import { unsupportedEntryText } from '@/features/entries/unsupported-entry-text';
 import { EntryDetailBody } from '@/features/entries/entry-detail-body';
 import { editScreen, lockedOffline } from '@/features/entries/entry-edit';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
@@ -41,15 +43,15 @@ export default function EntryDetailSheet() {
   }
   if (group.isError) return <GroupNotFound error={group.error} onRetry={() => void group.refetch()} />;
   const entry = entries.data?.find((e) => e.id === entryId);
-  if (!entry) {
+  if (!entry || entry.kind === 'unsupported') {
     return (
       <View style={styles.content}>
-        <Text style={styles.value}>{t`Tego wpisu już nie ma.`}</Text>
+        <Text style={styles.value}>{entry ? unsupportedEntryText() : t`Tego wpisu już nie ma.`}</Text>
         <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
       </View>
     );
   }
-  return <EntryDetail group={group.data} entry={entry} entries={entries.data ?? []} />;
+  return <EntryDetail group={group.data} entry={entry} entries={knownEntries(entries.data ?? [])} />;
 }
 
 function EntryDetail({ group, entry, entries }: { group: GroupDetail; entry: Entry; entries: Entry[] }) {

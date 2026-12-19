@@ -13,6 +13,7 @@ import {
 } from '@/features/offline/local-group-store';
 import { groupWriteNetwork, localGroupsDb, onGroupSource, syncedWrite } from '@/features/offline/local-groups';
 import { deviceDbIfAny, localDatabases, requireUserCache } from '@/features/offline/local-session';
+import type { EntryPreview } from '@/features/offline/local-schema';
 import { isGroupSynced, readGroupDetail } from '@/features/offline/local-store';
 import { attemptSync, syncGroup, syncGroupList } from '@/features/offline/sync';
 import { useLocale } from '@/i18n/locale-provider';
@@ -51,8 +52,14 @@ export const groupsQuery = () =>
     // Reads the device cache, so it must also run offline.
     networkMode: 'always',
   });
-/** An inbox row; `local` marks a local group (ADR-0021), false for groups from the API. */
-export type GroupListItem = InferResponseType<typeof api.groups.$get, 200>[number] & { local: boolean };
+/**
+ * An inbox row; `local` marks a local group (ADR-0021), false for groups from
+ * the API. Its preview's kind may be one this build doesn't know (ADR-0033).
+ */
+export type GroupListItem = Omit<InferResponseType<typeof api.groups.$get, 200>[number], 'lastEntry'> & {
+  lastEntry: EntryPreview | null;
+  local: boolean;
+};
 
 /**
  * One group with its members (GET /groups/:groupId shape): a local group from

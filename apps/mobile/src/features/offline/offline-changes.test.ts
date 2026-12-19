@@ -12,6 +12,7 @@ import {
 } from './offline-changes';
 import { flushOutbox, markConflict, type OutboxOp, readOutboxState, type SendOutcome } from './outbox';
 import { nodeLocalDb } from './testing/node-local-db';
+import type { ReceivedEntry } from '@/features/entries/received-entry';
 
 const G1 = '00000000-0000-4000-8000-000000000001';
 const ANIA = '00000000-0000-4000-8000-0000000000a1';
@@ -44,7 +45,7 @@ const entry = (overrides: Partial<Expense> = {}): Expense => {
   } as Expense;
 };
 
-const titleOf = (e: Entry | undefined) => (e && e.kind !== 'settlement' ? e.title : undefined);
+const titleOf = (e: ReceivedEntry | undefined) => (e && e.kind !== 'settlement' && e.kind !== 'unsupported' ? e.title : undefined);
 
 /** The entered fields of `e` with another title — what the edit form sends. */
 const retitled = (e: Entry, title: string) => ({ ...toNewEntry(e), title }) as ReturnType<typeof toNewEntry>;
