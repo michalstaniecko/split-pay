@@ -1,0 +1,31 @@
+# Signs in with the review account (fixed code, no email). Ends on the inbox.
+appId: app.tabwick
+---
+- launchApp:
+    appId: app.tabwick
+- extendedWaitUntil:
+    visible:
+      text: "Email address|Sign in to invite friends|Profile"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Sign in to invite friends"
+    commands:
+      - tapOn: "Sign in to invite friends"
+- runFlow:
+    when:
+      visible: "Email address"
+    commands:
+      - tapOn: "Email address"
+      - inputText: ${EMAIL}
+      - tapOn: "Send code"
+      - extendedWaitUntil:
+          visible: "One-time code"
+          timeout: 15000
+      - tapOn: "One-time code"
+      - inputText: ${OTP}
+- extendedWaitUntil:
+    visible: "Profile"
+    timeout: 20000
+- assertNotVisible: "Email address"
+- takeScreenshot: signed-in-inbox

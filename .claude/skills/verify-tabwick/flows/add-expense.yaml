@@ -1,0 +1,25 @@
+# Adds a 42.50 EUR "Pizza" expense through the composer and proves it shows and survives a relaunch.
+appId: app.tabwick
+---
+- runFlow: create-group.yaml
+- tapOn: "Amount"
+- inputText: "42.50"
+- tapOn: "Title"
+- inputText: "Pizza"
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*Pizza.*"
+    timeout: 10000
+- assertVisible: ".*[Yy]our share.*"
+- takeScreenshot: expense-sent
+- stopApp
+- launchApp:
+    appId: app.tabwick
+- extendedWaitUntil:
+    visible: "Verify trip.*"
+    timeout: 60000
+- tapOn: "Verify trip.*"
+- extendedWaitUntil:
+    visible: ".*Pizza.*"
+    timeout: 15000
+- takeScreenshot: expense-after-relaunch
