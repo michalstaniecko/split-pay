@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/node';
-import { scrubErrorReport } from '@split-pay/shared';
+import { type ClientVersion, scrubErrorReport } from '@split-pay/shared';
 import type { Context, ErrorHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 
@@ -8,6 +8,8 @@ export interface ErrorContext {
   method: string;
   route: string;
   userId?: string;
+  /** The app build that sent the request (ADR-0033), tagged `app.platform` and `app.version`. */
+  client?: ClientVersion;
 }
 
 /** Sends server errors somewhere (Sentry). */
@@ -67,9 +69,10 @@ export function startSentry(
   if (!options) return null;
   Sentry.init({ ...options, ...overrides });
   return {
-    capture(error, { method, route, userId }) {
+    capture(error, { method, route, userId, client }) {
       Sentry.withScope((scope) => {
         scope.setTags({ method, route });
+        if (client?.kind === 'app') scope.setTags({ 'app.platform': client.platform, 'app.version': client.version });
         if (userId) scope.setUser({ id: userId });
         Sentry.captureException(error);
       });
@@ -103,10 +106,12 @@ export const reportServerErrors =
     if (status >= 500) {
       console.error(error);
       const user = c.get('user') as { id?: string } | undefined;
+      const client = c.get('clientVersion') as ClientVersion | undefined;
       reporter?.capture(error, {
         method: c.req.method,
         route: c.req.routePath,
         ...(user?.id ? { userId: user.id } : {}),
+        ...(client ? { client } : {}),
       });
     }
     return error instanceof HTTPException ? error.getResponse() : c.text('Internal Server Error', 500);

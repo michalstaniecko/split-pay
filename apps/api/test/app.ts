@@ -1,4 +1,4 @@
-import type { FeatureFlags } from '@split-pay/shared';
+import type { FeatureFlags, MinSupported } from '@split-pay/shared';
 import { parseResponse } from 'hono/client';
 import { createApp } from '../src/app';
 import { createAuth } from '../src/auth';
@@ -29,6 +29,8 @@ export function createTestApp(
     webOrigins?: string[];
     /** Deployed commit served by `/version`. */
     commit?: string;
+    /** The oldest supported app version per store platform; every version when omitted. */
+    minSupported?: MinSupported;
   } = {},
 ) {
   // Photos go to an in-memory bucket (ADR-0006); `storage.objects` shows what is stored.

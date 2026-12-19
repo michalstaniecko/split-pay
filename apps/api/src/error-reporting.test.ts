@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type ErrorReporter, reportServerErrors, sentryOptionsFromEnv, startSentry } from './error-reporting';
+import { readClientVersion } from './middleware/client-version';
 
 describe('sentryOptionsFromEnv', () => {
   it('is off without SENTRY_DSN', () => {
@@ -24,6 +25,7 @@ describe('sentryOptionsFromEnv', () => {
 /** A tiny app with the error handler: routes that fail in different ways. */
 const appWith = (reporter: ErrorReporter | null) => {
   const app = new Hono<{ Variables: { user: { id: string } } }>()
+    .use(readClientVersion)
     .use(async (c, next) => {
       c.set('user', { id: 'user-1' });
       await next();
@@ -53,7 +55,12 @@ describe('reportServerErrors', () => {
 
     expect(res.status).toBe(500);
     expect(capture).toHaveBeenCalledOnce();
-    expect(capture.mock.calls[0]?.[1]).toEqual({ method: 'GET', route: '/links/:token', userId: 'user-1' });
+    expect(capture.mock.calls[0]?.[1]).toEqual({
+      method: 'GET',
+      route: '/links/:token',
+      userId: 'user-1',
+      client: { kind: 'current' },
+    });
   });
 
   it('reports a 5xx HTTPException and keeps its response', async () => {
@@ -84,7 +91,7 @@ describe('startSentry', () => {
     expect(startSentry({})).toBeNull();
   });
 
-  it('sends scrubbed events: no email, token, cookie, auth header or body', async () => {
+  it('sends scrubbed events tagged with the app build: no email, token, cookie, auth header or body', async () => {
     const sent: string[] = [];
     const reporter = startSentry(
       { SENTRY_DSN: 'https://key@o1.ingest.sentry.io/1', SENTRY_ENVIRONMENT: 'test' },
@@ -105,6 +112,8 @@ describe('startSentry', () => {
         authorization: 'Bearer secret-bearer',
         cookie: 'better-auth.session_token=secret-cookie',
         'x-forwarded-for': '203.0.113.7',
+        'x-app-platform': 'ios',
+        'x-app-version': '1.3.0',
       },
     });
     await Sentry.flush(2000);
@@ -113,6 +122,8 @@ describe('startSentry', () => {
     expect(envelope).toContain('boom for [email]');
     expect(envelope).toContain('"id":"user-1"');
     expect(envelope).toContain('"environment":"test"');
+    expect(envelope).toContain('"app.platform":"ios"');
+    expect(envelope).toContain('"app.version":"1.3.0"');
     for (const secret of ['ania@example.com', 'secret-token', '123456', 'secret-bearer', 'secret-cookie', '203.0.113.7']) {
       expect(envelope).not.toContain(secret);
     }

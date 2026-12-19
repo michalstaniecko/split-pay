@@ -1,13 +1,15 @@
 import { zValidator } from '@hono/zod-validator';
-import { AccountDeletion, defaultFeatureFlags, type FeatureFlags } from '@split-pay/shared';
+import { AccountDeletion, type AppConfig, defaultFeatureFlags, type FeatureFlags, type MinSupported } from '@split-pay/shared';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { createMiddleware } from 'hono/factory';
 import { logger } from 'hono/logger';
+import { everyVersionSupported } from './app-config';
 import type { Auth } from './auth';
 import type { Db } from './db/client';
 import { entitlementsOf } from './entitlements';
 import { type ErrorReporter, reportServerErrors } from './error-reporting';
+import { createRequireSupportedVersion, readClientVersion } from './middleware/client-version';
 import { noStore } from './middleware/no-store';
 import { createRequireAdmin, isAdminEmail } from './middleware/require-admin';
 import { createRequireTrustedOrigin } from './middleware/require-trusted-origin';
@@ -46,6 +48,8 @@ export interface AppDeps {
   errorReporter?: ErrorReporter | null;
   /** Git commit this build was made from (`SOURCE_COMMIT`), served by `/version`; `null` when unknown. */
   commit?: string | null;
+  /** The oldest app version per store platform (`MIN_APP_VERSION_*`, ADR-0033); every version when omitted. */
+  minSupported?: MinSupported;
 }
 
 /**
@@ -64,6 +68,7 @@ export const createApp = ({
   webOrigins = [],
   errorReporter,
   commit = null,
+  minSupported = everyVersionSupported,
 }: AppDeps) => {
   // A blocked session (#48) passes only where `blocked-session.ts` allows.
   const requireUser = createRequireUser(auth, db);
@@ -105,6 +110,8 @@ export const createApp = ({
     new Hono<AuthEnv>()
       .use(logger())
       .use(noStore)
+      .use(readClientVersion)
+      .use(createRequireSupportedVersion(minSupported))
       .use('/api/auth/*', webCors)
       .use('/me', webCorsReadOnly)
       .use('/admin/*', webCors)
@@ -115,6 +122,8 @@ export const createApp = ({
       .get('/version', (c) => c.json({ commit }))
       /** Feature flags. Public: the app reads them before and without signing in. */
       .get('/flags', (c) => c.json<FeatureFlags>({ ...flags }))
+      /** What the app checks on start (ADR-0033). Public and open to every version, like `/flags`. */
+      .get('/app-config', (c) => c.json<AppConfig>({ minSupported, notices: [] }))
       /**
        * The signed-in user. `blocked`: the app shows only "Konto zablokowane" (#48).
        * `entitlements`: the active ones, e.g. `ad_free` (#131).

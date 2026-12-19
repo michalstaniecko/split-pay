@@ -3,6 +3,7 @@ import { serve } from '@hono/node-server';
 import { parseFeatureFlagsJson } from '@split-pay/shared';
 import { startAdminActionRetentionJob } from './admin-action-retention';
 import { createApp } from './app';
+import { minSupportedFromEnv } from './app-config';
 import { createAuth, devOtpSender } from './auth';
 import { createDb } from './db/client';
 import { migrateDatabase } from './db/migrate';
@@ -94,6 +95,14 @@ const auth = createAuth({
   adminEmails,
   ...(reviewAccount ? { reviewAccount } : {}),
 });
+// MIN_APP_VERSION_IOS / MIN_APP_VERSION_ANDROID (ADR-0033): older store builds get 426 and must
+// update. Unset = no minimum; a value that is not MAJOR.MINOR.PATCH stops the start.
+let minSupported: ReturnType<typeof minSupportedFromEnv>;
+try {
+  minSupported = minSupportedFromEnv(process.env);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
+}
 // FEATURE_FLAGS: JSON, e.g. {"ads":true}. Unknown or invalid flags fall back to off.
 const flags = parseFeatureFlagsJson(process.env.FEATURE_FLAGS);
 // Photo bucket (ADR-0006): S3_* variables; without them photo routes answer 503.
@@ -109,6 +118,7 @@ const app = createApp({
   errorReporter,
   // SOURCE_COMMIT: set by Coolify in the container on each deploy (also Sentry's release).
   commit: deployedCommitFromEnv(process.env),
+  minSupported,
   ...(storage ? { storage } : {}),
 });
 // Daily ECB rates (ADR-0014); FRANKFURTER_URL points at a self-hosted instance if set.
