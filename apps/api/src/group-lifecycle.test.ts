@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import type { Change, NewEntry } from '@split-pay/shared';
+import { eq } from 'drizzle-orm';
 import { parseResponse } from 'hono/client';
 import { describe, expect, it } from 'vitest';
 import { createTestApp } from '../test/app';
+import { testDb } from '../test/db';
+import { pushQueue } from './db/schema';
 
 describe('group lifecycle: archive, leave, delete', () => {
   const { app, signIn, client, json } = createTestApp();
@@ -244,6 +247,17 @@ describe('group lifecycle: archive, leave, delete', () => {
       expect(await parseResponse(client(bartek).groups[':groupId'].notifications.$get({ param: { groupId } }))).toEqual({
         enabled: true,
       });
+    });
+
+    it("drops the removed user's queued pushes about the group for one silent sync push", async () => {
+      const { ania, bartek, groupId, aniaId, bartekId, g } = await setup();
+      await parseResponse(g.entries.$post({ param: { groupId }, json: expense(aniaId, bartekId, 2500) }));
+      const queuedFor = (userId: string) =>
+        testDb.db.select({ kind: pushQueue.kind }).from(pushQueue).where(eq(pushQueue.recipientUserId, userId));
+      expect(await queuedFor(bartek.userId)).not.toEqual([]);
+
+      await parseResponse(remove(ania, groupId, bartekId));
+      expect(await queuedFor(bartek.userId)).toEqual([{ kind: 'sync' }]);
     });
 
     it('is not a ban: the removed user can rejoin via the group link', async () => {

@@ -5,6 +5,7 @@ import { createMiddleware } from 'hono/factory';
 import type { Db } from '../db/client';
 import { entries, groupNotificationSettings, groups, members } from '../db/schema';
 import type { AuthEnv } from '../middleware/require-user';
+import { replaceQueuedPushesWithSync } from '../push/enqueue';
 import { memberIdOfUser, recordChange } from './change-log';
 import { toEntryDto } from './entries';
 import { findMyGroup } from './group-access';
@@ -165,6 +166,7 @@ export const groupLifecycleRoutes = ({ db }: { db: Db }) =>
         await tx
           .delete(groupNotificationSettings)
           .where(and(eq(groupNotificationSettings.groupId, group.id), eq(groupNotificationSettings.userId, removedUserId)));
+        await replaceQueuedPushesWithSync(tx, { groupId: group.id, userId: removedUserId });
         await recordChange(tx, {
           kind: 'member.remove',
           groupId: group.id,
