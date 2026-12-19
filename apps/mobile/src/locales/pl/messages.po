@@ -1756,6 +1756,10 @@ msgstr "Szybki rachunek"
 msgid "Ta grupa nie istnieje albo nie masz do niej dostępu."
 msgstr "Ta grupa nie istnieje albo nie masz do niej dostępu."
 
+#: src/features/app-update/update-required-screen.tsx
+msgid "Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj ją, żeby dalej korzystać z grup. Zmiany zapisane bez internetu zostaną wysłane po aktualizacji."
+msgstr "Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj ją, żeby dalej korzystać z grup. Zmiany zapisane bez internetu zostaną wysłane po aktualizacji."
+
 #: src/features/profile/about-section.tsx
 msgid "Tabwick, wersja {version}"
 msgstr "Tabwick, wersja {version}"
@@ -2537,6 +2541,14 @@ msgstr "Zachowaj ich wersję i edytuj"
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Zachowaj moją wersję"
 msgstr "Zachowaj moją wersję"
+
+#: src/features/app-update/update-required-screen.tsx
+msgid "Zaktualizuj"
+msgstr "Zaktualizuj"
+
+#: src/features/app-update/update-required-screen.tsx
+msgid "Zaktualizuj aplikację"
+msgstr "Zaktualizuj aplikację"
 
 #: src/app/(app)/admin.tsx
 msgid "zakup"

@@ -13,12 +13,16 @@ export function isWebRoute(pathname: string): boolean {
   return /^\/g\/[^/]+(\/|$)/.test(pathname) || /^\/(sign-in|admin|blocked)\/?$/.test(pathname);
 }
 
+/** What the root layout shows: a session area, or only the update screen for a build the API no longer supports (ADR-0033). */
+export type RootArea = SessionArea | 'update-required';
+
 /**
  * Where a guarded route sends the session instead. Native: sign-in (or the
- * inbox after "Kontynuuj bez konta", ADR-0021), "Konto zablokowane", or the
- * inbox. Web: the admin panel is home, never the inbox (ADR-0028).
+ * inbox after "Kontynuuj bez konta", ADR-0021), "Konto zablokowane", the
+ * update screen, or the inbox. Web: the admin panel is home, never the inbox (ADR-0028).
  */
-export function sessionHome(area: SessionArea, { local, web }: { local: boolean; web: boolean }): Href {
+export function sessionHome(area: RootArea, { local, web }: { local: boolean; web: boolean }): Href {
+  if (area === 'update-required') return '/update-required';
   if (area === 'blocked') return '/blocked';
   if (area === 'auth') return local && !web ? '/' : '/sign-in';
   return web ? '/admin' : '/';
