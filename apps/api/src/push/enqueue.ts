@@ -107,6 +107,19 @@ export async function enqueueNotification(db: Db, input: NotifyInput): Promise<v
   if (rows.length > 0) await db.insert(pushQueue).values(rows);
 }
 
+/**
+ * After a user lost access to a group (#220): their queued pushes about it are
+ * dropped and one silent sync push takes their place, so their devices sync the
+ * group, get 404 and forget it at once rather than on the next inbox refresh.
+ */
+export async function replaceQueuedPushesWithSync(
+  tx: Pick<Db, 'delete' | 'insert'>,
+  { groupId, userId }: { groupId: Id; userId: Id },
+): Promise<void> {
+  await tx.delete(pushQueue).where(and(eq(pushQueue.groupId, groupId), eq(pushQueue.recipientUserId, userId)));
+  await tx.insert(pushQueue).values({ id: randomUUID(), recipientUserId: userId, groupId, kind: 'sync' });
+}
+
 /** "Przejęcie profilu <member>: <claimer>" for the other members of the group. */
 export async function notifyClaim(
   db: Db,

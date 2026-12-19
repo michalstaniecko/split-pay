@@ -2,9 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import { DetailedError } from 'hono/client';
 import { Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { goToInbox } from '@/lib/go-to-inbox';
 import { Button } from './button';
 
-/** Error state of a group screen: 404 = not a member (or no such group), anything else = retry. */
+/**
+ * Error state of a group screen: 404 = not a member (or no such group: deleted,
+ * left, my account removed from it, #220) with the way back to the inbox,
+ * anything else = retry.
+ */
 export function GroupNotFound({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const { t } = useLingui();
   const notFound = error instanceof DetailedError && error.statusCode === 404;
@@ -13,7 +18,11 @@ export function GroupNotFound({ error, onRetry }: { error: unknown; onRetry: () 
       <Text style={styles.text}>
         {notFound ? t`Ta grupa nie istnieje albo nie masz do niej dostępu.` : t`Nie udało się wczytać grupy.`}
       </Text>
-      {notFound ? null : <Button variant="secondary" label={t`Spróbuj ponownie`} onPress={onRetry} />}
+      {notFound ? (
+        <Button variant="secondary" label={t`Wróć do listy grup`} onPress={goToInbox} />
+      ) : (
+        <Button variant="secondary" label={t`Spróbuj ponownie`} onPress={onRetry} />
+      )}
     </View>
   );
 }

@@ -31,6 +31,11 @@ export type ChangeData =
   | { kind: 'member.join'; before: null; after: { displayName: string | null } }
   /** A user left the group (#25): their member stays, without an account. */
   | { kind: 'member.leave'; before: null; after: null }
+  /**
+   * Another member removed this member's account from the group (#220); the actor is the remover.
+   * The member stays, without an account. Not a ban: the user can rejoin or claim it via the group link.
+   */
+  | { kind: 'member.remove'; before: null; after: null }
   | { kind: 'member.rename'; before: { displayName: string | null }; after: { displayName: string | null } }
   | { kind: 'member.attendance'; before: { attendance: Attendance | null }; after: { attendance: Attendance | null } }
   /** Only the settings that changed, before and after. */

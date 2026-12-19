@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import type { NewEntry } from '@split-pay/shared';
+import type { Change, NewEntry } from '@split-pay/shared';
+import { eq } from 'drizzle-orm';
 import { parseResponse } from 'hono/client';
 import { describe, expect, it } from 'vitest';
 import { createTestApp } from '../test/app';
+import { testDb } from '../test/db';
+import { pushQueue } from './db/schema';
 
 describe('group lifecycle: archive, leave, delete', () => {
   const { app, signIn, client, json } = createTestApp();
@@ -187,6 +190,117 @@ describe('group lifecycle: archive, leave, delete', () => {
       const { groupId } = await setup();
       const kasia = await signIn('kasia@example.com');
       expect((await client(kasia).groups[':groupId'].leave.$post({ param: { groupId } })).status).toBe(404);
+    });
+  });
+
+  describe('removing a member (#220)', () => {
+    /** Ania's group plus Celina, who joined via the link too. */
+    async function setupWithCelina() {
+      const base = await setup();
+      const celina = await signIn('celina@example.com');
+      const { memberId: celinaId } = await parseResponse(
+        client(celina).links[':token'].join.$post({ param: { token: base.token } }),
+      );
+      return { ...base, celina, celinaId };
+    }
+    const remove = (session: { cookie: string; userId: string }, groupId: string, memberId: string) =>
+      client(session).groups[':groupId'].members[':memberId'].remove.$post({ param: { groupId, memberId } });
+
+    it('any member removes another member: access is gone, the member stays without an account, recorded in the history', async () => {
+      const { ania, bartek, celina, groupId, bartekId, celinaId } = await setupWithCelina();
+
+      const res = await remove(bartek, groupId, celinaId);
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ removed: true });
+
+      expect((await client(celina).groups[':groupId'].$get({ param: { groupId } })).status).toBe(404);
+      expect((await client(celina).groups[':groupId'].sync.$get({ param: { groupId }, query: {} })).status).toBe(404);
+      expect(await parseResponse(client(celina).groups.$get())).toEqual([]);
+      const group = await parseResponse(client(ania).groups[':groupId'].$get({ param: { groupId } }));
+      expect(group.members.find((m) => m.id === celinaId)).toMatchObject({ displayName: 'celina', userId: null });
+      const changes = (await parseResponse(
+        client(ania).groups[':groupId'].changes.$get({ param: { groupId }, query: {} }),
+      )) as Change[];
+      expect(changes.find((c) => c.kind === 'member.remove')).toMatchObject({
+        targetId: celinaId,
+        actorMemberId: bartekId,
+        undoneByChangeId: null,
+      });
+    });
+
+    it('removes a member with a non-zero balance; balances stay as they were', async () => {
+      const { ania, bartek, groupId, aniaId, bartekId, g } = await setup();
+      await parseResponse(g.entries.$post({ param: { groupId }, json: expense(aniaId, bartekId, 2500) }));
+      const before = await parseResponse(g.balances.$get({ param: { groupId } }));
+
+      expect((await remove(ania, groupId, bartekId)).status).toBe(200);
+
+      expect(await parseResponse(g.balances.$get({ param: { groupId } }))).toEqual(before);
+      expect((await client(bartek).groups[':groupId'].$get({ param: { groupId } })).status).toBe(404);
+    });
+
+    it("drops the removed user's notification setting for the group", async () => {
+      const { ania, bartek, groupId, bartekId, token } = await setup();
+      await parseResponse(client(bartek).groups[':groupId'].notifications.$put({ param: { groupId }, json: { enabled: false } }));
+      await parseResponse(remove(ania, groupId, bartekId));
+      await parseResponse(client(bartek).links[':token'].claim.$post({ param: { token }, json: { memberId: bartekId } }));
+      expect(await parseResponse(client(bartek).groups[':groupId'].notifications.$get({ param: { groupId } }))).toEqual({
+        enabled: true,
+      });
+    });
+
+    it("drops the removed user's queued pushes about the group for one silent sync push", async () => {
+      const { ania, bartek, groupId, aniaId, bartekId, g } = await setup();
+      await parseResponse(g.entries.$post({ param: { groupId }, json: expense(aniaId, bartekId, 2500) }));
+      const queuedFor = (userId: string) =>
+        testDb.db.select({ kind: pushQueue.kind }).from(pushQueue).where(eq(pushQueue.recipientUserId, userId));
+      expect(await queuedFor(bartek.userId)).not.toEqual([]);
+
+      await parseResponse(remove(ania, groupId, bartekId));
+      expect(await queuedFor(bartek.userId)).toEqual([{ kind: 'sync' }]);
+    });
+
+    it('is not a ban: the removed user can rejoin via the group link', async () => {
+      const { ania, bartek, groupId, bartekId, token } = await setup();
+      await parseResponse(remove(ania, groupId, bartekId));
+      expect((await client(bartek).links[':token'].join.$post({ param: { token } })).status).toBe(201);
+      expect((await client(bartek).groups[':groupId'].$get({ param: { groupId } })).status).toBe(200);
+    });
+
+    it('refuses yourself (400 use_leave), a member without an account (409), the owner (403)', async () => {
+      const { ania, bartek, groupId, aniaId, bartekId, tomekId } = await setup();
+      const self = await remove(bartek, groupId, bartekId);
+      expect(self.status).toBe(400);
+      expect(await self.json()).toEqual({ error: 'use_leave' });
+      const noAccount = await remove(bartek, groupId, tomekId);
+      expect(noAccount.status).toBe(409);
+      expect(await noAccount.json()).toEqual({ error: 'no_account' });
+      const owner = await remove(bartek, groupId, aniaId);
+      expect(owner.status).toBe(403);
+      expect(await owner.json()).toEqual({ error: 'owner' });
+      expect((await client(ania).groups[':groupId'].$get({ param: { groupId } })).status).toBe(200);
+    });
+
+    it('answers 404 for an unknown member, a member of another group and a non-member caller', async () => {
+      const { ania, groupId, bartekId } = await setup();
+      expect((await remove(ania, groupId, randomUUID())).status).toBe(404);
+      const kasia = await signIn('kasia@example.com');
+      expect((await remove(kasia, groupId, bartekId)).status).toBe(404);
+      const other = await parseResponse(
+        client(kasia).groups.$post({
+          json: { id: randomUUID(), name: 'Inna', emoji: '🏠', color: '#1E88E5', baseCurrency: 'PLN', startDate: null, endDate: null },
+        }),
+      );
+      expect((await remove(kasia, other.id, bartekId)).status).toBe(404);
+      expect((await remove(ania, other.id, bartekId)).status).toBe(404);
+    });
+
+    it('is refused in an archived group (409 archived)', async () => {
+      const { ania, groupId, bartekId, g } = await setup();
+      await parseResponse(g.archive.$put({ param: { groupId } }));
+      const res = await remove(ania, groupId, bartekId);
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: 'archived' });
     });
   });
 

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { NewEntry, PhotoReportRequest } from '@split-pay/shared';
+import type { Change, ContentReportRequest, NewEntry, PhotoReportRequest } from '@split-pay/shared';
 import { parseResponse } from 'hono/client';
 import { describe, expect, it } from 'vitest';
 import { createTestApp } from '../test/app';
@@ -28,7 +28,7 @@ describe('content reporting, admin panel, account blocking (#27)', () => {
     );
     const groupId = group.id;
     const { token } = await parseResponse(client(ania).groups[':groupId'].link.$get({ param: { groupId } }));
-    await parseResponse(client(bartek).links[':token'].join.$post({ param: { token } }));
+    const { memberId: bartekMemberId } = await parseResponse(client(bartek).links[':token'].join.$post({ param: { token } }));
 
     const entryId = randomUUID();
     const receipt = await uploadReceipt(ania, groupId, entryId);
@@ -60,6 +60,10 @@ describe('content reporting, admin panel, account blocking (#27)', () => {
       celina,
       admin,
       groupId,
+      entryId,
+      expense,
+      aniaMemberId: me,
+      bartekMemberId,
       receipt,
       avatar: { photoId: issuedAvatar.photoId, key: storage.keyOf(issuedAvatar.upload) },
     };
@@ -68,6 +72,11 @@ describe('content reporting, admin panel, account blocking (#27)', () => {
   const report = (session: Session, body: Partial<PhotoReportRequest> & { photoId: string }) =>
     client(session).reports.$post({ json: { reason: 'sexual', ...body } as PhotoReportRequest });
   const openReports = async (session: Session) => parseResponse(client(session).admin.reports.$get());
+  const reportContent = (session: Session, body: ContentReportRequest) => client(session).reports.$post({ json: body });
+  const history = async (session: Session, groupId: string) =>
+    (await parseResponse(client(session).groups[':groupId'].changes.$get({ param: { groupId }, query: {} }))) as Change[];
+  const adminLog = async (session: Session, targetId: string) =>
+    (await parseResponse(client(session).admin.actions.$get({ query: { targetId } }))).actions;
 
   describe('reporting', () => {
     it('a member reports a receipt photo and a group mate reports an avatar, with a reason', async () => {
@@ -123,6 +132,196 @@ describe('content reporting, admin panel, account blocking (#27)', () => {
       expect((await client(bartek).admin.reports.$get()).status).toBe(403);
       expect((await client(celina).groups.$get()).status).toBe(200);
       expect((await report(celina, { photoId: avatar.photoId })).status).toBe(404);
+    });
+  });
+
+  describe('reporting entries, members and groups (#220)', () => {
+    it('a member reports an entry, a member and a group; the admin sees the reported text and the account behind it', async () => {
+      const { ania, bartek, admin, groupId, entryId, bartekMemberId } = await setup();
+      const before = await parseResponse(client(ania).groups[':groupId'].$get({ param: { groupId } }));
+      const bartekName = before.members.find((m) => m.id === bartekMemberId)!.displayName;
+
+      expect((await reportContent(bartek, { kind: 'entry', groupId, entryId, reason: 'spam', details: 'ad' })).status).toBe(201);
+      expect((await reportContent(ania, { kind: 'member', groupId, memberId: bartekMemberId, reason: 'harassment', details: '' })).status).toBe(
+        201,
+      );
+      expect((await reportContent(bartek, { kind: 'group', groupId, reason: 'illegal', details: '' })).status).toBe(201);
+
+      const { reports } = await openReports(admin);
+      expect(reports).toHaveLength(3);
+      expect(reports).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            reason: 'spam',
+            details: 'ad',
+            photo: null,
+            target: {
+              kind: 'entry',
+              id: entryId,
+              groupId,
+              snapshot: { title: 'Zakupy' },
+              current: { entryKind: 'expense', title: 'Zakupy', deleted: false },
+            },
+            reporter: { id: bartek.userId, email: 'bartek@example.com' },
+            reportedUser: expect.objectContaining({ id: ania.userId, blocked: false }),
+          }),
+          expect.objectContaining({
+            reason: 'harassment',
+            target: { kind: 'member', id: bartekMemberId, groupId, snapshot: { displayName: bartekName }, current: { displayName: bartekName } },
+            reportedUser: expect.objectContaining({ id: bartek.userId }),
+          }),
+          expect.objectContaining({
+            reason: 'illegal',
+            target: { kind: 'group', id: groupId, groupId, snapshot: { name: 'Mazury', emoji: '⛵' }, current: { name: 'Mazury', emoji: '⛵' } },
+            reportedUser: expect.objectContaining({ id: ania.userId }),
+          }),
+        ]),
+      );
+    });
+
+    it('a member without an account has no reported user; the report keeps the text after an edit', async () => {
+      const { ania, bartek, admin, groupId } = await setup();
+      const tomek = await parseResponse(
+        client(ania).groups[':groupId'].members.$post({ param: { groupId }, json: { id: randomUUID(), displayName: 'Tomek' } }),
+      );
+      await reportContent(bartek, { kind: 'member', groupId, memberId: tomek.id, reason: 'harassment', details: '' });
+      await parseResponse(
+        client(ania).groups[':groupId'].members[':memberId'].$patch({ param: { groupId, memberId: tomek.id }, json: { displayName: 'Tomasz' } }),
+      );
+      const [open] = (await openReports(admin)).reports;
+      expect(open).toMatchObject({
+        reportedUser: null,
+        target: { kind: 'member', snapshot: { displayName: 'Tomek' }, current: { displayName: 'Tomasz' } },
+      });
+    });
+
+    it('a body without a kind is a photo report (older app builds); photo reports carry their target too', async () => {
+      const { bartek, admin, groupId, receipt } = await setup();
+      expect((await report(bartek, { photoId: receipt.photoId })).status).toBe(201);
+      const [open] = (await openReports(admin)).reports;
+      expect(open?.target).toEqual({
+        kind: 'photo',
+        id: receipt.photoId,
+        groupId,
+        photoKind: 'receipt',
+        snapshot: null,
+        current: { entryId: expect.any(String), url: expect.stringContaining(receipt.key) },
+      });
+      // Reporting it again with an explicit kind is the same report.
+      expect((await reportContent(bartek, { kind: 'photo', photoId: receipt.photoId, reason: 'spam', details: '' })).status).toBe(201);
+      expect((await openReports(admin)).reports).toHaveLength(1);
+    });
+
+    it('one open report per reporter and target', async () => {
+      const { bartek, admin, groupId, entryId } = await setup();
+      await reportContent(bartek, { kind: 'entry', groupId, entryId, reason: 'spam', details: '' });
+      await reportContent(bartek, { kind: 'entry', groupId, entryId, reason: 'other', details: 'again' });
+      await reportContent(bartek, { kind: 'group', groupId, reason: 'spam', details: '' });
+      expect((await openReports(admin)).reports).toHaveLength(2);
+    });
+
+    it("can't report entries, members or groups the reporter can't see (404)", async () => {
+      const { ania, celina, admin, groupId, entryId, bartekMemberId } = await setup();
+      expect((await reportContent(celina, { kind: 'entry', groupId, entryId, reason: 'spam', details: '' })).status).toBe(404);
+      expect((await reportContent(celina, { kind: 'member', groupId, memberId: bartekMemberId, reason: 'spam', details: '' })).status).toBe(
+        404,
+      );
+      expect((await reportContent(celina, { kind: 'group', groupId, reason: 'spam', details: '' })).status).toBe(404);
+      // An entry or member of another group, named with one of my groups, is unknown too.
+      const other = await parseResponse(
+        client(celina).groups.$post({
+          json: { id: randomUUID(), name: 'Inna', emoji: '🏠', color: '#1E88E5', baseCurrency: 'PLN', startDate: null, endDate: null },
+        }),
+      );
+      expect(
+        (await reportContent(celina, { kind: 'member', groupId: other.id, memberId: bartekMemberId, reason: 'spam', details: '' })).status,
+      ).toBe(404);
+      expect((await reportContent(celina, { kind: 'entry', groupId: other.id, entryId, reason: 'spam', details: '' })).status).toBe(404);
+      expect((await reportContent(ania, { kind: 'entry', groupId, entryId: randomUUID(), reason: 'spam', details: '' })).status).toBe(404);
+      expect((await openReports(admin)).reports).toEqual([]);
+    });
+  });
+
+  describe('redaction (#220)', () => {
+    it("redacting an entry replaces its title with '—', also in the history, closes its reports and is logged", async () => {
+      const { ania, bartek, admin, groupId, entryId, expense } = await setup();
+      const entryApi = client(ania).groups[':groupId'].entries[':entryId'];
+      await parseResponse(
+        entryApi.$put({ param: { groupId, entryId }, json: { baseVersion: 1, entry: { ...expense, title: 'Zakupy ze spamem' } } }),
+      );
+      await reportContent(bartek, { kind: 'entry', groupId, entryId, reason: 'spam', details: '' });
+      const [open] = (await openReports(admin)).reports;
+
+      const res = await client(admin).admin.entries[':entryId'].redact.$post({ param: { entryId } });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ redacted: true });
+
+      const sync = await parseResponse(client(bartek).groups[':groupId'].sync.$get({ param: { groupId }, query: {} }));
+      expect(sync.entries.find((e) => e.id === entryId)).toMatchObject({ title: '—', version: 3 });
+      const entryChanges = (await history(ania, groupId)).filter((c) => c.targetId === entryId);
+      expect(entryChanges.map((c) => c.kind).sort()).toEqual(['entry.create', 'entry.edit']);
+      for (const change of entryChanges) {
+        expect(JSON.stringify(change)).not.toContain('Zakupy');
+      }
+      expect((await openReports(admin)).reports).toEqual([]);
+      const [logged] = await adminLog(admin, entryId);
+      expect(logged).toMatchObject({ action: 'entry.redact', adminEmail: ADMIN, details: { groupId, closedReports: [open!.id] } });
+      // The report keeps what was reported.
+      expect(JSON.stringify(open?.target)).toContain('Zakupy ze spamem');
+    });
+
+    it('a settlement has nothing to redact; unknown entries are 404', async () => {
+      const { ania, admin, groupId, aniaMemberId, bartekMemberId } = await setup();
+      const settlement: NewEntry = {
+        kind: 'settlement',
+        id: randomUUID(),
+        date: '2026-07-12',
+        amount: 500,
+        currency: 'PLN',
+        rateToBase: '1',
+        from: bartekMemberId,
+        to: aniaMemberId,
+        expenseId: null,
+      };
+      const created = await parseResponse(client(ania).groups[':groupId'].entries.$post({ param: { groupId }, json: settlement }));
+      const res = await client(admin).admin.entries[':entryId'].redact.$post({ param: { entryId: created.id } });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ error: 'nothing_to_redact' });
+      expect((await client(admin).admin.entries[':entryId'].redact.$post({ param: { entryId: randomUUID() } })).status).toBe(404);
+    });
+
+    it('redacting a member clears its name to the "Deleted user" marker, also in the history, and is logged', async () => {
+      const { ania, admin, groupId, bartekMemberId } = await setup();
+      await reportContent(ania, { kind: 'member', groupId, memberId: bartekMemberId, reason: 'harassment', details: '' });
+
+      expect((await client(admin).admin.members[':memberId'].redact.$post({ param: { memberId: bartekMemberId } })).status).toBe(200);
+
+      const group = await parseResponse(client(ania).groups[':groupId'].$get({ param: { groupId } }));
+      expect(group.members.find((m) => m.id === bartekMemberId)).toMatchObject({ displayName: null });
+      const join = (await history(ania, groupId)).find((c) => c.kind === 'member.join' && c.targetId === bartekMemberId);
+      expect(join).toMatchObject({ after: { displayName: null } });
+      expect((await openReports(admin)).reports).toEqual([]);
+      expect((await adminLog(admin, bartekMemberId))[0]).toMatchObject({ action: 'member.redact', details: { groupId } });
+    });
+
+    it("redacting a group sets its name to '—' and the default emoji, also in the history, and is logged", async () => {
+      const { ania, bartek, admin, groupId } = await setup();
+      await reportContent(bartek, { kind: 'group', groupId, reason: 'illegal', details: '' });
+
+      expect((await client(admin).admin.groups[':groupId'].redact.$post({ param: { groupId } })).status).toBe(200);
+
+      expect(await parseResponse(client(bartek).groups[':groupId'].$get({ param: { groupId } }))).toMatchObject({ name: '—', emoji: '👥' });
+      const created = (await history(ania, groupId)).find((c) => c.kind === 'group.create');
+      expect(created).toMatchObject({ after: { name: '—', emoji: '👥' } });
+      expect((await openReports(admin)).reports).toEqual([]);
+      expect((await adminLog(admin, groupId))[0]).toMatchObject({ action: 'group.redact' });
+    });
+
+    it('only admins redact', async () => {
+      const { ania, groupId, entryId, bartekMemberId } = await setup();
+      expect((await client(ania).admin.entries[':entryId'].redact.$post({ param: { entryId } })).status).toBe(403);
+      expect((await client(ania).admin.members[':memberId'].redact.$post({ param: { memberId: bartekMemberId } })).status).toBe(403);
+      expect((await client(ania).admin.groups[':groupId'].redact.$post({ param: { groupId } })).status).toBe(403);
     });
   });
 

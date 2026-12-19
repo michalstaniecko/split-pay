@@ -1,6 +1,14 @@
 import { DetailedError } from 'hono/client';
 import { describe, expect, it } from 'vitest';
-import { createBlockedStatusStore, isAccountBlockedResponse, reportablePhoto, sessionArea } from './moderation';
+import {
+  createBlockedStatusStore,
+  isAccountBlockedResponse,
+  type ReportTarget,
+  reportablePhoto,
+  reportParams,
+  reportTarget,
+  sessionArea,
+} from './moderation';
 
 describe('sessionArea', () => {
   it('signed out → sign-in; a blocked session → only "Konto zablokowane"; otherwise the app', () => {
@@ -90,5 +98,40 @@ describe('reportablePhoto', () => {
     expect(reportablePhoto(avatars, { id: 'm-me', isMe: true })).toBeNull();
     expect(reportablePhoto(avatars, { id: 'm-bartek', isMe: false })).toBeNull();
     expect(reportablePhoto(undefined, { id: 'm-ania', isMe: false })).toBeNull();
+  });
+});
+
+describe('reportTarget', () => {
+  it('reads each kind with the ids it needs (#220)', () => {
+    expect(reportTarget({ kind: 'photo', photoId: 'p1' })).toEqual({ kind: 'photo', photoId: 'p1' });
+    expect(reportTarget({ kind: 'entry', groupId: 'g1', entryId: 'e1' })).toEqual({ kind: 'entry', groupId: 'g1', entryId: 'e1' });
+    expect(reportTarget({ kind: 'member', groupId: 'g1', memberId: 'm1' })).toEqual({
+      kind: 'member',
+      groupId: 'g1',
+      memberId: 'm1',
+    });
+    expect(reportTarget({ kind: 'group', groupId: 'g1', entryId: 'e1' })).toEqual({ kind: 'group', groupId: 'g1' });
+  });
+
+  it('without a kind it is a photo, as links before #220', () => {
+    expect(reportTarget({ photoId: 'p1' })).toEqual({ kind: 'photo', photoId: 'p1' });
+  });
+
+  it('nothing to send when an id is missing or the kind is unknown', () => {
+    expect(reportTarget({ kind: 'entry', groupId: 'g1' })).toBeNull();
+    expect(reportTarget({ kind: 'member', memberId: 'm1' })).toBeNull();
+    expect(reportTarget({ kind: 'group' })).toBeNull();
+    expect(reportTarget({})).toBeNull();
+    expect(reportTarget({ kind: 'user', groupId: 'g1' })).toBeNull();
+  });
+
+  it('round-trips through the sheet params', () => {
+    const targets: ReportTarget[] = [
+      { kind: 'photo', photoId: 'p1' },
+      { kind: 'entry', groupId: 'g1', entryId: 'e1' },
+      { kind: 'member', groupId: 'g1', memberId: 'm1' },
+      { kind: 'group', groupId: 'g1' },
+    ];
+    for (const target of targets) expect(reportTarget(reportParams(target))).toEqual(target);
   });
 });

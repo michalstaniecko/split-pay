@@ -22,7 +22,7 @@ describe('isWebRoute', () => {
     expect(isWebRoute('/groups/g1')).toBe(false);
     expect(isWebRoute('/profile')).toBe(false);
     expect(isWebRoute('/activity')).toBe(false);
-    expect(isWebRoute('/report-photo')).toBe(false);
+    expect(isWebRoute('/report')).toBe(false);
   });
 
   it('rejects paths that only look like web routes', () => {

@@ -1,20 +1,28 @@
-import type { ReportReason, ReportResolution } from '@split-pay/shared';
+import type { ReportReason, ReportResolution, ReportTargetKind } from '@split-pay/shared';
 import { index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import type { PhotoKind } from './photos';
 
 /**
- * Content reports (DSA, #27): someone reported a photo. Kept after the photo
- * is removed (no FK on `photoId`) as the record of the decision. Accounts go
+ * Content reports (DSA, #27, #220): someone reported a photo, an entry, a
+ * member or a group (`targetKind`, `targetId`). Kept after the target is
+ * removed or redacted (no FKs) as the record of the decision. Accounts go
  * null when deleted (ADR-0010). Open = `resolvedAt` null.
  */
-export const photoReports = pgTable(
-  'photo_reports',
+export const contentReports = pgTable(
+  'content_reports',
   {
     id: uuid().primaryKey().defaultRandom(),
-    photoId: uuid().notNull(),
-    photoKind: text().$type<PhotoKind>().notNull(),
-    /** Who uploaded the photo — the account an admin may block. */
+    targetKind: text().$type<ReportTargetKind>().notNull(),
+    /** The photo, entry, member or group (by `targetKind`). */
+    targetId: uuid().notNull(),
+    /** Photos only. */
+    photoKind: text().$type<PhotoKind>(),
+    /** The group the target is in; null for avatars. */
+    groupId: uuid(),
+    /** The reported text at report time (`ReportSnapshot`), so the admin sees it after an edit; null for photos. */
+    snapshot: jsonb().$type<ReportSnapshot>(),
+    /** The account behind the content — the one an admin may block. */
     reportedUserId: uuid().references(() => user.id, { onDelete: 'set null' }),
     reporterId: uuid().references(() => user.id, { onDelete: 'set null' }),
     reason: text().$type<ReportReason>().notNull(),
@@ -25,8 +33,17 @@ export const photoReports = pgTable(
     /** Email of the admin who closed the report. */
     resolvedBy: text(),
   },
-  (t) => [index('photo_reports_photo_id_idx').on(t.photoId), index('photo_reports_resolved_at_idx').on(t.resolvedAt)],
+  (t) => [
+    index('content_reports_target_idx').on(t.targetKind, t.targetId),
+    index('content_reports_resolved_at_idx').on(t.resolvedAt),
+  ],
 );
+
+/** The reported text a report keeps (#220), by target kind. */
+export type ReportSnapshot =
+  | { title: string | null }
+  | { displayName: string | null }
+  | { name: string; emoji: string };
 
 /**
  * Blocked emails (#27, #160): blocking deletes the account's sessions; a new
@@ -53,6 +70,9 @@ export const ADMIN_ACTION_KINDS = [
   'user.unblock',
   'entitlement.grant',
   'entitlement.revoke',
+  'entry.redact',
+  'member.redact',
+  'group.redact',
 ] as const;
 export type AdminActionKind = (typeof ADMIN_ACTION_KINDS)[number];
 
@@ -70,7 +90,7 @@ export const adminActions = pgTable(
     /** Email of the admin who acted. */
     adminEmail: text().notNull(),
     action: text().$type<AdminActionKind>().notNull(),
-    /** The user, photo or report acted on (by `action`). */
+    /** The user, photo, report, entry, member or group acted on (by `action`). */
     targetId: uuid().notNull(),
     /** What the action changed, e.g. the reason of a block, or the block an unblock removed. */
     details: jsonb().$type<Record<string, unknown>>().notNull(),
