@@ -40,8 +40,6 @@ export const groupAvatarPhotosQuery = (groupId: string) =>
   });
 
 const fetchReports = async () => (await parseResponse(api.admin.reports.$get())).reports;
-/** An open report as the admin panel shows it. */
-export type AdminReport = Awaited<ReturnType<typeof fetchReports>>[number];
 
 export const adminReportsQuery = () => queryOptions({ queryKey: moderationKeys.reports(), queryFn: fetchReports });
 
@@ -125,8 +123,10 @@ export function blockRefusal(error: unknown): 'admin' | 'self' | undefined {
 export function useAdminActions() {
   const queryClient = useQueryClient();
   const onSuccess = () => queryClient.invalidateQueries({ queryKey: moderationKeys.all });
-  const removePhoto = useMutation({
-    mutationFn: (photoId: string) => parseResponse(api.admin.photos[':photoId'].$delete({ param: { photoId } })),
+  /** Removes what a report is about: the photo, the entry, or a member's or the group's name (#220). */
+  const removeReported = useMutation({
+    mutationFn: (reportId: string) =>
+      parseResponse(api.admin.reports[':reportId'].remove.$post({ param: { reportId } })),
     onSuccess,
   });
   const dismissReport = useMutation({
@@ -148,5 +148,5 @@ export function useAdminActions() {
   const adFree = adFreeMutations(queryClient);
   const grantAdFree = useMutation(adFree.grant);
   const revokeAdFree = useMutation(adFree.revoke);
-  return { removePhoto, dismissReport, block, unblock, grantAdFree, revokeAdFree };
+  return { removeReported, dismissReport, block, unblock, grantAdFree, revokeAdFree };
 }

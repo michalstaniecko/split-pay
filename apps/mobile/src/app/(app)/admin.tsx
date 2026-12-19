@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import type { ReportReason } from '@split-pay/shared';
+import type { AdminReport, ReportKind, ReportReason } from '@split-pay/shared';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Image } from 'expo-image';
@@ -8,10 +8,10 @@ import { StyleSheet, useUnistyles, withUnistyles } from 'react-native-unistyles'
 import { Button } from '@/components/button';
 import { TextInput } from '@/components/text-input';
 import { adminLogDetails, adminLogTargetEmail } from '@/features/moderation/admin-log';
+import { adminReportView } from '@/features/moderation/admin-report';
 import {
   type AdFreeGrant,
   type AdminLogEntry,
-  type AdminReport,
   adFreeGrantsQuery,
   adminLogQuery,
   adminReportsQuery,
@@ -32,8 +32,9 @@ import { confirmAction } from '@/lib/confirm';
 const ReportPhoto = withUnistyles(Image);
 
 /**
- * Admin panel (#27): open photo reports (remove the photo, dismiss the
- * report, block the uploader), blocked accounts (unblock), ad-free
+ * Admin panel (#27, #220): open reports of photos, entries, member names and
+ * groups (remove the content, dismiss the report, block the account behind
+ * it), blocked accounts (unblock), ad-free
  * accounts (grant by email, revoke an admin grant; #135) and the admin action
  * log (#185), all of it or one blocked account's entries. Reached from
  * Profile, and on the web at `/admin` (ADR-0028); the API allows it only to
@@ -263,6 +264,9 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
   const format = useFormatters();
   const labels: Record<AdminLogEntry['action'], string> = {
     'photo.delete': t`Usunięcie zdjęcia`,
+    'entry.delete': t`Usunięcie wpisu`,
+    'member.rename': t`Usunięcie nazwy członka`,
+    'group.rename': t`Usunięcie nazwy grupy`,
     'report.dismiss': t`Odrzucenie zgłoszenia`,
     'user.block': t`Zablokowanie konta`,
     'user.unblock': t`Odblokowanie konta`,
@@ -276,6 +280,10 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
     switch (details.action) {
       case 'photo.delete':
         return details.photoKind === 'avatar' ? t`Zdjęcie profilowe` : t`Zdjęcie paragonu`;
+      case 'entry.delete':
+      case 'member.rename':
+      case 'group.rename':
+        return details.removedText ?? '—';
       case 'report.dismiss':
         return t`Zgłoszenie`;
       case 'unknown':
@@ -288,6 +296,9 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
   const lines = ((): string[] => {
     switch (details.action) {
       case 'photo.delete':
+      case 'entry.delete':
+      case 'member.rename':
+      case 'group.rename':
         return [t`Zamknięte zgłoszenia: ${details.closedReports}`];
       case 'user.block':
         return details.reason ? [t`Powód: ${details.reason}`] : [];
@@ -346,9 +357,24 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
     spam: t`Spam`,
     other: t`Inny powód`,
   };
-  const photo = report.photo;
+  const subjects: Record<ReportKind, { label: string; remove: string; confirm: string }> = {
+    receipt: { label: t`Zdjęcie paragonu`, remove: t`Usuń zdjęcie`, confirm: t`Usunąć zdjęcie?` },
+    avatar: { label: t`Zdjęcie profilowe`, remove: t`Usuń zdjęcie`, confirm: t`Usunąć zdjęcie?` },
+    entry: { label: t`Wpis`, remove: t`Usuń wpis`, confirm: t`Usunąć wpis z grupy?` },
+    member: {
+      label: t`Nazwa członka`,
+      remove: t`Usuń nazwę`,
+      confirm: t`Zastąpić nazwę członka neutralną nazwą?`,
+    },
+    group: {
+      label: t`Nazwa grupy`,
+      remove: t`Usuń nazwę`,
+      confirm: t`Zastąpić nazwę i emoji grupy neutralnymi?`,
+    },
+  };
+  const view = adminReportView(report);
+  const subject = subjects[view.kind];
   const account = report.reportedUser;
-  const kind = photo?.kind === 'avatar' ? t`Zdjęcie profilowe` : t`Zdjęcie paragonu`;
   // One `block` mutation serves every card: show its error only on the card it was for.
   const blockFailed = actions.block.isError && account !== null && actions.block.variables?.userId === account.id;
   const blockError = () => {
@@ -369,33 +395,38 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
 
   return (
     <View style={styles.card}>
-      {photo?.url ? (
+      {view.photoUrl ? (
         <ReportPhoto
-          source={{ uri: photo.url, cacheKey: photoCacheKey(photo.url) }}
+          source={{ uri: view.photoUrl, cacheKey: photoCacheKey(view.photoUrl) }}
           style={styles.photo}
           contentFit="contain"
-          accessibilityLabel={kind}
+          accessibilityLabel={subject.label}
         />
-      ) : (
-        <Text style={styles.muted}>{t`Zdjęcie zostało już usunięte.`}</Text>
-      )}
+      ) : null}
+      {view.removable ? null : <Text style={styles.muted}>{t`Zdjęcie zostało już usunięte.`}</Text>}
+      {view.text !== null ? (
+        <Text style={styles.reported} selectable>
+          {view.text}
+        </Text>
+      ) : null}
+      {view.deletedName ? <Text style={styles.muted}>{t`Usunięte konto`}</Text> : null}
       <Text style={styles.title}>{reasons[report.reason]}</Text>
       {report.details ? <Text style={styles.text}>{report.details}</Text> : null}
       <Text style={styles.muted}>
-        {kind} · {format.date(report.createdAt.slice(0, 10))}
+        {subject.label} · {format.date(report.createdAt.slice(0, 10))}
       </Text>
       <Text style={styles.muted} selectable>
         {t`Zgłoszenie od: ${report.reporter?.email ?? '—'}`}
       </Text>
       <Text style={styles.muted} selectable>
-        {t`Zdjęcie dodano: ${account?.email ?? '—'}`}
+        {t`Zgłoszone konto: ${account?.email ?? '—'}`}
         {account?.blocked ? ` · ${t`konto zablokowane`}` : ''}
       </Text>
-      {photo ? (
+      {view.removable ? (
         <Button
-          label={t`Usuń zdjęcie`}
-          loading={actions.removePhoto.isPending && actions.removePhoto.variables === photo.id}
-          onPress={() => void confirm(t`Usunąć zdjęcie?`, () => actions.removePhoto.mutate(photo.id))}
+          label={subject.remove}
+          loading={actions.removeReported.isPending && actions.removeReported.variables === report.id}
+          onPress={() => void confirm(subject.confirm, () => actions.removeReported.mutate(report.id))}
         />
       ) : null}
       <Button
@@ -460,6 +491,13 @@ const styles = StyleSheet.create((theme) => ({
   title: {
     fontSize: theme.font.sizeMd,
     fontWeight: theme.font.weightBold,
+    color: theme.colors.text,
+  },
+  reported: {
+    padding: theme.space(2),
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+    fontSize: theme.font.sizeMd,
     color: theme.colors.text,
   },
   text: {

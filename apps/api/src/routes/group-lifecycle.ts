@@ -18,8 +18,9 @@ export const archivedResponse = { error: 'archived' as const };
  * `/groups/:groupId/…` answers 409 `{ error: 'archived' }`, whatever route a
  * slice adds. Only the lifecycle itself stays open: unarchive, leave and
  * permanent deletion — plus revoking the group link (a security action, #45)
- * and the caller's personal per-group notifications switch, which isn't group
- * data (muting an archived group is fine). Reads pass. Non-members fall
+ * the caller's personal per-group notifications switch, which isn't group
+ * data (muting an archived group is fine), and reporting content (#220), which
+ * changes nothing in the group. Reads pass. Non-members fall
  * through to the route, which answers 404 as usual (existence doesn't leak).
  */
 export const rejectWritesToArchived = ({ db }: { db: Db }) =>
@@ -30,8 +31,9 @@ export const rejectWritesToArchived = ({ db }: { db: Db }) =>
     const lifecycle =
       rest === '/archive' || rest === '/leave' || ((rest === '' || rest === '/') && c.req.method === 'DELETE');
     const personal = rest === '/notifications';
+    const reporting = rest === '/reports';
     const security = rest === '/link/revoke';
-    if (lifecycle || personal || security) return next();
+    if (lifecycle || personal || security || reporting) return next();
     const group = await findMyGroup(db, groupId, c.get('user').id);
     if (group?.archivedAt) return c.json(archivedResponse, 409);
     return next();

@@ -1,6 +1,18 @@
 import { zValidator } from '@hono/zod-validator';
-import { AccountBlockRequest, AdFreeGrantRequest, Id, isGrantActive, PhotoReportRequest } from '@split-pay/shared';
-import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
+import {
+  AccountBlockRequest,
+  AdFreeGrantRequest,
+  type AdminReport,
+  type GroupReportKind,
+  GroupReportRequest,
+  Id,
+  isGrantActive,
+  PHOTO_REPORT_KINDS,
+  type PhotoReportKind,
+  PhotoReportRequest,
+  type ReportKind,
+} from '@split-pay/shared';
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { type AnyPgColumn, alias } from 'drizzle-orm/pg-core';
 import { Hono, type MiddlewareHandler } from 'hono';
 import { z } from 'zod';
@@ -22,15 +34,20 @@ import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage } from '../storage/object-storage';
 import { findMyGroup } from './group-access';
 import { deletePhotos, READ_URL_SECONDS } from './photos';
+import { groupReportTargetId, groupReportTargets } from './report-targets';
 
 /**
- * Content reporting and moderation (#27, DSA; SPEC "Photos").
+ * Content reporting and moderation (#27, #220, DSA; SPEC "Reporting").
  * - `POST /reports`: anyone signed in reports a photo they can see — a
  *   receipt of their group, the avatar of someone sharing a group with them.
+ * - `POST /groups/:groupId/reports`: a member reports an entry, a member's
+ *   name or the group itself, also in an archived group.
  *   Anything else is 404 (existence not revealed); the answer carries
- *   nothing beyond "reported", so a report grants no access.
+ *   nothing beyond "reported", so a report grants no access, and the
+ *   reported user is not told.
  * - `/admin/*`: app-wide admins (ADMIN_EMAILS allowlist, no group roles —
- *   ADR-0008) review open reports, remove photos, dismiss reports,
+ *   ADR-0008) review open reports, remove the reported content (by kind:
+ *   `removals`), dismiss reports,
  *   block/unblock accounts, and read the admin action log (#185). A block is on the account's email, so it
  *   outlives account deletion (#160). A blocked account loses its sessions (401). It
  *   can sign in again, but that session reaches only `/me` and account
@@ -117,6 +134,27 @@ async function visiblePhoto(db: Db, photoId: string, userId: string) {
   return photo.uploadedBy === userId || (await shareAGroup(db, userId, photo.uploadedBy)) ? photo : undefined;
 }
 
+type NewReport = Pick<
+  typeof contentReports.$inferInsert,
+  'kind' | 'targetId' | 'groupId' | 'snapshot' | 'reportedUserId' | 'reason' | 'details'
+> & { reporterId: Id };
+
+/** Files a report: one open report per reporter and target, so repeating it changes nothing. */
+async function fileReport(db: Db, report: NewReport) {
+  const [open] = await db
+    .select({ id: contentReports.id })
+    .from(contentReports)
+    .where(
+      and(
+        eq(contentReports.kind, report.kind),
+        eq(contentReports.targetId, report.targetId),
+        eq(contentReports.reporterId, report.reporterId),
+        isNull(contentReports.resolvedAt),
+      ),
+    );
+  if (!open) await db.insert(contentReports).values(report);
+}
+
 /** Reporting a photo, mounted at `/reports`. */
 export const reportRoutes = ({ db, requireUser }: { db: Db; requireUser: MiddlewareHandler<AuthEnv> }) =>
   new Hono<AuthEnv>().use(requireUser).post('/', zValidator('json', PhotoReportRequest), async (c) => {
@@ -124,23 +162,35 @@ export const reportRoutes = ({ db, requireUser }: { db: Db; requireUser: Middlew
     const { photoId, reason, details } = c.req.valid('json');
     const photo = await visiblePhoto(db, photoId, reporterId);
     if (!photo) return c.json(notFound, 404);
-    // One open report per reporter and photo; repeating it changes nothing.
-    const [open] = await db
-      .select({ id: contentReports.id })
-      .from(contentReports)
-      .where(and(eq(contentReports.targetId, photoId), eq(contentReports.reporterId, reporterId), isNull(contentReports.resolvedAt)));
-    if (!open) {
-      await db.insert(contentReports).values({
-        kind: photo.kind,
-        targetId: photoId,
-        reportedUserId: photo.uploadedBy,
-        reporterId,
-        reason,
-        details,
-      });
-    }
+    await fileReport(db, { kind: photo.kind, targetId: photoId, reportedUserId: photo.uploadedBy, reporterId, reason, details });
     return c.json({ reported: true as const }, 201);
   });
+
+/** Reporting an entry, a member's name or the group, mounted at `/groups/:groupId/reports`. */
+export const groupReportRoutes = ({ db }: { db: Db }) =>
+  new Hono<AuthEnv>().post('/', zValidator('json', GroupReportRequest), async (c) => {
+    const reporterId = c.get('user').id;
+    const group = await findMyGroup(db, c.req.param('groupId'), reporterId);
+    if (!group) return c.json(notFound, 404);
+    const { target, reason, details } = c.req.valid('json');
+    const targetId = groupReportTargetId(group.id, target);
+    const located = await groupReportTargets[target.kind].locate(db, group.id, targetId);
+    if (!located) return c.json(notFound, 404);
+    await fileReport(db, {
+      kind: target.kind,
+      targetId,
+      groupId: group.id,
+      snapshot: located.snapshot,
+      reportedUserId: located.reportedUserId,
+      reporterId,
+      reason,
+      details,
+    });
+    return c.json({ reported: true as const }, 201);
+  });
+
+const isPhotoReportKind = (kind: ReportKind): kind is PhotoReportKind =>
+  (PHOTO_REPORT_KINDS as readonly ReportKind[]).includes(kind);
 
 /** The admin panel API, mounted at `/admin`. */
 export const adminRoutes = ({
@@ -166,12 +216,63 @@ export const adminRoutes = ({
       .where(and(where, isNull(contentReports.resolvedAt)))
       .returning({ id: contentReports.id });
 
+  /**
+   * Removes a photo (bucket object + row) and closes its open reports; false when it is gone. If the
+   * transaction fails after the bucket delete, the row stays without its object, as before #166.
+   */
+  const removePhoto = async (tx: Tx, photoId: Id, adminEmail: string) => {
+    const [photo] = await tx.select().from(photos).where(eq(photos.id, photoId));
+    if (!photo) return false;
+    await deletePhotos(tx, storage, [photo]);
+    const closed = await closeReports(tx, eq(contentReports.targetId, photoId), 'removed', adminEmail);
+    await recordAdminAction(tx, {
+      adminEmail,
+      action: 'photo.delete',
+      targetId: photoId,
+      details: {
+        kind: photo.kind,
+        uploadedBy: photo.uploadedBy,
+        groupId: photo.groupId,
+        entryId: photo.entryId,
+        closedReports: closed.map((r) => r.id),
+      },
+    });
+    return true;
+  };
+
+  /** Removes an entry, a member's name or a group's name (`groupReportTargets`) and closes its open reports. */
+  const removeGroupContent = async (
+    tx: Tx,
+    target: { kind: GroupReportKind; groupId: Id; targetId: Id },
+    adminEmail: string,
+  ) => {
+    const { removal, remove } = groupReportTargets[target.kind];
+    const removed = await remove(tx, target.groupId, target.targetId);
+    if (!removed) return false;
+    const closed = await closeReports(
+      tx,
+      and(eq(contentReports.kind, target.kind), eq(contentReports.targetId, target.targetId)),
+      'removed',
+      adminEmail,
+    );
+    await recordAdminAction(tx, {
+      adminEmail,
+      action: removal,
+      targetId: target.targetId,
+      details: { ...removed, closedReports: closed.map((r) => r.id) },
+    });
+    return true;
+  };
+
   return (
     new Hono<AuthEnv>()
       .use(requireUser)
       .use(requireAdmin)
       // Every mutating route below writes `admin_actions` in its transaction (#166).
-      /** Open reports, oldest first, with a short-lived URL of the photo (null once removed). */
+      /**
+       * Open reports of every kind, oldest first: photo reports with a short-lived URL of the
+       * photo (null once removed), the others with what the content said when it was reported.
+       */
       .get('/reports', async (c) => {
         const rows = await db
           .select({
@@ -182,32 +283,41 @@ export const adminRoutes = ({
             blockedAt: accountBlocks.blockedAt,
           })
           .from(contentReports)
-          .leftJoin(photos, eq(photos.id, contentReports.targetId))
+          .leftJoin(
+            photos,
+            and(eq(photos.id, contentReports.targetId), inArray(contentReports.kind, [...PHOTO_REPORT_KINDS])),
+          )
           .leftJoin(reporter, eq(reporter.id, contentReports.reporterId))
           .leftJoin(reported, eq(reported.id, contentReports.reportedUserId))
           .leftJoin(accountBlocks, eq(accountBlocks.email, normalizedEmailOf(reported.email)))
           .where(isNull(contentReports.resolvedAt))
           .orderBy(asc(contentReports.createdAt));
         const reports = await Promise.all(
-          rows.map(async (r) => ({
-            id: r.report.id,
-            reason: r.report.reason,
-            details: r.report.details,
-            createdAt: r.report.createdAt.toISOString(),
-            photo: r.photo
-              ? {
-                  id: r.photo.id,
-                  kind: r.photo.kind,
-                  groupId: r.photo.groupId,
-                  entryId: r.photo.entryId,
-                  url: storage
-                    ? await storage.signedReadUrl(r.photo.objectKey, { expiresInSeconds: READ_URL_SECONDS })
-                    : null,
-                }
-              : null,
-            reporter: r.reporter,
-            reportedUser: r.reported ? { ...r.reported, blocked: r.blockedAt !== null } : null,
-          })),
+          rows.map(async ({ report, photo, ...r }): Promise<AdminReport> => {
+            const common = {
+              id: report.id,
+              reason: report.reason,
+              details: report.details,
+              createdAt: report.createdAt.toISOString(),
+              reporter: r.reporter,
+              reportedUser: r.reported ? { ...r.reported, blocked: r.blockedAt !== null } : null,
+            };
+            if (isPhotoReportKind(report.kind)) {
+              return {
+                ...common,
+                kind: report.kind,
+                photo: photo && {
+                  id: photo.id,
+                  kind: photo.kind,
+                  groupId: photo.groupId,
+                  entryId: photo.entryId,
+                  url: storage ? await storage.signedReadUrl(photo.objectKey, { expiresInSeconds: READ_URL_SECONDS }) : null,
+                },
+              };
+            }
+            // `fileReport` stores a group report with its group and the snapshot of its kind.
+            return { ...common, kind: report.kind, groupId: report.groupId, targetId: report.targetId, snapshot: report.snapshot } as AdminReport;
+          }),
         );
         return c.json({ reports }, 200);
       })
@@ -226,31 +336,31 @@ export const adminRoutes = ({
         return c.json({ dismissed: true as const }, 200);
       })
       /**
-       * Removes a photo (bucket object + row) and closes its open reports. If the transaction
-       * fails after the bucket delete, the row stays without its object, as before #166.
+       * Removes what a report is about, by its kind, and closes every open report of it: deletes a
+       * photo, soft-deletes an entry, renames a member or the group to a neutral placeholder.
+       * 404 when the report or its content is gone.
        */
+      .post('/reports/:reportId/remove', async (c) => {
+        const reportId = c.req.param('reportId');
+        if (!Id.safeParse(reportId).success) return c.json(notFound, 404);
+        const [report] = await db.select().from(contentReports).where(eq(contentReports.id, reportId));
+        if (!report) return c.json(notFound, 404);
+        const adminEmail = c.get('user').email;
+        const removed = await db.transaction(async (tx) => {
+          if (isPhotoReportKind(report.kind)) return removePhoto(tx, report.targetId, adminEmail);
+          if (!report.groupId) return false;
+          return removeGroupContent(tx, { kind: report.kind, groupId: report.groupId, targetId: report.targetId }, adminEmail);
+        });
+        if (!removed) return c.json(notFound, 404);
+        return c.json({ removed: true as const }, 200);
+      })
+      /** Removes a photo; the panel before #220 removes photos here, newer ones remove by report. */
       .delete('/photos/:photoId', async (c) => {
         const photoId = c.req.param('photoId');
         if (!Id.safeParse(photoId).success) return c.json(notFound, 404);
-        const [photo] = await db.select().from(photos).where(eq(photos.id, photoId));
-        if (!photo) return c.json(notFound, 404);
         const adminEmail = c.get('user').email;
-        await db.transaction(async (tx) => {
-          await deletePhotos(tx, storage, [photo]);
-          const closed = await closeReports(tx, eq(contentReports.targetId, photoId), 'removed', adminEmail);
-          await recordAdminAction(tx, {
-            adminEmail,
-            action: 'photo.delete',
-            targetId: photoId,
-            details: {
-              kind: photo.kind,
-              uploadedBy: photo.uploadedBy,
-              groupId: photo.groupId,
-              entryId: photo.entryId,
-              closedReports: closed.map((r) => r.id),
-            },
-          });
-        });
+        const removed = await db.transaction((tx) => removePhoto(tx, photoId, adminEmail));
+        if (!removed) return c.json(notFound, 404);
         return c.json({ removed: true as const }, 200);
       })
       /**

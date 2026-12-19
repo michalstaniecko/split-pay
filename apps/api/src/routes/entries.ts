@@ -459,7 +459,8 @@ export async function editEntry(
  * `EntryUpdate` in shared), only `updatedAt`; doesn't move the group in the
  * inbox. Records `entry.delete` / `entry.restore` in the change history.
  * Already in the requested state → `changed` with the stored entry
- * (idempotent retry, nothing recorded). Archived group → invalid.
+ * (idempotent retry, nothing recorded). Members can't reach it in an archived
+ * group (`rejectWritesToArchived`); an admin's removal can (#220).
  */
 export async function setEntryDeleted(
   tx: Tx,
@@ -480,7 +481,6 @@ export async function setEntryDeleted(
   const current = toEntryDto(row);
   if ((current.deletedAt !== null) === options.deleted) return { status: 'changed', entry: current };
   if (current.version !== options.baseVersion) return { status: 'conflict', current };
-  if (group.archivedAt !== null) return { status: 'invalid', issues: ['Group is archived'] };
 
   const [updated] = await tx
     .update(entries)

@@ -903,6 +903,14 @@ msgid "Nazwa"
 msgstr "Nazwa"
 
 #: src/app/(app)/admin.tsx
+msgid "Nazwa członka"
+msgstr "Nazwa członka"
+
+#: src/app/(app)/admin.tsx
+msgid "Nazwa grupy"
+msgstr "Nazwa grupy"
+
+#: src/app/(app)/admin.tsx
 #: src/app/(app)/report-photo.tsx
 msgid "Nękanie lub mowa nienawiści"
 msgstr "Nękanie lub mowa nienawiści"
@@ -1929,6 +1937,11 @@ msgstr "Usuń konto i moją nazwę z grup"
 msgid "Usuń na zawsze"
 msgstr "Usuń na zawsze"
 
+#: src/app/(app)/admin.tsx
+msgid "Usuń nazwę"
+msgstr "Usuń nazwę"
+
+#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Usuń wpis"
 msgstr "Usuń wpis"
@@ -1957,6 +1970,10 @@ msgid "Usunąć konto?"
 msgstr "Usunąć konto?"
 
 #: src/app/(app)/admin.tsx
+msgid "Usunąć wpis z grupy?"
+msgstr "Usunąć wpis z grupy?"
+
+#: src/app/(app)/admin.tsx
 msgid "Usunąć zdjęcie?"
 msgstr "Usunąć zdjęcie?"
 
@@ -1968,6 +1985,15 @@ msgstr "Usunięcie braku reklam"
 msgid "Usunięcie konta usuwa Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu. Wydatki i salda w grupach się nie zmienią."
 msgstr "Usunięcie konta usuwa Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu. Wydatki i salda w grupach się nie zmienią."
 
+#: src/app/(app)/admin.tsx
+msgid "Usunięcie nazwy członka"
+msgstr "Usunięcie nazwy członka"
+
+#: src/app/(app)/admin.tsx
+msgid "Usunięcie nazwy grupy"
+msgstr "Usunięcie nazwy grupy"
+
+#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Usunięcie wpisu"
 msgstr "Usunięcie wpisu"
@@ -2095,6 +2121,7 @@ msgid "Włączono upraszczanie długów"
 msgstr "Włączono upraszczanie długów"
 
 #: src/app/(app)/_layout.tsx
+#: src/app/(app)/admin.tsx
 #: src/app/g/[token]/_layout.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Wpis"
@@ -2483,6 +2510,14 @@ msgstr "Zarchiwizowane"
 msgid "Zarchiwizowano grupę"
 msgstr "Zarchiwizowano grupę"
 
+#: src/app/(app)/admin.tsx
+msgid "Zastąpić nazwę członka neutralną nazwą?"
+msgstr "Zastąpić nazwę członka neutralną nazwą?"
+
+#: src/app/(app)/admin.tsx
+msgid "Zastąpić nazwę i emoji grupy neutralnymi?"
+msgstr "Zastąpić nazwę i emoji grupy neutralnymi?"
+
 #. placeholder {0}: emptyNames.join(', ')
 #: src/features/groups/attendance-grid-view.tsx
 msgid "Zaznacz co najmniej jeden dzień: {0}"
@@ -2491,11 +2526,6 @@ msgstr "Zaznacz co najmniej jeden dzień: {0}"
 #: src/features/photos/photo-messages.ts
 msgid "Zdjęcia są teraz niedostępne. Spróbuj później."
 msgstr "Zdjęcia są teraz niedostępne. Spróbuj później."
-
-#. placeholder {0}: account?.email ?? '—'
-#: src/app/(app)/admin.tsx
-msgid "Zdjęcie dodano: {0}"
-msgstr "Zdjęcie dodano: {0}"
 
 #: src/features/photos/photo-messages.ts
 msgid "Zdjęcie jest za duże (maks. {megabytes} MB)."
@@ -2547,6 +2577,11 @@ msgstr "Zgłoszenie"
 #: src/app/(app)/admin.tsx
 msgid "Zgłoszenie od: {0}"
 msgstr "Zgłoszenie od: {0}"
+
+#. placeholder {0}: account?.email ?? '—'
+#: src/app/(app)/admin.tsx
+msgid "Zgłoszone konto: {0}"
+msgstr "Zgłoszone konto: {0}"
 
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Zmień"

@@ -28,6 +28,8 @@ export interface RemovedGrant {
 /** What an entry changed, by action. `unknown`: an action this app version doesn't know. */
 export type AdminLogDetails =
   | { action: 'photo.delete'; photoKind: 'receipt' | 'avatar' | null; closedReports: number }
+  /** Reported content removed (#220): the entry's title, the member's or group's name it had. */
+  | { action: 'entry.delete' | 'member.rename' | 'group.rename'; removedText: string | null; closedReports: number }
   | { action: 'report.dismiss' }
   | { action: 'user.block'; reason: string | null }
   | { action: 'user.unblock'; removedBlock: RemovedBlock | null }
@@ -38,13 +40,23 @@ export type AdminLogDetails =
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const str = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null);
+const closedReports = (d: Record<string, unknown>) => (Array.isArray(d.closedReports) ? d.closedReports.length : 0);
 
 export function adminLogDetails(entry: AdminLogEntryInput): AdminLogDetails {
   const d = entry.details;
   switch (entry.action) {
     case 'photo.delete': {
       const kind = d.kind === 'receipt' || d.kind === 'avatar' ? d.kind : null;
-      return { action: 'photo.delete', photoKind: kind, closedReports: Array.isArray(d.closedReports) ? d.closedReports.length : 0 };
+      return { action: 'photo.delete', photoKind: kind, closedReports: closedReports(d) };
+    }
+    case 'entry.delete':
+      return { action: entry.action, removedText: str(d.title), closedReports: closedReports(d) };
+    case 'member.rename':
+      return { action: entry.action, removedText: str(d.displayName), closedReports: closedReports(d) };
+    case 'group.rename': {
+      const name = str(d.name);
+      const removedText = name && [str(d.emoji), name].filter((part) => part !== null).join(' ');
+      return { action: entry.action, removedText, closedReports: closedReports(d) };
     }
     case 'report.dismiss':
       return { action: 'report.dismiss' };

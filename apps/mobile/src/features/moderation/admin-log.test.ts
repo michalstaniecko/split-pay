@@ -72,3 +72,32 @@ describe('admin action log entries (#185)', () => {
     expect(adminLogTargetEmail(entry('report.dismiss', {}))).toBeNull();
   });
 });
+
+describe('removals of reported content (#220)', () => {
+  it('keep the text that was removed and how many reports they closed', () => {
+    expect(adminLogDetails(entry('entry.delete', { groupId: USER, title: 'Pizza', closedReports: ['a'] }))).toEqual({
+      action: 'entry.delete',
+      removedText: 'Pizza',
+      closedReports: 1,
+    });
+    expect(adminLogDetails(entry('member.rename', { displayName: 'Zenek', closedReports: ['a', 'b'] }))).toEqual({
+      action: 'member.rename',
+      removedText: 'Zenek',
+      closedReports: 2,
+    });
+    expect(adminLogDetails(entry('group.rename', { name: 'Mazury', emoji: '⛵', closedReports: [] }))).toEqual({
+      action: 'group.rename',
+      removedText: '⛵ Mazury',
+      closedReports: 0,
+    });
+  });
+
+  it('show no text when there was none (an untitled settlement, a removed name)', () => {
+    expect(adminLogDetails(entry('entry.delete', { title: null }))).toEqual({
+      action: 'entry.delete',
+      removedText: null,
+      closedReports: 0,
+    });
+    expect(adminLogDetails(entry('member.rename', { displayName: null }))).toMatchObject({ removedText: null });
+  });
+});

@@ -50,9 +50,12 @@ export const accountBlocks = pgTable('account_blocks', {
   blockedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
 });
 
-/** What an admin did (#166). */
+/** What an admin did (#166); the reported-content removals by kind (#220). */
 export const ADMIN_ACTION_KINDS = [
   'photo.delete',
+  'entry.delete',
+  'member.rename',
+  'group.rename',
   'report.dismiss',
   'user.block',
   'user.unblock',
@@ -75,7 +78,7 @@ export const adminActions = pgTable(
     /** Email of the admin who acted. */
     adminEmail: text().notNull(),
     action: text().$type<AdminActionKind>().notNull(),
-    /** The user, photo or report acted on (by `action`). */
+    /** The user, photo, entry, member, group or report acted on (by `action`). */
     targetId: uuid().notNull(),
     /** What the action changed, e.g. the reason of a block, or the block an unblock removed. */
     details: jsonb().$type<Record<string, unknown>>().notNull(),

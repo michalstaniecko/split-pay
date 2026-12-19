@@ -16,6 +16,7 @@ import { historyRoutes } from './history';
 import { claimLinkRoutes, claimRoutes } from './claims';
 import { groupLifecycleRoutes, rejectWritesToArchived } from './group-lifecycle';
 import { groupLinkRoutes } from './group-links';
+import { groupReportRoutes } from './moderation';
 import { groupPushRoutes } from './notifications';
 import { memberPayoutDetailsRoutes } from './payout-details';
 import { groupAvatarRoutes, receiptRoutes } from './photos';
@@ -123,6 +124,8 @@ export const groupsRoutes = ({
       .route('/:groupId/avatars', groupAvatarRoutes({ db, storage }))
       /** Change history + undo (#20): `routes/history.ts`. */
       .route('/:groupId/changes', historyRoutes({ db }))
+      /** Reporting an entry, a member's name or the group (#220): `routes/moderation.ts`. */
+      .route('/:groupId/reports', groupReportRoutes({ db }))
       /** Per-group notifications switch and "Przypomnij" nudges: `routes/notifications.ts`. */
       .route('/:groupId', groupPushRoutes({ db }))
       /**
