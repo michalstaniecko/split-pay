@@ -1,6 +1,6 @@
 import type { Entry, Member, NewEntry } from '@split-pay/shared';
-import type { ReceivedEntry } from '@/features/entries/received-entry';
 import { index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import type { ReceivedEntry } from '@/features/entries/received-entry';
 
 /*
  * The device's offline copy (ADR-0005): a cache of my groups, their members
@@ -81,7 +81,7 @@ export const localEntries = sqliteTable(
     createdAt: text().notNull(),
     updatedAt: text().notNull(),
     deletedAt: text(),
-    /** For local search (SPEC: inbox search runs on SQLite). Null for settlements and unsupported entries. */
+    /** For local search (SPEC: inbox search runs on SQLite). Null for settlements; an unsupported entry's comes from its payload. */
     title: text(),
     /**
      * An unsupported entry (ADR-0033): `data` is the API's payload as received,
