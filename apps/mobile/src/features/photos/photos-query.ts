@@ -60,7 +60,7 @@ export const groupAvatarsQuery = (groupId: string) =>
     retry: false,
   });
 
-/** My avatar (Profile, inbox header); `null` = none. The cache keeps `removedByReport` too (`myAvatarRemovedByReport`). */
+/** My avatar (Profile, inbox header); `null` = none. This `select` drops `removedByReport`; `AvatarSection` selects it itself. */
 export const myAvatarQuery = () =>
   queryOptions({
     queryKey: photoKeys.myAvatar(),

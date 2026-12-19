@@ -43,7 +43,7 @@ The member who created the group; the only one who can permanently delete it. Ow
 _Avoid_: Admin, founder
 
 **Deleted user** (PL: Usunięte konto):
-The name shown, in the viewer's own language, for a member whose user deleted their account and chose to remove their name too, or whose name an admin redacted. Stored as a marker, not text. By default a deleted account keeps its member's last name instead.
+The name shown, in the viewer's own language, for a member whose user deleted their account and chose to remove their name too. Not used for a redacted name (see Redaction). Stored as a marker, not text. By default a deleted account keeps its member's last name instead.
 _Avoid_: Anonymous, unknown person (that is only a fallback for missing "added by" data)
 
 **Former member** (PL: Osoby, które opuściły grupę):
@@ -71,7 +71,7 @@ A signed-in member's complaint about a photo, an entry (title), a member (name) 
 _Avoid_: Flag, complaint, ticket
 
 **Redaction** (PL: Usunięcie treści):
-An admin replacing reported text: an entry's title becomes "—", a member's name becomes "Deleted user", a group's name becomes "—" and its emoji is reset. It also scrubs the old text from the change history and cannot be undone.
+An admin replacing reported text: an entry's title, a member's name and a group's name become "—", and the group's emoji is reset. The app says the text was removed after a report. It also scrubs the old text from the change history and cannot be undone.
 _Avoid_: Censoring, editing (by an admin)
 
 **Admin action log** (PL: Dziennik działań administratorów):
