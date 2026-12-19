@@ -9,6 +9,7 @@ import { Button } from '@/components/button';
 import { GroupAvatar } from '@/components/group-avatar';
 import { Icon } from '@/components/icon';
 import { AdBanner } from '@/features/ads/ad-banner';
+import { InboxNotices } from '@/features/app-notices/inbox-notices';
 import { inboxSections } from '@/features/groups/group-lifecycle';
 import { useGroupUnread } from '@/features/groups/group-unread-store';
 import { type GroupListItem, groupsQuery } from '@/features/groups/groups-query';
@@ -52,6 +53,7 @@ export default function InboxScreen() {
           <Text style={styles.signInLabel}>{t`Zaloguj się, by zapraszać znajomych`}</Text>
         </Pressable>
       )}
+      <InboxNotices />
       <InboxSearchField value={query} onChange={setQuery} />
       {query.trim() !== '' ? (
         <InboxSearchResults query={query} />

@@ -1340,6 +1340,10 @@ msgstr "Otwiera zapraszanie i dodawanie osób"
 msgid "Otwiera zdjęcie na pełnym ekranie"
 msgstr "Otwiera zdjęcie na pełnym ekranie"
 
+#: src/features/app-notices/inbox-notices.tsx
+msgid "Otwórz"
+msgstr "Otwórz"
+
 #: src/features/web-view/claim-banner.tsx
 #: src/features/web-view/web-footer.tsx
 msgid "Otwórz w aplikacji"
@@ -2542,6 +2546,7 @@ msgstr "Zachowaj ich wersję i edytuj"
 msgid "Zachowaj moją wersję"
 msgstr "Zachowaj moją wersję"
 
+#: src/features/app-notices/inbox-notices.tsx
 #: src/features/app-update/update-required-screen.tsx
 msgid "Zaktualizuj"
 msgstr "Zaktualizuj"
@@ -2594,6 +2599,7 @@ msgstr "Zamknięte zgłoszenia: {0}"
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 #: src/app/(app)/report.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
+#: src/features/app-notices/inbox-notices.tsx
 #: src/features/entries/currency-picker.tsx
 #: src/features/entries/day-strip-modal.tsx
 #: src/features/entries/entry-actions-menu.tsx
