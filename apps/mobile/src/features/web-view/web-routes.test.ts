@@ -46,6 +46,11 @@ describe('sessionHome', () => {
     expect(sessionHome('app', native)).toBe('/');
   });
 
+  it('a build the API no longer supports: only the update screen (ADR-0033)', () => {
+    expect(sessionHome('update-required', native)).toBe('/update-required');
+    expect(sessionHome('update-required', { ...native, local: true })).toBe('/update-required');
+  });
+
   it('web: the admin panel is home, never the inbox', () => {
     expect(sessionHome('auth', web)).toBe('/sign-in');
     expect(sessionHome('auth', { ...web, local: true })).toBe('/sign-in');

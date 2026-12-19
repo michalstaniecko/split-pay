@@ -1756,6 +1756,10 @@ msgstr "Quick bill"
 msgid "Ta grupa nie istnieje albo nie masz do niej dostępu."
 msgstr "This group does not exist or you do not have access to it."
 
+#: src/features/app-update/update-required-screen.tsx
+msgid "Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj ją, żeby dalej korzystać z grup. Zmiany zapisane bez internetu zostaną wysłane po aktualizacji."
+msgstr "This version of the app is no longer supported. Update it to keep using your groups. Changes saved offline will be sent after the update."
+
 #: src/features/profile/about-section.tsx
 msgid "Tabwick, wersja {version}"
 msgstr "Tabwick, version {version}"
@@ -2537,6 +2541,14 @@ msgstr "Keep their version and edit"
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Zachowaj moją wersję"
 msgstr "Keep my version"
+
+#: src/features/app-update/update-required-screen.tsx
+msgid "Zaktualizuj"
+msgstr "Update"
+
+#: src/features/app-update/update-required-screen.tsx
+msgid "Zaktualizuj aplikację"
+msgstr "Update the app"
 
 #: src/app/(app)/admin.tsx
 msgid "zakup"
