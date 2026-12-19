@@ -4,6 +4,7 @@ import { render } from '../../test/native-stub';
 vi.mock('react-native', async () => (await import('../../test/native-stub')).reactNative);
 vi.mock('react-native-unistyles', async () => (await import('../../test/native-stub')).unistyles);
 vi.mock('expo-image', () => ({ Image: () => <img alt="" /> }));
+vi.mock('@/components/icon', async () => (await import('../../test/native-stub')).icon);
 
 const { MemberAvatar } = await import('./member-avatar');
 
@@ -28,5 +29,12 @@ describe('MemberAvatar initial fallback', () => {
     const html = render(<MemberAvatar name="Ola" size={20} filled initialSize={11} />);
     expect(html).toContain('font-size:11px');
     expect(html).not.toContain('font-size:10px');
+  });
+
+  it('shows a person glyph, not the dash, for a name an admin redacted', () => {
+    const html = render(<MemberAvatar name="—" size={32} filled />);
+    expect(html).toContain('data-icon="User"');
+    expect(html).toContain('stroke="#FFFFFF"');
+    expect(html).not.toContain('>—<');
   });
 });

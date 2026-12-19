@@ -1,11 +1,14 @@
+import { isRedacted } from '@split-pay/shared';
 import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { Icon } from '@/components/icon';
 
 /**
  * A person's avatar: their photo when they set one (signed URL, cached by
  * URL path so refreshed signatures don't download it again), otherwise the
- * initial of their name. Decorative — the name is always shown next to it.
+ * initial of their name, or a person glyph for a name an admin redacted
+ * (ADR-0032). Decorative — the name is always shown next to it.
  */
 export function MemberAvatar({
   name,
@@ -25,7 +28,9 @@ export function MemberAvatar({
   /** Font size of the initial; half the avatar size by default. */
   initialSize?: number;
 }) {
+  const { theme } = useUnistyles();
   const round = { width: size, height: size, borderRadius: size / 2 };
+  const glyphSize = initialSize ?? Math.round(size * 0.5);
   if (url) {
     return (
       <Image
@@ -39,9 +44,13 @@ export function MemberAvatar({
   }
   return (
     <View style={[styles.initialBox, round, filled && styles.filledBox, inverted && styles.invertedBox]} importantForAccessibility="no-hide-descendants">
-      <Text style={[styles.initial, { fontSize: initialSize ?? Math.round(size * 0.5) }, filled && styles.filledText, inverted && styles.invertedText]}>
-        {name.trim().charAt(0).toUpperCase() || '?'}
-      </Text>
+      {isRedacted(name.trim()) ? (
+        <Icon name="User" size={glyphSize} color={filled ? theme.colors.onPrimary : inverted ? theme.colors.primary : theme.colors.text} />
+      ) : (
+        <Text style={[styles.initial, { fontSize: glyphSize }, filled && styles.filledText, inverted && styles.invertedText]}>
+          {name.trim().charAt(0).toUpperCase() || '?'}
+        </Text>
+      )}
     </View>
   );
 }
