@@ -1,0 +1,38 @@
+# Creates a synced group "Verify trip" in EUR with one person without an account ("Sam").
+appId: app.tabwick
+---
+- runFlow: sign-in.yaml
+- tapOn: "New"
+- tapOn: "New group.*"
+- extendedWaitUntil:
+    visible: "e.g. Lake trip 2026"
+    timeout: 10000
+- tapOn: "e.g. Lake trip 2026"
+- inputText: "Verify trip"
+# The keyboard covers the currency chips and the submit button; taps would type into it.
+- hideKeyboard
+- scrollUntilVisible:
+    element: "EUR"
+    direction: DOWN
+- tapOn: "EUR"
+- scrollUntilVisible:
+    element: "Create group"
+    direction: DOWN
+- takeScreenshot: new-group-filled
+- tapOn: "Create group"
+- extendedWaitUntil:
+    visible: "Add people to .*Verify trip.*"
+    timeout: 15000
+- tapOn:
+    text: "Name"
+    index: 0
+- inputText: "Sam"
+- hideKeyboard
+- tapOn: "Add"
+- assertVisible: "Sam"
+- tapOn: "Done"
+- extendedWaitUntil:
+    visible: "No entries"
+    timeout: 10000
+- assertVisible: "Verify trip.*"
+- takeScreenshot: conversation-empty

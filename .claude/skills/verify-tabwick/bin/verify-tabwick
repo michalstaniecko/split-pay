@@ -1,0 +1,254 @@
+#!/usr/bin/env bash
+# Drives a disposable Tabwick stack (API + Metro + iOS simulator) for verification.
+# Usage: verify-tabwick <sim|build|up|doctor|reset|otp|flow|shot|down> — see SKILL.md.
+set -euo pipefail
+
+REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+API_PORT=${VERIFY_API_PORT:-3201}
+METRO_PORT=${VERIFY_METRO_PORT:-8091}
+DB=${VERIFY_DB:-splitpay_verify}
+SIM_NAME=${VERIFY_SIM_NAME:-Tabwick Verify}
+SIM_TYPE=com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro
+STATE=${VERIFY_STATE_DIR:-${TMPDIR:-/tmp}/tabwick-verify}
+ARTIFACTS=${VERIFY_ARTIFACTS:-$HOME/.cache/tabwick-verify/artifacts}
+REVIEW_EMAIL=verify@example.com
+REVIEW_OTP=424242
+BUNDLE_ID=app.tabwick
+PG=split-pay-postgres-1
+export MAESTRO_DISABLE_UPDATE_CHECK=true
+
+mkdir -p "$STATE" "$ARTIFACTS"
+
+log() { printf '[verify] %s\n' "$*" >&2; }
+die() { printf '[verify] FAIL: %s\n' "$*" >&2; exit 1; }
+
+sim_udid() {
+  xcrun simctl list devices -j | node -e '
+    const d = JSON.parse(require("fs").readFileSync(0, "utf8")).devices;
+    const hit = Object.values(d).flat().find((x) => x.name === process.argv[1] && x.isAvailable);
+    if (hit) console.log(hit.udid);' "$SIM_NAME"
+}
+
+ensure_sim() {
+  local udid
+  udid=$(sim_udid)
+  if [ -z "$udid" ]; then
+    local runtime
+    runtime=$(xcrun simctl list runtimes -j | node -e '
+      const r = JSON.parse(require("fs").readFileSync(0, "utf8")).runtimes.filter((x) => x.platform === "iOS" && x.isAvailable);
+      console.log(r.at(-1).identifier);')
+    udid=$(xcrun simctl create "$SIM_NAME" "$SIM_TYPE" "$runtime")
+    log "created simulator '$SIM_NAME' ($udid)"
+    xcrun simctl boot "$udid"
+    # English UI, and no "Open in Tabwick?" prompt for tabwick:// links (store/screenshots/capture.sh does the same).
+    xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array en-US
+    xcrun simctl spawn "$udid" defaults write -g AppleLocale -string en_US
+    xcrun simctl spawn "$udid" defaults write com.apple.launchservices.schemeapproval \
+      "com.apple.CoreSimulator.CoreSimulatorBridge-->tabwick" -string "$BUNDLE_ID"
+    xcrun simctl shutdown "$udid"
+  fi
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  echo "$udid"
+}
+
+port_pid() { lsof -nP -iTCP:"$1" -sTCP:LISTEN -t 2>/dev/null | head -1; }
+
+# A pid file holds the process-group id of a job this script started.
+owned() { [ -f "$STATE/$1.pid" ] && kill -0 "$(cat "$STATE/$1.pid")" 2>/dev/null; }
+
+start_job() {
+  local name=$1; shift
+  set -m
+  "$@" >"$STATE/$name.log" 2>&1 </dev/null &
+  echo $! >"$STATE/$name.pid"
+  set +m
+}
+
+stop_job() {
+  local name=$1
+  if owned "$name"; then
+    kill -TERM -- "-$(cat "$STATE/$name.pid")" 2>/dev/null || true
+    sleep 1
+    kill -KILL -- "-$(cat "$STATE/$name.pid")" 2>/dev/null || true
+    log "stopped $name"
+  fi
+  rm -f "$STATE/$name.pid"
+}
+
+wait_for() {
+  local what=$1 tries=$2; shift 2
+  for _ in $(seq "$tries"); do "$@" >/dev/null 2>&1 && return 0; sleep 1; done
+  die "$what not ready after ${tries}s"
+}
+
+api_env() {
+  env DATABASE_URL="postgres://splitpay:splitpay@localhost:5432/$DB" \
+    PORT="$API_PORT" \
+    BETTER_AUTH_URL="http://localhost:$API_PORT" \
+    BETTER_AUTH_SECRET=verify-only-not-a-real-secret-0123456789 \
+    WEB_URL="http://localhost:$METRO_PORT" \
+    WEB_AUTH_ORIGINS="http://localhost:$METRO_PORT" \
+    ADMIN_EMAILS=admin@example.com \
+    REVIEW_ACCOUNT_EMAIL="$REVIEW_EMAIL" \
+    REVIEW_ACCOUNT_OTP="$REVIEW_OTP" \
+    S3_ENDPOINT= SENTRY_DSN= ZEPTOMAIL_TOKEN= PUSH_SENDER= \
+    "$@"
+}
+
+app_env() {
+  env EXPO_PUBLIC_API_URL="http://localhost:$API_PORT" \
+    EXPO_PUBLIC_WEB_URL="http://localhost:$METRO_PORT" \
+    EXPO_PUBLIC_SENTRY_DSN= EXPO_PUBLIC_ADS_ENABLED= SENTRY_DISABLE_AUTO_UPLOAD=true \
+    "$@"
+}
+
+# Every worktree shares one compose project, so the container may come from another checkout's compose.yaml.
+ensure_postgres() {
+  if docker inspect "$PG" >/dev/null 2>&1; then
+    docker start "$PG" >/dev/null
+  else
+    (cd "$REPO" && docker compose up -d --wait postgres) >/dev/null
+  fi
+  wait_for "Postgres" 40 docker exec "$PG" pg_isready -U splitpay
+}
+
+# Fresh install with no session: the simulator keychain outlives an uninstall, so reset it too.
+# RCT_jsLocation is where the Debug build looks for Metro; without it the app shows "No script URL provided".
+reset_app() {
+  local udid=$1
+  [ -d "$STATE/Tabwick.app" ] || die "no saved build in $STATE: run verify-tabwick build"
+  xcrun simctl terminate "$udid" "$BUNDLE_ID" 2>/dev/null || true
+  xcrun simctl uninstall "$udid" "$BUNDLE_ID"
+  xcrun simctl keychain "$udid" reset
+  xcrun simctl install "$udid" "$STATE/Tabwick.app"
+  xcrun simctl spawn "$udid" defaults write "$BUNDLE_ID" RCT_jsLocation "localhost:$METRO_PORT"
+}
+
+cmd_reset() { reset_app "$(ensure_sim)"; log "app reset: no session, no local data"; }
+
+cmd_sim() { ensure_sim; }
+
+cmd_build() {
+  owned metro || die "start the stack first (verify-tabwick up): the build points the app at the running Metro"
+  local udid
+  udid=$(ensure_sim)
+  log "building the iOS dev app for $udid (first build ~10 min; log: $STATE/build.log)"
+  (cd "$REPO/apps/mobile" && app_env npx expo run:ios --device "$udid" --port "$METRO_PORT") \
+    >"$STATE/build.log" 2>&1 || { tail -40 "$STATE/build.log"; die "build failed"; }
+  xcrun simctl get_app_container "$udid" "$BUNDLE_ID" >/dev/null || die "app not installed after build"
+  local built
+  built=$(grep -oE '/[^ ]+/Debug-iphonesimulator/[^ /]+\.app' "$STATE/build.log" | tail -1)
+  [ -d "$built" ] || die "built .app not found in $STATE/build.log"
+  rm -rf "$STATE/Tabwick.app" && cp -R "$built" "$STATE/Tabwick.app"
+  reset_app "$udid"
+  log "installed $BUNDLE_ID on '$SIM_NAME'"
+}
+
+cmd_up() {
+  local fresh=${1:-}
+  [ -z "$(port_pid "$API_PORT")" ] || owned api || die "port $API_PORT is taken by another process; set VERIFY_API_PORT"
+  [ -z "$(port_pid "$METRO_PORT")" ] || owned metro || die "port $METRO_PORT is taken by another process; set VERIFY_METRO_PORT"
+
+  ensure_postgres
+  if [ "$fresh" = --fresh ]; then
+    stop_job api
+    docker exec "$PG" dropdb -U splitpay --if-exists --force "$DB"
+  fi
+  docker exec "$PG" psql -U splitpay -tAc "select 1 from pg_database where datname='$DB'" | grep -q 1 \
+    || docker exec "$PG" createdb -U splitpay "$DB"
+
+  if ! owned api; then
+    start_job api api_env pnpm --dir "$REPO/apps/api" exec tsx src/index.ts
+  fi
+  wait_for "API (log: $STATE/api.log)" 60 curl -sf "http://localhost:$API_PORT/health"
+  log "API up at http://localhost:$API_PORT (database $DB)"
+
+  if ! owned metro; then
+    start_job metro app_env bash -c "cd '$REPO/apps/mobile' && exec npx expo start --port $METRO_PORT"
+  fi
+  wait_for "Metro (log: $STATE/metro.log)" 120 sh -c "curl -sf http://localhost:$METRO_PORT/status | grep -q running"
+  log "Metro up at http://localhost:$METRO_PORT"
+
+  local udid
+  udid=$(ensure_sim)
+  if ! xcrun simctl get_app_container "$udid" "$BUNDLE_ID" >/dev/null 2>&1; then
+    log "app not installed on '$SIM_NAME': run verify-tabwick build"
+    return 0
+  fi
+  open "$(xcode-select -p)/Applications/Simulator.app" --args -CurrentDeviceUDID "$udid" 2>/dev/null || true
+  log "ready: simulator '$SIM_NAME' ($udid). Drive it with: verify-tabwick flow <file.yaml>"
+}
+
+cmd_doctor() {
+  local ok=1 udid
+  check() { if eval "$2" >/dev/null 2>&1; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n' "$1"; ok=0; fi; }
+  udid=$(sim_udid)
+  check "API :$API_PORT started by this script" "owned api && [ \"\$(port_pid $API_PORT)\" ]"
+  check "API /health" "curl -sf http://localhost:$API_PORT/health"
+  check "API database is $DB" "docker exec $PG psql -U splitpay -tAc \"select count(*) from pg_stat_activity where datname='$DB'\" | grep -qv '^0$'"
+  check "Metro :$METRO_PORT started by this script" "owned metro"
+  check "Metro bundles EXPO_PUBLIC_API_URL=http://localhost:$API_PORT" "ps -E -p \$(port_pid $METRO_PORT) -o command= | grep -q 'EXPO_PUBLIC_API_URL=http://localhost:$API_PORT '"
+  check "Metro status running" "curl -sf http://localhost:$METRO_PORT/status | grep -q running"
+  check "Metro serves this checkout ($REPO/apps/mobile)" "lsof -a -d cwd -p \$(port_pid $METRO_PORT) -Fn | grep -qx 'n$REPO/apps/mobile'"
+  check "simulator '$SIM_NAME' exists and is booted" "[ -n '$udid' ] && xcrun simctl list devices | grep '$udid' | grep -q Booted"
+  check "app $BUNDLE_ID installed on it" "xcrun simctl get_app_container '$udid' $BUNDLE_ID"
+  check "app points at Metro :$METRO_PORT" "xcrun simctl spawn '$udid' defaults read $BUNDLE_ID RCT_jsLocation | grep -q ':$METRO_PORT'"
+  check "maestro on PATH" "command -v maestro"
+  printf 'state: %s\nartifacts: %s\n' "$STATE" "$ARTIFACTS"
+  [ "$ok" = 1 ] || exit 1
+}
+
+# Latest sign-in code the API logged for an email (codes are logged when no mail service is configured).
+cmd_otp() {
+  local email=${1:?usage: otp <email>}
+  [ "$email" = "$REVIEW_EMAIL" ] && { echo "$REVIEW_OTP"; return; }
+  grep -i "$email" "$STATE/api.log" | grep -oE '\b[0-9]{6}\b' | tail -1 | grep . || die "no code for $email in $STATE/api.log"
+}
+
+# Runs a Maestro flow on the verify simulator; output, screenshots and the view hierarchy go to a run folder.
+cmd_flow() {
+  local keep=0
+  [ "${1:-}" = --keep ] && { keep=1; shift; }
+  local flow=${1:?usage: flow [--keep] <file.yaml> [label]} label=${2:-$(basename "${1%.yaml}")} udid out
+  udid=$(sim_udid); [ -n "$udid" ] || die "no '$SIM_NAME' simulator: run verify-tabwick up"
+  [ -f "$flow" ] || die "no flow file $flow"
+  flow="$(cd "$(dirname "$flow")" && pwd)/$(basename "$flow")"
+  [ "$keep" = 1 ] || reset_app "$udid"
+  out="$ARTIFACTS/$(date +%Y%m%d-%H%M%S)-$label"
+  mkdir -p "$out"
+  log "running $flow -> $out"
+  set +e
+  (cd "$out" && maestro --device "$udid" test \
+    -e API="http://localhost:$API_PORT" -e EMAIL="$REVIEW_EMAIL" -e OTP="$REVIEW_OTP" \
+    --test-output-dir "$out/maestro" --debug-output "$out/maestro" \
+    "$flow") 2>&1 | tee "$out/maestro.log"
+  local rc=${PIPESTATUS[0]}
+  set -e
+  xcrun simctl io "$udid" screenshot "$out/final.png" >/dev/null 2>&1 || true
+  echo "$rc" >"$out/exit-code"
+  log "exit $rc; evidence in $out"
+  return "$rc"
+}
+
+cmd_shot() {
+  local name=${1:?usage: shot <name>} udid
+  udid=$(sim_udid)
+  xcrun simctl io "$udid" screenshot "$ARTIFACTS/$(date +%Y%m%d-%H%M%S)-$name.png" >/dev/null
+  ls -t "$ARTIFACTS"/*-"$name".png | head -1
+}
+
+cmd_down() {
+  stop_job metro
+  stop_job api
+  if [ "${1:-}" = --wipe ]; then
+    docker exec "$PG" dropdb -U splitpay --if-exists --force "$DB" && log "dropped database $DB"
+    local udid; udid=$(sim_udid)
+    [ -z "$udid" ] || { xcrun simctl shutdown "$udid" 2>/dev/null || true; log "shut down '$SIM_NAME'"; }
+  fi
+  log "artifacts kept in $ARTIFACTS"
+}
+
+case ${1:-} in
+  sim | build | up | doctor | reset | otp | flow | shot | down) c=$1; shift; "cmd_$c" "$@" ;;
+  *) sed -n 2,3p "$0"; exit 2 ;;
+esac
