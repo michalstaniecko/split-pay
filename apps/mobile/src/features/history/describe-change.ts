@@ -49,6 +49,10 @@ export function describeChange(change: Change, context: ChangeDescriptionContext
       const name = context.memberName(change.targetId);
       return only(t`Opuszczenie grupy: ${name}`);
     }
+    case 'member.remove': {
+      const name = context.memberName(change.targetId);
+      return only(t`Usunięto z grupy: ${name}`);
+    }
     case 'entry.create': {
       const what = withAmount(change.after);
       return only(t`Dodano ${what}`);

@@ -60,7 +60,7 @@ describe('isUndoable', () => {
     ).toBe(true);
   });
 
-  it('group creation and archiving, members added/joining/leaving and undone claims cannot be undone', () => {
+  it('group creation and archiving, members added/joining/leaving/removed and undone claims cannot be undone', () => {
     expect(isUndoable(change({ kind: 'group.create', targetId: GROUP, before: null, after: { name: 'Mazury', emoji: '⛵' } }))).toBe(
       false,
     );
@@ -68,6 +68,7 @@ describe('isUndoable', () => {
     expect(isUndoable(change({ kind: 'member.join', targetId: BARTEK, before: null, after: { displayName: 'Bartek' } }))).toBe(false);
     expect(isUndoable(change({ kind: 'group.archive', targetId: GROUP, before: null, after: null }))).toBe(false);
     expect(isUndoable(change({ kind: 'member.leave', targetId: BARTEK, before: null, after: null }))).toBe(false);
+    expect(isUndoable(change({ kind: 'member.remove', targetId: BARTEK, before: null, after: null }))).toBe(false);
     expect(isUndoable(change({ kind: 'claim.undo', targetId: BARTEK, before: { claimId: uuid(9) }, after: null }))).toBe(false);
   });
 

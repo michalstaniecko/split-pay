@@ -31,6 +31,8 @@ export type ChangeData =
   | { kind: 'member.join'; before: null; after: { displayName: string | null } }
   /** A user left the group (#25): their member stays, without an account. */
   | { kind: 'member.leave'; before: null; after: null }
+  /** A member removed another member's account from the group (#220, ADR-0032): their member stays, without an account. */
+  | { kind: 'member.remove'; before: null; after: null }
   | { kind: 'member.rename'; before: { displayName: string | null }; after: { displayName: string | null } }
   | { kind: 'member.attendance'; before: { attendance: Attendance | null }; after: { attendance: Attendance | null } }
   /** Only the settings that changed, before and after. */

@@ -169,6 +169,9 @@ describe('describeChange', () => {
     expect(describe_('pl', { kind: 'member.leave', targetId: BARTEK, before: null, after: null }).title).toBe(
       'Opuszczenie grupy: Bartek',
     );
+    expect(describe_('en', { kind: 'member.remove', targetId: BARTEK, before: null, after: null }).title).toBe(
+      'Removed from the group: Bartek',
+    );
     expect(describe_('pl', { kind: 'group.create', targetId: id(100), before: null, after: { name: 'Mazury', emoji: '⛵' } }).title).toBe(
       'Utworzono grupę ⛵ Mazury',
     );

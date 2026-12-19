@@ -5,10 +5,11 @@ import { createMiddleware } from 'hono/factory';
 import type { Db } from '../db/client';
 import { entries, groups, members } from '../db/schema';
 import type { AuthEnv } from '../middleware/require-user';
+import { replaceQueuedPushesWithSync } from '../push/enqueue';
 import { memberIdOfUser, recordChange } from './change-log';
 import { toEntryDto } from './entries';
 import { findMyGroup } from './group-access';
-import { toGroupDto } from './groups';
+import { toGroupDto, toMemberDto } from './groups';
 
 /** The answer to any write into an archived group. */
 export const archivedResponse = { error: 'archived' as const };
@@ -29,7 +30,10 @@ export const rejectWritesToArchived = ({ db }: { db: Db }) =>
     const groupId = c.req.param('groupId');
     const rest = c.req.path.slice(c.req.path.indexOf(`/${groupId}`) + 1 + (groupId?.length ?? 0));
     const lifecycle =
-      rest === '/archive' || rest === '/leave' || ((rest === '' || rest === '/') && c.req.method === 'DELETE');
+      rest === '/archive' ||
+      rest === '/leave' ||
+      ((rest === '' || rest === '/') && c.req.method === 'DELETE') ||
+      (/^\/members\/[^/]+\/account$/.test(rest) && c.req.method === 'DELETE');
     const personal = rest === '/notifications';
     const reporting = rest === '/reports';
     const security = rest === '/link/revoke';
@@ -41,8 +45,9 @@ export const rejectWritesToArchived = ({ db }: { db: Db }) =>
 
 /**
  * Group lifecycle, mounted at `/groups/:groupId` inside the groups sub-app:
- * archive / unarchive (any member, ADR-0008), leave (zero balance only) and
- * permanent deletion (owner only — see `canDeleteGroup`).
+ * archive / unarchive (any member, ADR-0008), leave (zero balance only),
+ * removing another member's account (any member, ADR-0032) and permanent
+ * deletion (owner only — see `canDeleteGroup`).
  */
 export const groupLifecycleRoutes = ({ db }: { db: Db }) =>
   new Hono<AuthEnv>()
@@ -129,6 +134,43 @@ export const groupLifecycleRoutes = ({ db }: { db: Db }) =>
       });
       if (!result.left) return c.json({ error: 'non_zero_balance' as const, balance: result.balance }, 409);
       return c.json({ left: true as const }, 200);
+    })
+    /**
+     * Removes another member's account from the group (#220, ADR-0032) — any member may, whatever
+     * the balance: the member stays without an account under the same name, as after leaving, so
+     * entries and balances don't change and history records `member.remove`. Not a ban: the user
+     * can rejoin through the group link unless it is revoked. Their devices get a silent sync push
+     * and forget the group. 400 `cannot_remove_self` (that is leaving); 404 for a member without
+     * an account, unknown or in another group. Allowed in an archived group.
+     */
+    .delete('/members/:memberId/account', async (c) => {
+      const userId = c.get('user').id;
+      const group = await findMyGroup(db, c.req.param('groupId'), userId);
+      const memberId = c.req.param('memberId');
+      if (!group || !Id.safeParse(memberId).success) return c.json({ error: 'not_found' as const }, 404);
+      const result = await db.transaction(async (tx) => {
+        const [member] = await tx
+          .select()
+          .from(members)
+          .where(and(eq(members.id, memberId), eq(members.groupId, group.id)))
+          .for('update');
+        if (!member?.userId) return { status: 'not_found' as const };
+        if (member.userId === userId) return { status: 'self' as const };
+        await tx.update(members).set({ userId: null }).where(eq(members.id, member.id));
+        await recordChange(tx, {
+          kind: 'member.remove',
+          groupId: group.id,
+          targetId: member.id,
+          actorMemberId: await memberIdOfUser(tx, group.id, userId),
+          before: null,
+          after: null,
+        });
+        await replaceQueuedPushesWithSync(tx, { groupId: group.id, userId: member.userId });
+        return { status: 'removed' as const, member: { ...member, userId: null } };
+      });
+      if (result.status === 'not_found') return c.json({ error: 'not_found' as const }, 404);
+      if (result.status === 'self') return c.json({ error: 'cannot_remove_self' as const }, 400);
+      return c.json(toMemberDto(result.member), 200);
     })
     /**
      * Permanently deletes the group with its members, entries, links and

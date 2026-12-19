@@ -2022,6 +2022,10 @@ msgstr "Usunięto „Za co?”"
 msgid "Usunięto {what}"
 msgstr "Usunięto {what}"
 
+#: src/features/history/describe-change.ts
+msgid "Usunięto z grupy: {name}"
+msgstr "Usunięto z grupy: {name}"
+
 #. placeholder {0}: titleOf(undo)
 #: src/app/(app)/groups/[groupId]/index.tsx
 msgid "Usunięto: {0}"
