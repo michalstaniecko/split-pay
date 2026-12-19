@@ -1,6 +1,6 @@
 {
   "name": "@split-pay/mobile",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
     "@better-auth/expo": "^1.7.27",
