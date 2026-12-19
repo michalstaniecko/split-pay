@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { AdConsentGate } from '@/features/ads/ad-consent';
-import { appConfigQuery } from '@/features/app-update/app-config-query';
 import { useUpdateRequired } from '@/features/app-update/update-required';
 import { useWithoutAccount } from '@/features/auth/without-account';
 import { blockedStatus } from '@/features/moderation/blocked-status-store';
@@ -68,9 +67,7 @@ function RootNavigator() {
   // Offline or on an error, the status this device last saw keeps a blocked
   // user out of the inbox (the offline cache would otherwise show it).
   const sessionArea = useSessionArea({ pending: isPending, userId }, me.data, blockedStatus);
-  // A build below the API's minimum sees only the update screen (ADR-0033). The web export
-  // ships with the API, so it never checks.
-  useQuery({ ...appConfigQuery(), enabled: Platform.OS !== 'web' });
+  // A build below the API's minimum sees only the update screen (ADR-0033).
   const area: RootArea = useUpdateRequired() ? 'update-required' : sessionArea;
   // Signed out by choice: local groups only, nothing that needs the API.
   const chosenWithoutAccount = useWithoutAccount();

@@ -1,6 +1,6 @@
 import { createApiClient } from '@split-pay/api/client';
 import { thisBuild, versionHeaders } from '@/features/app-update/this-build';
-import { fetchWatchingForUpdateRequired } from '@/features/app-update/update-required';
+import { fetchWatchingForUpdateRequired } from '@/features/app-update/refused-by-api';
 import { apiUrl } from './api-url';
 import { authClient } from './auth-client';
 

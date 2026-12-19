@@ -22,8 +22,8 @@ vi.stubGlobal(
 async function load() {
   vi.resetModules();
   const { api } = await import('./api');
-  const { updateRequired } = await import('@/features/app-update/update-required');
-  return { api, updateRequired };
+  const { refusedByApi } = await import('@/features/app-update/refused-by-api');
+  return { api, refusedByApi };
 }
 
 describe('api (the app client)', () => {
@@ -43,18 +43,18 @@ describe('api (the app client)', () => {
   });
 
   it('leaves the update state off for an ordinary answer', async () => {
-    const { api, updateRequired } = await load();
+    const { api, refusedByApi } = await load();
     answer = { status: 401, body: { error: 'unauthorized' } };
     await api.groups.$get();
 
-    expect(updateRequired.isRequired()).toBe(false);
+    expect(refusedByApi.isRefused()).toBe(false);
   });
 
   it('switches to the update state on a 426 from any request', async () => {
-    const { api, updateRequired } = await load();
+    const { api, refusedByApi } = await load();
     answer = { status: 426, body: { code: 'APP_UPDATE_REQUIRED' } };
     await api.groups[':groupId'].sync.$get({ param: { groupId: 'g1' }, query: {} });
 
-    expect(updateRequired.isRequired()).toBe(true);
+    expect(refusedByApi.isRefused()).toBe(true);
   });
 });

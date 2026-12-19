@@ -1,38 +1,21 @@
+import { requiresUpdate } from '@split-pay/shared';
+import { useQuery } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
+import { appConfigQuery } from './app-config-query';
+import { refusedByApi } from './refused-by-api';
+import { thisBuild } from './this-build';
 
 /**
  * Whether this build is too old to use the API (ADR-0033), the one source the
- * root layout routes on. Set by the start-up `minSupported` check and by any
- * 426 answer. It only ever turns on, and lasts until the app restarts.
+ * root layout routes on: the API refused it with a 426, or the latest
+ * `/app-config` puts this platform's minimum above it. The minimum is read
+ * from each answer, so lowering it lets the app back in on the next one.
  */
-function createUpdateRequired() {
-  let required = false;
-  const listeners = new Set<() => void>();
-  return {
-    isRequired: (): boolean => required,
-    require(): void {
-      if (required) return;
-      required = true;
-      for (const listener of listeners) listener();
-    },
-    subscribe(listener: () => void): () => void {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-}
-
-export const updateRequired = createUpdateRequired();
-
 export function useUpdateRequired(): boolean {
-  return useSyncExternalStore(updateRequired.subscribe, updateRequired.isRequired, updateRequired.isRequired);
-}
-
-/** `fetch` for the API client: any `426 APP_UPDATE_REQUIRED` answer sets `updateRequired`. */
-export async function fetchWatchingForUpdateRequired(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const response = await fetch(input, init);
-  if (response.status === 426) updateRequired.require();
-  return response;
+  const refused = useSyncExternalStore(refusedByApi.subscribe, refusedByApi.isRefused, refusedByApi.isRefused);
+  const belowMinimum = useQuery({
+    ...appConfigQuery(),
+    select: (config) => requiresUpdate(thisBuild, config.minSupported),
+  }).data;
+  return refused || belowMinimum === true;
 }

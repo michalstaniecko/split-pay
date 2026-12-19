@@ -1,21 +1,17 @@
-import { AppConfig, requiresUpdate } from '@split-pay/shared';
+import { AppConfig } from '@split-pay/shared';
 import { queryOptions } from '@tanstack/react-query';
 import { parseResponse } from 'hono/client';
+import { Platform } from 'react-native';
 import { api } from '@/lib/api';
-import { thisBuild } from './this-build';
-import { updateRequired } from './update-required';
 
 /**
- * `GET /app-config`, read on start and hourly after (ADR-0033). A
- * `minSupported` above this build sets `updateRequired`.
+ * `GET /app-config`, read on start and hourly after (ADR-0033). Native only:
+ * the web export ships with the API.
  */
 export const appConfigQuery = () =>
   queryOptions({
     queryKey: ['app-config'],
-    queryFn: async () => {
-      const config = AppConfig.parse(await parseResponse(api['app-config'].$get()));
-      if (requiresUpdate(thisBuild, config.minSupported)) updateRequired.require();
-      return config;
-    },
+    queryFn: async () => AppConfig.parse(await parseResponse(api['app-config'].$get())),
     staleTime: 60 * 60 * 1000,
+    enabled: Platform.OS !== 'web',
   });
