@@ -171,6 +171,8 @@ SENTRY_ENVIRONMENT=staging
 ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
 WEB_URL=https://app-stage.splitpay.on.ihumbak.website            # the website's origin; link previews send people there
 WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origins allowed to sign in to the admin panel (ADR-0028), https only
+MIN_APP_VERSION_IOS=                             # optional, oldest supported app version (ADR-0033); see Minimum app version
+MIN_APP_VERSION_ANDROID=
 ```
 
 `WEB_URL` is only the link-preview target. `WEB_AUTH_ORIGINS` (comma-separated, #169) is the trusted browser origin list (ADR-0028): Better Auth accepts sign-in from them, and they get credentialed CORS on `/api/auth/*` and `/admin/*`, and read-only (`GET`/`HEAD`) credentialed CORS on `/me` (#196). A mutating request whose `Origin` is not on the list gets 403 on every API route (since #162; the native app sends no `Origin`). From them, sign-in codes go only to `ADMIN_EMAILS`. Set but empty = no sign-in on the web. Unset = the API falls back to `WEB_URL`'s origins and logs `[env] WEB_AUTH_ORIGINS not set: trusting WEB_URL …` at startup; this fallback is only for the migration, so set the variable. With `SENTRY_ENVIRONMENT=production`, an `http:` origin in the list logs `[env] … has an http: origin in production` at startup: remove it.
@@ -332,6 +334,20 @@ No `includeSubDomains` and no `preload`: preload is hard to undo, and `includeSu
 - Environment variables are read at startup only, so after changing one, use **Restart** (or **Redeploy**).
 - **Which commit runs**: `pnpm deploy:status` (or `pnpm deploy:status prod`) fetches `origin`, asks both APIs and lists the `apps/api` / `packages/shared` commits on `origin/main` each one lacks. By hand: `curl -s https://api.tabwick.app/version` (staging: its own API domain) answers `{"commit":"<sha>"}`, then `git log --oneline <sha>..origin/main -- apps/api packages/shared` lists API changes that are merged but not deployed. The SHA comes from `SOURCE_COMMIT`, which Coolify sets in the running container on every deploy (the same variable Sentry takes its release from), so nothing has to be enabled: leave *Advanced > Build > Source commit availability* (*Include source commit in build*) off, it only adds the variable to the Docker build and breaks the layer cache. `{"commit":null}` means the container has no usable `SOURCE_COMMIT`; check *Environment Variables* for a user-defined `SOURCE_COMMIT` overriding it. A 404 means the deployed API predates the endpoint.
 - `pnpm release:ios` / `pnpm release:android` read the same endpoint (the `EXPO_PUBLIC_API_URL` of the build env) and print an **API WARNING** when the API lacks `apps/api` or `packages/shared` commits that the app build has: deploy the production API before shipping a build that needs them.
+
+### Minimum app version
+
+Every request from the app names its build in `X-App-Version` (the `version` from `app.json`) and `X-App-Platform` (`ios` / `android`), and the API refuses store builds older than `MIN_APP_VERSION_IOS` / `MIN_APP_VERSION_ANDROID` ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)). Such a build gets `426 {"code":"APP_UPDATE_REQUIRED"}` on every route except `/app-config`, `/flags` and `/version`, and shows a blocking screen with a button to its store page. Its outbox stays on the device and is sent after the update. Unset or empty = no minimum for that platform. The web export sends no headers and is never refused. Check the current values with `curl -s https://api.tabwick.app/app-config`.
+
+Raising it locks everyone below it out until they update, so it is the last step of a change, never the first:
+
+1. The new version is live in the store (App Store review passed, Play rollout at 100%).
+2. The old version's share is negligible. Sentry (`split-pay-api`) tags errors from the app with `app.platform` and `app.version`; use *Tags* on an issue, or search `app.version:1.0.0`.
+3. Set the variable on the production API (*Environment Variables*, not a Build Variable) to the oldest version that should keep working, as `MAJOR.MINOR.PATCH`, e.g. `MIN_APP_VERSION_IOS=1.2.0`. iOS and Android are separate: raise only the platform that needs it.
+4. **Restart** the API. A value that is not `MAJOR.MINOR.PATCH` stops the start with `[env] MIN_APP_VERSION_… must be a version like 1.2.0`, and Coolify keeps the old container (see [Deploys](#deploys)).
+5. Check: `curl -s https://api.tabwick.app/app-config` shows the new minimum, and `curl -s -o /dev/null -w '%{http_code}\n' -H 'X-App-Platform: ios' -H 'X-App-Version: <a version below it>' https://api.tabwick.app/health` prints `426`.
+
+To undo, lower or clear the variable and **Restart**. Apps already showing the update screen leave it on their next start.
 
 ### Troubleshooting
 
