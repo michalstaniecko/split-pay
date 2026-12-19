@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { knownEntries, parseEntries, parseEntry } from './received-entry';
+import type { enqueueDelete, enqueueEdit } from '../offline/offline-changes';
+import { conversationItems } from './conversation';
+import type { useDeleteEntry, useEditEntry } from './entries-query';
+import type { editScreen, entryActions } from './entry-edit';
+import { knownEntries, parseEntries, parseEntry, type UnsupportedEntry } from './received-entry';
 
 const GROUP = '00000000-0000-4000-8000-000000000100';
 const ANIA = '00000000-0000-4000-8000-000000000001';
@@ -68,5 +72,42 @@ describe('parseEntries', () => {
     const entries = parseEntries([expense(), null, expense({ id: '00000000-0000-4000-8000-000000001001', kind: 'loan' })]);
     expect(entries.map((e) => e.kind)).toEqual(['expense', 'unsupported']);
     expect(knownEntries(entries)).toEqual([expense()]);
+  });
+});
+
+describe('an unsupported entry', () => {
+  const loan = parseEntry(expense({ kind: 'loan' })) as UnsupportedEntry;
+  const pizza = parseEntry(expense({ id: '00000000-0000-4000-8000-000000001001' }))!;
+
+  it('keeps its place in the Conversation as a row with nothing to open, and counts in no day total', () => {
+    const { items } = conversationItems([pizza, loan], { members: [], myMemberId: ANIA, baseCurrency: 'PLN' });
+    // Same date and creation time: ordered by id, so the unsupported entry comes first.
+    expect(items).toEqual([
+      expect.objectContaining({ type: 'day', total: 3000 }),
+      { type: 'unsupported', key: loan.id, entry: loan },
+      expect.objectContaining({ type: 'entry', key: pizza.id }),
+    ]);
+  });
+
+  it('is left out of what forms and balances read', () => {
+    expect(knownEntries([pizza, loan])).toEqual([pizza]);
+  });
+
+  it('cannot reach any edit or delete entry point (checked by `pnpm typecheck`)', () => {
+    type EditBase = Parameters<ReturnType<typeof useEditEntry>['mutate']>[0]['base'];
+    type DeleteInput = Parameters<ReturnType<typeof useDeleteEntry>['mutate']>[0];
+    // @ts-expect-error the edit mutation takes only a known entry
+    const edited: EditBase = loan;
+    // @ts-expect-error the delete mutation takes only a known entry
+    const deleted: DeleteInput = loan;
+    // @ts-expect-error the long-press menu is built for known entries only
+    const menu: Parameters<typeof entryActions>[0] = loan;
+    // @ts-expect-error "Edytuj" opens a form for known entries only
+    const form: Parameters<typeof editScreen>[0] = loan;
+    // @ts-expect-error an offline edit is queued for a known entry only
+    const queuedEdit: Parameters<typeof enqueueEdit>[1] = loan;
+    // @ts-expect-error an offline delete is queued for a known entry only
+    const queuedDelete: Parameters<typeof enqueueDelete>[1] = loan;
+    expect([edited, deleted, menu, form, queuedEdit, queuedDelete]).toHaveLength(6);
   });
 });

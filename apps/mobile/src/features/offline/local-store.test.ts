@@ -8,8 +8,11 @@ import {
   readEntries,
   readGroupDetail,
   readGroupList,
+  readSyncCursor,
   saveGroupList,
+  storedEntry,
 } from './local-store';
+import { searchInbox } from '../search/inbox-search';
 import { nodeLocalDb } from './testing/node-local-db';
 
 const G1 = '00000000-0000-4000-8000-000000000001';
@@ -247,5 +250,69 @@ describe('local store: group and entries', () => {
       cursor: null,
     });
     expect(await readEntries(db, G1)).toEqual([queued]);
+  });
+});
+
+describe('local store: entries this build cannot read (ADR-0033)', () => {
+  const ALONE = [member(ANIA, G1, 'Ania'), member(BARTEK, G1, 'Bartek')];
+  /** An entry as a newer API sends it: `entry` with some fields this build doesn't know. */
+  const fromNewerApi = (fields: Record<string, unknown>) => ({ ...entry(G1), ...fields }) as unknown;
+
+  it('a delta with an unknown kind, split mode and category syncs, and the rest of the group stays intact', async () => {
+    const db = await nodeLocalDb();
+    const pizza = entry(G1, { title: 'Pizza' });
+    const loan = fromNewerApi({ kind: 'loan', title: 'Pożyczka', lender: ANIA });
+    const percent = fromNewerApi({ title: 'Paliwo', split: { mode: 'percent', percents: [{ memberId: ANIA, percent: 100 }] } });
+    const pets = fromNewerApi({ title: 'Karma', category: 'pets', tip: 200 });
+    const garbage = { kind: 'loan' };
+
+    await applyGroupDelta(db, { group: { ...group(G1), members: ALONE }, entries: [pizza, loan, percent, pets, garbage], cursor: 'c1' });
+
+    const entries = await readEntries(db, G1);
+    expect(entries.map((e) => [e.id, e.kind])).toEqual([
+      [pizza.id, 'expense'],
+      [(loan as Entry).id, 'unsupported'],
+      [(percent as Entry).id, 'unsupported'],
+      [(pets as Entry).id, 'expense'],
+    ]);
+    expect(entries[0]).toEqual(pizza);
+    const { tip: _tip, ...petsKnownFields } = pets as Entry & { tip: number };
+    expect(entries[3]).toEqual({ ...petsKnownFields, category: 'other' });
+    expect((await readGroupDetail(db, G1))?.members).toEqual(ALONE);
+    expect(await readSyncCursor(db, G1)).toBe('c1');
+  });
+
+  it('keeps the payload of an unsupported entry, so an updated build reads it without a resync', async () => {
+    const db = await nodeLocalDb();
+    const loan = fromNewerApi({ kind: 'loan', title: 'Pożyczka' });
+    await applyGroupDelta(db, { group: { ...group(G1), members: ALONE }, entries: [loan], cursor: null });
+
+    const [unsupported] = await readEntries(db, G1);
+    expect(unsupported).toMatchObject({ kind: 'unsupported', payload: loan });
+    // A build that knows the kind reads the same stored row as a known entry.
+    const known = entry(G1);
+    expect(storedEntry({ unsupported: true, data: known })).toEqual(known);
+  });
+
+  it('a later delta that this build reads replaces the unsupported copy', async () => {
+    const db = await nodeLocalDb();
+    const pizza = entry(G1, { title: 'Pizza' });
+    await applyGroupDelta(db, { group: { ...group(G1), members: ALONE }, entries: [{ ...pizza, kind: 'loan' }], cursor: null });
+    await applyGroupDelta(db, { group: { ...group(G1), members: ALONE }, entries: [pizza], cursor: null });
+
+    expect(await readEntries(db, G1)).toEqual([pizza]);
+  });
+
+  it('search finds an unsupported entry by its title but shows none of it', async () => {
+    const db = await nodeLocalDb();
+    await saveGroupList(db, [{ ...group(G1), lastEntry: null, lastEntryByOthersAt: null }]);
+    const loan = fromNewerApi({ kind: 'loan', title: 'Pożyczka' });
+    await applyGroupDelta(db, { group: { ...group(G1), members: ALONE }, entries: [loan], cursor: null });
+
+    const { entries } = await searchInbox(db, 'pożycz');
+    expect(entries).toEqual([
+      expect.objectContaining({ entryId: (loan as Entry).id, kind: 'unsupported' }),
+    ]);
+    expect(entries[0]).not.toHaveProperty('title');
   });
 });
