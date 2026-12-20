@@ -55,7 +55,6 @@ function GroupInfo({ group }: { group: GroupDetail }) {
     });
   const count = group.members.length;
   const dates = group.startDate && group.endDate ? `${format.date(group.startDate)} – ${format.date(group.endDate)}` : null;
-  const soon = t`Wkrótce`;
   const avatars = useQuery(groupAvatarsQuery(group.id)).data;
   // Gender-neutral: the owner's name follows a colon, never "założyciel".
   const owner = rows.find((row) => row.isOwner)?.displayName;

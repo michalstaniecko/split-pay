@@ -2253,10 +2253,6 @@ msgstr "Więcej szczegółów"
 msgid "Więcej szczegółów: {detailsSummary}"
 msgstr "Więcej szczegółów: {detailsSummary}"
 
-#: src/app/(app)/groups/[groupId]/info.tsx
-msgid "Wkrótce"
-msgstr "Wkrótce"
-
 #: src/app/(app)/profile/index.tsx
 msgid "Włączone"
 msgstr "Włączone"
