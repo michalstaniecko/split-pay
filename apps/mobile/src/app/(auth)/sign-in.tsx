@@ -42,6 +42,10 @@ export default function SignInScreen() {
     setLeaving(true);
   };
 
+  // The per-IP and per-email limits on codes (ADR-0031) answer 429.
+  const isRateLimited = (error: { status: number }) => error.status === 429;
+  const tooManyAttempts = () => t`Za dużo prób. Spróbuj ponownie za kilka minut.`;
+
   const sendCode = async (email: string) => {
     setBusy(true);
     setError(null);
@@ -53,7 +57,7 @@ export default function SignInScreen() {
     });
     setBusy(false);
     if (sendError) {
-      setError(t`Nie udało się wysłać kodu. Spróbuj ponownie.`);
+      setError(isRateLimited(sendError) ? tooManyAttempts() : t`Nie udało się wysłać kodu. Spróbuj ponownie.`);
       return;
     }
     setOtp('');
@@ -76,7 +80,7 @@ export default function SignInScreen() {
     const { error: signInError } = await authClient.signIn.emailOtp({ email, otp: code });
     setBusy(false);
     // A blocked account signs in too; the root layout then shows only "Konto zablokowane" (#48).
-    if (signInError) setError(t`Nieprawidłowy lub wygasły kod.`);
+    if (signInError) setError(isRateLimited(signInError) ? tooManyAttempts() : t`Nieprawidłowy lub wygasły kod.`);
   };
 
   const codeSentHint = (email: string) => t`Wpisz kod wysłany na ${email}.`;
