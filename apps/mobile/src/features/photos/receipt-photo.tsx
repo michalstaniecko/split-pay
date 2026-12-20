@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { RemovedAfterReportNotice } from '@/features/moderation/removed-after-report-notice';
@@ -18,6 +19,7 @@ export function ReceiptPhoto({ groupId, entryId }: { groupId: string; entryId: s
   const { theme } = useUnistyles();
   const receipts = useQuery(receiptsQuery(groupId));
   const receipt = receipts.data?.get(entryId);
+  const [aspectRatio, setAspectRatio] = useState(PORTRAIT_RECEIPT);
   const removedByReport = useQuery({
     ...receiptsQuery(groupId),
     select: (data) => data.removedByReport.includes(entryId),
@@ -45,14 +47,18 @@ export function ReceiptPhoto({ groupId, entryId }: { groupId: string; entryId: s
         style={({ pressed }) => pressed && styles.pressed}>
         <Image
           source={{ uri: receipt.url, cacheKey: photoCacheKey(receipt.url) }}
-          style={styles.photo}
-          contentFit="cover"
+          style={[styles.photo, { aspectRatio }]}
+          contentFit="contain"
+          onLoad={({ source }) => setAspectRatio(source.width / source.height)}
           transition={150}
         />
       </Pressable>
     </View>
   );
 }
+
+/** Until the photo loads: a typical receipt is taller than wide. */
+const PORTRAIT_RECEIPT = 3 / 4;
 
 const styles = StyleSheet.create((theme) => ({
   section: {
@@ -65,7 +71,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   photo: {
     width: '100%',
-    height: 220,
+    maxHeight: 480,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.surface,
   },
