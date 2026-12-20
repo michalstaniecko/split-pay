@@ -10,11 +10,12 @@ import { BucketUploadError, type LocalPhoto } from './photo-draft';
 
 /**
  * Photos (ADR-0006): the API signs URLs, the phone uploads to and reads from
- * the private bucket directly. Read URLs live 10 minutes, so these queries go
- * stale after 5 and refresh in the background; images are cached by photo id
- * (`cacheKey`), so a fresh URL doesn't download the photo again.
+ * the private bucket directly. Read URLs live 10 minutes, so these queries
+ * refresh in the background before they run out. They refetch on every mount,
+ * like the entries, so a photo a moderator removed goes as fast as a redacted
+ * title; images are cached by photo id (`cacheKey`), so a fresh URL doesn't
+ * download the photo again.
  */
-const URL_STALE_MS = 5 * 60 * 1000;
 const URL_REFRESH_MS = 9 * 60 * 1000;
 
 export const photoKeys = {
@@ -37,7 +38,6 @@ export const receiptsQuery = (groupId: string) =>
         synced: () => parseResponse(api.groups[':groupId'].receipts.$get({ param: { groupId } })),
       }),
     select: (data) => new Map(data.receipts.map((r) => [r.entryId, { photoId: r.photoId, url: r.url }])),
-    staleTime: URL_STALE_MS,
     refetchInterval: URL_REFRESH_MS,
     retry: false,
   });
@@ -55,7 +55,6 @@ export const groupAvatarsQuery = (groupId: string) =>
         synced: () => parseResponse(api.groups[':groupId'].avatars.$get({ param: { groupId } })),
       }),
     select: (data) => new Map(data.avatars.map((a) => [a.memberId, a.url])),
-    staleTime: URL_STALE_MS,
     refetchInterval: URL_REFRESH_MS,
     retry: false,
   });
@@ -66,7 +65,6 @@ export const myAvatarQuery = () =>
     queryKey: photoKeys.myAvatar(),
     queryFn: () => parseResponse(api.me.avatar.$get()),
     select: (data) => data.avatar,
-    staleTime: URL_STALE_MS,
     refetchInterval: URL_REFRESH_MS,
     retry: false,
   });
