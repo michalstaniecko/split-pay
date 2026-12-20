@@ -54,6 +54,10 @@ msgstr "{count, plural, one {# person} other {# people}}"
 msgid "{count, plural, one {# zmiana z tego telefonu nie została jeszcze wysłana i po wylogowaniu przepadnie.} few {# zmiany z tego telefonu nie zostały jeszcze wysłane i po wylogowaniu przepadną.} many {# zmian z tego telefonu nie zostało jeszcze wysłanych i po wylogowaniu przepadną.} other {# zmiany z tego telefonu nie zostały jeszcze wysłane i po wylogowaniu przepadną.}}"
 msgstr "{count, plural, one {# change from this phone hasn't been sent yet and will be lost when you sign out.} other {# changes from this phone haven't been sent yet and will be lost when you sign out.}}"
 
+#: src/features/groups/group-info-links.tsx
+msgid "{count, plural, one {# zmiana} few {# zmiany} many {# zmian} other {# zmiany}}"
+msgstr "{count, plural, one {# change} other {# changes}}"
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "{date}, razem {total}"
 msgstr "{date}, total {total}"
@@ -179,6 +183,10 @@ msgstr "Activity"
 #: src/components/inbox-header-buttons.tsx
 msgid "Aktywność, nowe zmiany"
 msgstr "Activity, new changes"
+
+#: src/features/groups/group-info-links.tsx
+msgid "Aktywny"
+msgstr "Active"
 
 #: src/features/entries/use-entry-labels.ts
 msgid "Alkohol"
@@ -387,7 +395,6 @@ msgstr "For: {recipients}"
 msgid "Dni × osoby"
 msgstr "Days × people"
 
-#: src/app/(app)/groups/[groupId]/info.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Dni × osoby i kategorie"
 msgstr "Days × people and categories"
@@ -637,7 +644,7 @@ msgstr "Entry history"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/history.tsx
-#: src/app/(app)/groups/[groupId]/info.tsx
+#: src/features/groups/group-info-links.tsx
 msgid "Historia zmian"
 msgstr "Change history"
 
@@ -924,7 +931,8 @@ msgstr "Amounts add up to {sum} of {total} — {diff} too much."
 msgid "Licencja: GNU AGPL v3"
 msgstr "Licence: GNU AGPL v3"
 
-#: src/app/(app)/groups/[groupId]/info.tsx
+#: src/app/(app)/_layout.tsx
+#: src/features/groups/group-info-links.tsx
 msgid "Link grupy"
 msgstr "Group link"
 
@@ -1107,10 +1115,6 @@ msgstr "Could not load groups."
 #: src/features/web-view/public-error.tsx
 msgid "Nie udało się wczytać grupy."
 msgstr "Could not load the group."
-
-#: src/features/history/history-section.tsx
-msgid "Nie udało się wczytać historii."
-msgstr "Couldn't load the history."
 
 #: src/features/group-link/group-share-panel.tsx
 msgid "Nie udało się wczytać linku grupy."
@@ -1467,14 +1471,6 @@ msgstr "Split"
 msgid "Podział: {value}"
 msgstr "Split: {value}"
 
-#: src/app/(app)/groups/[groupId]/info.tsx
-msgid "Pokaż"
-msgstr "Show"
-
-#: src/features/history/history-section.tsx
-msgid "Pokaż całą historię"
-msgstr "Show the whole history"
-
 #: src/app/(app)/admin.tsx
 msgid "Pokaż cały dziennik"
 msgstr "Show the whole log"
@@ -1753,8 +1749,8 @@ msgid "Stary link i kod QR przestaną działać. Osoby w grupie zostają."
 msgstr "The old link and QR code will stop working. Members stay in the group."
 
 #: src/app/(app)/_layout.tsx
-#: src/app/(app)/groups/[groupId]/info.tsx
 #: src/app/g/[token]/_layout.tsx
+#: src/features/groups/group-info-links.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Statystyki"
 msgstr "Stats"
