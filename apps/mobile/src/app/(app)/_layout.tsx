@@ -162,6 +162,7 @@ export default function AppLayout() {
           <Stack.Screen name="profile/payout-details" options={{ title: t`Dane do spłaty` }} />
           <Stack.Screen name="profile/notifications" options={{ title: t`Powiadomienia` }} />
           <Stack.Screen name="profile/delete-account" options={{ title: t`Usuń konto` }} />
+          <Stack.Screen name="groups/[groupId]/link" options={{ title: t`Link grupy` }} />
           <Stack.Screen name="groups/[groupId]/stats" options={{ title: t`Statystyki` }} />
           <Stack.Screen name="groups/[groupId]/history" options={{ title: t`Historia zmian` }} />
           {/* Content reporting (#27, #220) + admin panel. */}

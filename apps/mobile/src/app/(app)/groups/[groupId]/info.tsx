@@ -1,6 +1,6 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { availableGroupActions, type GroupActions, isRedacted } from '@split-pay/shared';
+import { availableGroupActions, isRedacted } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
@@ -10,13 +10,12 @@ import { GroupNotFound } from '@/components/group-not-found';
 import { Section } from '@/components/section';
 import { PersonalClaimLinkButton } from '@/features/claims/personal-claim-link-button';
 import { canShareLinks } from '@/features/group-link/group-link';
-import { GroupLinkSection } from '@/features/group-link/group-link-section';
 import { AttendanceGridView } from '@/features/groups/attendance-grid-view';
+import { GroupInfoLinks } from '@/features/groups/group-info-links';
 import { GroupLifecycleSection } from '@/features/groups/group-lifecycle-section';
 import { GroupSettingsSection } from '@/features/groups/group-settings-section';
 import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
 import { type MemberRow, memberRows } from '@/features/groups/member-form';
-import { HistorySection } from '@/features/history/history-section';
 import { RemovedAfterReportNotice } from '@/features/moderation/removed-after-report-notice';
 import { LocalDataNotice } from '@/features/offline/local-data-notice';
 import { MemberAvatar } from '@/features/photos/member-avatar';
@@ -25,8 +24,9 @@ import { useFormatters } from '@/i18n/use-formatters';
 import { authClient } from '@/lib/auth-client';
 
 /**
- * Group info (GLOSSARY): members, group link (not when archived), Stats, change history,
- * settings, then leave / archive / delete at the bottom. A local group (ADR-0021)
+ * Group info (GLOSSARY), variant A+B of #243: members, the settings switches,
+ * rows that open the group link, Stats and the change history, then archive /
+ * leave / delete and the report link at the bottom. A local group (ADR-0021)
  * shows the "Dane są tylko na tym telefonie" notice and only what works on this
  * phone alone (`availableGroupActions`).
  */
@@ -55,7 +55,6 @@ function GroupInfo({ group }: { group: GroupDetail }) {
     });
   const count = group.members.length;
   const dates = group.startDate && group.endDate ? `${format.date(group.startDate)} – ${format.date(group.endDate)}` : null;
-  const soon = t`Wkrótce`;
   const avatars = useQuery(groupAvatarsQuery(group.id)).data;
   // Gender-neutral: the owner's name follows a colon, never "założyciel".
   const owner = rows.find((row) => row.isOwner)?.displayName;
@@ -96,60 +95,12 @@ function GroupInfo({ group }: { group: GroupDetail }) {
         ) : null}
         {actions.tripDates ? <AttendanceGridView group={group} /> : null}
       </Section>
-      <OtherSections group={group} actions={actions} archived={archived} />
-    </ScrollView>
-  );
-}
-
-/** Group link, Stats, change history, settings, then leave / archive / delete — as far as the group offers them. */
-function OtherSections({ group, actions, archived }: { group: GroupDetail; actions: GroupActions; archived: boolean }) {
-  const { t } = useLingui();
-  return (
-    <>
-      {actions.groupLink && !archived ? (
-        <Section title={t`Link grupy`}>
-          <GroupLinkSection groupId={group.id} groupName={group.name} />
-        </Section>
-      ) : null}
-      {actions.stats ? <StatsSection groupId={group.id} /> : null}
-      {actions.changeHistory ? (
-        <Section title={t`Historia zmian`}>
-          <HistorySection group={group} />
-        </Section>
-      ) : null}
       <Section title={t`Ustawienia`}>
         <GroupSettingsSection group={group} />
       </Section>
+      <GroupInfoLinks group={group} />
       <GroupLifecycleSection group={group} />
-    </>
-  );
-}
-
-/**
- * Stats: a card with the "Statystyki" header (a header for screen readers) and
- * a "Pokaż" button. Tapping anywhere on the card opens Stats too; for screen
- * readers that is the button alone.
- */
-function StatsSection({ groupId }: { groupId: string }) {
-  const { t } = useLingui();
-  const open = () => router.push({ pathname: '/groups/[groupId]/stats', params: { groupId } });
-  return (
-    <Pressable accessible={false} onPress={open} style={({ pressed }) => pressed && styles.pressed}>
-      <Section
-        title={t`Statystyki`}
-        trailing={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint={t`Dni × osoby i kategorie`}
-            // ~18 pt of text; 14 above and below make the target 44.
-            hitSlop={14}
-            onPress={open}
-            style={({ pressed }) => pressed && styles.pressed}>
-            <Text style={styles.chevron}>{t`Pokaż`}</Text>
-          </Pressable>
-        }
-      />
-    </Pressable>
+    </ScrollView>
   );
 }
 

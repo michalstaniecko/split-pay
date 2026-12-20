@@ -77,6 +77,17 @@ describe('ListGroup', () => {
     expect(textOf(html)).toEqual(['Prywatność reklam', 'O aplikacji', '1.0.0']);
   });
 
+  it('renders nothing when every row is null', () => {
+    expect(
+      render(
+        <ListGroup>
+          {null}
+          {false}
+        </ListGroup>,
+      ),
+    ).toBe('');
+  });
+
   it('is a rounded card on the surface', () => {
     const html = render(
       <ListGroup>
