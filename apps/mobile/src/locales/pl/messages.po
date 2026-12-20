@@ -50,7 +50,7 @@ msgstr "{0}: przypomniano dziś"
 msgid "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 msgstr "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 
-#: src/app/(app)/profile.tsx
+#: src/app/(app)/profile/index.tsx
 msgid "{count, plural, one {# zmiana z tego telefonu nie została jeszcze wysłana i po wylogowaniu przepadnie.} few {# zmiany z tego telefonu nie zostały jeszcze wysłane i po wylogowaniu przepadną.} many {# zmian z tego telefonu nie zostało jeszcze wysłanych i po wylogowaniu przepadną.} other {# zmiany z tego telefonu nie zostały jeszcze wysłane i po wylogowaniu przepadną.}}"
 msgstr "{count, plural, one {# zmiana z tego telefonu nie została jeszcze wysłana i po wylogowaniu przepadnie.} few {# zmiany z tego telefonu nie zostały jeszcze wysłane i po wylogowaniu przepadną.} many {# zmian z tego telefonu nie zostało jeszcze wysłanych i po wylogowaniu przepadną.} other {# zmiany z tego telefonu nie zostały jeszcze wysłane i po wylogowaniu przepadną.}}"
 
@@ -189,7 +189,7 @@ msgstr "Alkohol"
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/app/(app)/new-group.tsx
 #: src/app/(app)/new.tsx
-#: src/app/(app)/profile.tsx
+#: src/app/(app)/profile/index.tsx
 #: src/app/(app)/quick-bill.tsx
 #: src/app/(app)/report.tsx
 #: src/features/claims/claim-messages.tsx
@@ -257,6 +257,10 @@ msgstr "Błąd"
 msgid "BLIK"
 msgstr "BLIK"
 
+#: src/app/(app)/profile/index.tsx
+msgid "Brak"
+msgstr "Brak"
+
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Brak danych do spłaty. Zapytaj o nie bezpośrednio."
 msgstr "Brak danych do spłaty. Zapytaj o nie bezpośrednio."
@@ -305,6 +309,10 @@ msgid "cały wyjazd"
 msgstr "cały wyjazd"
 
 #: src/features/theme/theme-picker.tsx
+msgid "ciemny"
+msgstr "ciemny"
+
+#: src/features/theme/theme-picker.tsx
 msgid "Ciemny"
 msgstr "Ciemny"
 
@@ -348,8 +356,9 @@ msgstr "Częściowo zwrócone · zostało {left}"
 msgid "Członkowie"
 msgstr "Członkowie"
 
+#: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
-#: src/features/profile/payout-details-section.tsx
+#: src/app/(app)/profile/index.tsx
 msgid "Dane do spłaty"
 msgstr "Dane do spłaty"
 
@@ -678,6 +687,10 @@ msgid "Jak usunąć konto"
 msgstr "Jak usunąć konto"
 
 #: src/features/theme/theme-picker.tsx
+msgid "jasny"
+msgstr "jasny"
+
+#: src/features/theme/theme-picker.tsx
 msgid "Jasny"
 msgstr "Jasny"
 
@@ -709,6 +722,9 @@ msgstr "Jesteś na tej liście?"
 msgid "Jesteś offline. Nowe wpisy wyślemy po połączeniu."
 msgstr "Jesteś offline. Nowe wpisy wyślemy po połączeniu."
 
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/profile/index.tsx
+#: src/app/(app)/settings/index.tsx
 #: src/components/language-picker.tsx
 msgid "Język"
 msgstr "Język"
@@ -779,6 +795,10 @@ msgstr "Konflikt zmian: {title}. Pokaż szczegóły"
 #: src/app/(app)/admin.tsx
 msgid "Konta bez reklam"
 msgstr "Konta bez reklam"
+
+#: src/app/(app)/_layout.tsx
+msgid "Konto"
+msgstr "Konto"
 
 #: src/app/(app)/admin.tsx
 msgid "Konto nie było zablokowane."
@@ -912,6 +932,9 @@ msgstr "Link grupy"
 msgid "Link nieważny"
 msgstr "Link nieważny"
 
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/profile/index.tsx
+#: src/app/(app)/settings/index.tsx
 #: src/features/theme/theme-picker.tsx
 msgid "Motyw"
 msgstr "Motyw"
@@ -1233,7 +1256,9 @@ msgstr "Nr konta"
 msgid "Numer konta"
 msgstr "Numer konta"
 
-#: src/features/profile/about-section.tsx
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/profile/index.tsx
+#: src/app/(app)/settings/index.tsx
 msgid "O aplikacji"
 msgstr "O aplikacji"
 
@@ -1359,7 +1384,7 @@ msgstr "Paliwo"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/_layout.web.tsx
-#: src/app/(app)/profile.tsx
+#: src/app/(app)/profile/index.tsx
 msgid "Panel administratora"
 msgstr "Panel administratora"
 
@@ -1470,7 +1495,8 @@ msgstr "Polityka prywatności"
 msgid "Potwierdź"
 msgstr "Potwierdź"
 
-#: src/features/notifications/notification-switches.tsx
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/profile/index.tsx
 msgid "Powiadomienia"
 msgstr "Powiadomienia"
 
@@ -1511,10 +1537,14 @@ msgid "Pozycje osobiste ({0}) przekraczają kwotę wydatku ({1})."
 msgstr "Pozycje osobiste ({0}) przekraczają kwotę wydatku ({1})."
 
 #: src/app/(app)/_layout.tsx
-#: src/app/(app)/profile.tsx
 #: src/components/inbox-header-buttons.tsx
 msgid "Profil"
 msgstr "Profil"
+
+#: src/app/(app)/profile/index.tsx
+#: src/app/(app)/settings/index.tsx
+msgid "Prywatność reklam"
+msgstr "Prywatność reklam"
 
 #: src/features/claims/claim-messages.tsx
 msgid "Przejęcie profilu {memberName}: {claimerName}"
@@ -1729,6 +1759,14 @@ msgstr "Stary link i kod QR przestaną działać. Osoby w grupie zostają."
 msgid "Statystyki"
 msgstr "Statystyki"
 
+#: src/app/(app)/settings/index.tsx
+msgid "Synchronizuj grupy między telefonami"
+msgstr "Synchronizuj grupy między telefonami"
+
+#: src/features/theme/theme-picker.tsx
+msgid "systemowy"
+msgstr "systemowy"
+
 #: src/features/theme/theme-picker.tsx
 msgid "Systemowy"
 msgstr "Systemowy"
@@ -1756,8 +1794,8 @@ msgid "Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj ją, żeby da
 msgstr "Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj ją, żeby dalej korzystać z grup. Zmiany zapisane bez internetu zostaną wysłane po aktualizacji."
 
 #: src/features/profile/about-section.tsx
-msgid "Tabwick, wersja {version}"
-msgstr "Tabwick, wersja {version}"
+msgid "Tabwick, wersja {appVersion}"
+msgstr "Tabwick, wersja {appVersion}"
 
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
@@ -2007,14 +2045,9 @@ msgstr "Uproszczone długi"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/info.tsx
-#: src/app/(app)/settings.tsx
 #: src/components/inbox-header-buttons.tsx
 msgid "Ustawienia"
 msgstr "Ustawienia"
-
-#: src/features/ads/privacy-options-button.tsx
-msgid "Ustawienia prywatności reklam"
-msgstr "Ustawienia prywatności reklam"
 
 #: src/app/(app)/admin.tsx
 #: src/features/entries/entry-actions-menu.tsx
@@ -2034,6 +2067,7 @@ msgstr "Usuń grupę"
 msgid "Usuń grupę na zawsze"
 msgstr "Usuń grupę na zawsze"
 
+#: src/app/(app)/_layout.tsx
 #: src/features/profile/delete-account-section.tsx
 msgid "Usuń konto"
 msgstr "Usuń konto"
@@ -2041,6 +2075,10 @@ msgstr "Usuń konto"
 #: src/features/profile/delete-account-section.tsx
 msgid "Usuń konto i moją nazwę z grup"
 msgstr "Usuń konto i moją nazwę z grup"
+
+#: src/app/(app)/profile/index.tsx
+msgid "Usuń konto…"
+msgstr "Usuń konto…"
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Usuń na zawsze"
@@ -2222,6 +2260,10 @@ msgstr "Więcej szczegółów: {detailsSummary}"
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Wkrótce"
 msgstr "Wkrótce"
+
+#: src/app/(app)/profile/index.tsx
+msgid "Włączone"
+msgstr "Włączone"
 
 #: src/features/history/describe-change.ts
 msgid "Włączono upraszczanie długów"
@@ -2418,6 +2460,10 @@ msgstr "Wyjazd z datami"
 msgid "Wyjazd, mieszkanie albo inne wspólne wydatki"
 msgstr "Wyjazd, mieszkanie albo inne wspólne wydatki"
 
+#: src/app/(app)/profile/index.tsx
+msgid "Wyłączone"
+msgstr "Wyłączone"
+
 #: src/features/notifications/notification-switches.tsx
 msgid "Wyłączone: grupa odświeża się w tle, ale bez powiadomień."
 msgstr "Wyłączone: grupa odświeża się w tle, ale bez powiadomień."
@@ -2426,12 +2472,12 @@ msgstr "Wyłączone: grupa odświeża się w tle, ale bez powiadomień."
 msgid "Wyłączono upraszczanie długów"
 msgstr "Wyłączono upraszczanie długów"
 
-#: src/app/(app)/profile.tsx
+#: src/app/(app)/profile/index.tsx
 msgid "Wylogować się?"
 msgstr "Wylogować się?"
 
 #: src/app/(app)/_layout.web.tsx
-#: src/app/(app)/profile.tsx
+#: src/app/(app)/profile/index.tsx
 #: src/app/blocked.tsx
 #: src/features/moderation/admin-gate.tsx
 msgid "Wyloguj się"
@@ -2553,7 +2599,7 @@ msgstr "zakup"
 msgid "Zakupy spożywcze"
 msgstr "Zakupy spożywcze"
 
-#: src/app/(app)/profile.tsx
+#: src/app/(app)/profile/account.tsx
 msgid "Zalogowano jako"
 msgstr "Zalogowano jako"
 
@@ -2561,7 +2607,7 @@ msgstr "Zalogowano jako"
 msgid "Zaloguj"
 msgstr "Zaloguj"
 
-#: src/app/(app)/settings.tsx
+#: src/app/(app)/settings/index.tsx
 #: src/app/(auth)/sign-in.tsx
 msgid "Zaloguj się"
 msgstr "Zaloguj się"
@@ -2573,6 +2619,10 @@ msgstr "Zaloguj się, by dołączyć do grupy."
 #: src/app/(app)/index.tsx
 msgid "Zaloguj się, by zapraszać znajomych"
 msgstr "Zaloguj się, by zapraszać znajomych"
+
+#: src/app/(app)/settings/index.tsx
+msgid "Zaloguj się, żeby zapraszać znajomych i mieć grupy na każdym urządzeniu."
+msgstr "Zaloguj się, żeby zapraszać znajomych i mieć grupy na każdym urządzeniu."
 
 #. placeholder {0}: details.closedReports
 #: src/app/(app)/admin.tsx

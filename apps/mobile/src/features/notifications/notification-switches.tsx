@@ -10,14 +10,13 @@ import {
   useSetNotificationsEnabled,
 } from './notifications-query';
 
-/** Profile: notifications on/off for every group. */
+/** Profile → Powiadomienia: notifications on/off for every group. */
 export function NotificationsSection() {
   const { t } = useLingui();
   const setting = useQuery(notificationSettingQuery());
   const update = useSetNotificationsEnabled();
   return (
     <View style={styles.section}>
-      <Text style={styles.title}>{t`Powiadomienia`}</Text>
       <View style={styles.container}>
         <NotificationSwitch
           label={t`Powiadomienia push`}
@@ -78,11 +77,6 @@ const styles = StyleSheet.create((theme) => ({
   section: {
     alignSelf: 'stretch',
     gap: theme.space(2),
-  },
-  title: {
-    fontSize: theme.font.sizeMd,
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.text,
   },
   container: {
     gap: theme.space(1),
