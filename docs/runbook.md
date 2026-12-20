@@ -507,7 +507,7 @@ node --env-file=.env ../../node_modules/vitest/vitest.mjs run src/otp-email/zept
 
 ### Sign-in code limits
 
-[ADR-0031](adr/0031-sign-in-code-limits.md): 5 codes per email per hour (Postgres), 5 code requests and 10 sign-in attempts per IP per 10 minutes (memory, reset on restart), 3 attempts per code. Over a limit the API answers `429` and the app shows "could not send the code". A locked-out user waits for the hour to end, or an operator clears their counter. Anyone who knows an email can lock it out this way (ADR-0031), so expect it as an abuse pattern.
+[ADR-0031](adr/0031-sign-in-code-limits.md): 5 codes per email per hour (Postgres), 5 code requests and 10 sign-in attempts per IP per 10 minutes (memory, reset on restart), 3 attempts per code. Over a limit the API answers `429` and the app shows "Too many attempts. Please try again in a few minutes." (builds before #255 show "Couldn't send the code" or "Invalid or expired code" instead). A locked-out user waits for the hour to end, or an operator clears their counter. Anyone who knows an email can lock it out this way (ADR-0031), so expect it as an abuse pattern.
 
 To clear one email's counter, compute its hash in the API resource's **Terminal** (the table stores an HMAC keyed with `BETTER_AUTH_SECRET`, never the email):
 
