@@ -2541,6 +2541,10 @@ msgstr "What for?"
 msgid "Za co? np. Pizza u Kasi"
 msgstr "What for? e.g. Pizza at Kasia's"
 
+#: src/app/(auth)/sign-in.tsx
+msgid "Za dużo prób. Spróbuj ponownie za kilka minut."
+msgstr "Too many attempts. Please try again in a few minutes."
+
 #. placeholder {0}: account.email
 #: src/app/(app)/admin.tsx
 msgid "Zablokować konto {0}?"
