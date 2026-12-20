@@ -2,6 +2,7 @@ import type { FeatureFlags, MinSupported } from '@split-pay/shared';
 import { parseResponse } from 'hono/client';
 import { createApp } from '../src/app';
 import { createAuth } from '../src/auth';
+import type { SignInLimits } from '../src/sign-in-code-cap';
 import { createApiClient } from '../src/client';
 import type { OtpMessage, OtpSender } from '../src/otp-email/message';
 import type { ReviewAccount } from '../src/review-account';
@@ -25,6 +26,8 @@ export function createTestApp(
     reviewAccount?: ReviewAccount;
     /** Better Auth's per-IP rate limit (off in tests unless set; its counters are per process). */
     ipRateLimit?: boolean;
+    /** `off` drops the per-IP limit and the per-email cap on sign-in codes. */
+    signInLimits?: SignInLimits;
     /** Browser origins of the web app (ADR-0028): trusted by Better Auth and CORS. */
     webOrigins?: string[];
     /** Deployed commit served by `/version`. */
@@ -41,6 +44,7 @@ export function createTestApp(
     onOtpError,
     reviewAccount,
     ipRateLimit,
+    signInLimits,
     ...appOptions
   } = options;
   const sentOtps: SentOtp[] = [];
@@ -55,6 +59,7 @@ export function createTestApp(
     ...(onOtpError ? { onOtpError } : {}),
     ...(reviewAccount ? { reviewAccount } : {}),
     ...(ipRateLimit !== undefined ? { ipRateLimit } : {}),
+    ...(signInLimits ? { signInLimits } : {}),
     ...(appOptions.webOrigins ? { webOrigins: appOptions.webOrigins } : {}),
     ...(appOptions.adminEmails ? { adminEmails: appOptions.adminEmails } : {}),
     baseURL: 'http://localhost:3000',

@@ -23,6 +23,23 @@ export const CODE_SENDING_PATHS: readonly string[] = [
   '/forget-password/email-otp',
 ];
 
+/**
+ * Whether the sign-in code limits apply: the per-email cap here and Better Auth's per-IP
+ * limit (ADR-0031). `off` is for internal testing before the store launch only.
+ */
+export type SignInLimits = 'on' | 'off';
+
+/**
+ * `SIGN_IN_LIMITS`: `on` or `off` (any case). Unset or empty = `on`. Throws on any other
+ * value, so a typo cannot silently turn the limits off.
+ */
+export function signInLimitsFromEnv(env: Record<string, string | undefined>): SignInLimits {
+  const value = (env.SIGN_IN_LIMITS ?? '').trim().toLowerCase();
+  if (value === '' || value === 'on') return 'on';
+  if (value === 'off') return 'off';
+  throw new Error('SIGN_IN_LIMITS must be on or off');
+}
+
 /** Same answer as Better Auth's own rate limit, for every email, so it reveals nothing about the account. */
 const TOO_MANY_REQUESTS = { code: 'TOO_MANY_REQUESTS', message: 'Too many requests. Please try again later.' };
 

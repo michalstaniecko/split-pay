@@ -13,6 +13,7 @@ import { deployedCommitFromEnv } from './version';
 import { webAuthOriginsFromEnv } from './web-origins';
 import { assertReviewAccountIsNotAdmin, reviewAccountFromEnv, type ReviewAccount } from './review-account';
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
+import { signInLimitsFromEnv, type SignInLimits } from './sign-in-code-cap';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
 import { frankfurterRateSource } from './rates/source';
@@ -55,6 +56,15 @@ try {
 } catch (error) {
   refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
 }
+// SIGN_IN_LIMITS=off drops the per-IP and per-email limits on sign-in codes (ADR-0031), for
+// internal testing before the store launch. Unset or `on` = limits apply; any other value stops the start.
+let signInLimits: SignInLimits;
+try {
+  signInLimits = signInLimitsFromEnv(process.env);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
+}
+if (signInLimits === 'off') console.warn('[auth] SIGN_IN_LIMITS=off: sign-in codes have no per-IP or per-email limit');
 
 const port = Number(process.env.PORT ?? 3000);
 // Postgres ending connections (restart, pg_terminate_backend) must not kill the API (#187):
@@ -93,6 +103,7 @@ const auth = createAuth({
   secret: requireEnv('BETTER_AUTH_SECRET'),
   webOrigins,
   adminEmails,
+  signInLimits,
   ...(reviewAccount ? { reviewAccount } : {}),
 });
 // MIN_APP_VERSION_IOS / MIN_APP_VERSION_ANDROID (ADR-0033): older store builds get 426 and must
