@@ -4,10 +4,12 @@ import { StyleSheet } from 'react-native-unistyles';
 
 /**
  * Settings rows on one rounded card (#243), with a hairline between them.
- * Rows rendered as `null` (a setting that does not apply) leave no gap.
+ * Rows rendered as `null` (a setting that does not apply) leave no gap,
+ * and a group whose rows are all `null` renders nothing.
  */
 export function ListGroup({ children }: { children: ReactNode }) {
   const rows = Children.toArray(children);
+  if (rows.length === 0) return null;
   return (
     <View style={styles.group}>
       {rows.map((row, index) => (
