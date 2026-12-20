@@ -4,13 +4,16 @@ import { useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { GroupNotFound } from '@/components/group-not-found';
+import { ReportLink } from '@/components/report-link';
 import { myMemberId } from '@/features/entries/conversation';
 import { useRemoveMember } from '@/features/groups/group-lifecycle-query';
+import { reportablePhoto } from '@/features/moderation/moderation';
+import { groupAvatarPhotosQuery } from '@/features/moderation/moderation-query';
 import { RemovedAfterReportNotice } from '@/features/moderation/removed-after-report-notice';
 import { parseMemberName } from '@/features/groups/member-form';
 import { type GroupDetailData, groupQuery, useAddMember, useRenameMember } from '@/features/groups/groups-query';
@@ -24,8 +27,9 @@ import { confirmAction } from '@/lib/confirm';
  * Sheet from Group info: adds a member without an account (no `memberId`) or
  * renames one (`memberId`). ADR-0007, ADR-0008. A member I may not rename
  * (someone else's account, or any member of an archived group) gets
- * "Zgłoś osobę" and "Usuń z grupy" instead (#220, ADR-0032); a member without
- * an account, "Zgłoś osobę" under the form. Neither in a local group (ADR-0021).
+ * "Usuń z grupy", "Zgłoś osobę" and, with a profile photo, "Zgłoś zdjęcie
+ * profilowe" instead (#220, #243, ADR-0032); a member without an account,
+ * "Zgłoś osobę" under the form. Neither in a local group (ADR-0021).
  */
 export default function MemberSheet() {
   const { theme } = useUnistyles();
@@ -56,9 +60,9 @@ function useReportMember(group: GroupDetailData, memberId: string | undefined) {
 }
 
 /**
- * Another member I cannot rename: "Zgłoś osobę" and, for someone else's
- * account (not the owner's, not in an archived group), "Usuń z grupy" with a
- * confirmation. Removal is not a ban: the member stays, without an account.
+ * Another member I cannot rename: for someone else's account (not the
+ * owner's, not in an archived group), "Usuń z grupy" with a confirmation, then
+ * the report links. Removal is not a ban: the member stays, without an account.
  */
 function MemberActions({ group, memberId }: { group: GroupDetailData; memberId: string }) {
   const { t } = useLingui();
@@ -66,6 +70,7 @@ function MemberActions({ group, memberId }: { group: GroupDetailData; memberId: 
   const userId = authClient.useSession().data?.user.id;
   const remove = useRemoveMember(group.id);
   const report = useReportMember(group, memberId);
+  const avatarPhotos = useQuery(groupAvatarPhotosQuery(group.id)).data;
   const avatarRemovedByReport = useQuery({
     ...groupAvatarsQuery(group.id),
     select: (data) => data.removedByReport.includes(memberId),
@@ -74,6 +79,7 @@ function MemberActions({ group, memberId }: { group: GroupDetailData; memberId: 
   if (!member) return null;
   const name = memberName(member, locale);
   const me = myMemberId(group, userId);
+  const photoId = reportablePhoto(avatarPhotos, { id: member.id, isMe: member.id === me });
   const removable =
     availableGroupActions(group).reporting &&
     group.archivedAt === null &&
@@ -95,15 +101,21 @@ function MemberActions({ group, memberId }: { group: GroupDetailData; memberId: 
       <Text style={styles.title}>{name}</Text>
       {isRedacted(member.displayName) ? <RemovedAfterReportNotice /> : null}
       {avatarRemovedByReport ? <RemovedAfterReportNotice content="avatar" /> : null}
-      {report ? <Button variant="secondary" label={t`Zgłoś osobę`} onPress={report} /> : null}
       {removable ? (
         <>
-          <Button variant="secondary" label={t`Usuń z grupy`} loading={remove.isPending} onPress={() => void confirmRemove()} />
+          <Button variant="destructive" label={t`Usuń z grupy`} loading={remove.isPending} onPress={() => void confirmRemove()} />
           <Text style={styles.hint}>{t`Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem.`}</Text>
         </>
       ) : null}
       {remove.isError ? <Text style={styles.error}>{t`Nie udało się usunąć osoby z grupy. Spróbuj ponownie.`}</Text> : null}
-      <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
+      {report ? <ReportLink label={t`Zgłoś osobę`} onPress={report} /> : null}
+      {photoId ? (
+        <ReportLink
+          label={t`Zgłoś zdjęcie profilowe`}
+          onPress={() => router.replace({ pathname: '/report', params: { kind: 'photo', photoId } })}
+        />
+      ) : null}
     </View>
   );
 }
@@ -127,7 +139,7 @@ function MemberForm({ group, memberId }: { group: GroupDetailData; memberId: str
     return (
       <View style={styles.container}>
         <Text style={styles.text}>{t`Tej osoby nie ma już w grupie.`}</Text>
-        <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+        <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
       </View>
     );
   }
@@ -173,16 +185,8 @@ function MemberForm({ group, memberId }: { group: GroupDetailData; memberId: str
       {invalid ? <Text style={styles.error}>{t`Podaj imię.`}</Text> : null}
       {mutation.isError ? <Text style={styles.error}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
       <Button label={existing ? t`Zapisz` : t`Dodaj`} onPress={submit} loading={mutation.isPending} />
-      <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
-      {report ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint={t`Wysyła zgłoszenie do administratorów`}
-          onPress={report}
-          style={({ pressed }) => [styles.report, pressed && styles.pressed]}>
-          <Text style={styles.reportLabel}>{t`Zgłoś osobę`}</Text>
-        </Pressable>
-      ) : null}
+      <Button variant="tertiary" label={t`Anuluj`} onPress={closeSheet} />
+      {report ? <ReportLink label={t`Zgłoś osobę`} onPress={report} /> : null}
     </View>
   );
 }
@@ -229,18 +233,5 @@ const styles = StyleSheet.create((theme) => ({
   error: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.negative,
-  },
-  report: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 44,
-  },
-  reportLabel: {
-    fontSize: theme.font.sizeSm,
-    color: theme.colors.textMuted,
-    textDecorationLine: 'underline',
-  },
-  pressed: {
-    opacity: 0.6,
   },
 }));

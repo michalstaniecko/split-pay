@@ -136,7 +136,7 @@ function AddPeople({ group }: { group: GroupDetail }) {
 
       <View style={styles.actions}>
         <Button label={t`Gotowe`} onPress={() => (open ? add(finish) : finish())} disabled={addMember.isPending} />
-        <Button variant="secondary" label={t`Zrobię to później`} onPress={finish} />
+        <Button variant="tertiary" label={t`Zrobię to później`} onPress={finish} />
       </View>
     </FormScrollView>
   );

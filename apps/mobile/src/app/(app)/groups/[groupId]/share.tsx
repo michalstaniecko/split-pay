@@ -35,7 +35,7 @@ export default function GroupShareSheet() {
       ) : (
         <Text style={styles.muted}>{t`Do tej grupy nie można zaprosić przez link.`}</Text>
       )}
-      <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
     </ScrollView>
   );
 }

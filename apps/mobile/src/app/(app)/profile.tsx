@@ -86,7 +86,7 @@ export default function ProfileScreen() {
         <NotificationsSection />
         <LanguagePicker />
         <ThemePicker />
-        <Button variant="secondary" label={t`Wyloguj się`} onPress={() => void signOut()} loading={signingOut} />
+        <Button variant="destructive" label={t`Wyloguj się`} onPress={() => void signOut()} loading={signingOut} />
         {/* Admins only (ADMIN_EMAILS on the API, #27). */}
         {me.data?.isAdmin ? (
           <Button variant="secondary" label={t`Panel administratora`} onPress={() => router.push('/admin')} />

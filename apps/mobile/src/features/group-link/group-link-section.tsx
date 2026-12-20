@@ -25,11 +25,11 @@ export function GroupLinkSection({ groupId, groupName }: { groupId: string; grou
         <View style={styles.confirm}>
           <Text style={styles.muted}>{t`Stary link i kod QR przestaną działać. Osoby w grupie zostają.`}</Text>
           <Button label={t`Unieważnij i utwórz nowy`} loading={revoke.isPending} onPress={confirmRevoke} />
-          <Button variant="secondary" label={t`Anuluj`} onPress={() => setConfirming(false)} />
+          <Button variant="tertiary" label={t`Anuluj`} onPress={() => setConfirming(false)} />
           {revoke.isError ? <Text style={styles.error}>{t`Nie udało się unieważnić linku.`}</Text> : null}
         </View>
       ) : (
-        <Button variant="secondary" label={t`Unieważnij link`} onPress={() => setConfirming(true)} />
+        <Button variant="destructive" label={t`Unieważnij link`} onPress={() => setConfirming(true)} />
       )}
     </GroupSharePanel>
   );

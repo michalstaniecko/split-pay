@@ -89,7 +89,7 @@ export default function ReportSheet() {
         loading={report.isPending}
         onPress={() => reason && target && report.mutate({ ...target, reason, details })}
       />
-      <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Anuluj`} onPress={closeSheet} />
     </FormScrollView>
   );
 }

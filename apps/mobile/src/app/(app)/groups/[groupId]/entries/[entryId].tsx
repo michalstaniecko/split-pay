@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { GroupNotFound } from '@/components/group-not-found';
+import { ReportLink } from '@/components/report-link';
 import { entriesQuery } from '@/features/entries/entries-query';
 import { knownEntries } from '@/features/entries/received-entry';
 import { unsupportedEntryText } from '@/features/entries/unsupported-entry-text';
@@ -47,7 +48,7 @@ export default function EntryDetailSheet() {
     return (
       <View style={styles.content}>
         <Text style={styles.value}>{entry ? unsupportedEntryText() : t`Tego wpisu już nie ma.`}</Text>
-        <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+        <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
       </View>
     );
   }
@@ -111,17 +112,14 @@ function EntryDetail({ group, entry, entries }: { group: GroupDetail; entry: Ent
           onPress={() => router.replace({ pathname: editScreen(entry), params: { groupId: group.id, entryId: entry.id } })}
         />
       ) : null}
-      <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
       {actions.reporting ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityHint={t`Wysyła zgłoszenie do administratorów`}
+        <ReportLink
+          label={t`Zgłoś wpis`}
           onPress={() =>
             router.replace({ pathname: '/report', params: { kind: 'entry', groupId: group.id, entryId: entry.id } })
           }
-          style={({ pressed }) => [styles.report, pressed && styles.pressed]}>
-          <Text style={styles.reportLabel}>{t`Zgłoś wpis`}</Text>
-        </Pressable>
+        />
       ) : null}
     </ScrollView>
   );
@@ -149,16 +147,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   link: {
     color: theme.colors.primary,
-    textDecorationLine: 'underline',
-  },
-  report: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 44,
-  },
-  reportLabel: {
-    fontSize: theme.font.sizeSm,
-    color: theme.colors.textMuted,
     textDecorationLine: 'underline',
   },
   pressed: {

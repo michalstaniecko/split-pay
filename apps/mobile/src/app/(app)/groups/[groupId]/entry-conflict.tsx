@@ -39,7 +39,7 @@ export default function EntryConflictSheet() {
     return (
       <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
         <Text style={styles.body}>{t`Ten konflikt jest już rozwiązany.`}</Text>
-        <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+        <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
       </ScrollView>
     );
   }

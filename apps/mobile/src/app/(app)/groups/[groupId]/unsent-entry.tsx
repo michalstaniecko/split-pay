@@ -35,7 +35,7 @@ export default function UnsentEntrySheet() {
     return (
       <ScrollView nestedScrollEnabled contentContainerStyle={styles.content}>
         <Text style={styles.body}>{t`Ten wpis nie czeka już na wysłanie.`}</Text>
-        <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+        <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
       </ScrollView>
     );
   }
@@ -70,7 +70,7 @@ export default function UnsentEntrySheet() {
         onPress={() => retry.mutate(entryId, { onSettled: closeSheet })}
       />
       <Button
-        variant="secondary"
+        variant="destructive"
         label={created ? t`Usuń wpis` : t`Odrzuć zmianę`}
         loading={discard.isPending}
         disabled={retry.isPending}

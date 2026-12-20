@@ -93,7 +93,7 @@ export default function ExpenseFormSheet() {
     return (
       <View style={styles.content}>
         <Text style={styles.value}>{t`Tego wpisu już nie ma.`}</Text>
-        <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+        <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
       </View>
     );
   }
@@ -479,7 +479,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
         loading={saving.isPending || uploading}
         disabled={deletedMeanwhile}
       />
-      <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Anuluj`} onPress={closeSheet} />
 
       {actions.foreignCurrencies ? (
         <CurrencyPicker

@@ -28,7 +28,7 @@ export default function NewSheet() {
         description={t`Wyjazd, mieszkanie albo inne wspólne wydatki`}
         onPress={() => open('/new-group')}
       />
-      <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Anuluj`} onPress={closeSheet} />
     </View>
   );
 }

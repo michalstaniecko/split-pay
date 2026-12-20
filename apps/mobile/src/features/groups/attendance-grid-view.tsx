@@ -88,7 +88,7 @@ function Grid({ group }: { group: GroupDetail }) {
       {dirty ? (
         <View style={styles.actions}>
           <Button
-            variant="secondary"
+            variant="tertiary"
             label={t`Anuluj`}
             disabled={save.isPending}
             onPress={() => setGrid(attendanceGrid(group))}

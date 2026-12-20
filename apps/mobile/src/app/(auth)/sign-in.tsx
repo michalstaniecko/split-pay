@@ -122,7 +122,7 @@ export default function SignInScreen() {
           <Button label={t`Wyślij kod`} onPress={submitEmail} loading={busy} />
           {Platform.OS !== 'web' ? (
             <Button
-              variant="secondary"
+              variant="tertiary"
               label={t`Kontynuuj bez konta`}
               onPress={continueWithoutAccount}
               disabled={busy}
@@ -159,7 +159,7 @@ export default function SignInScreen() {
             disabled={busy}
           />
           <Button
-            variant="secondary"
+            variant="tertiary"
             label={t`Zmień adres e-mail`}
             onPress={() => {
               setError(null);

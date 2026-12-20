@@ -19,6 +19,7 @@ export const ICON_NAMES = [
   'UserPlus',
   'User',
   'Settings',
+  'Flag',
   // Classic's category glyphs.
   'ShoppingCart',
   'Utensils',

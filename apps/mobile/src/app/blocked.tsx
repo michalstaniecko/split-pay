@@ -45,7 +45,7 @@ export default function BlockedAccountScreen() {
         ) : (
           <DeleteAccountSection />
         )}
-        <Button variant="secondary" label={t`Wyloguj się`} onPress={() => void signOut()} loading={signingOut} />
+        <Button variant="destructive" label={t`Wyloguj się`} onPress={() => void signOut()} loading={signingOut} />
       </View>
     </ScrollView>
   );

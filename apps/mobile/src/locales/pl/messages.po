@@ -197,7 +197,6 @@ msgstr "Alkohol"
 #: src/features/groups/attendance-grid-view.tsx
 #: src/features/groups/group-lifecycle-section.tsx
 #: src/features/history/change-row.tsx
-#: src/features/moderation/reportable-member-avatar.tsx
 #: src/features/photos/receipt-field.tsx
 #: src/features/profile/delete-account-section.tsx
 msgid "Anuluj"
@@ -946,10 +945,6 @@ msgstr "Narusza czyjąś prywatność"
 msgid "Nazwa"
 msgstr "Nazwa"
 
-#: src/features/groups/group-lifecycle-section.tsx
-msgid "Nazwa lub emoji grupy łamie zasady? Zgłoś to administratorom."
-msgstr "Nazwa lub emoji grupy łamie zasady? Zgłoś to administratorom."
-
 #: src/app/(app)/admin.tsx
 msgid "Nazwa teraz: {currentName}"
 msgstr "Nazwa teraz: {currentName}"
@@ -1504,10 +1499,6 @@ msgstr "Poza grupą"
 #: src/app/(app)/new-group.tsx
 msgid "Pozostałe osoby"
 msgstr "Pozostałe osoby"
-
-#: src/features/moderation/reportable-member-avatar.tsx
-msgid "Pozwala zgłosić zdjęcie"
-msgstr "Pozwala zgłosić zdjęcie"
 
 #: src/features/entries/split-fields.tsx
 msgid "Pozycje osobiste"
@@ -2158,10 +2149,6 @@ msgstr "usunięty"
 msgid "usunięty wydatek"
 msgstr "usunięty wydatek"
 
-#: src/features/profile/delete-account-section.tsx
-msgid "Usuwanie konta…"
-msgstr "Usuwanie konta…"
-
 #: src/app/(app)/quick-bill.tsx
 msgid "Utwórz"
 msgstr "Utwórz"
@@ -2482,8 +2469,7 @@ msgstr "Wyślij zaproszenie"
 msgid "Wyślij zgłoszenie"
 msgstr "Wyślij zgłoszenie"
 
-#: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
-#: src/app/(app)/groups/[groupId]/member.tsx
+#: src/components/report-link.tsx
 msgid "Wysyła zgłoszenie do administratorów"
 msgstr "Wysyła zgłoszenie do administratorów"
 
@@ -2695,11 +2681,6 @@ msgstr "Zdjęcie profilowe"
 msgid "Zdjęcie profilowe usunięte po zgłoszeniu."
 msgstr "Zdjęcie profilowe usunięte po zgłoszeniu."
 
-#. placeholder {0}: member.displayName
-#: src/features/moderation/reportable-member-avatar.tsx
-msgid "Zdjęcie profilowe: {0}"
-msgstr "Zdjęcie profilowe: {0}"
-
 #: src/app/(app)/admin.tsx
 msgid "Zdjęcie zostało już usunięte."
 msgstr "Zdjęcie zostało już usunięte."
@@ -2709,7 +2690,6 @@ msgid "ze zdjęciem paragonu"
 msgstr "ze zdjęciem paragonu"
 
 #: src/app/(app)/_layout.tsx
-#: src/app/(app)/groups/[groupId]/receipt.tsx
 msgid "Zgłoś"
 msgstr "Zgłoś"
 
@@ -2728,11 +2708,12 @@ msgstr "Zgłoś osobę"
 msgid "Zgłoś wpis"
 msgstr "Zgłoś wpis"
 
+#: src/app/(app)/groups/[groupId]/receipt.tsx
 #: src/app/(app)/report.tsx
 msgid "Zgłoś zdjęcie"
 msgstr "Zgłoś zdjęcie"
 
-#: src/features/moderation/reportable-member-avatar.tsx
+#: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Zgłoś zdjęcie profilowe"
 msgstr "Zgłoś zdjęcie profilowe"
 
