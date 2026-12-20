@@ -60,6 +60,16 @@ describe('GroupLifecycleSection', () => {
     expect(renderLifecycle().match(label('Usuń grupę na zawsze'))?.[1]).toBe('#F04438');
   });
 
+  it('the card orders archive, leave, then delete, with the leave warning under "Opuść grupę" (#243)', () => {
+    balances.amount = 1500;
+    const html = renderLifecycle();
+    balances.amount = 0;
+    const order = ['Archiwizuj grupę', 'Grupa stanie się tylko do odczytu', 'Opuść grupę', 'Nie możesz opuścić grupy', 'Usuń grupę na zawsze', 'Zgłoś grupę'];
+    const positions = order.map((text) => html.indexOf(text));
+    expect(positions).not.toContain(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
   it('a blocked "Opuść grupę" is dimmed', () => {
     balances.amount = 1500;
     const html = renderLifecycle();

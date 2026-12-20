@@ -16,12 +16,12 @@ import { useDeleteGroup, useLeaveGroup, useSetGroupArchived } from './group-life
 import type { GroupDetail } from './groups-query';
 
 /**
- * The bottom of Group info (SPEC "Group and account lifecycle"): "Opuść
- * grupę" (blocked with a warning while my balance isn't zero), then archive /
- * unarchive (any member), permanent deletion (owner only, with confirmation)
- * and last "Zgłoś grupę" (#220, #243, its name and emoji to the admins).
- * A local group (ADR-0021) can only be deleted — by anyone holding the phone,
- * at once and without undo.
+ * The bottom of Group info (SPEC "Group and account lifecycle"), one card
+ * (#243): archive / unarchive (any member), "Opuść grupę" (blocked with a
+ * warning while my balance isn't zero) and permanent deletion (owner only,
+ * with confirmation). Below the card, last, "Zgłoś grupę" (#220, its name and
+ * emoji to the admins). A local group (ADR-0021) can only be deleted — by
+ * anyone holding the phone, at once and without undo.
  */
 export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
   const { t } = useLingui();
@@ -88,38 +88,38 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
 
   return (
     <View style={styles.container}>
-      {actions.leaving ? (
-        <View style={styles.block}>
-          <Button
-            variant="destructive"
-            label={t`Opuść grupę`}
-            disabled={!canLeave || leave.isPending}
-            onPress={confirmLeave}
-          />
-          {leaveWarning ? <Text style={styles.warning}>{leaveWarning}</Text> : null}
-        </View>
-      ) : null}
-      {actions.archiving ? (
-        <View style={styles.block}>
-          <Button
-            variant="secondary"
-            label={archived ? t`Przywróć z archiwum` : t`Archiwizuj grupę`}
-            disabled={archive.isPending}
-            onPress={() => archive.mutate(!archived)}
-          />
-          <Text style={styles.hint}>
-            {archived
-              ? t`Grupa jest tylko do odczytu. Przywróć ją, żeby coś zmienić.`
-              : t`Grupa stanie się tylko do odczytu: nikt nie doda, nie zmieni ani nie usunie wpisów.`}
-          </Text>
-          {archive.isError ? <Text style={styles.warning}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
-        </View>
-      ) : null}
-      {mayDelete ? (
-        <View style={styles.block}>
+      <View style={styles.block}>
+        {actions.archiving ? (
+          <View style={styles.action}>
+            <Button
+              variant="secondary"
+              label={archived ? t`Przywróć z archiwum` : t`Archiwizuj grupę`}
+              disabled={archive.isPending}
+              onPress={() => archive.mutate(!archived)}
+            />
+            <Text style={styles.hint}>
+              {archived
+                ? t`Grupa jest tylko do odczytu. Przywróć ją, żeby coś zmienić.`
+                : t`Grupa stanie się tylko do odczytu: nikt nie doda, nie zmieni ani nie usunie wpisów.`}
+            </Text>
+            {archive.isError ? <Text style={styles.warning}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
+          </View>
+        ) : null}
+        {actions.leaving ? (
+          <View style={styles.action}>
+            <Button
+              variant="destructive"
+              label={t`Opuść grupę`}
+              disabled={!canLeave || leave.isPending}
+              onPress={confirmLeave}
+            />
+            {leaveWarning ? <Text style={styles.warning}>{leaveWarning}</Text> : null}
+          </View>
+        ) : null}
+        {mayDelete ? (
           <Button variant="destructive" label={deleteCopy.action} disabled={remove.isPending} onPress={confirmDelete} />
-        </View>
-      ) : null}
+        ) : null}
+      </View>
       {actions.reporting ? (
         <ReportLink
           label={t`Zgłoś grupę`}
@@ -135,10 +135,13 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space(3),
   },
   block: {
-    gap: theme.space(2),
+    gap: theme.space(4),
     padding: theme.space(4),
     borderRadius: theme.radius.lg,
     backgroundColor: theme.colors.surface,
+  },
+  action: {
+    gap: theme.space(2),
   },
   hint: {
     fontSize: theme.font.sizeSm,
