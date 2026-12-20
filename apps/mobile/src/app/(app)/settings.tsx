@@ -22,7 +22,7 @@ export default function SettingsScreen() {
         <LanguagePicker />
         <ThemePicker />
         <PrivacyOptionsButton />
-        <Button variant="secondary" label={t`Zaloguj się`} onPress={() => router.push('/sign-in')} />
+        <Button label={t`Zaloguj się`} onPress={() => router.push('/sign-in')} />
         <AboutSection />
       </PlaceholderScreen>
     </ScrollView>

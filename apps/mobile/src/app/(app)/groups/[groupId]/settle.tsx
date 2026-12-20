@@ -96,7 +96,7 @@ export default function SettleSheet() {
       return (
         <View style={styles.content}>
           <Text style={styles.value}>{t`Tego wpisu już nie ma.`}</Text>
-          <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+          <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
         </View>
       );
     }
@@ -304,7 +304,7 @@ function SettleSheetForm({
       {archived ? null : (
         <Button label={t`Zapisz spłatę`} onPress={save} loading={saving.isPending} disabled={deletedMeanwhile} />
       )}
-      <Button variant="secondary" label={t`Zamknij`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
     </FormScrollView>
   );
 }

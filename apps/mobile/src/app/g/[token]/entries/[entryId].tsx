@@ -45,7 +45,7 @@ export default function PublicEntryDetailScreen() {
           ) : (
             <Text style={styles.value}>{t`Tego wpisu już nie ma.`}</Text>
           )}
-          <Button variant="secondary" label={t`Zamknij`} onPress={() => closePublicPage(token)} />
+          <Button variant="tertiary" label={t`Zamknij`} onPress={() => closePublicPage(token)} />
         </View>
       </ScrollView>
       <WebFooter token={token} />

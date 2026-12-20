@@ -269,7 +269,7 @@ export default function NewGroupScreen() {
       ) : null}
 
       <Button label={t`Utwórz grupę`} onPress={submit} loading={createGroup.isPending} />
-      <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Anuluj`} onPress={closeSheet} />
     </FormScrollView>
   );
 }

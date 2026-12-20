@@ -94,7 +94,7 @@ export default function AdminScreen() {
             onPress={() => actions.unblock.mutate(account.id)}
           />
           <Button
-            variant="secondary"
+            variant="tertiary"
             label={t`Pokaż w dzienniku`}
             onPress={() => setLogTarget({ id: account.id, email: account.email })}
           />
@@ -206,7 +206,7 @@ function AdFreeCard({
         {t`Przyznane przez: ${grant.grantedBy} · ${grantedAt}`}
       </Text>
       {grant.source === 'admin' ? (
-        <Button variant="secondary" label={t`Usuń`} loading={revoking} onPress={() => void onRevoke()} />
+        <Button variant="destructive" label={t`Usuń`} loading={revoking} onPress={() => void onRevoke()} />
       ) : null}
     </View>
   );
@@ -234,7 +234,7 @@ function AdminLogSection({
           <Text style={styles.muted} selectable>
             {t`Dziennik konta: ${target.email}`}
           </Text>
-          <Button variant="secondary" label={t`Pokaż cały dziennik`} onPress={onShowAll} />
+          <Button variant="tertiary" label={t`Pokaż cały dziennik`} onPress={onShowAll} />
         </View>
       ) : null}
       {log.isPending ? <ActivityIndicator color={theme.colors.primary} /> : null}
@@ -523,7 +523,7 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
       />
       {account && !account.blocked ? (
         <Button
-          variant="secondary"
+          variant="destructive"
           label={t`Zablokuj konto`}
           loading={actions.block.isPending && actions.block.variables?.userId === account.id}
           onPress={() =>

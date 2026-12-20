@@ -4,6 +4,7 @@ import { parseResponse } from 'hono/client';
 import { useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { Button } from '@/components/button';
 import { localDatabases } from '@/features/offline/local-session';
 import { api } from '@/lib/api';
 import { authClient } from '@/lib/auth-client';
@@ -85,14 +86,7 @@ export function DeleteAccountSection() {
           );
         })}
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: deleteAccount.isPending, busy: deleteAccount.isPending }}
-        disabled={deleteAccount.isPending}
-        onPress={confirm}
-        style={({ pressed }) => [styles.button, (pressed || deleteAccount.isPending) && styles.dimmed]}>
-        <Text style={styles.label}>{deleteAccount.isPending ? t`Usuwanie konta…` : selected.label}</Text>
-      </Pressable>
+      <Button variant="destructive" label={selected.label} loading={deleteAccount.isPending} onPress={confirm} />
     </View>
   );
 }
@@ -132,20 +126,5 @@ const styles = StyleSheet.create((theme) => ({
   optionDescription: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.textMuted,
-  },
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 48,
-    paddingHorizontal: theme.space(4),
-    borderRadius: theme.radius.md,
-  },
-  dimmed: {
-    opacity: 0.6,
-  },
-  label: {
-    fontSize: theme.font.sizeMd,
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.negative,
   },
 }));

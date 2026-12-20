@@ -44,7 +44,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
       <View style={styles.content}>
         <Text style={styles.body}>{t`Nie udało się sprawdzić konta.`}</Text>
         <Button label={t`Spróbuj ponownie`} onPress={() => void me.refetch()} />
-        <Button variant="secondary" label={t`Wyloguj się`} loading={signingOut} onPress={signOut} />
+        <Button variant="destructive" label={t`Wyloguj się`} loading={signingOut} onPress={signOut} />
       </View>
     );
   }
@@ -58,7 +58,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
           </Text>
         ) : null}
         <Button label={t`Pobierz aplikację`} onPress={openDownloadApp} />
-        <Button variant="secondary" label={t`Wyloguj się`} loading={signingOut} onPress={signOut} />
+        <Button variant="destructive" label={t`Wyloguj się`} loading={signingOut} onPress={signOut} />
       </View>
     );
   }

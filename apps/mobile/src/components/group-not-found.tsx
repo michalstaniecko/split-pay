@@ -19,7 +19,7 @@ export function GroupNotFound({ error, onRetry }: { error: unknown; onRetry: () 
         {notFound ? t`Ta grupa nie istnieje albo nie masz do niej dostępu.` : t`Nie udało się wczytać grupy.`}
       </Text>
       {notFound ? (
-        <Button variant="secondary" label={t`Wróć do listy grup`} onPress={goToInbox} />
+        <Button variant="tertiary" label={t`Wróć do listy grup`} onPress={goToInbox} />
       ) : (
         <Button variant="secondary" label={t`Spróbuj ponownie`} onPress={onRetry} />
       )}

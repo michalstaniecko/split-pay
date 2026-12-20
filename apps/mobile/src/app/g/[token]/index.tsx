@@ -95,7 +95,7 @@ function JoinScreen() {
             : t`Nie udało się otworzyć linku grupy.`}
         </Text>
         {invalid ? null : <Button variant="secondary" label={t`Spróbuj ponownie`} onPress={() => void preview.refetch()} />}
-        <Button variant="secondary" label={t`Wróć`} onPress={() => router.replace('/')} />
+        <Button variant="tertiary" label={t`Wróć`} onPress={() => router.replace('/')} />
       </View>
     );
   }

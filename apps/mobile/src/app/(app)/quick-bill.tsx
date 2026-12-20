@@ -200,7 +200,7 @@ export default function QuickBillSheet() {
       ) : null}
 
       <Button label={t`Utwórz`} onPress={submit} loading={createQuickBill.isPending} />
-      <Button variant="secondary" label={t`Anuluj`} onPress={closeSheet} />
+      <Button variant="tertiary" label={t`Anuluj`} onPress={closeSheet} />
     </FormScrollView>
   );
 }
