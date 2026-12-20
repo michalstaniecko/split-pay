@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createTestApp } from '../test/app';
 import { testDb } from '../test/db';
 import { signInCodeSends } from './db/sign-in-codes';
-import { consumeSignInCode, SIGN_IN_CODE_CAP } from './sign-in-code-cap';
+import { consumeSignInCode, SIGN_IN_CODE_CAP, signInLimitsFromEnv } from './sign-in-code-cap';
 
 const SECRET = 'test-secret-test-secret-test-secret!!';
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -170,5 +170,33 @@ describe('per-IP rate limit (#164)', () => {
 
     expect(statuses.slice(0, 10).every((status) => status !== 429)).toBe(true);
     expect(statuses[10]).toBe(429);
+  });
+});
+
+describe('SIGN_IN_LIMITS=off', () => {
+  it('sends codes to one email from one IP past both limits', async () => {
+    const { app, json, sentOtps } = createTestApp({ ipRateLimit: true, signInLimits: 'off' });
+    const statuses: number[] = [];
+    for (let i = 0; i < 7; i++) {
+      const res = await app.request(
+        '/api/auth/email-otp/send-verification-otp',
+        json({ email: 'tester@example.com', type: 'sign-in' }, { 'x-forwarded-for': '198.51.100.99' }),
+      );
+      statuses.push(res.status);
+    }
+    await flush();
+
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 200, 200]);
+    expect(sentOtps).toHaveLength(7);
+  });
+
+  it('reads on, off or unset, and refuses anything else', () => {
+    expect(signInLimitsFromEnv({})).toBe('on');
+    expect(signInLimitsFromEnv({ SIGN_IN_LIMITS: ' ' })).toBe('on');
+    expect(signInLimitsFromEnv({ SIGN_IN_LIMITS: 'on' })).toBe('on');
+    expect(signInLimitsFromEnv({ SIGN_IN_LIMITS: ' OFF ' })).toBe('off');
+    for (const SIGN_IN_LIMITS of ['false', '0', 'no', 'disabled']) {
+      expect(() => signInLimitsFromEnv({ SIGN_IN_LIMITS })).toThrow(/SIGN_IN_LIMITS/);
+    }
   });
 });

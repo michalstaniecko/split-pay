@@ -11,7 +11,7 @@ import * as authSchema from './db/auth-schema';
 import { blockedSessionMayUseAuth } from './blocked-session';
 import { isAdminEmail } from './middleware/require-admin';
 import { isReviewAccountEmail, type ReviewAccount } from './review-account';
-import { signInCodeCap } from './sign-in-code-cap';
+import { signInCodeCap, type SignInLimits } from './sign-in-code-cap';
 import { isEmailBlocked } from './routes/moderation';
 
 /** Development sender: writes the code to the API log. */
@@ -29,6 +29,11 @@ export interface AuthDeps {
    * NODE_ENV=production, so tests turn it on explicitly.
    */
   ipRateLimit?: boolean;
+  /**
+   * `off` drops both sign-in code limits (ADR-0031): the per-IP limit and the per-email cap.
+   * Unset = `on`.
+   */
+  signInLimits?: SignInLimits;
   /**
    * Called when a code could not be delivered (reported to Sentry). The error must not
    * carry the email, the code or the provider token.
@@ -66,9 +71,14 @@ const isNonAdminOnTheWeb = (deps: AuthDeps, headers: Headers | undefined, email:
   return !!origin && !!deps.webOrigins?.includes(origin) && !isAdminEmail(deps.adminEmails ?? [], email);
 };
 
+/** `undefined` keeps Better Auth's default: on only when NODE_ENV=production. */
+const ipRateLimitSetting = (ipRateLimit: boolean | undefined) =>
+  ipRateLimit === undefined ? {} : { enabled: ipRateLimit };
+
 /** Better Auth with email OTP only — no passwords (SPEC: Auth). */
-export const createAuth = (deps: AuthDeps) =>
-  betterAuth({
+export const createAuth = (deps: AuthDeps) => {
+  const limitsOn = deps.signInLimits !== 'off';
+  return betterAuth({
     baseURL: deps.baseURL,
     secret: deps.secret,
     basePath: '/api/auth',
@@ -89,7 +99,7 @@ export const createAuth = (deps: AuthDeps) =>
     // Per IP, in memory: one API instance, and a restart only forgets the last 10 minutes.
     // The per-email cap on codes is in `sign-in-code-cap.ts`, in Postgres (ADR-0031).
     rateLimit: {
-      ...(deps.ipRateLimit === undefined ? {} : { enabled: deps.ipRateLimit }),
+      ...(limitsOn ? ipRateLimitSetting(deps.ipRateLimit) : { enabled: false }),
       storage: 'memory',
       customRules: {
         '/email-otp/send-verification-otp': { window: 600, max: 5 },
@@ -147,9 +157,10 @@ export const createAuth = (deps: AuthDeps) =>
         },
       }),
       expo(),
-      signInCodeCap({ db: deps.db, secret: deps.secret }),
+      ...(limitsOn ? [signInCodeCap({ db: deps.db, secret: deps.secret })] : []),
     ],
   });
+};
 
 export type Auth = ReturnType<typeof createAuth>;
 export type SessionUser = Auth['$Infer']['Session']['user'];

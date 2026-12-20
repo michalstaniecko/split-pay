@@ -479,6 +479,7 @@ Check the records with `dig +short TXT tabwick.app @oxygen.ns.hetzner.com` (SPF)
 | `WEB_AUTH_ORIGINS` | Comma-separated browser origins allowed to sign in to the admin panel (ADR-0028, #169), https only. Set but empty = no web sign-in. Unset = falls back to `WEB_URL` with a startup warning (migration only). An `http:` origin with `SENTRY_ENVIRONMENT=production` logs a startup warning |
 | `REVIEW_ACCOUNT_EMAIL` | Optional, production only, for store review (#120). Sign-in email of the store reviewer account. Codes requested for it are never emailed. Set together with `REVIEW_ACCOUNT_OTP` |
 | `REVIEW_ACCOUNT_OTP` | Optional, production only, for store review. Exactly 6 digits: the sign-in code for `REVIEW_ACCOUNT_EMAIL`. Only one of the two set, a code that isn't 6 digits, or a `REVIEW_ACCOUNT_EMAIL` that is also in `ADMIN_EMAILS` (case-insensitive, #163) stops the start (`[env] REVIEW_ACCOUNT_…`). Both unset = off. Keep it in the password manager |
+| `SIGN_IN_LIMITS` | Optional. `off` drops the per-IP and per-email limits on sign-in codes (ADR-0031) and logs `[auth] SIGN_IN_LIMITS=off` at start. For internal testing before the store launch only: set it back to `on` (or unset it) before the app is public. Unset = `on`. Any other value stops the start |
 
 ### Store reviewer account
 
@@ -507,7 +508,7 @@ node --env-file=.env ../../node_modules/vitest/vitest.mjs run src/otp-email/zept
 
 ### Sign-in code limits
 
-[ADR-0031](adr/0031-sign-in-code-limits.md): 5 codes per email per hour (Postgres), 5 code requests and 10 sign-in attempts per IP per 10 minutes (memory, reset on restart), 3 attempts per code. Over a limit the API answers `429` and the app shows "Too many attempts. Please try again in a few minutes." (builds before #255 show "Couldn't send the code" or "Invalid or expired code" instead). A locked-out user waits for the hour to end, or an operator clears their counter. Anyone who knows an email can lock it out this way (ADR-0031), so expect it as an abuse pattern.
+[ADR-0031](adr/0031-sign-in-code-limits.md): 5 codes per email per hour (Postgres), 5 code requests and 10 sign-in attempts per IP per 10 minutes (memory, reset on restart), 3 attempts per code. Over a limit the API answers `429` and the app shows "Too many attempts. Please try again in a few minutes." (builds before #255 show "Couldn't send the code" or "Invalid or expired code" instead). A locked-out user waits for the hour to end, or an operator clears their counter. `SIGN_IN_LIMITS=off` turns the per-email and per-IP limits off while it is set (3 attempts per code still apply). Anyone who knows an email can lock it out this way (ADR-0031), so expect it as an abuse pattern.
 
 To clear one email's counter, compute its hash in the API resource's **Terminal** (the table stores an HMAC keyed with `BETTER_AUTH_SECRET`, never the email):
 
