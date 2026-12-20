@@ -1,20 +1,24 @@
 import { useLingui } from '@lingui/react/macro';
+import { themeName } from '@split-pay/ui';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StyleSheet } from 'react-native-unistyles';
+import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
+import { ReportLink } from '@/components/report-link';
 import { photoCacheKey } from '@/features/photos/member-avatar';
 import { receiptsQuery } from '@/features/photos/photos-query';
 import { closeSheet } from '@/lib/close-sheet';
 
 /**
  * Full-screen receipt viewer (from the entry detail sheet): the whole photo
- * on black, pinch to zoom (iOS scroll view zoom), "Zamknij", "Zgłoś" (#27).
+ * on black, pinch to zoom (iOS scroll view zoom), "Zamknij", and "Zgłoś
+ * zdjęcie" at the bottom (#27, #243).
  */
 export default function ReceiptViewer() {
   const { t } = useLingui();
+  const { theme } = useUnistyles();
   const insets = useSafeAreaInsets();
   const { groupId, entryId } = useLocalSearchParams<{ groupId: string; entryId: string }>();
   const receipts = useQuery(receiptsQuery(groupId));
@@ -50,15 +54,16 @@ export default function ReceiptViewer() {
         style={[styles.close, { top: insets.top + 12 }]}>
         <Text style={styles.text}>{t`Zamknij`}</Text>
       </Pressable>
-      {/* DSA reporting (#27). */}
       {receipt ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/report', params: { kind: 'photo', photoId: receipt.photoId } })}
-          hitSlop={12}
-          style={[styles.report, { top: insets.top + 12 }]}>
-          <Text style={styles.text}>{t`Zgłoś`}</Text>
-        </Pressable>
+        <View style={[styles.report, { bottom: insets.bottom + 12 }]}>
+          {/* The viewer is black in every theme, so the link takes the dark theme's muted colour. */}
+          <ScopedTheme name={themeName(theme.family, 'dark')}>
+            <ReportLink
+              label={t`Zgłoś zdjęcie`}
+              onPress={() => router.push({ pathname: '/report', params: { kind: 'photo', photoId: receipt.photoId } })}
+            />
+          </ScopedTheme>
+        </View>
       ) : null}
     </View>
   );
@@ -92,9 +97,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   report: {
     position: 'absolute',
-    start: theme.space(4),
-    paddingVertical: theme.space(2),
-    paddingHorizontal: theme.space(3),
+    alignSelf: 'center',
     borderRadius: theme.radius.pill,
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
   },

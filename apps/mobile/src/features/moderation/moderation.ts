@@ -61,7 +61,7 @@ export const isAccountBlockedResponse = (error: unknown) =>
   (error.detail as { data?: { error?: unknown } } | undefined)?.data?.error === 'account_blocked';
 
 /**
- * The avatar photo a group member's avatar can be reported by (Group info):
+ * The avatar photo a group member's sheet can report (Group info → member):
  * someone else's current avatar. `null` = nothing to report.
  */
 export function reportablePhoto(

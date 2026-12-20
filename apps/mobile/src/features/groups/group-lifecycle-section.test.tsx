@@ -7,6 +7,7 @@ import type { GroupDetail } from './groups-query';
 const { balances } = vi.hoisted(() => ({ balances: { amount: 0 } }));
 vi.mock('react-native', async () => ({ ...(await import('../../test/native-stub')).reactNative, Alert: {} }));
 vi.mock('react-native-unistyles', async () => (await import('../../test/native-stub')).unistyles);
+vi.mock('@/components/icon', async () => (await import('../../test/native-stub')).icon);
 vi.mock('expo-router', () => ({ router: {} }));
 vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({ isPending: false, data: { balances: [{ memberId: 'me', amount: balances.amount }] } }),
@@ -43,23 +44,27 @@ function renderLifecycle(shown: GroupDetail = group) {
   );
 }
 
-// Fresh light: primary #7C3AED, negative #F04438.
+// Fresh light: text #1A1033, textMuted #6B6385, negative #F04438.
 const label = (text: string) => new RegExp(`<span style="[^"]*color:(#[0-9A-F]{6})">${text}</span>`);
 
 describe('GroupLifecycleSection', () => {
-  it('"Opuść grupę" is in the primary colour, not destructive', () => {
-    expect(renderLifecycle().match(label('Opuść grupę'))?.[1]).toBe('#7C3AED');
+  it('"Opuść grupę" is destructive (#243)', () => {
+    expect(renderLifecycle().match(label('Opuść grupę'))?.[1]).toBe('#F04438');
+  });
+
+  it('"Archiwizuj grupę" is a neutral secondary button', () => {
+    expect(renderLifecycle().match(label('Archiwizuj grupę'))?.[1]).toBe('#1A1033');
   });
 
   it('"Usuń grupę na zawsze" stays negative', () => {
     expect(renderLifecycle().match(label('Usuń grupę na zawsze'))?.[1]).toBe('#F04438');
   });
 
-  it('a blocked "Opuść grupę" is dimmed to half opacity', () => {
+  it('a blocked "Opuść grupę" is dimmed', () => {
     balances.amount = 1500;
     const html = renderLifecycle();
     balances.amount = 0;
-    expect(html).toMatch(/<div role="button" style="[^"]*opacity:0.5"><span[^>]*>Opuść grupę<\/span>/);
+    expect(html).toMatch(/<div role="button" style="[^"]*opacity:0.6"><span[^>]*>Opuść grupę<\/span>/);
   });
 
   it('a local group offers only "Usuń grupę" — to anyone, without an owner check (ADR-0021)', () => {
@@ -69,7 +74,9 @@ describe('GroupLifecycleSection', () => {
     expect(html).not.toMatch(/Usuń grupę na zawsze|Opuść grupę|Archiwizuj grupę|Zgłoś grupę/);
   });
 
-  it('a synced group can be reported (#220)', () => {
-    expect(renderLifecycle().match(label('Zgłoś grupę'))?.[1]).toBe('#7C3AED');
+  it('a synced group can be reported (#220), with the quiet report link last (#243)', () => {
+    const html = renderLifecycle();
+    expect(html.match(label('Zgłoś grupę'))?.[1]).toBe('#6B6385');
+    expect(html).toMatch(/Usuń grupę na zawsze.*<svg data-icon="Flag"[^>]*><\/svg><span[^>]*>Zgłoś grupę<\/span><\/div><\/div>$/);
   });
 });

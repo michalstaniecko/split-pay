@@ -18,8 +18,8 @@ import { type GroupDetail, useGroup } from '@/features/groups/groups-query';
 import { type MemberRow, memberRows } from '@/features/groups/member-form';
 import { HistorySection } from '@/features/history/history-section';
 import { RemovedAfterReportNotice } from '@/features/moderation/removed-after-report-notice';
-import { ReportableMemberAvatar } from '@/features/moderation/reportable-member-avatar';
 import { LocalDataNotice } from '@/features/offline/local-data-notice';
+import { MemberAvatar } from '@/features/photos/member-avatar';
 import { groupAvatarsQuery } from '@/features/photos/photos-query';
 import { useFormatters } from '@/i18n/use-formatters';
 import { authClient } from '@/lib/auth-client';
@@ -75,11 +75,11 @@ function GroupInfo({ group }: { group: GroupDetail }) {
         trailing={<Text style={styles.muted}>{t`${plural(count, { one: '# osoba', few: '# osoby', many: '# osób', other: '# osoby' })}`}</Text>}>
         {rows.map((row) => (
           <View key={row.id} style={styles.memberLine}>
-            <ReportableMemberAvatar groupId={group.id} member={row} url={avatars?.get(row.id)} size={32} filled initialSize={14} />
+            <MemberAvatar name={row.displayName} url={avatars?.get(row.id)} size={32} filled initialSize={14} />
             <MemberItem
               row={row}
               accountBadge={actions.claiming}
-              // Someone else opens "Zgłoś osobę" / "Usuń z grupy" (#220); not in a local group.
+              // Someone else opens "Usuń z grupy" and the report links (#220, #243); not in a local group.
               onPress={row.canRename || (actions.reporting && !row.isMe) ? () => openMemberSheet(row.id) : undefined}
             />
             {!archived && actions.claiming && row.withoutAccount ? <PersonalClaimLinkButton groupId={group.id} groupName={group.name} member={row} /> : null}

@@ -184,10 +184,11 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
 ([ADR-0028](./adr/0028-admin-panel-on-the-web.md), [ADR-0029](./adr/0029-blocks-keyed-by-email.md), [ADR-0030](./adr/0030-append-only-admin-action-log.md), [ADR-0032](./adr/0032-member-removal-is-not-a-ban-one-content-reports-table.md))
 
 - **What can be reported in the app** (signed in, synced groups only — local groups have no reporting):
-  - a **photo**: a receipt photo ("Zgłoś" in the photo viewer) or a member's avatar;
+  - a **photo**: a receipt photo ("Zgłoś zdjęcie" in the photo viewer) or a member's avatar ("Zgłoś zdjęcie profilowe" in the member's sheet);
   - an **entry** (expense, income, settlement): its title;
   - a **member**: its name;
   - a **group**: its name and emoji.
+- Every report entry point is the same quiet link with a flag, below the screen's buttons (#243).
 - A report carries a reason (illegal content; nudity or sexual content; violence or graphic content; harassment or hate speech; violates someone's privacy; spam; other) and optional details (up to 1000 characters). It stores a **snapshot** of the reported text, so the admin sees what was reported even after it is edited, redacted or deleted. The same target can be reported again by the same person only after their previous report is resolved.
 - Reports go to the **admin panel**, in the app (Profile) and in a browser at `/admin` (ADR-0028). The reported user is not notified. Anything else, or reports from people without the app, go by email to privacy@tabwick.app (terms → reporting).
 - All kinds live in one `content_reports` table (it replaced `photo_reports`). The **reported user** is the account behind the target: the photo's uploader, the entry's author, the member's account, the group owner's account; there is none when that member has no account.

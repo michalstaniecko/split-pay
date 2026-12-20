@@ -2,8 +2,10 @@ import { useLingui } from '@lingui/react/macro';
 import { availableGroupActions, canDeleteGroup } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { Alert, Pressable, Text, View } from 'react-native';
+import { Alert, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { Button } from '@/components/button';
+import { ReportLink } from '@/components/report-link';
 import { balancesQuery } from '@/features/balances/balances-query';
 import { myMemberId } from '@/features/entries/conversation';
 import { useFormatters } from '@/i18n/use-formatters';
@@ -16,8 +18,8 @@ import type { GroupDetail } from './groups-query';
 /**
  * The bottom of Group info (SPEC "Group and account lifecycle"): "Opuść
  * grupę" (blocked with a warning while my balance isn't zero), then archive /
- * unarchive (any member), "Zgłoś grupę" (#220, its name and emoji to the
- * admins) and permanent deletion (owner only, with confirmation).
+ * unarchive (any member), permanent deletion (owner only, with confirmation)
+ * and last "Zgłoś grupę" (#220, #243, its name and emoji to the admins).
  * A local group (ADR-0021) can only be deleted — by anyone holding the phone,
  * at once and without undo.
  */
@@ -88,7 +90,8 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
     <View style={styles.container}>
       {actions.leaving ? (
         <View style={styles.block}>
-          <Action
+          <Button
+            variant="destructive"
             label={t`Opuść grupę`}
             disabled={!canLeave || leave.isPending}
             onPress={confirmLeave}
@@ -98,7 +101,8 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
       ) : null}
       {actions.archiving ? (
         <View style={styles.block}>
-          <Action
+          <Button
+            variant="secondary"
             label={archived ? t`Przywróć z archiwum` : t`Archiwizuj grupę`}
             disabled={archive.isPending}
             onPress={() => archive.mutate(!archived)}
@@ -111,45 +115,18 @@ export function GroupLifecycleSection({ group }: { group: GroupDetail }) {
           {archive.isError ? <Text style={styles.warning}>{t`Nie udało się zapisać. Spróbuj ponownie.`}</Text> : null}
         </View>
       ) : null}
-      {actions.reporting ? (
-        <View style={styles.block}>
-          <Action
-            label={t`Zgłoś grupę`}
-            disabled={false}
-            onPress={() => router.push({ pathname: '/report', params: { kind: 'group', groupId: group.id } })}
-          />
-          <Text style={styles.hint}>{t`Nazwa lub emoji grupy łamie zasady? Zgłoś to administratorom.`}</Text>
-        </View>
-      ) : null}
       {mayDelete ? (
         <View style={styles.block}>
-          <Action label={deleteCopy.action} destructive disabled={remove.isPending} onPress={confirmDelete} />
+          <Button variant="destructive" label={deleteCopy.action} disabled={remove.isPending} onPress={confirmDelete} />
         </View>
       ) : null}
+      {actions.reporting ? (
+        <ReportLink
+          label={t`Zgłoś grupę`}
+          onPress={() => router.push({ pathname: '/report', params: { kind: 'group', groupId: group.id } })}
+        />
+      ) : null}
     </View>
-  );
-}
-
-function Action({
-  label,
-  onPress,
-  disabled,
-  destructive = false,
-}: {
-  label: string;
-  onPress: () => void;
-  disabled: boolean;
-  destructive?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.action, (pressed || disabled) && styles.dimmed]}>
-      <Text style={[styles.actionLabel, destructive && styles.destructive]}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -158,25 +135,10 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space(3),
   },
   block: {
-    gap: theme.space(1),
+    gap: theme.space(2),
     padding: theme.space(4),
     borderRadius: theme.radius.lg,
     backgroundColor: theme.colors.surface,
-  },
-  action: {
-    justifyContent: 'center',
-    minHeight: 44,
-  },
-  actionLabel: {
-    fontSize: theme.font.sizeMd,
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.primary,
-  },
-  destructive: {
-    color: theme.colors.negative,
-  },
-  dimmed: {
-    opacity: 0.5,
   },
   hint: {
     fontSize: theme.font.sizeSm,
