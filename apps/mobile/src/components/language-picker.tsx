@@ -10,6 +10,13 @@ const languages: { value: AppLocale; label: string }[] = [
   { value: 'en', label: 'English' },
 ];
 
+/** The "Język" row's value: the chosen language, or that the system's is used. */
+export function useLanguageSummary(): string {
+  const { t } = useLingui();
+  const { preference } = useLocale();
+  return languages.find((language) => language.value === preference)?.label ?? t`Język systemu`;
+}
+
 export function LanguagePicker() {
   const { t } = useLingui();
   const { preference, setPreference } = useLocale();
@@ -20,7 +27,6 @@ export function LanguagePicker() {
 
   return (
     <View style={styles.container} accessibilityRole="radiogroup" accessibilityLabel={t`Język`}>
-      <Text style={styles.heading}>{t`Język`}</Text>
       {options.map((option) => {
         const selected = option.value === preference;
         return (
@@ -42,10 +48,6 @@ const styles = StyleSheet.create((theme) => ({
   container: {
     alignSelf: 'stretch',
     gap: theme.space(2),
-  },
-  heading: {
-    fontSize: theme.font.sizeSm,
-    color: theme.colors.textMuted,
   },
   option: {
     paddingVertical: theme.space(3),

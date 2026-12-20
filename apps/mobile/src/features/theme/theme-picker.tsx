@@ -11,7 +11,16 @@ const families: { value: ThemeFamily; label: string }[] = [
   { value: 'classic', label: 'Classic' },
 ];
 
-/** Profile: theme family (Fresh/Classic) and light/dark/system. */
+/** The "Motyw" row's value: the family and the light/dark choice, e.g. "Fresh · systemowy". */
+export function useThemeSummary(): string {
+  const { t } = useLingui();
+  const { family, scheme } = useThemePreference();
+  const schemes: Record<ThemeSchemePreference, string> = { system: t`systemowy`, light: t`jasny`, dark: t`ciemny` };
+  const familyLabel = families.find((option) => option.value === family)?.label ?? family;
+  return `${familyLabel} · ${schemes[scheme]}`;
+}
+
+/** Profile and Settings → Motyw: theme family (Fresh/Classic) and light/dark/system. */
 export function ThemePicker() {
   const { t } = useLingui();
   const preference = useThemePreference();

@@ -15,7 +15,7 @@ import {
 import { myPayoutDetailsQuery, useSavePayoutDetails } from './payout-details-query';
 
 /**
- * Profile: my payout details (bank account number, BLIK phone number). Shown
+ * Profile → Dane do spłaty: my payout details (bank account number, BLIK phone number). Shown
  * in the "Oddaj" sheet to members of groups I share with them.
  */
 export function PayoutDetailsSection() {
@@ -25,7 +25,6 @@ export function PayoutDetailsSection() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>{t`Dane do spłaty`}</Text>
       <Text style={styles.hint}>{t`Widzą je tylko osoby z Twoich grup, gdy mają Ci oddać pieniądze.`}</Text>
       {details.isPending ? (
         <ActivityIndicator color={theme.colors.primary} />
@@ -100,11 +99,6 @@ const styles = StyleSheet.create((theme) => ({
   container: {
     alignSelf: 'stretch',
     gap: theme.space(2),
-  },
-  title: {
-    fontSize: theme.font.sizeMd,
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.text,
   },
   label: {
     fontSize: theme.font.sizeSm,

@@ -110,7 +110,11 @@ export default function AppLayout() {
         />
         <Stack.Screen name="groups/[groupId]/info" options={{ title: t`Informacje o grupie` }} />
         {/* Signed out there is no Profile: the inbox header's gear opens this instead. */}
-        <Stack.Screen name="settings" options={{ title: t`Ustawienia` }} />
+        <Stack.Screen name="settings/index" options={{ title: t`Ustawienia` }} />
+        {/* What needs no account, opened from Settings and Profile alike. */}
+        <Stack.Screen name="settings/language" options={{ title: t`Język` }} />
+        <Stack.Screen name="settings/theme" options={{ title: t`Motyw` }} />
+        <Stack.Screen name="settings/about" options={{ title: t`O aplikacji` }} />
         {/*
           What needs an account (the API, the user's cache or its outbox): signed
           out (ADR-0021), not even a deep link reaches it.
@@ -153,7 +157,11 @@ export default function AppLayout() {
             options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
           />
           <Stack.Screen name="activity" options={{ title: t`Aktywność` }} />
-          <Stack.Screen name="profile" options={{ title: t`Profil` }} />
+          <Stack.Screen name="profile/index" options={{ title: t`Profil` }} />
+          <Stack.Screen name="profile/account" options={{ title: t`Konto` }} />
+          <Stack.Screen name="profile/payout-details" options={{ title: t`Dane do spłaty` }} />
+          <Stack.Screen name="profile/notifications" options={{ title: t`Powiadomienia` }} />
+          <Stack.Screen name="profile/delete-account" options={{ title: t`Usuń konto` }} />
           <Stack.Screen name="groups/[groupId]/stats" options={{ title: t`Statystyki` }} />
           <Stack.Screen name="groups/[groupId]/history" options={{ title: t`Historia zmian` }} />
           {/* Content reporting (#27, #220) + admin panel. */}
