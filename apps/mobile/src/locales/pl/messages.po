@@ -1418,18 +1418,6 @@ msgstr "Pobieram kurs EBC…"
 msgid "Pobierz aplikację"
 msgstr "Pobierz aplikację"
 
-#: src/app/(app)/new-group.tsx
-msgid "Podaj datę końca (RRRR-MM-DD), nie wcześniejszą niż początek."
-msgstr "Podaj datę końca (RRRR-MM-DD), nie wcześniejszą niż początek."
-
-#: src/app/(app)/new-group.tsx
-msgid "Podaj datę początku w formacie RRRR-MM-DD."
-msgstr "Podaj datę początku w formacie RRRR-MM-DD."
-
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Podaj datę w formacie RRRR-MM-DD."
-msgstr "Podaj datę w formacie RRRR-MM-DD."
-
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Podaj imię."
@@ -1632,11 +1620,6 @@ msgstr "Rodzaj: {value}"
 #: src/features/entries/use-entry-labels.ts
 msgid "Rozrywka"
 msgstr "Rozrywka"
-
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-#: src/app/(app)/new-group.tsx
-msgid "RRRR-MM-DD"
-msgstr "RRRR-MM-DD"
 
 #: src/app/(app)/_layout.tsx
 #: src/features/balances/balances-view.tsx
@@ -2039,6 +2022,10 @@ msgstr "Upraszczaj długi"
 msgid "Uproszczone długi"
 msgstr "Uproszczone długi"
 
+#: src/components/date-field.tsx
+msgid "Ustawia datę, którą potem możesz zmienić."
+msgstr "Ustawia datę, którą potem możesz zmienić."
+
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/info.tsx
 #: src/components/inbox-header-buttons.tsx
@@ -2367,6 +2354,22 @@ msgstr "Wszystko rozliczone."
 #: src/features/entries/split-fields.tsx
 msgid "Wybierz co najmniej jedną osobę."
 msgstr "Wybierz co najmniej jedną osobę."
+
+#: src/components/date-field-shell.tsx
+msgid "Wybierz datę"
+msgstr "Wybierz datę"
+
+#: src/app/(app)/new-group.tsx
+msgid "Wybierz datę końca, nie wcześniejszą niż początek."
+msgstr "Wybierz datę końca, nie wcześniejszą niż początek."
+
+#: src/app/(app)/new-group.tsx
+msgid "Wybierz datę początku."
+msgstr "Wybierz datę początku."
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Wybierz datę."
+msgstr "Wybierz datę."
 
 #: src/app/(app)/new-group.tsx
 msgid "Wybierz emoji."

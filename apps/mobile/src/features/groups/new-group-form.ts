@@ -1,4 +1,4 @@
-import { type CurrencyCode, NewGroup, NewMemberName } from '@split-pay/shared';
+import { type CurrencyCode, type LocalDate, NewGroup, NewMemberName } from '@split-pay/shared';
 import type { NewLocalGroup } from '@/features/offline/local-group-store';
 
 /** Emoji offered in the create-group form (no free emoji input in the MVP). */
@@ -19,7 +19,7 @@ export const GROUP_COLORS = [
 /** Base currencies offered in the form; any ISO 4217 code is valid in the model. */
 export const BASE_CURRENCIES: readonly CurrencyCode[] = ['PLN', 'EUR', 'USD', 'GBP', 'CZK', 'CHF', 'HUF', 'SEK', 'NOK'];
 
-/** What the create-group form holds while the user edits it. Dates as typed: "YYYY-MM-DD". */
+/** What the create-group form holds while the user edits it. Dates are picked "YYYY-MM-DD" days, '' until picked. */
 export interface NewGroupDraft {
   name: string;
   emoji: string;
@@ -43,6 +43,22 @@ export const initialNewGroupDraft = (): NewGroupDraft => ({
   startDate: '',
   endDate: '',
 });
+
+/** Sets the trip start; an end before it moves to the start, so the trip never runs backwards. */
+export function withTripStart(draft: NewGroupDraft, startDate: LocalDate): NewGroupDraft {
+  const endBeforeStart = draft.endDate !== '' && draft.endDate < startDate;
+  return { ...draft, startDate, endDate: endBeforeStart ? startDate : draft.endDate };
+}
+
+/** Turning the trip switch on starts both dates empty, so a trip never reuses days picked before. */
+export function withTripSwitch(draft: NewGroupDraft, hasDates: boolean): NewGroupDraft {
+  return hasDates ? { ...draft, hasDates, startDate: '', endDate: '' } : { ...draft, hasDates };
+}
+
+/** The day the end picker shows before an end is picked: the start, or today without one. */
+export function tripEndOpensOn(draft: NewGroupDraft, today: LocalDate): LocalDate {
+  return draft.startDate === '' ? today : draft.startDate;
+}
 
 export type ParsedNewGroup = { ok: true; value: NewGroup } | { ok: false; errors: NewGroupField[] };
 

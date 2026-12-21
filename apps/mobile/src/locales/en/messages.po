@@ -1418,18 +1418,6 @@ msgstr "Fetching the ECB rate…"
 msgid "Pobierz aplikację"
 msgstr "Download the app"
 
-#: src/app/(app)/new-group.tsx
-msgid "Podaj datę końca (RRRR-MM-DD), nie wcześniejszą niż początek."
-msgstr "Enter an end date (YYYY-MM-DD) no earlier than the start."
-
-#: src/app/(app)/new-group.tsx
-msgid "Podaj datę początku w formacie RRRR-MM-DD."
-msgstr "Enter a start date as YYYY-MM-DD."
-
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Podaj datę w formacie RRRR-MM-DD."
-msgstr "Enter the date as YYYY-MM-DD."
-
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Podaj imię."
@@ -1632,11 +1620,6 @@ msgstr "Type: {value}"
 #: src/features/entries/use-entry-labels.ts
 msgid "Rozrywka"
 msgstr "Entertainment"
-
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-#: src/app/(app)/new-group.tsx
-msgid "RRRR-MM-DD"
-msgstr "YYYY-MM-DD"
 
 #: src/app/(app)/_layout.tsx
 #: src/features/balances/balances-view.tsx
@@ -2039,6 +2022,10 @@ msgstr "Simplify debts"
 msgid "Uproszczone długi"
 msgstr "Debts simplified"
 
+#: src/components/date-field.tsx
+msgid "Ustawia datę, którą potem możesz zmienić."
+msgstr "Sets a date you can change afterwards."
+
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/info.tsx
 #: src/components/inbox-header-buttons.tsx
@@ -2367,6 +2354,22 @@ msgstr "Everyone is settled up."
 #: src/features/entries/split-fields.tsx
 msgid "Wybierz co najmniej jedną osobę."
 msgstr "Pick at least one person."
+
+#: src/components/date-field-shell.tsx
+msgid "Wybierz datę"
+msgstr "Pick a date"
+
+#: src/app/(app)/new-group.tsx
+msgid "Wybierz datę końca, nie wcześniejszą niż początek."
+msgstr "Pick an end date no earlier than the start."
+
+#: src/app/(app)/new-group.tsx
+msgid "Wybierz datę początku."
+msgstr "Pick a start date."
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+msgid "Wybierz datę."
+msgstr "Pick a date."
 
 #: src/app/(app)/new-group.tsx
 msgid "Wybierz emoji."

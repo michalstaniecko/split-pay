@@ -14,6 +14,7 @@ export const ICON_NAMES = [
   'Camera',
   'SendHorizontal',
   'Clock',
+  'Calendar',
   'Search',
   'Share2',
   'UserPlus',
