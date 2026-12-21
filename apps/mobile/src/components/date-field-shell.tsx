@@ -6,7 +6,7 @@ import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Icon } from '@/components/icon';
 import { useFormatters } from '@/i18n/use-formatters';
 
-/** A day picked with the platform's own date picker (ADR-0032); `value` stays a `LocalDate`. */
+/** A day picked with the platform's own date picker (ADR-0034); `value` stays a `LocalDate`. */
 export interface DateFieldProps {
   label: string;
   /** `null` until a day is picked: the field shows "Wybierz datę". */
