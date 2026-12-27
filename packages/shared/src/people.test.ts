@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountBetween, personBalances, PersonSettlement, sameAmounts } from './people';
+import { amountBetween, countedGroups, personBalances, PersonSettlement, sameAmounts } from './people';
 import { ANIA, BARTEK, KASIA, uuid } from './test-fixtures';
 
 const flat = { groupId: uuid(1), currency: 'PLN' };
@@ -76,5 +76,11 @@ describe('PersonSettlement', () => {
     ['an id twice', [settlement, { ...settlement, groupId: uuid(2) }]],
   ])('refuses %s', (_, settlements) => {
     expect(PersonSettlement.safeParse({ ...valid, settlements }).success).toBe(false);
+  });
+});
+
+describe('countedGroups', () => {
+  it('drops groups without an amount but keeps settled ones', () => {
+    expect(countedGroups([{ amount: null }, { amount: 0 }, { amount: -5 }])).toEqual([{ amount: 0 }, { amount: -5 }]);
   });
 });

@@ -1,18 +1,24 @@
 import { useLingui } from '@lingui/react/macro';
-import type { PersonBalance } from '@split-pay/shared';
 import { Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { useFormatters } from '@/i18n/use-formatters';
+import type { PersonView } from './people';
 import { signedAmount } from './signed-amount';
 
 /** A person's balance, one line per currency: "+78,30 zł" they pay me, "−64,00 zł" I pay them. */
-export function NetAmounts({ balances, align = 'start' }: { balances: readonly PersonBalance[]; align?: 'start' | 'end' }) {
+export function NetAmounts({
+  person: { balances, uncounted },
+  align = 'start',
+}: {
+  person: Pick<PersonView, 'balances' | 'uncounted'>;
+  align?: 'start' | 'end';
+}) {
   const { t } = useLingui();
   const format = useFormatters();
   return (
     <View style={align === 'end' && styles.end}>
       {balances.length === 0 ? (
-        <Text style={styles.settled}>{t`rozliczone`}</Text>
+        <Text style={styles.settled}>{uncounted.length > 0 ? t`nie policzono` : t`rozliczone`}</Text>
       ) : (
         balances.map(({ currency, net }) => (
           <Text key={currency} style={[styles.amount, net > 0 && styles.positive, net < 0 && styles.negative]}>

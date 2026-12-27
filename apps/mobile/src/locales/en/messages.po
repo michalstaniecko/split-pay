@@ -131,6 +131,10 @@ msgstr "{name}: owes {amount}"
 msgid "{name}: należy się {amount}"
 msgstr "{name}: is owed {amount}"
 
+#: src/features/people/person-label.ts
+msgid "{name}: nie policzono salda"
+msgstr "{name}: balance not counted"
+
 #: src/features/balances/balance-label.ts
 #: src/features/people/person-label.ts
 msgid "{name}: rozliczono"
@@ -1107,6 +1111,10 @@ msgstr "This change can't be undone in this group."
 msgid "Nie można cofnąć: później były tu kolejne zmiany. Cofnij najpierw nowsze."
 msgstr "Can't undo: someone changed it again later. Undo the newer changes first."
 
+#: src/features/people/net-amounts.tsx
+msgid "nie policzono"
+msgstr "not counted"
+
 #: src/features/claims/claim-messages.tsx
 msgid "Nie udało się cofnąć przejęcia."
 msgstr "Couldn't undo the claim."
@@ -1147,6 +1155,10 @@ msgstr "Couldn't leave the group."
 #: src/app/g/[token]/index.tsx
 msgid "Nie udało się otworzyć linku grupy."
 msgstr "Couldn't open the group link."
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Nie udało się policzyć"
+msgstr "Couldn't be counted"
 
 #: src/app/g/[token]/index.tsx
 msgid "Nie udało się przejąć profilu. Spróbuj ponownie."
@@ -1959,6 +1971,10 @@ msgstr "This version of the app is no longer supported. Update it to keep using 
 #: src/features/profile/about-section.tsx
 msgid "Tabwick, wersja {appVersion}"
 msgstr "Tabwick, version {appVersion}"
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Te grupy nie są wliczone w saldo. Sprawdź je osobno."
+msgstr "These groups are not included in the balance. Check them separately."
 
 #: src/app/(app)/people/pin.tsx
 msgid "Te osoby są wpisane tylko z imienia, więc nie wiadomo, czy to ta sama osoba w różnych grupach. Przypniesz je, gdy dołączą przez link grupy."

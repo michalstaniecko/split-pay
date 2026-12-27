@@ -14,6 +14,7 @@ import { UndoSnackbar } from '@/features/entries/undo-snackbar';
 import { groupsWithoutPayments, type PersonView, remindedToday } from '@/features/people/people';
 import { PersonGate } from '@/features/people/people-gate';
 import {
+  type CountedGroup,
   type PersonGroup,
   type RecordedSettlement,
   useNudgePerson,
@@ -59,13 +60,23 @@ function Person({ person }: { person: PersonView }) {
             </Text>
           </View>
         </View>
-        {person.balances.length === 0 ? (
+        {person.balances.length === 0 && person.uncounted.length === 0 ? (
           <Section title={t`Wszystko rozliczone`}>
             <Text style={styles.muted}>{t`W żadnej aktywnej grupie nic między wami nie zostało.`}</Text>
           </Section>
         ) : (
           person.balances.map((balance) => <BalanceCard key={balance.currency} person={person} balance={balance} />)
         )}
+        {person.uncounted.length > 0 ? (
+          <Section title={t`Nie udało się policzyć`}>
+            <Text style={styles.muted}>{t`Te grupy nie są wliczone w saldo. Sprawdź je osobno.`}</Text>
+            <View>
+              {person.uncounted.map((group) => (
+                <GroupRow key={group.groupId} group={group} />
+              ))}
+            </View>
+          </Section>
+        ) : null}
         {quietGroups.length > 0 ? (
           <Section title={t`Bez spłat między wami`}>
             <Text style={styles.muted}>
@@ -105,7 +116,7 @@ function PinButton({ person }: { person: PersonView }) {
   );
 }
 
-function BalanceCard({ person, balance }: { person: PersonView; balance: PersonBalance<PersonGroup> }) {
+function BalanceCard({ person, balance }: { person: PersonView; balance: PersonBalance<CountedGroup> }) {
   const { t } = useLingui();
   const format = useFormatters();
   const { net, currency } = balance;
@@ -123,7 +134,7 @@ function BalanceCard({ person, balance }: { person: PersonView; balance: PersonB
       </View>
       <View>
         {balance.groups.map((group) => (
-          <GroupRow key={group.groupId} group={group} personName={name} />
+          <GroupRow key={group.groupId} group={group} payment={{ amount: group.amount, personName: name }} />
         ))}
       </View>
       <View style={styles.actions}>
@@ -140,7 +151,7 @@ function BalanceCard({ person, balance }: { person: PersonView; balance: PersonB
   );
 }
 
-function NudgePerson({ userId, balance }: { userId: string; balance: PersonBalance<PersonGroup> }) {
+function NudgePerson({ userId, balance }: { userId: string; balance: PersonBalance<CountedGroup> }) {
   const { t } = useLingui();
   const nudge = useNudgePerson(userId);
   const reminded = nudge.isSuccess || remindedToday(balance, new Date().toISOString());
@@ -156,11 +167,9 @@ function NudgePerson({ userId, balance }: { userId: string; balance: PersonBalan
 }
 
 /** A shared group; opens its balance drawer, where the same amount is among "Kto komu oddaje". */
-function GroupRow({ group, personName }: { group: PersonGroup; personName?: string }) {
-  const { t } = useLingui();
+function GroupRow({ group, payment }: { group: PersonGroup; payment?: { amount: number; personName: string } }) {
   const { theme } = useUnistyles();
   const format = useFormatters();
-  const direction = !personName ? null : group.amount > 0 ? t`${personName} → Tobie` : t`Ty → ${personName}`;
   return (
     <Pressable
       accessibilityRole="button"
@@ -171,16 +180,21 @@ function GroupRow({ group, personName }: { group: PersonGroup; personName?: stri
         <Text style={styles.groupName} numberOfLines={2}>
           {group.name}
         </Text>
-        {direction ? <Text style={styles.muted}>{direction}</Text> : null}
+        {payment ? <PaymentDirection {...payment} /> : null}
       </View>
-      {direction ? (
-        <Text style={[styles.groupAmount, group.amount > 0 ? styles.positive : styles.negative]}>
-          {signedAmount(group.amount, format.amount(Math.abs(group.amount), group.currency))}
+      {payment ? (
+        <Text style={[styles.groupAmount, payment.amount > 0 ? styles.positive : styles.negative]}>
+          {signedAmount(payment.amount, format.amount(Math.abs(payment.amount), group.currency))}
         </Text>
       ) : null}
       <Icon name="ChevronRight" color={theme.colors.textMuted} />
     </Pressable>
   );
+}
+
+function PaymentDirection({ amount, personName }: { amount: number; personName: string }) {
+  const { t } = useLingui();
+  return <Text style={styles.muted}>{amount > 0 ? t`${personName} → Tobie` : t`Ty → ${personName}`}</Text>;
 }
 
 function UndoSettlements({ settlements }: { settlements: RecordedSettlement[] }) {

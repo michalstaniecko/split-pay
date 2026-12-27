@@ -23,6 +23,8 @@ export const peopleQuery = () =>
   });
 export type PeopleData = InferResponseType<typeof api.people.$get, 200>;
 export type PersonGroup = PeopleData['people'][number]['groups'][number];
+/** A shared group whose amount between us is known. */
+export type CountedGroup = PersonGroup & { amount: number };
 
 export function usePeople() {
   const { locale } = useLocale();

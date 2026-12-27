@@ -1,5 +1,5 @@
-import { type AmountInGroup, memberName, type PersonBalance, personBalances } from '@split-pay/shared';
-import type { PeopleData, PersonGroup } from './people-query';
+import { countedGroups, memberName, type PersonBalance, personBalances } from '@split-pay/shared';
+import type { CountedGroup, PeopleData, PersonGroup } from './people-query';
 
 /** A person (GLOSSARY) as the screens show them. */
 export interface PersonView {
@@ -9,8 +9,10 @@ export interface PersonView {
   pinned: boolean;
   /** Every active group we share, most recent activity first. */
   groups: PersonGroup[];
-  /** One per currency; empty when nothing is left between us. */
-  balances: PersonBalance<PersonGroup>[];
+  /** One per currency; empty when nothing is left between us in the groups that could be counted. */
+  balances: PersonBalance<CountedGroup>[];
+  /** Groups whose settle-up can't be computed, so "settled" can't be claimed. */
+  uncounted: PersonGroup[];
 }
 
 export interface PeopleView {
@@ -29,7 +31,8 @@ export function peopleView(data: PeopleData, locale: string): PeopleView {
       avatarUrl: person.avatarUrl,
       pinned: data.pinned.includes(person.userId),
       groups: person.groups,
-      balances: personBalances(person.groups),
+      balances: personBalances(countedGroups(person.groups)),
+      uncounted: person.groups.filter((g) => g.amount === null),
     }),
   );
   const byName = new Intl.Collator(locale).compare;
@@ -74,7 +77,7 @@ export function peopleTotals(people: readonly Pick<PersonView, 'balances'>[]): {
 }
 
 /** Whether "Przypomnij" is off because the person was nudged in the last 24 h in a group they owe me in. */
-export function remindedToday(balance: { groups: readonly (Pick<AmountInGroup, 'amount'> & { nextNudgeAt: string | null })[] }, now: string): boolean {
+export function remindedToday(balance: { groups: readonly Pick<CountedGroup, 'amount' | 'nextNudgeAt'>[] }, now: string): boolean {
   return balance.groups.some((g) => g.amount > 0 && g.nextNudgeAt !== null && Date.parse(g.nextNudgeAt) > Date.parse(now));
 }
 

@@ -92,7 +92,7 @@ function PersonCard({ person }: { person: PersonView }) {
       </View>
       <View>
         <Text style={styles.muted}>{caption}</Text>
-        <NetAmounts balances={person.balances} />
+        <NetAmounts person={person} />
       </View>
     </Pressable>
   );

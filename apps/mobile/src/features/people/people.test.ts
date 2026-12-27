@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { balanceDirection, groupsWithoutPayments, peopleTotals, peopleView, remindedToday } from './people';
-import type { PeopleData, PersonGroup } from './people-query';
+import type { CountedGroup, PeopleData } from './people-query';
 
-const group = (name: string, amount: number, currency = 'PLN', nextNudgeAt: string | null = null): PersonGroup => ({
+const group = (name: string, amount: number, currency = 'PLN', nextNudgeAt: string | null = null): CountedGroup => ({
   groupId: name,
   name,
   emoji: '🏠',
@@ -13,7 +13,7 @@ const group = (name: string, amount: number, currency = 'PLN', nextNudgeAt: stri
   nextNudgeAt,
 });
 
-const person = (userId: string, displayName: string | null, groups: PersonGroup[]) => ({
+const person = (userId: string, displayName: string | null, groups: PeopleData['people'][number]['groups']) => ({
   userId,
   displayName,
   avatarUrl: null,
@@ -46,6 +46,13 @@ describe('peopleView', () => {
       ['EUR', 1_800],
     ]);
     expect(groupsWithoutPayments(kasia).map((g) => g.name)).toEqual(['Gift']);
+  });
+
+  it('keeps a group that could not be counted out of the balance and out of "nothing between us"', () => {
+    const broken = { ...group('Broken', 0), amount: null };
+    const [kasia] = peopleView({ ...data, people: [person('kasia', 'Kasia', [broken])] }, 'pl').everyone;
+    expect(kasia).toMatchObject({ balances: [], uncounted: [broken] });
+    expect(groupsWithoutPayments(kasia!)).toEqual([]);
   });
 
   it('sums what I am owed and what I owe per currency, without netting people against each other', () => {

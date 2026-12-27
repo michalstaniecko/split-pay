@@ -18,6 +18,11 @@ export interface PersonBalance<G extends AmountInGroup = AmountInGroup> {
   groups: G[];
 }
 
+/** The groups whose amount is known; `null` marks a group whose settle-up can't be computed. */
+export function countedGroups<G extends { amount: number | null }>(groups: readonly G[]): (G & { amount: number })[] {
+  return groups.filter((g): g is G & { amount: number } => g.amount !== null);
+}
+
 /** The settle-up's transfers between two members, netted from `me`'s side: positive = `person` pays me. */
 export function amountBetween(transfers: readonly Transfer[], me: Id, person: Id): number {
   return transfers.reduce((net, t) => {

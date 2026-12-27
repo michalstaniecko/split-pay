@@ -27,6 +27,7 @@ const person = (name: string, nets: [string, number][]): PersonView => ({
   avatarUrl: null,
   pinned: true,
   groups: [],
+  uncounted: [],
   balances: nets.map(([currency, net]) => ({ currency, net, groups: [] })),
 });
 
@@ -56,6 +57,13 @@ describe('InboxPeople', () => {
       'Zobacz jedno saldo z kimś, z kim dzielisz kilka grup.',
       'Grupy',
     ]);
+  });
+
+  it('does not call a person settled when a group could not be counted', () => {
+    const uncounted = [{ groupId: 'g' }] as unknown as PersonView['uncounted'];
+    const html = renderPeople({ pinned: [{ ...person('Kasia', []), uncounted }] });
+    expect(textOf(html)).toContain('nie policzono');
+    expect(html).not.toContain('rozliczon');
   });
 
   it('shows each pinned person with the direction and amount per currency', () => {

@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { Entry, type NewEntry } from '@split-pay/shared';
 import { parseResponse } from 'hono/client';
-import { describe, expect, it } from 'vitest';
+import { eq } from 'drizzle-orm';
+import { describe, expect, it, vi } from 'vitest';
+import { entries as entriesTable } from './db/schema';
 import { createTestApp } from '../test/app';
 import { testDb } from '../test/db';
 
@@ -118,6 +120,23 @@ describe('people across groups', () => {
     expect((await people(ania)).withoutAccount).toEqual(['Marek']);
     expect((await people(ania)).people.map((p) => p.userId)).toEqual([kasia.userId]);
     expect(await people(stranger)).toEqual({ people: [], pinned: [], withoutAccount: [] });
+  });
+
+  it('reports a group whose entries are inconsistent as unknown, and still pins and settles the others', async () => {
+    const { ania, kasia, flat, trip } = await setup();
+    await testDb.db
+      .update(entriesTable)
+      .set({ split: { mode: 'equal', memberIds: [] } })
+      .where(eq(entriesTable.groupId, flat.id));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    expect(await amountsWith(ania, kasia)).toEqual({ Mieszkanie: null, Zakopane: 12_450, Rzym: 1_800 });
+    expect((await pin(ania, kasia.userId)).status).toBe(200);
+    expect((await nudge(ania, kasia)).status).toBe(201);
+    expect((await settle(ania, kasia, [{ groupId: trip.id, amount: 12_450 }])).status).toBe(201);
+    expect(await amountsWith(ania, kasia)).toEqual({ Mieszkanie: null, Zakopane: 0, Rzym: 1_800 });
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
   });
 
   it('requires signing in', async () => {

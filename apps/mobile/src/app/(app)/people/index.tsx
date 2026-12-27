@@ -91,7 +91,7 @@ function PersonRow({ person }: { person: PersonView }) {
           })}
         </Text>
       </View>
-      <NetAmounts balances={person.balances} align="end" />
+      <NetAmounts person={person} align="end" />
       <Icon name="ChevronRight" color={theme.colors.textMuted} />
     </Pressable>
   );

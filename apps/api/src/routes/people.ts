@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { zValidator } from '@hono/zod-validator';
 import {
   amountBetween,
+  countedGroups,
   defaultEntryDate,
   type Entry,
   Id,
@@ -35,7 +36,8 @@ interface ActiveGroup {
   group: GroupRow;
   me: MemberRow;
   members: MemberRow[];
-  transfers: Transfer[];
+  /** `null` when the settle-up can't be computed. */
+  transfers: Transfer[] | null;
 }
 
 /** What is between me and a person in one active group we share. */
@@ -47,8 +49,8 @@ interface SharedGroup {
   currency: string;
   /** Their member in the group. */
   memberId: Id;
-  /** Positive = they pay me, negative = I pay them. */
-  amount: number;
+  /** Positive = they pay me, negative = I pay them; `null` when the settle-up can't be computed. */
+  amount: number | null;
 }
 
 function groupedBy<T, K>(rows: readonly T[], key: (row: T) => K): Map<K, T[]> {
@@ -59,6 +61,16 @@ function groupedBy<T, K>(rows: readonly T[], key: (row: T) => K): Map<K, T[]> {
     else result.set(key(row), [row]);
   }
   return result;
+}
+
+/** The ledger throws on an inconsistent entry; one such group must not take down every person and group with it. */
+function transfersOrNull(groupEntries: readonly Entry[], group: GroupRow, memberIds: readonly Id[]): Transfer[] | null {
+  try {
+    return settleUp(groupEntries, group, memberIds).transfers;
+  } catch (error) {
+    console.error(`No settle-up between people in group ${group.id}`, error);
+    return null;
+  }
 }
 
 /** My active groups, most recent activity first, each with its settle-up. */
@@ -84,7 +96,7 @@ async function activeGroupsOf(db: Reader, userId: Id): Promise<ActiveGroup[]> {
   const entriesByGroup = groupedBy(entryRows, (e) => e.groupId);
   return rows.map(({ group, me }) => {
     const groupMembers = membersByGroup.get(group.id) ?? [];
-    const { transfers } = settleUp(
+    const transfers = transfersOrNull(
       (entriesByGroup.get(group.id) ?? []).map(toEntryDto),
       group,
       groupMembers.map((m) => m.id),
@@ -106,7 +118,7 @@ function sharedWith(activeGroups: readonly ActiveGroup[], personId: string): Sha
         color: group.color,
         currency: group.baseCurrency,
         memberId: person.id,
-        amount: amountBetween(transfers, me.id, person.id),
+        amount: transfers && amountBetween(transfers, me.id, person.id),
       },
     ];
   });
@@ -201,7 +213,7 @@ export const peopleRoutes = ({
         recorded.every((e) => shared.some((g) => g.groupId === e.groupId));
       if (isRetry) return { status: 'existing', entries: recorded.map(toEntryDto) };
 
-      const current = personBalances(shared).find((b) => b.currency === input.currency)?.groups ?? [];
+      const current = personBalances(countedGroups(shared)).find((b) => b.currency === input.currency)?.groups ?? [];
       if (!sameAmounts(input.settlements, current)) return { status: 'balance_changed' };
 
       const created: Entry[] = [];
@@ -232,7 +244,7 @@ export const peopleRoutes = ({
   }
 
   /** Marks the person as nudged in every group they owe me in, unless one of them was nudged in the last 24 h. */
-  function recordNudges(owed: readonly SharedGroup[], activeGroups: readonly ActiveGroup[]) {
+  function recordNudges(owed: readonly Pick<SharedGroup, 'groupId' | 'memberId'>[], activeGroups: readonly ActiveGroup[]) {
     return db.transaction(async (tx) => {
       const memberIds = owed.map((g) => g.memberId);
       // Serializes nudges of this person, so two at once can't both pass the limit.
@@ -355,7 +367,7 @@ export const peopleRoutes = ({
         const activeGroups = await activeGroupsOf(db, userId);
         const shared = personId === userId ? [] : sharedWith(activeGroups, personId);
         if (shared.length === 0) return c.json({ error: 'not_found' as const }, 404);
-        const balance = personBalances(shared).find((b) => b.currency === c.req.valid('json').currency);
+        const balance = personBalances(countedGroups(shared)).find((b) => b.currency === c.req.valid('json').currency);
         if (!balance || balance.net <= 0) return c.json({ error: 'nothing_owed' as const }, 400);
         const owed = balance.groups.filter((g) => g.amount > 0).sort((a, b) => b.amount - a.amount);
         const result = await recordNudges(owed, activeGroups);

@@ -40,9 +40,10 @@ export default function InboxScreen() {
   const groups = useQuery(groupsQuery());
   useRefreshOnFocus(groups.refetch);
   const refreshPeople = useRefreshPeople();
+  const { refetch: refetchGroups } = groups;
   const refreshInbox = useCallback(
-    () => Promise.all([groups.refetch(), refreshPeople()]),
-    [groups.refetch, refreshPeople],
+    () => Promise.all([refetchGroups(), refreshPeople()]),
+    [refetchGroups, refreshPeople],
   );
   const pull = usePullToRefresh(refreshInbox);
   const [query, setQuery] = useState('');

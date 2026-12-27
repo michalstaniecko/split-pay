@@ -13,7 +13,7 @@ import { PayoutDetailsBox } from '@/features/balances/payout-details-box';
 import { todayLocalDate } from '@/features/entries/expense-draft';
 import type { PersonView } from '@/features/people/people';
 import { PersonGate } from '@/features/people/people-gate';
-import { isBalanceChanged, type PersonGroup, useSettleWithPerson } from '@/features/people/people-query';
+import { isBalanceChanged, type CountedGroup, useSettleWithPerson } from '@/features/people/people-query';
 import { recordedSettlements } from '@/features/people/recorded-settlements';
 import { useFormatters } from '@/i18n/use-formatters';
 import { closeSheet } from '@/lib/close-sheet';
@@ -45,7 +45,7 @@ function NothingToSettle() {
   );
 }
 
-function SettleForm({ person, balance }: { person: PersonView; balance: PersonBalance<PersonGroup> }) {
+function SettleForm({ person, balance }: { person: PersonView; balance: PersonBalance<CountedGroup> }) {
   const { t } = useLingui();
   const format = useFormatters();
   const settle = useSettleWithPerson(person.userId);
