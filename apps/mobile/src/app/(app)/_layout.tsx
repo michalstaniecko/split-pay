@@ -156,6 +156,32 @@ export default function AppLayout() {
             name="groups/[groupId]/receipt"
             options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
           />
+          {/* People across groups (ADR-0035). */}
+          <Stack.Screen name="people/index" options={{ title: t`Osoby` }} />
+          <Stack.Screen
+            name="people/[userId]/index"
+            options={{ title: '', headerBackButtonDisplayMode: 'minimal', headerBackTitle: t`Wstecz` }}
+          />
+          <Stack.Screen
+            name="people/pin"
+            options={{
+              title: t`Przypnij osobę`,
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+              headerShown: false,
+            }}
+          />
+          <Stack.Screen
+            name="people/[userId]/settle"
+            options={{
+              title: t`Spłata`,
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+              headerShown: false,
+            }}
+          />
           <Stack.Screen name="activity" options={{ title: t`Aktywność` }} />
           <Stack.Screen name="profile/index" options={{ title: t`Profil` }} />
           <Stack.Screen name="profile/account" options={{ title: t`Konto` }} />

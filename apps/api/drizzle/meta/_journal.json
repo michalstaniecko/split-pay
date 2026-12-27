@@ -169,6 +169,13 @@
       "when": 1797718793372,
       "tag": "0023_app_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798387304806,
+      "tag": "0024_pinned_people",
+      "breakpoints": true
     }
   ]
 }

@@ -11,6 +11,17 @@ msgstr ""
 msgid "„{title}”"
 msgstr "„{title}”"
 
+#. placeholder {0}: person.groups.length
+#: src/app/(app)/people/[userId]/index.tsx
+#: src/app/(app)/people/index.tsx
+msgid "{0, plural, one {# wspólna grupa} few {# wspólne grupy} many {# wspólnych grup} other {# wspólnej grupy}}"
+msgstr "{0, plural, one {# wspólna grupa} few {# wspólne grupy} many {# wspólnych grup} other {# wspólnej grupy}}"
+
+#. placeholder {0}: settlements.length
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "{0, plural, one {Zapisano # spłatę} few {Zapisano # spłaty} many {Zapisano # spłat} other {Zapisano # spłaty}}"
+msgstr "{0, plural, one {Zapisano # spłatę} few {Zapisano # spłaty} many {Zapisano # spłat} other {Zapisano # spłaty}}"
+
 #. placeholder {0}: row.name
 #: src/features/balances/balance-label.ts
 #: src/features/balances/balances-view.tsx
@@ -58,6 +69,10 @@ msgstr "{count, plural, one {# zmiana z tego telefonu nie została jeszcze wysł
 msgid "{count, plural, one {# zmiana} few {# zmiany} many {# zmian} other {# zmiany}}"
 msgstr "{count, plural, one {# zmiana} few {# zmiany} many {# zmian} other {# zmiany}}"
 
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "{count, plural, one {Zapisz spłatę} few {Zapisz # spłaty} many {Zapisz # spłat} other {Zapisz # spłaty}}"
+msgstr "{count, plural, one {Zapisz spłatę} few {Zapisz # spłaty} many {Zapisz # spłat} other {Zapisz # spłaty}}"
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "{date}, razem {total}"
 msgstr "{date}, razem {total}"
@@ -92,6 +107,14 @@ msgstr "{memberCount, plural, one {# osoba w grupie} few {# osoby w grupie} many
 msgid "{name} (Ty)"
 msgstr "{name} (Ty)"
 
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "{name} → Tobie"
+msgstr "{name} → Tobie"
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "{name} oddaje ci"
+msgstr "{name} oddaje ci"
+
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "{name} straci dostęp do grupy. Zostanie w niej pod tym samym imieniem jako osoba bez konta, a wpisy i salda się nie zmienią. Może wrócić przez link grupy, dopóki go nie unieważnisz."
 msgstr "{name} straci dostęp do grupy. Zostanie w niej pod tym samym imieniem jako osoba bez konta, a wpisy i salda się nie zmienią. Może wrócić przez link grupy, dopóki go nie unieważnisz."
@@ -109,6 +132,7 @@ msgid "{name}: należy się {amount}"
 msgstr "{name}: należy się {amount}"
 
 #: src/features/balances/balance-label.ts
+#: src/features/people/person-label.ts
 msgid "{name}: rozliczono"
 msgstr "{name}: rozliczono"
 
@@ -127,6 +151,10 @@ msgstr "{payerName} + {otherPayers}"
 #: src/features/entries/income-bubble-label.ts
 msgid "{payerName} i {otherPayers, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innej osoby}}"
 msgstr "{payerName} i {otherPayers, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innej osoby}}"
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "{personName} → Tobie"
+msgstr "{personName} → Tobie"
 
 #: src/features/entries/bubble-label.ts
 msgid "{rest} i {last}"
@@ -236,9 +264,17 @@ msgstr "Bez kategorii"
 msgid "bez konta"
 msgstr "bez konta"
 
+#: src/app/(app)/people/pin.tsx
+msgid "Bez konta: {names}"
+msgstr "Bez konta: {names}"
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Bez paragonu"
 msgstr "Bez paragonu"
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Bez spłat między wami"
+msgstr "Bez spłat między wami"
 
 #: src/features/web-view/group-preview-view.tsx
 msgid "Bez twojego udziału"
@@ -269,7 +305,7 @@ msgstr "BLIK"
 msgid "Brak"
 msgstr "Brak"
 
-#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/balances/payout-details-box.tsx
 msgid "Brak danych do spłaty. Zapytaj o nie bezpośrednio."
 msgstr "Brak danych do spłaty. Zapytaj o nie bezpośrednio."
 
@@ -324,6 +360,10 @@ msgstr "ciemny"
 msgid "Ciemny"
 msgstr "Ciemny"
 
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "Co zapiszemy w grupach"
+msgstr "Co zapiszemy w grupach"
+
 #: src/features/history/change-row.tsx
 msgid "Cofnąć tę zmianę?"
 msgstr "Cofnąć tę zmianę?"
@@ -365,8 +405,8 @@ msgid "Członkowie"
 msgstr "Członkowie"
 
 #: src/app/(app)/_layout.tsx
-#: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/app/(app)/profile/index.tsx
+#: src/features/balances/payout-details-box.tsx
 msgid "Dane do spłaty"
 msgstr "Dane do spłaty"
 
@@ -409,6 +449,14 @@ msgstr "Do"
 #: src/app/(app)/admin.tsx
 msgid "do {0}"
 msgstr "do {0}"
+
+#: src/app/(app)/people/index.tsx
+msgid "Do oddania"
+msgstr "Do oddania"
+
+#: src/features/people/person-label.ts
+msgid "do oddania {amount}"
+msgstr "do oddania {amount}"
 
 #: src/features/balances/balance-banner.tsx
 #: src/features/balances/balance-label.ts
@@ -575,6 +623,7 @@ msgid "Górna kwota: zapłacone, dolna: zużyte."
 msgstr "Górna kwota: zapłacone, dolna: zużyte."
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
+#: src/app/(app)/people/pin.tsx
 msgid "Gotowe"
 msgstr "Gotowe"
 
@@ -630,6 +679,7 @@ msgstr "Grupa: {groupId}"
 msgid "Grupę założono: {owner}"
 msgstr "Grupę założono: {owner}"
 
+#: src/features/people/inbox-people.tsx
 #: src/features/search/inbox-search-results.tsx
 msgid "Grupy"
 msgstr "Grupy"
@@ -684,6 +734,10 @@ msgstr "Inna spłata"
 msgid "Inne"
 msgstr "Inne"
 
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "Inne osoby w grupach zobaczą zwykłe spłaty."
+msgstr "Inne osoby w grupach zobaczą zwykłe spłaty."
+
 #: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
 msgid "Inny powód"
@@ -700,6 +754,10 @@ msgstr "jasny"
 #: src/features/theme/theme-picker.tsx
 msgid "Jasny"
 msgstr "Jasny"
+
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "Jeden przelew za wszystkie grupy."
+msgstr "Jeden przelew za wszystkie grupy."
 
 #: src/app/(app)/new.tsx
 msgid "Jeden wydatek z kilkoma osobami"
@@ -839,7 +897,7 @@ msgstr "Kontynuuj bez konta"
 msgid "Kontynuując, akceptujesz <0>Regulamin</0> i <1>Politykę prywatności</1>."
 msgstr "Kontynuując, akceptujesz <0>Regulamin</0> i <1>Politykę prywatności</1>."
 
-#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/balances/payout-details-box.tsx
 #: src/features/balances/settle-up-summary-actions.tsx
 msgid "Kopiuj"
 msgstr "Kopiuj"
@@ -852,7 +910,7 @@ msgstr "Kopiuj kwotę"
 msgid "Kopiuj link"
 msgstr "Kopiuj link"
 
-#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/balances/payout-details-box.tsx
 msgid "Kopiuj: {label}"
 msgstr "Kopiuj: {label}"
 
@@ -931,6 +989,10 @@ msgstr "Kwoty sumują się do {sum} z {total} — o {diff} za dużo."
 msgid "Licencja: GNU AGPL v3"
 msgstr "Licencja: GNU AGPL v3"
 
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Liczymy tylko aktywne grupy, bez zarchiwizowanych."
+msgstr "Liczymy tylko aktywne grupy, bez zarchiwizowanych."
+
 #: src/app/(app)/_layout.tsx
 #: src/features/groups/group-info-links.tsx
 msgid "Link grupy"
@@ -947,6 +1009,10 @@ msgstr "Link nieważny"
 msgid "Motyw"
 msgstr "Motyw"
 
+#: src/app/(app)/people/pin.tsx
+msgid "Na razie nie ma takich osób. Zaproś znajomych linkiem grupy."
+msgstr "Na razie nie ma takich osób. Zaproś znajomych linkiem grupy."
+
 #: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
 msgid "Nagość lub treści seksualne"
@@ -961,6 +1027,14 @@ msgstr "Najmniej przelewów przy rozliczeniu. Wyłączone: zwroty trafiają pros
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Najpierw rozwiąż konflikt tego wpisu (czerwony „!”)."
 msgstr "Najpierw rozwiąż konflikt tego wpisu (czerwony „!”)."
+
+#: src/app/(app)/people/index.tsx
+msgid "Należy ci się"
+msgstr "Należy ci się"
+
+#: src/features/people/person-label.ts
+msgid "należy ci się {amount}"
+msgstr "należy ci się {amount}"
 
 #: src/features/balances/balance-banner.tsx
 #: src/features/balances/balance-label.ts
@@ -985,6 +1059,10 @@ msgstr "Nazwa teraz: {currentName}"
 msgid "Nękanie lub mowa nienawiści"
 msgstr "Nękanie lub mowa nienawiści"
 
+#: src/app/(app)/people/index.tsx
+msgid "nic"
+msgstr "nic"
+
 #: src/app/(app)/activity.tsx
 msgid "Nic się jeszcze nie wydarzyło w Twoich grupach."
 msgstr "Nic się jeszcze nie wydarzyło w Twoich grupach."
@@ -993,9 +1071,17 @@ msgstr "Nic się jeszcze nie wydarzyło w Twoich grupach."
 msgid "Nie było przyznania przez administratora."
 msgstr "Nie było przyznania przez administratora."
 
+#: src/features/people/people-gate.tsx
+msgid "Nie macie już wspólnych aktywnych grup."
+msgstr "Nie macie już wspólnych aktywnych grup."
+
 #: src/app/(app)/index.tsx
 msgid "Nie masz jeszcze grup"
 msgstr "Nie masz jeszcze grup"
+
+#: src/app/(app)/people/index.tsx
+msgid "Nie masz jeszcze przypiętych osób."
+msgstr "Nie masz jeszcze przypiętych osób."
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Nie możesz opuścić grupy, dopóki Twoje saldo nie wynosi zero (teraz {balanceText}). Najpierw się rozlicz."
@@ -1016,6 +1102,10 @@ msgstr "Nie można cofnąć: później były tu kolejne zmiany. Cofnij najpierw 
 #: src/features/claims/claim-messages.tsx
 msgid "Nie udało się cofnąć przejęcia."
 msgstr "Nie udało się cofnąć przejęcia."
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Nie udało się cofnąć wszystkich spłat. Sprawdź je w grupach."
+msgstr "Nie udało się cofnąć wszystkich spłat. Sprawdź je w grupach."
 
 #: src/features/history/change-row.tsx
 msgid "Nie udało się cofnąć zmiany. Spróbuj ponownie."
@@ -1098,7 +1188,7 @@ msgstr "Nie udało się utworzyć rachunku. Spróbuj ponownie."
 msgid "Nie udało się wczytać aktywności."
 msgstr "Nie udało się wczytać aktywności."
 
-#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/balances/payout-details-box.tsx
 #: src/features/profile/payout-details-section.tsx
 msgid "Nie udało się wczytać danych do spłaty."
 msgstr "Nie udało się wczytać danych do spłaty."
@@ -1119,6 +1209,10 @@ msgstr "Nie udało się wczytać grupy."
 #: src/features/group-link/group-share-panel.tsx
 msgid "Nie udało się wczytać linku grupy."
 msgstr "Nie udało się wczytać linku grupy."
+
+#: src/features/people/people-gate.tsx
+msgid "Nie udało się wczytać osób. Sprawdź połączenie z internetem."
+msgstr "Nie udało się wczytać osób. Sprawdź połączenie z internetem."
 
 #: src/app/(app)/admin.tsx
 msgid "Nie udało się wczytać panelu administratora."
@@ -1158,6 +1252,7 @@ msgid "Nie udało się zapisać obecności. Spróbuj ponownie."
 msgstr "Nie udało się zapisać obecności. Spróbuj ponownie."
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/app/(app)/people/[userId]/settle.tsx
 msgid "Nie udało się zapisać spłaty. Spróbuj ponownie."
 msgstr "Nie udało się zapisać spłaty. Spróbuj ponownie."
 
@@ -1171,6 +1266,7 @@ msgstr "Nie udało się zapisać zmiany"
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
+#: src/app/(app)/people/pin.tsx
 #: src/features/groups/group-lifecycle-section.tsx
 #: src/features/groups/group-settings-section.tsx
 #: src/features/notifications/notification-switches.tsx
@@ -1215,6 +1311,10 @@ msgstr "Nieprawidłowy lub wygasły kod."
 msgid "nieznana osoba"
 msgstr "nieznana osoba"
 
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "Nikt nic nie przelewa. Zapisane spłaty wyrównają grupy."
+msgstr "Nikt nic nie przelewa. Zapisane spłaty wyrównają grupy."
+
 #: src/features/entries/use-entry-labels.ts
 msgid "Nocleg"
 msgstr "Nocleg"
@@ -1255,7 +1355,7 @@ msgstr "np. Mazury 2026"
 msgid "Nr konta"
 msgstr "Nr konta"
 
-#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/balances/payout-details-box.tsx
 #: src/features/profile/payout-details-section.tsx
 msgid "Numer konta"
 msgstr "Numer konta"
@@ -1288,6 +1388,7 @@ msgid "Odblokuj"
 msgstr "Odblokuj"
 
 #: src/app/(app)/_layout.tsx
+#: src/app/(app)/people/[userId]/index.tsx
 #: src/features/balances/balances-view.tsx
 msgid "Oddaj"
 msgstr "Oddaj"
@@ -1296,6 +1397,26 @@ msgstr "Oddaj"
 #: src/features/balances/balances-view.tsx
 msgid "Oddaj {amount} – {0}"
 msgstr "Oddaj {amount} – {0}"
+
+#: src/features/people/inbox-people.tsx
+msgid "Oddaje ci"
+msgstr "Oddaje ci"
+
+#: src/features/people/inbox-people.tsx
+msgid "Oddajesz"
+msgstr "Oddajesz"
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Oddajesz: {name}"
+msgstr "Oddajesz: {name}"
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Odepnij"
+msgstr "Odepnij"
+
+#: src/app/(app)/people/pin.tsx
+msgid "Odepnij: {name}"
+msgstr "Odepnij: {name}"
 
 #: src/app/(app)/admin.tsx
 msgid "Odrzuć zgłoszenie"
@@ -1343,6 +1464,15 @@ msgstr "Osoba bez konta"
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
 msgstr "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
+
+#: src/app/(app)/_layout.tsx
+#: src/features/people/inbox-people.tsx
+msgid "Osoby"
+msgstr "Osoby"
+
+#: src/app/(app)/people/pin.tsx
+msgid "Osoby z kontem, z którymi masz wspólne aktywne grupy."
+msgstr "Osoby z kontem, z którymi masz wspólne aktywne grupy."
 
 #: src/app/(app)/admin.tsx
 msgid "Otwarte zgłoszenia"
@@ -1551,10 +1681,36 @@ msgstr "Przemoc lub drastyczne treści"
 msgid "Przestań wyróżniać"
 msgstr "Przestań wyróżniać"
 
+#: src/app/(app)/people/pin.tsx
+msgid "Przypięta"
+msgstr "Przypięta"
+
+#: src/app/(app)/people/index.tsx
+msgid "Przypięte osoby widzisz tylko ty. Nikt nie dostaje powiadomienia ani zaproszenia."
+msgstr "Przypięte osoby widzisz tylko ty. Nikt nie dostaje powiadomienia ani zaproszenia."
+
+#: src/app/(app)/people/[userId]/index.tsx
+#: src/app/(app)/people/pin.tsx
+msgid "Przypnij"
+msgstr "Przypnij"
+
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/people/index.tsx
+#: src/app/(app)/people/pin.tsx
+#: src/features/people/inbox-people.tsx
+msgid "Przypnij osobę"
+msgstr "Przypnij osobę"
+
+#: src/app/(app)/people/pin.tsx
+msgid "Przypnij: {name}"
+msgstr "Przypnij: {name}"
+
+#: src/app/(app)/people/[userId]/index.tsx
 #: src/features/notifications/nudge-button.tsx
 msgid "przypomniano dziś"
 msgstr "przypomniano dziś"
 
+#: src/app/(app)/people/[userId]/index.tsx
 #: src/features/notifications/nudge-button.tsx
 msgid "Przypomnij"
 msgstr "Przypomnij"
@@ -1617,6 +1773,10 @@ msgstr "Rodzaj wpisu"
 msgid "Rodzaj: {value}"
 msgstr "Rodzaj: {value}"
 
+#: src/features/people/net-amounts.tsx
+msgid "rozliczone"
+msgstr "rozliczone"
+
 #: src/features/entries/use-entry-labels.ts
 msgid "Rozrywka"
 msgstr "Rozrywka"
@@ -1631,6 +1791,14 @@ msgstr "Salda"
 msgid "Salda ›"
 msgstr "Salda ›"
 
+#: src/features/people/inbox-people.tsx
+msgid "Saldo"
+msgstr "Saldo"
+
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "Saldo zmieniło się w międzyczasie. Sprawdź nowe kwoty i zapisz jeszcze raz."
+msgstr "Saldo zmieniło się w międzyczasie. Sprawdź nowe kwoty i zapisz jeszcze raz."
+
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Serwer odrzucił wpis jako niepoprawny — na przykład jedna z osób we wpisie opuściła grupę."
 msgstr "Serwer odrzucił wpis jako niepoprawny — na przykład jedna z osób we wpisie opuściła grupę."
@@ -1639,7 +1807,7 @@ msgstr "Serwer odrzucił wpis jako niepoprawny — na przykład jedna z osób we
 msgid "Serwer odrzucił wpis."
 msgstr "Serwer odrzucił wpis."
 
-#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/balances/payout-details-box.tsx
 #: src/features/balances/settle-up-summary-actions.tsx
 #: src/features/group-link/group-share-panel.tsx
 msgid "Skopiowano"
@@ -1658,6 +1826,7 @@ msgstr "Spam"
 msgid "spłata"
 msgstr "spłata"
 
+#: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 #: src/app/(app)/groups/[groupId]/index.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
@@ -1688,6 +1857,10 @@ msgstr "Spłata {spoken}. Od: {from}. Dla: {to}. {date}."
 msgid "Spłata dla: {recipient}"
 msgstr "Spłata dla: {recipient}"
 
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "Spłata w jednej grupie."
+msgstr "Spłata w jednej grupie."
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "Spłata: {from} → {to}"
 msgstr "Spłata: {from} → {to}"
@@ -1715,14 +1888,16 @@ msgstr "spłatę {from} → {to}"
 #: src/app/(app)/activity.tsx
 #: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/index.tsx
-#: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 #: src/app/(app)/index.tsx
+#: src/app/(app)/people/[userId]/index.tsx
 #: src/app/g/[token]/index.tsx
 #: src/components/group-not-found.tsx
+#: src/features/balances/payout-details-box.tsx
 #: src/features/group-link/group-share-panel.tsx
 #: src/features/moderation/admin-gate.tsx
 #: src/features/notifications/nudge-button.tsx
+#: src/features/people/people-gate.tsx
 #: src/features/web-view/public-error.tsx
 msgid "Spróbuj ponownie"
 msgstr "Spróbuj ponownie"
@@ -1776,6 +1951,10 @@ msgstr "Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj ją, żeby d
 msgid "Tabwick, wersja {appVersion}"
 msgstr "Tabwick, wersja {appVersion}"
 
+#: src/app/(app)/people/pin.tsx
+msgid "Te osoby są wpisane tylko z imienia, więc nie wiadomo, czy to ta sama osoba w różnych grupach. Przypniesz je, gdy dołączą przez link grupy."
+msgstr "Te osoby są wpisane tylko z imienia, więc nie wiadomo, czy to ta sama osoba w różnych grupach. Przypniesz je, gdy dołączą przez link grupy."
+
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
@@ -1796,7 +1975,7 @@ msgstr "Tej zmiany nie można cofnąć."
 msgid "Tekst zniknie też z historii zmian grupy. Tego nie da się cofnąć."
 msgstr "Tekst zniknie też z historii zmian grupy. Tego nie da się cofnąć."
 
-#: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/features/balances/payout-details-box.tsx
 #: src/features/profile/payout-details-section.tsx
 msgid "Telefon BLIK"
 msgstr "Telefon BLIK"
@@ -1883,6 +2062,10 @@ msgstr "Treści nielegalne"
 msgid "Tryb jasny/ciemny"
 msgstr "Tryb jasny/ciemny"
 
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Tu nic sobie nie oddajecie. Każde z was może mieć spłaty z innymi osobami."
+msgstr "Tu nic sobie nie oddajecie. Każde z was może mieć spłaty z innymi osobami."
+
 #: src/features/profile/delete-account-section.tsx
 msgid "Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu zostaną usunięte. W grupach zostanie po Tobie członek bez konta „Usunięte konto”, a wydatki i salda się nie zmienią. Tego nie można cofnąć."
 msgstr "Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu zostaną usunięte. W grupach zostanie po Tobie członek bez konta „Usunięte konto”, a wydatki i salda się nie zmienią. Tego nie można cofnąć."
@@ -1929,6 +2112,14 @@ msgstr "Twoje zmiany nie zostały zapisane."
 #: src/features/settlements/settlement-message.ts
 msgid "Ty"
 msgstr "Ty"
+
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "Ty → {name}"
+msgstr "Ty → {name}"
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Ty → {personName}"
+msgstr "Ty → {personName}"
 
 #: src/features/offline/local-data-notice.tsx
 msgid "Tylko na tym telefonie"
@@ -2202,6 +2393,10 @@ msgstr "W tej grupie jesteś tylko ty"
 msgid "W walucie bazowej"
 msgstr "W walucie bazowej"
 
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "W żadnej aktywnej grupie nic między wami nie zostało."
+msgstr "W żadnej aktywnej grupie nic między wami nie zostało."
+
 #: src/app/(app)/quick-bill.tsx
 #: src/features/entries/currency-picker.tsx
 msgid "Waluta"
@@ -2337,10 +2532,16 @@ msgstr "Wspólne + osobiste"
 msgid "Wstecz"
 msgstr "Wstecz"
 
+#: src/features/people/inbox-people.tsx
+msgid "Wszystkie"
+msgstr "Wszystkie"
+
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć."
 msgstr "Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć."
 
+#: src/app/(app)/people/[userId]/index.tsx
+#: src/app/(app)/people/[userId]/settle.tsx
 #: src/features/balances/balance-banner.tsx
 #: src/features/balances/balance-label.ts
 msgid "Wszystko rozliczone"
@@ -2415,6 +2616,15 @@ msgstr "Wybierz, która wersja zostaje."
 msgid "Wybór dnia"
 msgstr "Wybór dnia"
 
+#: src/features/people/person-label.ts
+msgid "wychodzicie na zero"
+msgstr "wychodzicie na zero"
+
+#: src/app/(app)/people/[userId]/index.tsx
+#: src/app/(app)/people/[userId]/settle.tsx
+msgid "Wychodzicie na zero"
+msgstr "Wychodzicie na zero"
+
 #: src/features/search/inbox-search-field.tsx
 msgid "Wyczyść wyszukiwanie"
 msgstr "Wyczyść wyszukiwanie"
@@ -2477,6 +2687,10 @@ msgstr "Wylogować się?"
 #: src/features/moderation/admin-gate.tsx
 msgid "Wyloguj się"
 msgstr "Wyloguj się"
+
+#: src/app/(app)/people/[userId]/index.tsx
+msgid "Wyrównaj"
+msgstr "Wyrównaj"
 
 #: src/app/(auth)/sign-in.tsx
 msgid "Wyślemy Ci jednorazowy kod na e-mail. Bez haseł."
@@ -2636,6 +2850,7 @@ msgstr "Zamknięte zgłoszenia: {0}"
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/app/(app)/groups/[groupId]/share.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
+#: src/app/(app)/people/[userId]/settle.tsx
 #: src/app/(app)/report.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
 #: src/features/app-notices/inbox-notices.tsx
@@ -2671,6 +2886,7 @@ msgid "Zapisz obecność"
 msgstr "Zapisz obecność"
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
+#: src/app/(app)/people/[userId]/index.tsx
 msgid "Zapisz spłatę"
 msgstr "Zapisz spłatę"
 
@@ -2845,6 +3061,10 @@ msgstr "Zmieniono zdjęcie paragonu"
 #: src/features/claims/claim-messages.tsx
 msgid "Znowu członek bez konta: {memberName}"
 msgstr "Znowu członek bez konta: {memberName}"
+
+#: src/features/people/inbox-people.tsx
+msgid "Zobacz jedno saldo z kimś, z kim dzielisz kilka grup."
+msgstr "Zobacz jedno saldo z kimś, z kim dzielisz kilka grup."
 
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx

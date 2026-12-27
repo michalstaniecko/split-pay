@@ -180,7 +180,7 @@ function refusedUpload(c: Context<AuthEnv>, status: 'not_found' | UploadedPhotoP
 }
 
 const readExpiry = () => new Date(Date.now() + READ_URL_SECONDS * 1000).toISOString();
-const readUrl = (storage: ObjectStorage, key: string) =>
+export const readUrl = (storage: ObjectStorage, key: string) =>
   storage.signedReadUrl(key, { expiresInSeconds: READ_URL_SECONDS });
 
 /**
