@@ -21,6 +21,7 @@ export * from './money';
 export * from './notifications';
 export * from './paid-back';
 export * from './payout-details';
+export * from './people';
 export * from './photos';
 export * from './rates';
 export * from './redaction';

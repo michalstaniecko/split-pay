@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -19,6 +19,8 @@ import { useGroupUnread } from '@/features/groups/group-unread-store';
 import { type GroupListItem, groupsQuery } from '@/features/groups/groups-query';
 import { LocalGroupBadge } from '@/features/offline/local-data-notice';
 import { OfflineBanner } from '@/features/offline/offline-banner';
+import { InboxPeople } from '@/features/people/inbox-people';
+import { useRefreshPeople } from '@/features/people/people-query';
 import { InboxSearchField } from '@/features/search/inbox-search-field';
 import { InboxSearchResults } from '@/features/search/inbox-search-results';
 import { useFormatters } from '@/i18n/use-formatters';
@@ -37,7 +39,13 @@ export default function InboxScreen() {
   const signedIn = !!authClient.useSession().data;
   const groups = useQuery(groupsQuery());
   useRefreshOnFocus(groups.refetch);
-  const pull = usePullToRefresh(groups.refetch);
+  const refreshPeople = useRefreshPeople();
+  const { refetch: refetchGroups } = groups;
+  const refreshInbox = useCallback(
+    () => Promise.all([refetchGroups(), refreshPeople()]),
+    [refetchGroups, refreshPeople],
+  );
+  const pull = usePullToRefresh(refreshInbox);
   const [query, setQuery] = useState('');
   // The banner's laid-out height (ad + bottom inset; 0 while collapsed or absent) lifts "Nowy".
   const [bannerHeight, setBannerHeight] = useState(0);
@@ -74,6 +82,7 @@ export default function InboxScreen() {
           keyExtractor={(group) => group.id}
           renderItem={({ item }) => <InboxRow group={item} />}
           contentContainerStyle={groups.data.length === 0 ? styles.emptyContainer : styles.list}
+          ListHeaderComponent={signedIn ? <InboxPeople /> : undefined}
           ListEmptyComponent={
             groups.data.length === 0 ? (
               <View style={styles.empty}>

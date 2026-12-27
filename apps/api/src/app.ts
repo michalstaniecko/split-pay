@@ -23,6 +23,7 @@ import { myNotificationSettingsRoutes, myPushTokenRoutes } from './routes/notifi
 import { openGraphRoutes } from './routes/open-graph';
 import { myPayoutDetailsRoutes } from './routes/payout-details';
 import { myAvatarRoutes } from './routes/photos';
+import { peopleRoutes } from './routes/people';
 import { publicViewRoutes } from './routes/public-view';
 import { quickBillsRoutes } from './routes/quick-bills';
 import { ratesRoutes } from './routes/rates';
@@ -159,6 +160,8 @@ export const createApp = ({
       .route('/groups', groupsRoutes({ db, requireUser, storage }))
       /** Activity: changes from all my groups, newest first (#21). */
       .route('/activity', activityRoutes({ db, requireUser }))
+      /** People I share groups with and the balance with each across them (ADR-0035). */
+      .route('/people', peopleRoutes({ db, requireUser, storage }))
       /** Quick bill: group + members without an account + its expense in one step. */
       .route('/quick-bills', quickBillsRoutes({ db, requireUser }))
       /** Opening a group link in the app: preview + join. */
