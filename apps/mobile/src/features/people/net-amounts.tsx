@@ -8,15 +8,13 @@ import { signedAmount } from './signed-amount';
 /** A person's balance, one line per currency: "+78,30 zł" they pay me, "−64,00 zł" I pay them. */
 export function NetAmounts({
   person: { balances, uncounted },
-  align = 'start',
 }: {
   person: Pick<PersonView, 'balances' | 'uncounted'>;
-  align?: 'start' | 'end';
 }) {
   const { t } = useLingui();
   const format = useFormatters();
   return (
-    <View style={align === 'end' && styles.end}>
+    <View style={styles.container}>
       {balances.length === 0 ? (
         <Text style={styles.settled}>{uncounted.length > 0 ? t`nie policzono` : t`rozliczone`}</Text>
       ) : (
@@ -31,7 +29,7 @@ export function NetAmounts({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  end: {
+  container: {
     alignItems: 'flex-end',
   },
   amount: {

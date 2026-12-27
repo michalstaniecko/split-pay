@@ -58,12 +58,12 @@ _Avoid_: Kick, ban, delete member
 A user an admin has cut off from all groups for breaking the rules. They can still sign in, but can only sign out or delete their account. The block is on their email, so deleting the account and signing in again does not lift it.
 _Avoid_: Banned user, suspended account
 
-**Person** (PL: Osoba, section „Osoby”):
+**Person** (PL: Osoba, screen „Osoby”):
 Another user, seen across all the active groups I share with them. Matched by account, never by name or email, so a member without an account is not a person in this sense.
 _Avoid_: Friend, contact, znajomy
 
 **Pinned person** (PL: Przypięta osoba; „Przypnij osobę”, „Odepnij”):
-A person a user keeps at the top of the inbox to see the balance with them. Private and one-sided: nobody is asked, invited or told.
+A person a user keeps on the „Osoby” screen to see the balance with them. Private and one-sided: nobody is asked, invited or told.
 _Avoid_: Friend, follow, favourite, invitation
 
 **Admin** (PL: Administrator):

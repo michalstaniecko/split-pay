@@ -11,9 +11,9 @@ import { authClient } from '@/lib/auth-client';
 import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus';
 
 /**
- * Inbox header: bell → Activity (with a dot when others changed something
+ * Inbox header: people → "Osoby" (ADR-0035), bell → Activity (with a dot when others changed something
  * since Activity was last opened on this device), the user's avatar →
- * Profile (ADR-0017). Signed out both need an account, so a gear opens
+ * Profile (ADR-0017). Signed out all of them need an account, so a gear opens
  * Settings instead (language, theme, ad privacy options, about).
  */
 export function InboxHeaderButtons() {
@@ -43,6 +43,11 @@ function AccountButtons({ session }: { session: { user: { name: string; email: s
   const unread = useActivityUnread(latest.data?.latestByOthersAt);
   return (
     <View style={styles.row}>
+      <Link href="/people" asChild>
+        <Pressable accessibilityRole="button" accessibilityLabel={t`Osoby`} hitSlop={8} style={styles.button}>
+          <Icon name="Users" size={theme.font.sizeLg} />
+        </Pressable>
+      </Link>
       <Link href="/activity" asChild>
         <Pressable
           accessibilityRole="button"

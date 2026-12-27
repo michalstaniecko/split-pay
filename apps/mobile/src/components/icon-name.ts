@@ -19,6 +19,7 @@ export const ICON_NAMES = [
   'Share2',
   'UserPlus',
   'User',
+  'Users',
   'Settings',
   'Flag',
   'Pin',

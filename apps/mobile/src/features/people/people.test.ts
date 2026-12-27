@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { balanceDirection, groupsWithoutPayments, peopleTotals, peopleView, remindedToday } from './people';
+import { groupsWithoutPayments, peopleTotals, peopleView, remindedToday } from './people';
 import type { CountedGroup, PeopleData } from './people-query';
 
 const group = (name: string, amount: number, currency = 'PLN', nextNudgeAt: string | null = null): CountedGroup => ({
@@ -63,18 +63,6 @@ describe('peopleView', () => {
       ],
       owedByMe: [{ currency: 'PLN', amount: 6_400 }],
     });
-  });
-});
-
-describe('balanceDirection', () => {
-  it.each([
-    [[], 'settled'],
-    [[0], 'even'],
-    [[5, 0], 'theyPay'],
-    [[-5], 'iPay'],
-    [[5, -5], 'mixed'],
-  ])('%j is %s', (nets, direction) => {
-    expect(balanceDirection(nets.map((net) => ({ net })))).toBe(direction);
   });
 });
 

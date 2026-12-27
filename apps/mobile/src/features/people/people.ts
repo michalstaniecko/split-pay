@@ -43,18 +43,6 @@ export function peopleView(data: PeopleData, locale: string): PeopleView {
   };
 }
 
-export type BalanceDirection = 'theyPay' | 'iPay' | 'mixed' | 'even' | 'settled';
-
-/** Which way the money goes on balance; `mixed` when it differs between currencies, `even` when groups cancel out. */
-export function balanceDirection(balances: readonly Pick<PersonBalance, 'net'>[]): BalanceDirection {
-  if (balances.length === 0) return 'settled';
-  const theyPay = balances.some((b) => b.net > 0);
-  const iPay = balances.some((b) => b.net < 0);
-  if (theyPay && iPay) return 'mixed';
-  if (theyPay) return 'theyPay';
-  return iPay ? 'iPay' : 'even';
-}
-
 export interface CurrencyTotal {
   currency: string;
   amount: number;
