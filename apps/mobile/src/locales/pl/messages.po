@@ -687,7 +687,6 @@ msgstr "Grupa: {groupId}"
 msgid "Grupę założono: {owner}"
 msgstr "Grupę założono: {owner}"
 
-#: src/features/people/inbox-people.tsx
 #: src/features/search/inbox-search-results.tsx
 msgid "Grupy"
 msgstr "Grupy"
@@ -1418,14 +1417,6 @@ msgstr "Oddaj"
 msgid "Oddaj {amount} – {0}"
 msgstr "Oddaj {amount} – {0}"
 
-#: src/features/people/inbox-people.tsx
-msgid "Oddaje ci"
-msgstr "Oddaje ci"
-
-#: src/features/people/inbox-people.tsx
-msgid "Oddajesz"
-msgstr "Oddajesz"
-
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Oddajesz: {name}"
 msgstr "Oddajesz: {name}"
@@ -1486,7 +1477,7 @@ msgid "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
 msgstr "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
 
 #: src/app/(app)/_layout.tsx
-#: src/features/people/inbox-people.tsx
+#: src/components/inbox-header-buttons.tsx
 msgid "Osoby"
 msgstr "Osoby"
 
@@ -1717,7 +1708,6 @@ msgstr "Przypnij"
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/people/index.tsx
 #: src/app/(app)/people/pin.tsx
-#: src/features/people/inbox-people.tsx
 msgid "Przypnij osobę"
 msgstr "Przypnij osobę"
 
@@ -1811,10 +1801,6 @@ msgstr "Salda"
 #: src/features/balances/balance-banner.tsx
 msgid "Salda ›"
 msgstr "Salda ›"
-
-#: src/features/people/inbox-people.tsx
-msgid "Saldo"
-msgstr "Saldo"
 
 #: src/app/(app)/people/[userId]/settle.tsx
 msgid "Saldo zmieniło się w międzyczasie. Sprawdź nowe kwoty i zapisz jeszcze raz."
@@ -2558,10 +2544,6 @@ msgstr "Wspólne + osobiste"
 msgid "Wstecz"
 msgstr "Wstecz"
 
-#: src/features/people/inbox-people.tsx
-msgid "Wszystkie"
-msgstr "Wszystkie"
-
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć."
 msgstr "Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć."
@@ -3088,7 +3070,7 @@ msgstr "Zmieniono zdjęcie paragonu"
 msgid "Znowu członek bez konta: {memberName}"
 msgstr "Znowu członek bez konta: {memberName}"
 
-#: src/features/people/inbox-people.tsx
+#: src/app/(app)/people/index.tsx
 msgid "Zobacz jedno saldo z kimś, z kim dzielisz kilka grup."
 msgstr "Zobacz jedno saldo z kimś, z kim dzielisz kilka grup."
 

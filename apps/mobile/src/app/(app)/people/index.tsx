@@ -1,7 +1,7 @@
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icon';
@@ -13,6 +13,7 @@ import { useRefreshPeople } from '@/features/people/people-query';
 import { personLabel } from '@/features/people/person-label';
 import { MemberAvatar } from '@/features/photos/member-avatar';
 import { useFormatters } from '@/i18n/use-formatters';
+import { usePullToRefresh } from '@/lib/use-pull-to-refresh';
 import { useRefreshOnFocus } from '@/lib/use-refresh-on-focus';
 
 /** "Osoby" (ADR-0035): pinned people with their balances, and the totals over them. */
@@ -23,9 +24,16 @@ export default function PeopleScreen() {
 
 function PeopleList({ people: { pinned } }: { people: PeopleView }) {
   const { t } = useLingui();
+  const { theme } = useUnistyles();
+  const pull = usePullToRefresh(useRefreshPeople());
   const totals = peopleTotals(pinned);
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      refreshControl={
+        <RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} tintColor={theme.colors.primary} />
+      }>
       {pinned.length > 0 ? (
         <>
           <View style={styles.totals}>
@@ -39,7 +47,10 @@ function PeopleList({ people: { pinned } }: { people: PeopleView }) {
           </ListGroup>
         </>
       ) : (
-        <Text style={styles.muted}>{t`Nie masz jeszcze przypiętych osób.`}</Text>
+        <View style={styles.empty}>
+          <Text style={styles.name}>{t`Nie masz jeszcze przypiętych osób.`}</Text>
+          <Text style={styles.muted}>{t`Zobacz jedno saldo z kimś, z kim dzielisz kilka grup.`}</Text>
+        </View>
       )}
       <Button variant="secondary" label={t`Przypnij osobę`} onPress={() => router.push('/people/pin')} />
       <Text style={styles.muted}>
@@ -91,7 +102,7 @@ function PersonRow({ person }: { person: PersonView }) {
           })}
         </Text>
       </View>
-      <NetAmounts person={person} align="end" />
+      <NetAmounts person={person} />
       <Icon name="ChevronRight" color={theme.colors.textMuted} />
     </Pressable>
   );
@@ -106,6 +117,11 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.space(3),
     padding: theme.space(4),
     paddingBottom: theme.space(10),
+  },
+  empty: {
+    alignItems: 'center',
+    gap: theme.space(1),
+    paddingVertical: theme.space(6),
   },
   totals: {
     flexDirection: 'row',
