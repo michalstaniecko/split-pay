@@ -17,16 +17,30 @@ An app for splitting expenses between friends. pnpm monorepo (Turborepo), TypeSc
 - RTL-safe styles: `start`/`end`, not `left`/`right`.
 - Code, names and documentation in English.
 - Self-documenting code: express intent through classes, interfaces, types, modules and descriptive names, not comments. Before writing a comment, extract a well-named function, type or module instead. Comments only for the non-obvious *why* (a workaround, a platform quirk, a link to an issue or ADR), never for *what* the code does.
-- Code changes happen in a separate worktree on a branch named per *Naming* below, created from `origin/main`: `git worktree add ../split-pay_<desc> -b <branch> origin/main`, then `pnpm install` there. Never edit or commit on `main` in the main checkout; a hook (`.claude/hooks/block-commit-on-main.sh`) blocks `git commit` on `main`.
+- Code changes happen in a separate worktree on a branch named per *Naming* below, created from the open release branch, or from `origin/main` when none is open (see *Release branches*): `git worktree add ../split-pay_<desc> -b <branch> origin/<base>`, then `pnpm install` there. Never edit or commit on `main` in the main checkout; a hook (`.claude/hooks/block-commit-on-main.sh`) blocks `git commit` on `main`.
 - Before finishing a task: `pnpm typecheck && pnpm test`.
+- Release branches: a new version is collected on `release/X.Y.Z`, not on `main`. See *Release branches* below.
 - Releases: when asked for a production build or a test release (TestFlight, Play internal), run `pnpm release:ios` / `pnpm release:android` from the repo root (try `--dry-run` first); never improvise the manual steps. See *Building and releases* in `apps/mobile/AGENTS.md`.
 - Production deploys: `pnpm deploy:prod` from the repo root (`--dry-run` first); never call the Coolify API or read its token by hand. See *Deploys* in `docs/runbook.md`.
+
+## Release branches
+
+Every new version is built up on its own branch, `release/X.Y.Z` (e.g. `release/1.1.0`):
+
+1. Create `release/X.Y.Z` from `origin/main` and open its PR to `main` as soon as it has a first commit. The PR stays open while the version is collected.
+2. Feature branches start from `origin/release/X.Y.Z`, and their PRs target it, not `main`. They are squash-merged into it.
+3. When the features are in, set `expo.version` in `apps/mobile/app.json` to `X.Y.Z` on the release branch.
+4. Send the test builds (TestFlight, Play internal) from the release branch: see *Building and releases* in `apps/mobile/AGENTS.md`. Fixes found in testing go to the release branch the same way as features.
+5. The release PR is merged to `main` only when the human says so.
+
+If `main` moves meanwhile, merge `origin/main` into the release branch. Never rebase or force-push it: feature branches are based on it.
 
 ## Naming: branches, commits, PRs
 
 - Branch: `<type>/<issue>-<short-desc>`, kebab-case, English; drop `<issue>` when there is none. E.g. `fix/164-otp-rate-limit`, `feat/website-contact-page`.
+- Release branch: `release/X.Y.Z`.
 - Types: `feat`, `fix`, `docs`, `chore`, `refactor`, `ci`.
-- PR title = the commit on `main` (squash merge only): `<type>(<scope>): <summary>` (Conventional Commits).
+- PR title = the commit on the base branch (squash merge only): `<type>(<scope>): <summary>` (Conventional Commits).
   - Scope: `mobile`, `api`, `website`, `shared`, `ui`, `store`, `adr`; omit when the change spans apps.
   - Summary: English, lowercase, no trailing period, says what changes. Issue number in parentheses at the end: `fix(api): cap sign-in codes per email (#164)`. GitHub appends the PR number.
   - Releases: `chore(mobile): release 1.0.0 — iOS build N, Android versionCode M`; bumps only: `chore(mobile): bump …`.
