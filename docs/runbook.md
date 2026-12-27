@@ -335,6 +335,16 @@ No `includeSubDomains` and no `preload`: preload is hard to undo, and `includeSu
 - **Which commit runs**: `pnpm deploy:status` (or `pnpm deploy:status prod`) fetches `origin`, asks both APIs and lists the `apps/api` / `packages/shared` commits on `origin/main` each one lacks. By hand: `curl -s https://api.tabwick.app/version` (staging: its own API domain) answers `{"commit":"<sha>"}`, then `git log --oneline <sha>..origin/main -- apps/api packages/shared` lists API changes that are merged but not deployed. The SHA comes from `SOURCE_COMMIT`, which Coolify sets in the running container on every deploy (the same variable Sentry takes its release from), so nothing has to be enabled: leave *Advanced > Build > Source commit availability* (*Include source commit in build*) off, it only adds the variable to the Docker build and breaks the layer cache. `{"commit":null}` means the container has no usable `SOURCE_COMMIT`; check *Environment Variables* for a user-defined `SOURCE_COMMIT` overriding it. A 404 means the deployed API predates the endpoint.
 - `pnpm release:ios` / `pnpm release:android` read the same endpoint (the `EXPO_PUBLIC_API_URL` of the build env) and print an **API WARNING** when the API lacks `apps/api` or `packages/shared` commits that the app build has: deploy the production API before shipping a build that needs them.
 
+### Testing a release branch on production
+
+Test builds of a release branch (`release/X.Y.Z`, see *Release branches* in `CLAUDE.md`) use the production API, which normally deploys `main`. Running the release branch there also shows whether the app versions already installed keep working on the new API, which they must ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md): the API only grows).
+
+1. Merge every API change into the release branch and wait for green CI. Migrations must only add: going back to `main` does not undo them.
+2. In Coolify, set the branch of `api-prod-split-pay` to `release/X.Y.Z` and press **Deploy**. `pnpm deploy:prod` cannot do this: it expects the head of `main`.
+3. Check that `curl -s https://api.tabwick.app/version` reports the head of the release branch, then build. The release scripts print no **API WARNING** when it does.
+4. After later API fixes on the release branch, press **Deploy** again.
+5. Once the release PR is merged, set the branch back to `main` and run `pnpm deploy:prod`.
+
 ### Minimum app version
 
 Every request from the app names its build in `X-App-Version` (the `version` from `app.json`) and `X-App-Platform` (`ios` / `android`), and the API refuses store builds older than `MIN_APP_VERSION_IOS` / `MIN_APP_VERSION_ANDROID` ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)). Such a build gets `426 {"code":"APP_UPDATE_REQUIRED"}` on every route except `/app-config`, `/flags` and `/version`, and shows a blocking screen with a button to its store page. Its outbox stays on the device and is sent after the update. Unset or empty = no minimum for that platform. The web export sends no headers and is never refused. Check the current values with `curl -s https://api.tabwick.app/app-config`.
