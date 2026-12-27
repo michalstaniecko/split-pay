@@ -100,6 +100,7 @@ Troubleshooting:
 - *not found in … or …*: an env file is missing from both checkouts; create it from the example or ask the user.
 - *no applinks:* / *no auto-verified intent filter*: `EXPO_PUBLIC_WEB_URL` in the build env file is wrong; group links would open in the browser.
 - *bundle is signed by …, not the upload key*: the Gradle properties are missing or point to another keystore (debug key fallback). Play would reject it.
+- *Unicode Normalization not appropriate for ASCII-8BIT* from CocoaPods, then *`ios/Tabwick.xcworkspace` does not exist*: the shell has no UTF-8 locale (typical for an agent's shell). Run the same script with `LANG=C.UTF-8`.
 - *not above the store's highest build*: the store already has that number; omit `--build-number` / `--no-bump` and let the script pick the next one.
 - *could not read the highest build number from the store*: check `ASC_*` / `PLAY_SERVICE_ACCOUNT_JSON` (the Play service account needs access to the app). `--offline` skips the lookup, but only use it when the stores are unreachable and you know the next free number.
 - *VERSION WARNING*: the store has a higher version than `expo.version`; pass `--version` unless the user wants the lower one.
