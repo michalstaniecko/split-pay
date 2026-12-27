@@ -1,6 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
-import { GroupSettingsUpdate, type GroupSettingsSnapshot, settleUp } from '@split-pay/shared';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { computeBalances, type Entry, GroupSettingsUpdate, type GroupSettingsSnapshot, type Id, settleUp } from '@split-pay/shared';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { Hono } from 'hono';
 import type { Db } from '../db/client';
 import { entries, groups, members } from '../db/schema';
@@ -8,6 +8,45 @@ import type { AuthEnv } from '../middleware/require-user';
 import { memberIdOfUser, recordChange } from './change-log';
 import { toEntryDto } from './entries';
 import { findMyGroup } from './group-access';
+
+/** A group in which `myMemberId` is the caller. */
+interface MyMembership {
+  group: Pick<typeof groups.$inferSelect, 'id' | 'baseCurrency'>;
+  myMemberId: Id;
+}
+
+/**
+ * The caller's balance per group in its base currency (positive = others owe
+ * them), for the inbox. Groups without live entries, or whose balance cannot be
+ * computed, are absent. Computed with the shared ledger, like the balance
+ * drawer, so both show the same amount.
+ */
+export async function myBalances(db: Db, memberships: readonly MyMembership[]): Promise<Map<Id, number>> {
+  if (memberships.length === 0) return new Map();
+  const rows = await db
+    .select()
+    .from(entries)
+    .where(and(inArray(entries.groupId, memberships.map((m) => m.group.id)), isNull(entries.deletedAt)));
+  const entriesByGroup = new Map<Id, Entry[]>();
+  for (const entry of rows.map(toEntryDto)) {
+    const groupEntries = entriesByGroup.get(entry.groupId);
+    if (groupEntries) groupEntries.push(entry);
+    else entriesByGroup.set(entry.groupId, [entry]);
+  }
+  return new Map(
+    memberships.flatMap(({ group, myMemberId }): [Id, number][] => {
+      const groupEntries = entriesByGroup.get(group.id);
+      if (!groupEntries) return [];
+      try {
+        return [[group.id, computeBalances(groupEntries, group.baseCurrency).get(myMemberId) ?? 0]];
+      } catch (error) {
+        // The ledger throws on an inconsistent entry; one such group must not take down the whole inbox.
+        console.error(`No inbox balance for group ${group.id}`, error);
+        return [];
+      }
+    }),
+  );
+}
 
 /**
  * The balance drawer, mounted at `/groups/:groupId/balances` inside the groups

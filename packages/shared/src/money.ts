@@ -27,10 +27,16 @@ export function isUnitRate(rate: ExchangeRate): boolean {
   return /^0*1(\.0+)?$/.test(rate);
 }
 
+// Building an `Intl.NumberFormat` dominates converting an entry, and balances convert every entry of a group.
+const digitsByCurrency = new Map<CurrencyCode, number>();
+
 /** Number of decimal places of a currency (e.g. PLN → 2, JPY → 0, KWD → 3). */
 export function minorUnitDigits(currency: CurrencyCode): number {
-  return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions()
-    .maximumFractionDigits ?? 2;
+  const known = digitsByCurrency.get(currency);
+  if (known !== undefined) return known;
+  const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  digitsByCurrency.set(currency, digits);
+  return digits;
 }
 
 const compareIds = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);

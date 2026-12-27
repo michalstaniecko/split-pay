@@ -59,6 +59,7 @@ describe('local groups: where a group lives', () => {
         lastActivityAt: at,
         lastEntry: null,
         lastEntryByOthersAt: null,
+        myBalance: null,
       },
     ]);
 
