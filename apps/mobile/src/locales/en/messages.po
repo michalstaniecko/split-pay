@@ -450,6 +450,10 @@ msgstr "To"
 msgid "do {0}"
 msgstr "until {0}"
 
+#: src/features/balances/inbox-row-balance.tsx
+msgid "do oddania"
+msgstr "you owe"
+
 #: src/app/(app)/people/index.tsx
 msgid "Do oddania"
 msgstr "You owe"
@@ -1027,6 +1031,10 @@ msgstr "Fewest transfers when settling up. Off: everyone pays back whoever paid 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Najpierw rozwiąż konflikt tego wpisu (czerwony „!”)."
 msgstr "Resolve this entry's conflict first (red “!”)."
+
+#: src/features/balances/inbox-row-balance.tsx
+msgid "należy ci się"
+msgstr "you are owed"
 
 #: src/app/(app)/people/index.tsx
 msgid "Należy ci się"
@@ -1773,6 +1781,7 @@ msgstr "Entry type"
 msgid "Rodzaj: {value}"
 msgstr "Type: {value}"
 
+#: src/features/balances/inbox-row-balance.tsx
 #: src/features/people/net-amounts.tsx
 msgid "rozliczone"
 msgstr "settled up"
@@ -2121,6 +2130,7 @@ msgstr "You → {name}"
 msgid "Ty → {personName}"
 msgstr "You → {personName}"
 
+#: src/app/(app)/index.tsx
 #: src/features/offline/local-data-notice.tsx
 msgid "Tylko na tym telefonie"
 msgstr "Only on this phone"

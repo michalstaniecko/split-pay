@@ -43,6 +43,7 @@ const listed = (id: string) => ({
   lastActivityAt: '2026-07-01T10:00:00.000Z',
   lastEntry: null,
   lastEntryByOthersAt: null,
+  myBalance: null,
 });
 
 describe('local databases', () => {

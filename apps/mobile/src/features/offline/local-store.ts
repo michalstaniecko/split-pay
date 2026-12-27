@@ -7,9 +7,14 @@ import { type CachedGroup, type EntryPreview, localEntries, localGroups, localMe
 
 /**
  * An inbox row as cached (API `GET /groups` item): the group, its last-entry
- * preview and when someone else last added an entry (unread marker, #40).
+ * preview, when someone else last added an entry (unread marker, #40) and my
+ * balance (null = no entries, or an API older than the field).
  */
-export type CachedGroupListItem = CachedGroup & { lastEntry: EntryPreview | null; lastEntryByOthersAt: string | null };
+export type CachedGroupListItem = CachedGroup & {
+  lastEntry: EntryPreview | null;
+  lastEntryByOthersAt: string | null;
+  myBalance: number | null;
+};
 /** A group with its members (API `GET /groups/:groupId`). */
 export type CachedGroupDetail = CachedGroup & { members: Member[] };
 /** Whether a group is a local group (ADR-0021) — added on reading; false for everything from the API. */
@@ -64,9 +69,16 @@ const groupRow = ({
   members: _members,
   lastEntry: _lastEntry,
   lastEntryByOthersAt: _lastEntryByOthersAt,
+  myBalance: _myBalance,
   local: _local,
   ...data
-}: CachedGroup & { members?: unknown; lastEntry?: unknown; lastEntryByOthersAt?: unknown; local?: unknown }) => ({
+}: CachedGroup & {
+  members?: unknown;
+  lastEntry?: unknown;
+  lastEntryByOthersAt?: unknown;
+  myBalance?: unknown;
+  local?: unknown;
+}) => ({
   id: data.id,
   data: data as CachedGroup,
   lastActivityAt: data.lastActivityAt,
@@ -95,7 +107,12 @@ export async function saveGroupList(db: LocalDb, items: readonly CachedGroupList
     .where(ids.length > 0 ? notInArray(localGroups.id, ids) : undefined);
   const batch: BatchItem<'sqlite'>[] = gone.length > 0 ? dropGroups(db, gone.map((g) => g.id)) : [];
   for (const item of items) {
-    const row = { ...groupRow(item), lastEntry: item.lastEntry, lastEntryByOthersAt: item.lastEntryByOthersAt };
+    const row = {
+      ...groupRow(item),
+      lastEntry: item.lastEntry,
+      lastEntryByOthersAt: item.lastEntryByOthersAt,
+      myBalance: item.myBalance ?? null,
+    };
     batch.push(db.insert(localGroups).values(row).onConflictDoUpdate({ target: localGroups.id, set: row }));
   }
   if (batch.length > 0) await db.batch(batch as Batch);
@@ -155,6 +172,8 @@ export async function applyGroupDelta(db: LocalDb, delta: GroupDelta, now = new 
  * The inbox from the cache, most recent activity first, with the server's
  * preview. An entry of mine still in the outbox counts as newer activity and
  * becomes the preview, so an entry added offline shows in the inbox at once.
+ * My balance stays the server's until the entry is sent, like in the group's
+ * balance banner.
  */
 export async function readGroupList(db: LocalDb): Promise<(CachedGroupListItem & Locality)[]> {
   const groups = await db.select().from(localGroups);
@@ -174,7 +193,7 @@ export async function readGroupList(db: LocalDb): Promise<(CachedGroupListItem &
     .map((g): CachedGroupListItem & Locality => {
       const mine = newestQueued.get(g.id);
       // My queued entries never mark a group unread: `lastEntryByOthersAt` stays the server's.
-      const row = { ...g.data, local: g.local, lastEntryByOthersAt: g.lastEntryByOthersAt ?? null };
+      const row = { ...g.data, local: g.local, lastEntryByOthersAt: g.lastEntryByOthersAt ?? null, myBalance: g.myBalance };
       if (!mine || mine.createdAt <= g.lastActivityAt) return { ...row, lastActivityAt: g.lastActivityAt, lastEntry: g.lastEntry ?? null };
       return { ...row, lastActivityAt: mine.createdAt, lastEntry: previewOf(mine) };
     })

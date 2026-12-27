@@ -73,6 +73,14 @@ describe('minorUnitDigits', () => {
     expect(minorUnitDigits('JPY')).toBe(0);
     expect(minorUnitDigits('KWD')).toBe(3);
   });
+
+  it('answers the same for a currency asked about again, and still rejects a malformed code', () => {
+    for (const _ of [1, 2]) {
+      expect(minorUnitDigits('JPY')).toBe(0);
+      expect(minorUnitDigits('PLN')).toBe(2);
+      expect(() => minorUnitDigits('nope')).toThrow(RangeError);
+    }
+  });
 });
 
 describe('convert', () => {

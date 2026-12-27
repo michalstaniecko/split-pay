@@ -1,4 +1,5 @@
 import {
+  computeBalances,
   type CurrencyCode,
   type Entry,
   entryFromEdit,
@@ -228,7 +229,15 @@ export async function readLocalGroup(db: LocalDb, groupId: string): Promise<Loca
 
 /** The local groups for the inbox, most recent activity first. */
 export async function readLocalGroupList(db: LocalDb): Promise<LocalGroupListItem[]> {
-  return (await readGroupList(db)).filter((g): g is LocalGroupListItem => g.local);
+  const groups = (await readGroupList(db)).filter((g): g is LocalGroupListItem => g.local);
+  return Promise.all(groups.map(async (g) => ({ ...g, myBalance: await readDeviceMemberBalance(db, g) })));
+}
+
+/** The device member's balance in the base currency; null while the group has no entries. */
+async function readDeviceMemberBalance(db: LocalDb, group: LocalGroup): Promise<number | null> {
+  const entries = knownEntries(await readEntries(db, group.id));
+  if (entries.length === 0) return null;
+  return computeBalances(entries, group.baseCurrency).get(group.deviceMemberId) ?? 0;
 }
 
 /**

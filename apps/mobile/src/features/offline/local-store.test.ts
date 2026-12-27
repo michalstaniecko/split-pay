@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { CachedGroup, EntryPreview } from './local-schema';
 import {
   applyGroupDelta,
+  type CachedGroupListItem,
   enqueueCreate,
   groupsNeedingSync,
   readEntries,
@@ -83,8 +84,8 @@ const preview = (e: Entry): EntryPreview => ({
 describe('local store: inbox', () => {
   it('caches the group list and reads it back, most recent activity first', async () => {
     const db = await nodeLocalDb();
-    const older = { ...group(G1, { lastActivityAt: '2026-07-01T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null };
-    const newer = { ...group(G2, { lastActivityAt: '2026-07-03T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null };
+    const older = { ...group(G1, { lastActivityAt: '2026-07-01T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null, myBalance: null };
+    const newer = { ...group(G2, { lastActivityAt: '2026-07-03T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null, myBalance: null };
 
     await saveGroupList(db, [older, newer]);
 
@@ -94,9 +95,25 @@ describe('local store: inbox', () => {
     ]);
   });
 
+  it('keeps my balance from the group list through a delta sync', async () => {
+    const db = await nodeLocalDb();
+    await saveGroupList(db, [{ ...group(G1), lastEntry: null, lastEntryByOthersAt: null, myBalance: -4_620 }]);
+    await applyGroupDelta(db, { group: { ...group(G1), members: [] }, entries: [entry(G1)], cursor: null });
+
+    expect((await readGroupList(db))[0]?.myBalance).toBe(-4_620);
+  });
+
+  it('has no balance when the API does not send one yet', async () => {
+    const db = await nodeLocalDb();
+    const fromOlderApi = { ...group(G1), lastEntry: null, lastEntryByOthersAt: null } as CachedGroupListItem;
+    await saveGroupList(db, [fromOlderApi]);
+
+    expect((await readGroupList(db))[0]?.myBalance).toBeNull();
+  });
+
   it('groups from the API are not local', async () => {
     const db = await nodeLocalDb();
-    await saveGroupList(db, [{ ...group(G1), lastEntry: null, lastEntryByOthersAt: null }]);
+    await saveGroupList(db, [{ ...group(G1), lastEntry: null, lastEntryByOthersAt: null, myBalance: null }]);
     await applyGroupDelta(db, { group: { ...group(G1), members: [] }, entries: [], cursor: null });
 
     expect((await readGroupList(db))[0]?.local).toBe(false);
@@ -106,8 +123,8 @@ describe('local store: inbox', () => {
   it('drops groups the server no longer lists, with their members and entries', async () => {
     const db = await nodeLocalDb();
     await saveGroupList(db, [
-      { ...group(G1), lastEntry: null, lastEntryByOthersAt: null },
-      { ...group(G2), lastEntry: null, lastEntryByOthersAt: null },
+      { ...group(G1), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
+      { ...group(G2), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
     ]);
     await applyGroupDelta(db, {
       group: { ...group(G1), members: [member(ANIA, G1, 'Ania')] },
@@ -115,7 +132,7 @@ describe('local store: inbox', () => {
       cursor: '2026-07-02T10:00:00.000Z',
     });
 
-    await saveGroupList(db, [{ ...group(G2), lastEntry: null, lastEntryByOthersAt: null }]);
+    await saveGroupList(db, [{ ...group(G2), lastEntry: null, lastEntryByOthersAt: null, myBalance: null }]);
 
     expect((await readGroupList(db)).map((g) => g.id)).toEqual([G2]);
     expect(await readGroupDetail(db, G1)).toBeUndefined();
@@ -125,7 +142,7 @@ describe('local store: inbox', () => {
   it("previews the server's last entry; a delta sync doesn't replace it", async () => {
     const db = await nodeLocalDb();
     const serverLast = entry(G1, { title: 'Z serwera' });
-    await saveGroupList(db, [{ ...group(G1), lastEntry: preview(serverLast), lastEntryByOthersAt: null }]);
+    await saveGroupList(db, [{ ...group(G1), lastEntry: preview(serverLast), lastEntryByOthersAt: null, myBalance: null }]);
     await applyGroupDelta(db, {
       group: { ...group(G1), members: [member(ANIA, G1, 'Ania')] },
       entries: [entry(G1, { createdAt: '2026-07-01T09:00:00.000Z', title: 'Starszy' })],
@@ -137,7 +154,7 @@ describe('local store: inbox', () => {
 
   it("keeps when others last added an entry (unread marker); a delta sync doesn't replace it", async () => {
     const db = await nodeLocalDb();
-    await saveGroupList(db, [{ ...group(G1), lastEntry: null, lastEntryByOthersAt: '2026-07-02T10:00:00.000Z' }]);
+    await saveGroupList(db, [{ ...group(G1), lastEntry: null, lastEntryByOthersAt: '2026-07-02T10:00:00.000Z', myBalance: null }]);
     await applyGroupDelta(db, {
       group: { ...group(G1), members: [member(ANIA, G1, 'Ania')] },
       entries: [],
@@ -152,16 +169,16 @@ describe('local store: inbox', () => {
     const db = await nodeLocalDb();
     const G3 = '00000000-0000-4000-8000-000000000003';
     await saveGroupList(db, [
-      { ...group(G1), lastEntry: null, lastEntryByOthersAt: null },
-      { ...group(G2), lastEntry: null, lastEntryByOthersAt: null },
+      { ...group(G1), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
+      { ...group(G2), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
     ]);
     await applyGroupDelta(db, { group: { ...group(G1), members: [] }, entries: [], cursor: null });
     await applyGroupDelta(db, { group: { ...group(G2), members: [] }, entries: [], cursor: null });
 
     const listed = [
-      { ...group(G1), lastEntry: null, lastEntryByOthersAt: null },
-      { ...group(G2, { lastActivityAt: '2026-07-09T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null },
-      { ...group(G3), lastEntry: null, lastEntryByOthersAt: null },
+      { ...group(G1), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
+      { ...group(G2, { lastActivityAt: '2026-07-09T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
+      { ...group(G3), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
     ];
     expect(await groupsNeedingSync(db, listed)).toEqual([G2, G3]);
   });
@@ -169,8 +186,8 @@ describe('local store: inbox', () => {
   it('an entry waiting in the outbox moves its group up and becomes the preview', async () => {
     const db = await nodeLocalDb();
     await saveGroupList(db, [
-      { ...group(G1, { lastActivityAt: '2026-07-01T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null },
-      { ...group(G2, { lastActivityAt: '2026-07-03T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null },
+      { ...group(G1, { lastActivityAt: '2026-07-01T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
+      { ...group(G2, { lastActivityAt: '2026-07-03T10:00:00.000Z' }), lastEntry: null, lastEntryByOthersAt: null, myBalance: null },
     ]);
     const queued = entry(G1, { createdAt: '2026-07-04T08:00:00.000Z', updatedAt: '2026-07-04T08:00:00.000Z' });
 
@@ -305,7 +322,7 @@ describe('local store: entries this build cannot read (ADR-0033)', () => {
 
   it('search finds an unsupported entry by its title but shows none of it', async () => {
     const db = await nodeLocalDb();
-    await saveGroupList(db, [{ ...group(G1), lastEntry: null, lastEntryByOthersAt: null }]);
+    await saveGroupList(db, [{ ...group(G1), lastEntry: null, lastEntryByOthersAt: null, myBalance: null }]);
     const loan = fromNewerApi({ kind: 'loan', title: 'Pożyczka' });
     await applyGroupDelta(db, { group: { ...group(G1), members: ALONE }, entries: [loan], cursor: null });
 

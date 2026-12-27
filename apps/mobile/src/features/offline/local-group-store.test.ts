@@ -145,6 +145,7 @@ const synced = (id: string, name: string, lastActivityAt: string) => ({
   lastActivityAt,
   lastEntry: null,
   lastEntryByOthersAt: null,
+  myBalance: null,
 });
 
 describe('local group store: the signed-in inbox', () => {
@@ -389,6 +390,21 @@ describe('local group store: entries', () => {
 });
 
 describe('local group store: inbox after entries', () => {
+  it("shows the device member's balance once the group has entries", async () => {
+    const db = await nodeLocalDb();
+    await createLocalGroup(db, newGroup(), NOW);
+    const myBalance = async () => (await readLocalGroupList(db))[0]?.myBalance;
+    expect(await myBalance()).toBeNull();
+
+    const added = await addLocalEntry(db, G1, pizza(), NOW);
+    const drawer = await readLocalBalances(db, G1);
+    expect(drawer.balances.find((b) => b.memberId === ME)?.amount).not.toBe(0);
+    expect(await myBalance()).toBe(drawer.balances.find((b) => b.memberId === ME)?.amount);
+
+    await deleteLocalEntry(db, added, NOW);
+    expect(await myBalance()).toBeNull();
+  });
+
   const inboxRow = async (db: Awaited<ReturnType<typeof nodeLocalDb>>) => {
     const [row] = await readLocalGroupList(db);
     return { lastActivityAt: row?.lastActivityAt, lastEntry: row?.lastEntry, lastEntryByOthersAt: row?.lastEntryByOthersAt };

@@ -450,6 +450,10 @@ msgstr "Do"
 msgid "do {0}"
 msgstr "do {0}"
 
+#: src/features/balances/inbox-row-balance.tsx
+msgid "do oddania"
+msgstr "do oddania"
+
 #: src/app/(app)/people/index.tsx
 msgid "Do oddania"
 msgstr "Do oddania"
@@ -1027,6 +1031,10 @@ msgstr "Najmniej przelewów przy rozliczeniu. Wyłączone: zwroty trafiają pros
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Najpierw rozwiąż konflikt tego wpisu (czerwony „!”)."
 msgstr "Najpierw rozwiąż konflikt tego wpisu (czerwony „!”)."
+
+#: src/features/balances/inbox-row-balance.tsx
+msgid "należy ci się"
+msgstr "należy ci się"
 
 #: src/app/(app)/people/index.tsx
 msgid "Należy ci się"
@@ -1773,6 +1781,7 @@ msgstr "Rodzaj wpisu"
 msgid "Rodzaj: {value}"
 msgstr "Rodzaj: {value}"
 
+#: src/features/balances/inbox-row-balance.tsx
 #: src/features/people/net-amounts.tsx
 msgid "rozliczone"
 msgstr "rozliczone"
@@ -2121,6 +2130,7 @@ msgstr "Ty → {name}"
 msgid "Ty → {personName}"
 msgstr "Ty → {personName}"
 
+#: src/app/(app)/index.tsx
 #: src/features/offline/local-data-notice.tsx
 msgid "Tylko na tym telefonie"
 msgstr "Tylko na tym telefonie"
