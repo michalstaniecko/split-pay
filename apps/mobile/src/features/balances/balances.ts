@@ -8,7 +8,11 @@ export interface BannerState {
 
 /** My balance for the banner: "do oddania", "należy ci się" or settled up. */
 export function bannerState(data: { balances: readonly Allocation[] }, myMemberId: string | null): BannerState {
-  const amount = data.balances.find((b) => b.memberId === myMemberId)?.amount ?? 0;
+  return balanceState(data.balances.find((b) => b.memberId === myMemberId)?.amount ?? 0);
+}
+
+/** A signed balance as what it means for me. */
+export function balanceState(amount: number): BannerState {
   if (amount < 0) return { kind: 'owe', amount: -amount };
   if (amount > 0) return { kind: 'owed', amount };
   return { kind: 'settled', amount: 0 };

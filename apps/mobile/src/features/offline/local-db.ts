@@ -74,6 +74,9 @@ export const LOCAL_MIGRATIONS: readonly string[] = [
   `
   ALTER TABLE entries ADD COLUMN unsupported INTEGER NOT NULL DEFAULT 0;
   `,
+  `
+  ALTER TABLE groups ADD COLUMN my_balance INTEGER;
+  `,
 ];
 
 /**
