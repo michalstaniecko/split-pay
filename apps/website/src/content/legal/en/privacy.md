@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 description: How Tabwick handles your data, who processes it, how long we keep it and how to delete your account.
-updated: 2026-12-18
+updated: 2026-12-29
 ---
 
 This policy explains how the Tabwick app (iOS, Android and the group preview on the web) and the website tabwick.app handle personal data. Tabwick is published by iHumbak. To delete your account, go straight to [Deleting your account](#delete-account). The rules for using the app are in the [terms of service](/terms).
@@ -19,6 +19,8 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 **Receipt photos and avatars.** A photo you attach to an entry, and your avatar. The app shrinks each photo and removes its EXIF metadata, including GPS location, on your device before uploading it.
 
 **Payout details.** If you enter them in your Profile: a bank account number and a BLIK phone number.
+
+**Pinned people.** If you pin someone on the **People** screen, to see your balance with them across the groups you share: which user you pinned and when. Only you see it in the app; the person you pinned is not notified.
 
 **Notifications.** If you allow push notifications: your device's push token, its platform (iOS or Android) and the app language, plus your notification settings.
 
@@ -45,7 +47,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 
 | Purpose | Data | Legal basis (GDPR) |
 |---|---|---|
-| Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
+| Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, pinned people, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
 | Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
 | Handling reports of illegal content and moderation | Reports with copies of the reported text, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
 | Keeping a blocked user out, also after they delete their account | Email address of a blocked account, the reason and date of the block | Art. 6(1)(f): our legitimate interest in preventing abuse of the service |
@@ -80,6 +82,7 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 ## How long we keep it
 
 - **Account data** (email, name, avatar, payout details, sessions, push tokens, notification settings): until you delete your account. A session ends when you sign out or it expires.
+- **Pinned people:** until you unpin them, or until your account or theirs is deleted.
 - **Group content:** as long as the group exists. Deleting a group is permanent. Group content stays after you leave a group, another member removes you from it, or you delete your account, because other members' balances depend on it (see [Deleting your account](#delete-account)).
 - **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
 - **Avatars:** deleted with your account or when you replace them.
@@ -109,7 +112,7 @@ If your account is blocked, the **Account blocked** screen also lets you delete 
 
 Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address of your account**, with the subject "Delete my account" and the option you want (with or without your name). The address you write from confirms that the account is yours; if you can't write from it, we may ask for another way to confirm. We delete the account within 30 days, usually much sooner, and confirm by email.
 
-**What is deleted** (both options): your email address (unless your account is blocked, see below), sign-in data, avatar (including the file), sessions, pending sign-in codes, payout details, push tokens and notification settings.
+**What is deleted** (both options): your email address (unless your account is blocked, see below), sign-in data, avatar (including the file), sessions, pending sign-in codes, payout details, push tokens, notification settings, the people you pinned and other users' pins of you.
 
 **What stays:** in each of your groups you remain as a **member without an account**, so the expenses, settlements, balances and receipt photos you added stay in place and the other members' balances remain correct. With **Delete account** the member keeps your current name, so your friends still know who it is. With **Delete account and my name from groups** your name is also removed from members, claims and the change history, and everyone sees "Deleted user" instead. Like any member without an account, that member can later be renamed or claimed by someone in the group.
 

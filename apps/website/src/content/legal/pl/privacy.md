@@ -1,7 +1,7 @@
 ---
 title: Polityka prywatności
 description: Jak Tabwick przetwarza Twoje dane, kto je przetwarza, jak długo je przechowujemy i jak usunąć konto.
-updated: 2026-12-18
+updated: 2026-12-29
 ---
 
 Ta polityka wyjaśnia, jak aplikacja Tabwick (iOS, Android oraz podgląd grupy w przeglądarce) i strona tabwick.app przetwarzają dane osobowe. Wydawcą Tabwick jest iHumbak. Jeśli chcesz usunąć konto, przejdź od razu do sekcji [Usuwanie konta](#delete-account). Zasady korzystania z aplikacji opisuje [regulamin](/pl/terms).
@@ -19,6 +19,8 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 **Zdjęcia paragonów i zdjęcia profilowe.** Zdjęcie dołączone do wpisu oraz Twoje zdjęcie profilowe. Przed wysłaniem aplikacja zmniejsza każde zdjęcie i usuwa z niego metadane EXIF, w tym lokalizację GPS – jeszcze na Twoim urządzeniu.
 
 **Dane do spłaty.** Jeśli podasz je w Profilu: numer konta bankowego i numer telefonu do BLIK.
+
+**Przypięte osoby.** Jeśli na ekranie **Osoby** przypniesz kogoś, żeby widzieć saldo z tą osobą we wszystkich wspólnych grupach: kogo i kiedy przypięto. W aplikacji widzisz to tylko Ty; przypięta osoba nie dostaje powiadomienia.
 
 **Powiadomienia.** Jeśli zgodzisz się na powiadomienia push: token powiadomień urządzenia, jego system (iOS lub Android) i język aplikacji oraz Twoje ustawienia powiadomień.
 
@@ -45,7 +47,7 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 
 | Cel | Dane | Podstawa prawna (RODO) |
 |---|---|---|
-| Działanie aplikacji: konto, logowanie, grupy, salda, synchronizacja, powiadomienia | Konto, zawartość grup, zdjęcia, dane do spłaty, sesje, tokeny powiadomień | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
+| Działanie aplikacji: konto, logowanie, grupy, salda, synchronizacja, powiadomienia | Konto, zawartość grup, zdjęcia, dane do spłaty, przypięte osoby, sesje, tokeny powiadomień | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
 | Bezpieczeństwo usługi, zapobieganie nadużyciom, naprawianie błędów | Sesje (adres IP, identyfikator klienta), raporty błędów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej i sprawnej usłudze |
 | Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia z kopiami zgłoszonego tekstu, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
 | Niedopuszczenie zablokowanego użytkownika z powrotem, także po usunięciu przez niego konta | Adres e-mail zablokowanego konta, powód i data blokady | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w zapobieganiu nadużyciom |
@@ -80,6 +82,7 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 ## Jak długo przechowujemy dane
 
 - **Dane konta** (e-mail, nazwa, zdjęcie profilowe, dane do spłaty, sesje, tokeny powiadomień, ustawienia powiadomień): do usunięcia konta. Sesja kończy się, gdy się wylogujesz lub gdy wygaśnie.
+- **Przypięte osoby:** do odpięcia albo do usunięcia konta Twojego lub przypiętej osoby.
 - **Zawartość grup:** dopóki grupa istnieje. Usunięcie grupy jest nieodwracalne. Zawartość grupy zostaje po Twoim wyjściu z grupy, usunięciu Cię z niej przez innego członka lub usunięciu konta, bo zależą od niej salda pozostałych członków (zob. [Usuwanie konta](#delete-account)).
 - **Zdjęcia paragonów:** usuwamy je 365 dni po zarchiwizowaniu grupy. Zdjęcia z usuniętych grup oraz zdjęcia, które w ciągu doby nie zostały dołączone do wpisu ani ustawione jako zdjęcie profilowe, usuwa codzienne zadanie.
 - **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
@@ -109,7 +112,7 @@ Jeśli Twoje konto jest zablokowane, możesz je usunąć także z ekranu **Konto
 
 Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, na który założone jest konto**, w temacie wpisz „Usunięcie konta” i podaj wybraną opcję (z nazwą lub bez). Adres nadawcy potwierdza, że konto należy do Ciebie; jeśli nie możesz z niego napisać, możemy poprosić o inne potwierdzenie. Usuniemy konto w ciągu 30 dni, zwykle znacznie szybciej, i potwierdzimy to e-mailem.
 
-**Co usuwamy** (w obu opcjach): adres e-mail (chyba że Twoje konto jest zablokowane – zob. niżej), dane logowania, zdjęcie profilowe (razem z plikiem), sesje, niewykorzystane kody logowania, dane do spłaty, tokeny powiadomień i ustawienia powiadomień.
+**Co usuwamy** (w obu opcjach): adres e-mail (chyba że Twoje konto jest zablokowane – zob. niżej), dane logowania, zdjęcie profilowe (razem z plikiem), sesje, niewykorzystane kody logowania, dane do spłaty, tokeny powiadomień, ustawienia powiadomień, listę przypiętych przez Ciebie osób oraz przypięcia Ciebie przez innych.
 
 **Co zostaje:** w każdej Twojej grupie zostajesz jako **członek bez konta**, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają na miejscu, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę, więc znajomi nadal wiedzą, kto to. Przy opcji **Usuń konto i moją nazwę z grup** usuwamy też Twoją nazwę z członków, przejęć i historii zmian, a wszyscy zobaczą zamiast niej „Usunięte konto”. Jak każdego członka bez konta, osoby z grupy mogą go później przemianować lub przejąć.
 
