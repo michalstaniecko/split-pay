@@ -13,10 +13,11 @@ interface Props {
 
 const { locale } = Astro.props;
 const s = strings[locale];
-const { group, people, expense, corrections, settlingUp } = s.guide;
+const { group, people, sharing, expense, corrections, settlingUp } = s.guide;
 const steps = [
   { ...group, screen: inbox, alt: s.screenAlt.inbox },
   people,
+  sharing,
   { ...expense, screen: conversation, alt: s.screenAlt.conversation },
   corrections,
   { ...settlingUp, screen: balances, alt: s.screenAlt.balances },
