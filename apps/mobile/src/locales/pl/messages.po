@@ -3094,10 +3094,8 @@ msgstr "Zamknięte zgłoszenia: {0}"
 #: src/app/(app)/people/[userId]/settle.tsx
 #: src/app/(app)/report.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
+#: src/components/modal-backdrop.tsx
 #: src/features/app-notices/inbox-notices.tsx
-#: src/features/entries/currency-picker.tsx
-#: src/features/entries/day-strip-modal.tsx
-#: src/features/entries/entry-actions-menu.tsx
 msgid "Zamknij"
 msgstr "Zamknij"
 

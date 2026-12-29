@@ -3,6 +3,7 @@ import type { LocalDate } from '@split-pay/shared';
 import { FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
+import { ModalBackdrop } from '@/components/modal-backdrop';
 import { useFormatters } from '@/i18n/use-formatters';
 import type { StripDay } from './day-strip';
 
@@ -35,12 +36,8 @@ export function DayStrip({
   const currentIndex = Math.max(0, days.findIndex((d) => d.date === current));
   return (
     <Modal visible={current !== null} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable
-        style={[styles.backdrop, { paddingTop: insets.top + 56 }]}
-        onPress={onClose}
-        accessibilityRole="button"
-        accessibilityLabel={t`Zamknij`}>
-        <View style={styles.sheet} accessibilityViewIsModal>
+      <ModalBackdrop style={[styles.backdrop, { paddingTop: insets.top + 56 }]} onClose={onClose}>
+        <View style={styles.sheet}>
           <Text style={styles.title}>{t`Wybór dnia`}</Text>
           <FlatList
             horizontal
@@ -80,16 +77,14 @@ export function DayStrip({
             }}
           />
         </View>
-      </Pressable>
+      </ModalBackdrop>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   backdrop: {
-    flex: 1,
     paddingHorizontal: theme.space(2),
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   sheet: {
     borderRadius: theme.radius.lg,

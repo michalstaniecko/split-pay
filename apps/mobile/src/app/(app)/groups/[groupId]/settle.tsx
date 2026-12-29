@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { FormScrollView } from '@/components/form-scroll-view';
+import { RevealedAboveKeyboard } from '@/components/revealed-above-keyboard';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { GroupNotFound } from '@/components/group-not-found';
@@ -295,7 +296,9 @@ function SettleSheetForm({
         <Text style={styles.error}>{t`Nie udało się zapisać spłaty. Spróbuj ponownie.`}</Text>
       ) : null}
       {archived ? null : (
-        <Button label={t`Zapisz spłatę`} onPress={save} loading={saving.isPending} disabled={deletedMeanwhile} />
+        <RevealedAboveKeyboard>
+          <Button label={t`Zapisz spłatę`} onPress={save} loading={saving.isPending} disabled={deletedMeanwhile} />
+        </RevealedAboveKeyboard>
       )}
       <Button variant="tertiary" label={t`Zamknij`} onPress={closeSheet} />
     </FormScrollView>
