@@ -33,7 +33,8 @@ export function minSupportedFromEnv(env: Record<string, string | undefined>): Mi
 
 type AppNoticeRow = typeof appNotices.$inferSelect;
 
-const noticeFields = (row: AppNoticeRow) => ({
+/** A row with the fields and types of an `AppNotice`, not checked yet. */
+export const noticeFields = (row: AppNoticeRow) => ({
   id: row.id,
   maxVersion: row.maxVersion,
   minVersion: row.minVersion ?? undefined,
@@ -47,8 +48,8 @@ const noticeFields = (row: AppNoticeRow) => ({
 });
 
 /**
- * The notices `client` sees at `now` (ADR-0033), newest first. Rows are typed
- * in by hand with SQL, so each is parsed; one that does not parse is logged
+ * The notices `client` sees at `now` (ADR-0033), newest first. Rows can be
+ * typed in by hand with SQL, so each is parsed; one that does not parse is logged
  * and left out.
  */
 export async function noticesFor(db: Db, client: ClientVersion, now: Date): Promise<AppNotice[]> {

@@ -16,6 +16,7 @@ import { createRequireTrustedOrigin } from './middleware/require-trusted-origin'
 import { type AuthEnv, createRequireUser } from './middleware/require-user';
 import { deleteAccount } from './routes/account';
 import { activityRoutes } from './routes/activity';
+import { adminNoticeRoutes } from './routes/admin-notices';
 import { adminRoutes, reportRoutes } from './routes/moderation';
 import { linksRoutes } from './routes/group-links';
 import { groupsRoutes } from './routes/groups';
@@ -83,7 +84,7 @@ export const createApp = ({
       allowHeaders: ['content-type', 'accept-language'],
       maxAge: 600,
     });
-  const webCors = webCorsFor(['GET', 'POST', 'DELETE', 'OPTIONS']);
+  const webCors = webCorsFor(['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS']);
   /**
    * `/me` for the web is read-only (#196): the panel only reads `isAdmin`, so a script on the
    * web origin must not get to `DELETE /me`. Hono's `cors` answers any preflight whatever
@@ -171,6 +172,7 @@ export const createApp = ({
       .route('/og', openGraphRoutes({ db, webUrl }))
       /** Content reporting and the admin panel (#27). */
       .route('/reports', reportRoutes({ db, requireUser }))
+      .route('/admin/notices', adminNoticeRoutes({ db, requireUser, requireAdmin }))
       .route('/admin', adminRoutes({ db, requireUser, requireAdmin, adminEmails, storage }))
       /** ECB exchange rates for a date (ADR-0014). */
       .route('/rates', ratesRoutes({ db, requireUser }));

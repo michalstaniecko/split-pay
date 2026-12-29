@@ -104,7 +104,7 @@ const AdminActionsQuery = z.object({
     .transform(Number)
     .pipe(z.number().int().min(1).max(ADMIN_LOG_MAX_LIMIT))
     .optional(),
-  /** The user, photo, report, entry, member or group acted on. */
+  /** The user, photo, report, entry, member, group or notice acted on. */
   targetId: Id.optional(),
   action: z.enum(ADMIN_ACTION_KINDS).optional(),
   /** The admin who acted; case and surrounding whitespace don't matter. */

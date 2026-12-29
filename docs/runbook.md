@@ -361,13 +361,15 @@ To undo, lower or clear the variable and **Restart**. Apps already showing the u
 
 ### In-app notices
 
-The API shows notices to chosen app versions, as a banner above the group list in the inbox or as a modal shown once ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)). A notice is a row in `app_notices`; until the admin panel has a form, insert it with SQL in the `split-pay-postgres` **Terminal** (`psql -U postgres -d splitpay_production`). `/app-config` serves a row to a store build when:
+The API shows notices to chosen app versions, as a banner above the group list in the inbox or as a modal shown once ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)). Add, edit and end notices in the admin panel (`https://tabwick.app/admin` or the app's Profile → *Powiadomienia w aplikacji*); each change goes to the admin action log. Days in the form are whole days in the time zone of the device you use, and the last day is included.
+
+A notice is a row in `app_notices`. `/app-config` serves it to a store build when:
 
 - its platform is in `platforms` (`ios`, `android`; the web never gets notices);
 - its version is at most `max_version` and at least `min_version` (if set), both `MAJOR.MINOR.PATCH`;
 - now is at or after `starts_at` and before `ends_at` (either may be null).
 
-A soft update prompt for everyone on 1.3.0 or older, with a button to the store page:
+If the panel is unavailable, use SQL in the `split-pay-postgres` **Terminal** (`psql -U postgres -d splitpay_production`); it skips the panel's checks and the action log. A soft update prompt for everyone on 1.3.0 or older, with a button to the store page:
 
 ```sql
 INSERT INTO app_notices (max_version, platforms, presentation, dismissible, action, text)
@@ -385,9 +387,9 @@ RETURNING id;
 
 `text.en` is required; the app falls back to it when the app's language has no text. To target one broken version, set `min_version` and `max_version` to it. Times are `timestamptz`, e.g. `ends_at = '2027-02-01 00:00+01'`.
 
-- **Check:** `curl -s -H 'X-App-Platform: ios' -H 'X-App-Version: 1.3.0' https://api.tabwick.app/app-config` lists the notice. A row that does not parse (a version like `1.3`, no `en` text) is left out and logged as `[app-notices] row <id> is not a valid notice` in the API's **Logs**.
+- **Check:** `curl -s -H 'X-App-Platform: ios' -H 'X-App-Version: 1.3.0' https://api.tabwick.app/app-config` lists the notice. A row that does not parse (a version like `1.3`, no `en` text) is left out and logged as `[app-notices] row <id> is not a valid notice` in the API's **Logs**; the panel shows it as invalid and can only end it.
 - **When apps see it:** on their next start or within the hour. The app keeps the last answer for its own version, so an update prompt disappears as soon as the user updates.
-- **End a notice:** `UPDATE app_notices SET ends_at = now() WHERE id = '<id>';`.
+- **End a notice:** *Zakończ* in the panel, or `UPDATE app_notices SET ends_at = now() WHERE id = '<id>';`.
 - **Change the text:** fix a typo in place. To show the notice again to people who dismissed it, end it and insert a new one: dismissals are kept on the device by `id`.
 
 ### Troubleshooting

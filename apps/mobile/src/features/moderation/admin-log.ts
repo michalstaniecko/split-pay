@@ -33,11 +33,19 @@ export type AdminLogDetails =
   | { action: 'user.unblock'; removedBlock: RemovedBlock | null }
   | { action: 'entitlement.grant'; expiresAt: string | null }
   | { action: 'entitlement.revoke'; removedGrant: RemovedGrant | null }
+  /** A notice created, changed or ended (#240): its English title after the action. */
+  | { action: 'notice'; title: string | null }
   | { action: 'unknown' };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const str = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null);
+
+function noticeTitle(notice: unknown): string | null {
+  const text = isRecord(notice) ? notice.text : null;
+  const english = isRecord(text) ? text.en : null;
+  return isRecord(english) ? str(english.title) : null;
+}
 
 export function adminLogDetails(entry: AdminLogEntryInput): AdminLogDetails {
   const d = entry.details;
@@ -68,6 +76,10 @@ export function adminLogDetails(entry: AdminLogEntryInput): AdminLogDetails {
           : null,
       };
     }
+    case 'notice.create':
+    case 'notice.update':
+    case 'notice.end':
+      return { action: 'notice', title: noticeTitle(d.notice) };
     default:
       return { action: 'unknown' };
   }

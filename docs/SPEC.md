@@ -199,6 +199,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
   - **delete the photo** (photo reports);
   - **redact** the text: an entry's title becomes "—"; a member's name is cleared to the "Usunięte konto" / "Deleted user" marker ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)); a group's name becomes "—" and its emoji is reset.
 - A redaction also scrubs the old text from the group's change history, so members cannot undo it; the admin cannot undo it either. Every admin action is recorded in the admin action log (ADR-0030).
+- The admin panel also lists **in-app notices** for chosen app versions ([ADR-0033](./adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)), where an admin adds, edits and ends them.
 - Moderation decisions send no notifications to the reporter, the reported user or the blocked user. A blocked user can still sign in, but sees only a "Konto zablokowane" screen whose only actions are signing out and account deletion ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)).
 - Moderation data after account deletion (#180): a report keeps its snapshot, without the link to the deleted account; a block keeps the normalized email until an admin unblocks it (the unblock deletes the row, ADR-0029); admin action log entries are deleted 12 months after they were written, by a daily job (ADR-0030).
 

@@ -207,6 +207,14 @@ msgstr "An administrator will review this photo and remove it if needed."
 msgid "Adres e-mail"
 msgstr "Email address"
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Adres strony (pusty: sklep z aplikacją)"
+msgstr "Page address (empty: the app's store page)"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Aktywne"
+msgstr "Active"
+
 #: src/app/(app)/_layout.tsx
 #: src/components/inbox-header-buttons.tsx
 msgid "Aktywność"
@@ -237,10 +245,16 @@ msgstr "Alcohol"
 #: src/features/groups/attendance-grid-view.tsx
 #: src/features/groups/group-lifecycle-section.tsx
 #: src/features/history/change-row.tsx
+#: src/features/moderation/notice-editor.tsx
+#: src/features/moderation/notices-section.tsx
 #: src/features/photos/receipt-field.tsx
 #: src/features/profile/delete-account-section.tsx
 msgid "Anuluj"
 msgstr "Cancel"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Aplikacje przestaną je pokazywać w ciągu godziny."
+msgstr "Apps will stop showing it within an hour."
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Archiwizuj grupę"
@@ -329,6 +343,10 @@ msgstr "No ECB rate for this date — enter it manually."
 #: src/app/(app)/admin.tsx
 msgid "Brak otwartych zgłoszeń."
 msgstr "No open reports."
+
+#: src/features/moderation/notices-section.tsx
+msgid "Brak powiadomień."
+msgstr "No notices."
 
 #: src/app/(app)/groups/[groupId]/index.tsx
 #: src/app/(app)/index.tsx
@@ -479,6 +497,10 @@ msgstr "{perEntry} photos have already been uploaded for this entry — that's t
 msgid "Do tej grupy nie można zaprosić przez link."
 msgstr "This group can’t be joined by link."
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Do wersji (włącznie)"
+msgstr "Up to version (inclusive)"
+
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 msgid "Do zarchiwizowanej grupy nie można dodawać osób."
 msgstr "People can't be added to an archived group."
@@ -486,6 +508,10 @@ msgstr "People can't be added to an archived group."
 #: src/features/entries/entry-detail-body.tsx
 msgid "Do zwrotu"
 msgstr "Owes"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Do: {until}"
+msgstr "Until: {until}"
 
 #: src/features/history/describe-change.ts
 msgid "Do: {value}"
@@ -522,6 +548,10 @@ msgstr "Add people"
 msgid "Dodaj osoby do „{0}”"
 msgstr "Add people to “{0}”"
 
+#: src/features/moderation/notices-section.tsx
+msgid "Dodaj powiadomienie"
+msgstr "Add a notice"
+
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
 msgid "Dodaj zdjęcie"
@@ -530,6 +560,10 @@ msgstr "Add photo"
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 msgid "Dodane osoby"
 msgstr "Added people"
+
+#: src/app/(app)/admin.tsx
+msgid "Dodanie powiadomienia w aplikacji"
+msgstr "In-app notice added"
 
 #: src/features/history/describe-change.ts
 msgid "Dodano {what}"
@@ -607,6 +641,7 @@ msgstr "edited {0}"
 
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/features/entries/entry-actions-menu.tsx
+#: src/features/moderation/notices-section.tsx
 msgid "Edytuj"
 msgstr "Edit"
 
@@ -864,6 +899,10 @@ msgstr "Conflicting change"
 msgid "Konflikt zmian: {title}. Pokaż szczegóły"
 msgstr "Conflicting change: {title}. Show details"
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Koniec musi być po początku."
+msgstr "The end must be after the start."
+
 #: src/app/(app)/admin.tsx
 msgid "Konta bez reklam"
 msgstr "Ad-free accounts"
@@ -1016,6 +1055,10 @@ msgstr "Link not valid"
 msgid "Motyw"
 msgstr "Theme"
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Można zamknąć"
+msgstr "Can be dismissed"
+
 #: src/app/(app)/people/pin.tsx
 msgid "Na razie nie ma takich osób. Zaproś znajomych linkiem grupy."
 msgstr "Nobody here yet. Invite friends with a group link."
@@ -1051,6 +1094,10 @@ msgstr "you are owed {amount}"
 #: src/features/balances/balance-label.ts
 msgid "Należy ci się {amount}"
 msgstr "You are owed {amount}"
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Napis na przycisku (opcjonalnie)"
+msgstr "Button label (optional)"
 
 #: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
@@ -1237,6 +1284,10 @@ msgstr "Couldn't load people. Check your internet connection."
 msgid "Nie udało się wczytać panelu administratora."
 msgstr "Couldn't load the admin panel."
 
+#: src/features/moderation/notices-section.tsx
+msgid "Nie udało się wczytać powiadomień."
+msgstr "Couldn't load the notices."
+
 #: src/app/(app)/groups/[groupId]/index.tsx
 msgid "Nie udało się wczytać wpisów."
 msgstr "Couldn't load the entries."
@@ -1270,6 +1321,10 @@ msgstr "Couldn't block the account. Try again."
 msgid "Nie udało się zapisać obecności. Spróbuj ponownie."
 msgstr "Couldn't save attendance. Please try again."
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Nie udało się zapisać powiadomienia. Spróbuj ponownie."
+msgstr "Couldn't save the notice. Try again."
+
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/app/(app)/people/[userId]/settle.tsx
 msgid "Nie udało się zapisać spłaty. Spróbuj ponownie."
@@ -1294,6 +1349,7 @@ msgid "Nie udało się zapisać. Spróbuj ponownie."
 msgstr "Couldn't save. Please try again."
 
 #: src/app/(app)/admin.tsx
+#: src/features/moderation/notices-section.tsx
 msgid "Nie udało się. Spróbuj ponownie."
 msgstr "That didn't work. Try again."
 
@@ -1318,6 +1374,10 @@ msgstr "No account found with this email."
 #: src/features/history/describe-change.ts
 msgid "nieobecność"
 msgstr "absent"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Nieprawidłowe powiadomienie. Żadna aplikacja go nie pokazuje."
+msgstr "Invalid notice. No app shows it."
 
 #: src/app/(auth)/sign-in.tsx
 msgid "Nieprawidłowy lub wygasły kod."
@@ -1394,6 +1454,14 @@ msgstr "Attendance"
 msgid "Od"
 msgstr "From"
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Od wersji (opcjonalnie)"
+msgstr "From version (optional)"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Od: {from}"
+msgstr "From: {from}"
+
 #: src/features/history/describe-change.ts
 msgid "Od: {value}"
 msgstr "From: {value}"
@@ -1445,6 +1513,10 @@ msgstr "Report dismissed"
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Offline: ostatni zapisany kurs EBC z {0}."
 msgstr "Offline: last saved ECB rate from {0}."
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Okienko pojawia się raz. Bez tego powiadomienie jest paskiem nad listą grup."
+msgstr "The window appears once. Otherwise the notice is a banner above the group list."
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Opuść grupę"
@@ -1545,6 +1617,14 @@ msgstr "Receipt"
 msgid "Pełny formularz wydatku"
 msgstr "Full expense form"
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Po angielsku"
+msgstr "In English"
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Po polsku (opcjonalnie)"
+msgstr "In Polish (optional)"
+
 #: src/features/entries/use-entry-labels.ts
 msgid "Po równo"
 msgstr "Equally"
@@ -1578,6 +1658,10 @@ msgstr "Enter an amount greater than zero."
 msgid "Podaj nazwę grupy."
 msgstr "Enter a group name."
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Podaj pełny adres zaczynający się od https://."
+msgstr "Enter a full address starting with https://."
+
 #: src/app/(auth)/sign-in.tsx
 msgid "Podaj poprawny adres e-mail."
 msgstr "Enter a valid email address."
@@ -1587,10 +1671,26 @@ msgstr "Enter a valid email address."
 msgid "Podaj swoje imię."
 msgstr "Enter your name."
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Podaj tytuł i treść po angielsku."
+msgstr "Enter the title and text in English."
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Podaj tytuł i treść po polsku albo zostaw wszystkie pola puste."
+msgstr "Enter the title and text in Polish, or leave all the fields empty."
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/quick-bill.tsx
 msgid "Podaj tytuł."
 msgstr "Enter a title."
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Podaj wersję w postaci 1.0.0, nie wyższą niż „Do wersji”."
+msgstr "Enter a version like 1.0.0, not above “Up to version”."
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Podaj wersję w postaci 1.0.0."
+msgstr "Enter a version like 1.0.0."
 
 #: src/features/entries/split-fields.tsx
 msgid "Podział"
@@ -1608,6 +1708,26 @@ msgstr "Show the whole log"
 msgid "Pokaż w dzienniku"
 msgstr "Show in the log"
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Pokaż w okienku"
+msgstr "Show as a window"
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Pokazuj bezterminowo"
+msgstr "Show with no end date"
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Pokazuj do dnia (włącznie)"
+msgstr "Show through"
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Pokazuj od dnia"
+msgstr "Show from"
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Pokazuj od razu"
+msgstr "Show right away"
+
 #: src/features/balances/balance-banner.tsx
 msgid "Pokazuje salda i kto komu ile oddaje"
 msgstr "Shows balances and who pays whom how much"
@@ -1615,6 +1735,10 @@ msgstr "Shows balances and who pays whom how much"
 #: src/features/profile/about-section.tsx
 msgid "Polityka prywatności"
 msgstr "Privacy Policy"
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Popraw zaznaczone pola."
+msgstr "Correct the marked fields."
 
 #: src/app/(app)/admin.tsx
 msgid "Potwierdź"
@@ -1628,6 +1752,10 @@ msgstr "Notifications"
 #: src/features/notifications/notification-switches.tsx
 msgid "Powiadomienia push"
 msgstr "Push notifications"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Powiadomienia w aplikacji"
+msgstr "In-app notices"
 
 #: src/features/notifications/notification-switches.tsx
 msgid "Powiadomienia z tej grupy"
@@ -1691,6 +1819,10 @@ msgstr "Violence or graphic content"
 #: src/features/web-view/group-preview-view.tsx
 msgid "Przestań wyróżniać"
 msgstr "Stop highlighting"
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Przycisk"
+msgstr "Button"
 
 #: src/app/(app)/people/pin.tsx
 msgid "Przypięta"
@@ -1903,6 +2035,7 @@ msgstr "settlement {from} → {to}"
 #: src/features/balances/payout-details-box.tsx
 #: src/features/group-link/group-share-panel.tsx
 #: src/features/moderation/admin-gate.tsx
+#: src/features/moderation/notices-section.tsx
 #: src/features/notifications/nudge-button.tsx
 #: src/features/people/people-gate.tsx
 #: src/features/web-view/public-error.tsx
@@ -2060,6 +2193,10 @@ msgstr "you"
 msgid "Transport"
 msgstr "Transport"
 
+#: src/features/moderation/notice-editor.tsx
+msgid "Treść"
+msgstr "Text"
+
 #: src/features/moderation/removed-after-report-notice.tsx
 msgid "Treść usunięta po zgłoszeniu."
 msgstr "Removed after a report."
@@ -2144,6 +2281,7 @@ msgstr "Only this person can change their own name."
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/quick-bill.tsx
 #: src/features/entries/composer.tsx
+#: src/features/moderation/notice-editor.tsx
 msgid "Tytuł"
 msgstr "Title"
 
@@ -2427,6 +2565,14 @@ msgstr "Currency: {0}. Change currency"
 msgid "Wczytaj starsze"
 msgstr "Load older entries"
 
+#: src/features/moderation/notices-section.tsx
+msgid "wersje do {maxVersion}"
+msgstr "versions up to {maxVersion}"
+
+#: src/features/moderation/notices-section.tsx
+msgid "wersje od {minVersion} do {maxVersion}"
+msgstr "versions {minVersion} to {maxVersion}"
+
 #: src/features/web-view/sponsor-link.web.tsx
 msgid "Wesprzyj Tabwick na GitHub Sponsors"
 msgstr "Support Tabwick on GitHub Sponsors"
@@ -2563,6 +2709,10 @@ msgstr "Everyone is settled up."
 #: src/features/entries/split-fields.tsx
 msgid "Wybierz co najmniej jedną osobę."
 msgstr "Pick at least one person."
+
+#: src/features/moderation/notice-editor.tsx
+msgid "Wybierz co najmniej jedną platformę."
+msgstr "Choose at least one platform."
 
 #: src/components/date-field-shell.tsx
 msgid "Wybierz datę"
@@ -2799,6 +2949,22 @@ msgstr "Keep their version and edit"
 msgid "Zachowaj moją wersję"
 msgstr "Keep my version"
 
+#: src/features/moderation/notices-section.tsx
+msgid "Zakończ"
+msgstr "End"
+
+#: src/app/(app)/admin.tsx
+msgid "Zakończenie powiadomienia w aplikacji"
+msgstr "In-app notice ended"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Zakończone"
+msgstr "Ended"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Zakończyć powiadomienie?"
+msgstr "End this notice?"
+
 #: src/features/app-notices/inbox-notices.tsx
 #: src/features/app-update/update-required-screen.tsx
 msgid "Zaktualizuj"
@@ -2886,6 +3052,7 @@ msgstr "Saving…"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
+#: src/features/moderation/notice-editor.tsx
 msgid "Zapisz"
 msgstr "Save"
 
@@ -2901,6 +3068,10 @@ msgstr "Save attendance"
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Zapisz spłatę"
 msgstr "Save settlement"
+
+#: src/features/moderation/notices-section.tsx
+msgid "Zaplanowane"
+msgstr "Scheduled"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/groups/[groupId]/index.tsx
@@ -3022,6 +3193,10 @@ msgstr "Reported name: {reported}"
 #: src/app/(app)/admin.tsx
 msgid "Zgłoszony tytuł: {reported}"
 msgstr "Reported title: {reported}"
+
+#: src/app/(app)/admin.tsx
+msgid "Zmiana powiadomienia w aplikacji"
+msgstr "In-app notice changed"
 
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Zmień"

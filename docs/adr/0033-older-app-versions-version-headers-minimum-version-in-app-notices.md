@@ -75,7 +75,7 @@ type AppNotice = {
 - **The banner sits above the group list in the inbox.** A modal is shown once. A dismissible notice is hidden after dismissal, kept on the device by `id`. A non-dismissible banner stays while the notice is active. To show the same content again, create a new notice with a new `id`.
 - **Text falls back to English** when the app's locale has no translation.
 - **The cached config is tied to the app version.** `/app-config` is cached on the device like the feature flags. A copy written by a different app version is ignored until the next fetch, so an update prompt disappears as soon as the user updates.
-- **Editing.** Until the admin panel ([ADR-0028](./0028-admin-panel-on-the-web.md)) has a form for notices, they are inserted with SQL (runbook). The form writes to the admin action log ([ADR-0030](./0030-append-only-admin-action-log.md)).
+- **Editing.** Admins create, edit and end notices in the admin panel ([ADR-0028](./0028-admin-panel-on-the-web.md)), through `/admin/notices` (#240). Every change is written to the admin action log ([ADR-0030](./0030-append-only-admin-action-log.md)). The input schema, `NewAppNotice`, is stricter than `AppNotice`: what the app would skip or replace with a fallback is an error for the admin. SQL (runbook) stays as the fallback.
 
 ## Considered Options
 

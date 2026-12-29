@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AppNotice, noticeAppliesTo } from './app-notice';
+import { AppNotice, NewAppNotice, noticeAppliesTo, noticeStatus } from './app-notice';
 import { type ClientVersion, clientVersionOf } from './app-version';
 
 const updatePrompt = {
@@ -83,5 +83,43 @@ describe('AppNotice', () => {
 
   it('rejects a target version that is not MAJOR.MINOR.PATCH', () => {
     expect(AppNotice.safeParse({ ...updatePrompt, maxVersion: '1.4' }).success).toBe(false);
+  });
+});
+
+describe('NewAppNotice (#240)', () => {
+  const { id: _, ...entered } = updatePrompt;
+  const accepts = (fields: Record<string, unknown>) => NewAppNotice.safeParse({ ...entered, ...fields }).success;
+
+  it('takes a notice an admin entered, one targeted version and an https link included', () => {
+    expect(accepts({})).toBe(true);
+    expect(accepts({ minVersion: '1.4.0', action: { url: 'https://tabwick.app' } })).toBe(true);
+  });
+
+  it.each([
+    ['no platform', { platforms: [] }],
+    ['an unknown presentation', { presentation: 'popup' }],
+    ['a link without https', { action: { url: 'http://tabwick.app' } }],
+    ['a minimum above the maximum', { minVersion: '1.10.0' }],
+    ['an end at its start', { startsAt: '2027-01-01T00:00:00Z', endsAt: '2027-01-01T01:00:00+01:00' }],
+    ['a blank English title', { text: { en: { title: ' ', body: 'Body' } } }],
+  ])('refuses %s', (_, fields) => {
+    expect(accepts(fields)).toBe(false);
+  });
+});
+
+describe('noticeStatus', () => {
+  const startsAt = '2027-01-01T00:00:00Z';
+  const endsAt = '2027-02-01T00:00:00Z';
+
+  it.each([
+    ['2026-12-31T23:59:59Z', 'scheduled'],
+    [startsAt, 'active'],
+    [endsAt, 'ended'],
+  ])('at %s is %s', (now, status) => {
+    expect(noticeStatus({ startsAt, endsAt }, new Date(now))).toBe(status);
+  });
+
+  it('is active without dates', () => {
+    expect(noticeStatus({}, new Date(startsAt))).toBe('active');
   });
 });
