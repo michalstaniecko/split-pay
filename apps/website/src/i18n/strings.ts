@@ -103,8 +103,8 @@ export const strings = {
     launchHeading: 'Launching very soon',
     launchText: 'Tabwick is about to arrive on the App Store and Google Play, free on iPhone and Android.',
     guideTitle: 'How it works',
-    guideDescription: 'The basics of Tabwick: create a group, add people and expenses, fix a mistake and settle up.',
-    guideIntro: 'From the first group to the last transfer, in five steps.',
+    guideDescription: 'The basics of Tabwick: create a group, share it, add people and expenses, fix a mistake and settle up.',
+    guideIntro: 'From the first group to the last transfer, in six steps.',
     guide: {
       group: {
         title: 'Create a group',
@@ -116,8 +116,16 @@ export const strings = {
       people: {
         title: 'Add people',
         text: [
-          'Type their names or invite them with a link. People in a group don’t need an account.',
-          'Inviting with a link requires signing in. Without an account the group stays on your phone only.',
+          'Type the names of the people you split costs with. They don’t need an account or the app.',
+          'Want to share the group? Sign in before you create it: a group created without an account stays on your phone, even if you sign in later.',
+        ],
+      },
+      sharing: {
+        title: 'Share the group',
+        text: [
+          'Tap the share icon at the top of the group, then send an invite, copy the link or show the QR code. Without the app, the link opens a read-only view in the browser.',
+          'A new person with an email: you don’t type their address, you send them the link. They open it in the app, sign in with their email and tap “Join as a new person”.',
+          'Someone whose name is already in the group: tap the three dots at the top of the group, then “Send link” next to their name. Once signed in, they take over their profile with its expenses.',
         ],
       },
       expense: {
@@ -141,7 +149,7 @@ export const strings = {
     },
     guideMore: 'Still have a question?',
     guideInvite: 'New to Tabwick?',
-    guideInviteLink: 'See how to start in five steps',
+    guideInviteLink: 'See how to start in six steps',
     sponsor: 'Tabwick is free, and the mobile apps show ads. If you like it, support it on GitHub Sponsors.',
     sponsorLink: 'GitHub Sponsors',
     privacy: 'Privacy policy',
@@ -273,8 +281,8 @@ export const strings = {
     launchHeading: 'Premiera już za chwilę',
     launchText: 'Tabwick lada moment pojawi się w App Store i Google Play, za darmo na iPhone’a i Androida.',
     guideTitle: 'Jak to działa',
-    guideDescription: 'Podstawy Tabwick: jak założyć grupę, dodać osoby i wydatki, poprawić błąd i się rozliczyć.',
-    guideIntro: 'Od pierwszej grupy do ostatniego przelewu, w pięciu krokach.',
+    guideDescription: 'Podstawy Tabwick: jak założyć i udostępnić grupę, dodać osoby i wydatki, poprawić błąd i się rozliczyć.',
+    guideIntro: 'Od pierwszej grupy do ostatniego przelewu, w sześciu krokach.',
     guide: {
       group: {
         title: 'Utwórz grupę',
@@ -286,8 +294,16 @@ export const strings = {
       people: {
         title: 'Dodaj osoby',
         text: [
-          'Wpisz imiona albo zaproś linkiem. Osoba w grupie nie musi mieć konta.',
-          'Zapraszanie linkiem wymaga zalogowania. Bez konta grupa zostaje tylko na Twoim telefonie.',
+          'Wpisz imiona osób, z którymi dzielisz koszty. Nie muszą mieć konta ani aplikacji.',
+          'Chcesz udostępnić grupę? Zaloguj się, zanim ją utworzysz. Grupa utworzona bez konta zostaje na Twoim telefonie, nawet jeśli zalogujesz się później.',
+        ],
+      },
+      sharing: {
+        title: 'Udostępnij grupę',
+        text: [
+          'Stuknij ikonę udostępniania na górze grupy, a potem wyślij zaproszenie, skopiuj link albo pokaż kod QR. Bez aplikacji link otwiera podgląd grupy w przeglądarce.',
+          'Nowa osoba z e-mailem: nie wpisujesz jej adresu, tylko wysyłasz link. Ta osoba otwiera go w aplikacji, loguje się swoim e-mailem i stuka „Dołącz jako nowa osoba”.',
+          'Osoba, której imię jest już w grupie: stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami.',
         ],
       },
       expense: {
@@ -311,7 +327,7 @@ export const strings = {
     },
     guideMore: 'Masz jeszcze pytanie?',
     guideInvite: 'Zaczynasz z Tabwick?',
-    guideInviteLink: 'Zobacz, jak zacząć w pięciu krokach',
+    guideInviteLink: 'Zobacz, jak zacząć w sześciu krokach',
     sponsor: 'Tabwick jest darmowy, a aplikacje mobilne wyświetlają reklamy. Jeśli Ci się podoba, wesprzyj go przez GitHub Sponsors.',
     sponsorLink: 'GitHub Sponsors',
     privacy: 'Polityka prywatności',
