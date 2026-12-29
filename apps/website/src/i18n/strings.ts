@@ -102,6 +102,46 @@ export const strings = {
     downloadText: 'Tabwick is free on iPhone and Android.',
     launchHeading: 'Launching very soon',
     launchText: 'Tabwick is about to arrive on the App Store and Google Play, free on iPhone and Android.',
+    guideTitle: 'How it works',
+    guideDescription: 'The basics of Tabwick: create a group, add people and expenses, fix a mistake and settle up.',
+    guideIntro: 'From the first group to the last transfer, in five steps.',
+    guide: {
+      group: {
+        title: 'Create a group',
+        text: [
+          'Tap “New” on the list of groups.',
+          '“Quick bill” is for one expense, such as a dinner. “New group” is for a trip or a shared flat.',
+        ],
+      },
+      people: {
+        title: 'Add people',
+        text: [
+          'Type their names or invite them with a link. People in a group don’t need an account.',
+          'Inviting with a link requires signing in. Without an account the group stays on your phone only.',
+        ],
+      },
+      expense: {
+        title: 'Add an expense',
+        text: [
+          'At the bottom of the group, enter the amount and what it was for, then send. Tabwick records that you paid and splits it equally.',
+          'Someone else paid, or splitting another way? Tap “+” to change the payer, split, currency or date.',
+        ],
+      },
+      corrections: {
+        title: 'Fix a mistake',
+        text: ['Press and hold an expense to edit or delete it.'],
+      },
+      settlingUp: {
+        title: 'Settle up',
+        text: [
+          'Tap the balance at the top of the group to see who pays back whom.',
+          'Tabwick doesn’t send money: make the transfer yourself, then tap “Pay back” and save the settlement.',
+        ],
+      },
+    },
+    guideMore: 'Still have a question?',
+    guideInvite: 'New to Tabwick?',
+    guideInviteLink: 'See how to start in five steps',
     sponsor: 'Tabwick is free, and the mobile apps show ads. If you like it, support it on GitHub Sponsors.',
     sponsorLink: 'GitHub Sponsors',
     privacy: 'Privacy policy',
@@ -232,6 +272,46 @@ export const strings = {
     downloadText: 'Tabwick jest darmowy na iPhonie i Androidzie.',
     launchHeading: 'Premiera już za chwilę',
     launchText: 'Tabwick lada moment pojawi się w App Store i Google Play, za darmo na iPhone’a i Androida.',
+    guideTitle: 'Jak to działa',
+    guideDescription: 'Podstawy Tabwick: jak założyć grupę, dodać osoby i wydatki, poprawić błąd i się rozliczyć.',
+    guideIntro: 'Od pierwszej grupy do ostatniego przelewu, w pięciu krokach.',
+    guide: {
+      group: {
+        title: 'Utwórz grupę',
+        text: [
+          'Na liście grup stuknij „Nowy”.',
+          '„Szybki rachunek” to jeden wydatek, na przykład kolacja. „Nowa grupa” jest na wyjazd albo wspólne mieszkanie.',
+        ],
+      },
+      people: {
+        title: 'Dodaj osoby',
+        text: [
+          'Wpisz imiona albo zaproś linkiem. Osoba w grupie nie musi mieć konta.',
+          'Zapraszanie linkiem wymaga zalogowania. Bez konta grupa zostaje tylko na Twoim telefonie.',
+        ],
+      },
+      expense: {
+        title: 'Dodaj wydatek',
+        text: [
+          'Na dole grupy wpisz kwotę i za co, a potem wyślij. Tabwick zapisze, że płacisz Ty, i podzieli po równo.',
+          'Płacił ktoś inny albo dzielicie inaczej? Pod „+” zmienisz płacącego, podział, walutę i datę.',
+        ],
+      },
+      corrections: {
+        title: 'Popraw błąd',
+        text: ['Przytrzymaj wydatek, żeby go edytować albo usunąć.'],
+      },
+      settlingUp: {
+        title: 'Rozliczcie się',
+        text: [
+          'Stuknij saldo na górze grupy, żeby zobaczyć, kto komu oddaje.',
+          'Tabwick nie wysyła pieniędzy: zrób przelew, a potem stuknij „Oddaj” i zapisz spłatę.',
+        ],
+      },
+    },
+    guideMore: 'Masz jeszcze pytanie?',
+    guideInvite: 'Zaczynasz z Tabwick?',
+    guideInviteLink: 'Zobacz, jak zacząć w pięciu krokach',
     sponsor: 'Tabwick jest darmowy, a aplikacje mobilne wyświetlają reklamy. Jeśli Ci się podoba, wesprzyj go przez GitHub Sponsors.',
     sponsorLink: 'GitHub Sponsors',
     privacy: 'Polityka prywatności',

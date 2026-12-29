@@ -1,0 +1,111 @@
+---
+import balances from '../assets/screens/balances.webp';
+import conversation from '../assets/screens/conversation.webp';
+import inbox from '../assets/screens/inbox.webp';
+import Base from '../layouts/Base.astro';
+import { pagePath, type Locale } from '../i18n/paths';
+import { strings } from '../i18n/strings';
+import Phone from './Phone.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const s = strings[locale];
+const { group, people, expense, corrections, settlingUp } = s.guide;
+const steps = [
+  { ...group, screen: inbox, alt: s.screenAlt.inbox },
+  people,
+  { ...expense, screen: conversation, alt: s.screenAlt.conversation },
+  corrections,
+  { ...settlingUp, screen: balances, alt: s.screenAlt.balances },
+];
+---
+
+<Base locale={locale} page="howItWorks" title={`${s.guideTitle} · Tabwick`} description={s.guideDescription}>
+  <h1>{s.guideTitle}</h1>
+  <p class="intro">{s.guideIntro}</p>
+  <ol>
+    {
+      steps.map((step) => (
+        <li>
+          <div class="copy">
+            <h2>{step.title}</h2>
+            {step.text.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+          {'screen' in step && (
+            <div class="phone">
+              <Phone screen={step.screen} alt={step.alt} />
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <p>{s.guideMore} <a href={pagePath(locale, 'contact')}>{s.contactTitle}</a></p>
+</Base>
+
+<style>
+  .intro {
+    max-inline-size: 60ch;
+    color: var(--text-muted);
+  }
+  ol {
+    margin: 32px 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding-block: 32px;
+    border-block-start: 1px solid var(--border);
+    counter-increment: step;
+  }
+  .copy {
+    position: relative;
+    flex: 1;
+    max-inline-size: 60ch;
+    padding-inline-start: 56px;
+  }
+  .copy::before {
+    content: counter(step);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 700;
+  }
+  h2 {
+    margin: 0;
+    line-height: 36px;
+  }
+  .copy p {
+    margin-block: 8px 0;
+  }
+  .phone {
+    flex: none;
+    inline-size: 200px;
+  }
+  @media (max-width: 640px) {
+    li {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .phone {
+      align-self: center;
+    }
+  }
+</style>
