@@ -12,10 +12,10 @@ export function FirstSteps({ signedIn }: { signedIn: boolean }) {
     },
     {
       title: t`Dodaj osoby`,
-      // Group links need an account (ADR-0021).
+      // A group created without an account stays local even after signing in (ADR-0021).
       text: signedIn
         ? t`Wyślij link albo wpisz imiona.`
-        : t`Wpisz imiona. Po zalogowaniu możesz też zapraszać linkiem.`,
+        : t`Wpisz imiona. Żeby zapraszać linkiem, zaloguj się przed utworzeniem grupy.`,
     },
     {
       title: t`Dodaj wydatek`,

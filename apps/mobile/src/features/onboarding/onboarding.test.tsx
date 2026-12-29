@@ -27,7 +27,7 @@ describe('FirstSteps', () => {
     expect(renderInPolish(<FirstSteps signedIn />)).toContain('Wyślij link albo wpisz imiona.');
     const signedOut = renderInPolish(<FirstSteps signedIn={false} />);
     expect(signedOut).not.toContain('Wyślij link');
-    expect(signedOut).toContain('Po zalogowaniu możesz też zapraszać linkiem.');
+    expect(signedOut).toContain('zaloguj się przed utworzeniem grupy');
   });
 });
 
@@ -46,6 +46,13 @@ describe('EmptyConversation', () => {
 });
 
 describe('HowItWorks', () => {
+  it('tells how to share a group and connect a person with an account', () => {
+    const html = renderInPolish(<HowItWorks />);
+    expect(html).toContain('ikonę udostępniania');
+    expect(html).toContain('loguje się swoim e-mailem');
+    expect(html).toContain('„Wyślij link” przy jej imieniu');
+  });
+
   it('covers groups, people, expenses, corrections and settling up', () => {
     const html = renderInPolish(<HowItWorks />);
     for (const title of ['Grupa', 'Osoby', 'Wydatek', 'Poprawki', 'Rozliczenie']) expect(html).toContain(title);

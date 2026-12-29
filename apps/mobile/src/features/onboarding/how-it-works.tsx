@@ -13,7 +13,19 @@ export function HowItWorks() {
     },
     {
       title: t`Osoby`,
-      text: t`Wpisz imiona albo zaproś linkiem. Osoba w grupie nie musi mieć konta. Zapraszanie linkiem wymaga zalogowania.`,
+      text: t`Wpisz imiona osób, z którymi dzielisz koszty. Nie muszą mieć konta ani aplikacji.`,
+    },
+    {
+      title: t`Udostępnianie grupy`,
+      text: t`Stuknij ikonę udostępniania na górze grupy: wyślij zaproszenie, skopiuj link albo pokaż kod QR. Zaloguj się, zanim utworzysz grupę, bo grupy utworzonej bez konta nie da się udostępnić.`,
+    },
+    {
+      title: t`Nowa osoba z e-mailem`,
+      text: t`Nie wpisujesz jej adresu, tylko wysyłasz link do grupy. Ta osoba otwiera go w aplikacji, loguje się swoim e-mailem i stuka „Dołącz jako nowa osoba”.`,
+    },
+    {
+      title: t`Osoba, którą masz już w grupie`,
+      text: t`Stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami.`,
     },
     {
       title: t`Wydatek`,

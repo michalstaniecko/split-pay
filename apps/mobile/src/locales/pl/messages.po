@@ -1369,6 +1369,10 @@ msgstr "Nie udało się zapisać. Spróbuj ponownie."
 msgid "Nie udało się. Spróbuj ponownie."
 msgstr "Nie udało się. Spróbuj ponownie."
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Nie wpisujesz jej adresu, tylko wysyłasz link do grupy. Ta osoba otwiera go w aplikacji, loguje się swoim e-mailem i stuka „Dołącz jako nowa osoba”."
+msgstr "Nie wpisujesz jej adresu, tylko wysyłasz link do grupy. Ta osoba otwiera go w aplikacji, loguje się swoim e-mailem i stuka „Dołącz jako nowa osoba”."
+
 #: src/features/entries/entry-bubble.tsx
 #: src/features/settlements/settlement-system-message.tsx
 msgid "nie wysłano"
@@ -1418,6 +1422,10 @@ msgstr "Nocleg"
 #: src/app/(app)/new.tsx
 msgid "Nowa grupa"
 msgstr "Nowa grupa"
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Nowa osoba z e-mailem"
+msgstr "Nowa osoba z e-mailem"
 
 #: src/features/notifications/notification-switches.tsx
 msgid "Nowe i zmienione wydatki z Twoim udziałem, spłaty dla Ciebie, przypomnienia."
@@ -1563,6 +1571,10 @@ msgstr "Osoba bez konta"
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
 msgstr "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Osoba, którą masz już w grupie"
+msgstr "Osoba, którą masz już w grupie"
 
 #: src/app/(app)/_layout.tsx
 #: src/components/inbox-header-buttons.tsx
@@ -2095,8 +2107,16 @@ msgid "Stuknij „Nowy”. Grupa może być na wyjazd, mieszkanie albo jeden rac
 msgstr "Stuknij „Nowy”. Grupa może być na wyjazd, mieszkanie albo jeden rachunek."
 
 #: src/features/onboarding/how-it-works.tsx
+msgid "Stuknij ikonę udostępniania na górze grupy: wyślij zaproszenie, skopiuj link albo pokaż kod QR. Zaloguj się, zanim utworzysz grupę, bo grupy utworzonej bez konta nie da się udostępnić."
+msgstr "Stuknij ikonę udostępniania na górze grupy: wyślij zaproszenie, skopiuj link albo pokaż kod QR. Zaloguj się, zanim utworzysz grupę, bo grupy utworzonej bez konta nie da się udostępnić."
+
+#: src/features/onboarding/how-it-works.tsx
 msgid "Stuknij saldo na górze grupy, żeby zobaczyć, kto komu oddaje. Tabwick nie wysyła pieniędzy: zrób przelew, a potem zapisz spłatę."
 msgstr "Stuknij saldo na górze grupy, żeby zobaczyć, kto komu oddaje. Tabwick nie wysyła pieniędzy: zrób przelew, a potem zapisz spłatę."
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami."
+msgstr "Stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami."
 
 #: src/app/(app)/settings/index.tsx
 msgid "Synchronizuj grupy między telefonami"
@@ -2337,6 +2357,10 @@ msgstr "Tytuł teraz: {currentTitle}"
 #: src/features/history/describe-change.ts
 msgid "Tytuł: {value}"
 msgstr "Tytuł: {value}"
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Udostępnianie grupy"
+msgstr "Udostępnianie grupy"
 
 #: src/features/balances/settle-up-summary-actions.tsx
 msgid "Udostępnij"
@@ -2689,12 +2713,12 @@ msgid "Wpisz co najmniej jedną pozycję osobistą."
 msgstr "Wpisz co najmniej jedną pozycję osobistą."
 
 #: src/features/onboarding/how-it-works.tsx
-msgid "Wpisz imiona albo zaproś linkiem. Osoba w grupie nie musi mieć konta. Zapraszanie linkiem wymaga zalogowania."
-msgstr "Wpisz imiona albo zaproś linkiem. Osoba w grupie nie musi mieć konta. Zapraszanie linkiem wymaga zalogowania."
+msgid "Wpisz imiona osób, z którymi dzielisz koszty. Nie muszą mieć konta ani aplikacji."
+msgstr "Wpisz imiona osób, z którymi dzielisz koszty. Nie muszą mieć konta ani aplikacji."
 
 #: src/features/onboarding/first-steps.tsx
-msgid "Wpisz imiona. Po zalogowaniu możesz też zapraszać linkiem."
-msgstr "Wpisz imiona. Po zalogowaniu możesz też zapraszać linkiem."
+msgid "Wpisz imiona. Żeby zapraszać linkiem, zaloguj się przed utworzeniem grupy."
+msgstr "Wpisz imiona. Żeby zapraszać linkiem, zaloguj się przed utworzeniem grupy."
 
 #: src/app/(auth)/sign-in.tsx
 msgid "Wpisz kod wysłany na {email}."

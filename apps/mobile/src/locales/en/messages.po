@@ -1369,6 +1369,10 @@ msgstr "Couldn't save. Please try again."
 msgid "Nie udało się. Spróbuj ponownie."
 msgstr "That didn't work. Try again."
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Nie wpisujesz jej adresu, tylko wysyłasz link do grupy. Ta osoba otwiera go w aplikacji, loguje się swoim e-mailem i stuka „Dołącz jako nowa osoba”."
+msgstr "You don’t type their address, you send them the group link. They open it in the app, sign in with their email and tap “Join as a new person”."
+
 #: src/features/entries/entry-bubble.tsx
 #: src/features/settlements/settlement-system-message.tsx
 msgid "nie wysłano"
@@ -1418,6 +1422,10 @@ msgstr "Accommodation"
 #: src/app/(app)/new.tsx
 msgid "Nowa grupa"
 msgstr "New group"
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Nowa osoba z e-mailem"
+msgstr "A new person with an email"
 
 #: src/features/notifications/notification-switches.tsx
 msgid "Nowe i zmienione wydatki z Twoim udziałem, spłaty dla Ciebie, przypomnienia."
@@ -1563,6 +1571,10 @@ msgstr "Member without an account"
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
 msgstr "The person stays in the group without an account, with the same entries and balance."
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Osoba, którą masz już w grupie"
+msgstr "Someone already in the group"
 
 #: src/app/(app)/_layout.tsx
 #: src/components/inbox-header-buttons.tsx
@@ -2095,8 +2107,16 @@ msgid "Stuknij „Nowy”. Grupa może być na wyjazd, mieszkanie albo jeden rac
 msgstr "Tap “New”. A group can be for a trip, a flat or a single bill."
 
 #: src/features/onboarding/how-it-works.tsx
+msgid "Stuknij ikonę udostępniania na górze grupy: wyślij zaproszenie, skopiuj link albo pokaż kod QR. Zaloguj się, zanim utworzysz grupę, bo grupy utworzonej bez konta nie da się udostępnić."
+msgstr "Tap the share icon at the top of a group: send an invite, copy the link or show the QR code. Sign in before you create the group, because a group created without an account can’t be shared."
+
+#: src/features/onboarding/how-it-works.tsx
 msgid "Stuknij saldo na górze grupy, żeby zobaczyć, kto komu oddaje. Tabwick nie wysyła pieniędzy: zrób przelew, a potem zapisz spłatę."
 msgstr "Tap the balance at the top of a group to see who pays back whom. Tabwick doesn’t send money: make the transfer, then record the settlement."
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami."
+msgstr "Tap the three dots at the top of the group, then “Send link” next to their name. Once signed in, they take over their profile with its expenses."
 
 #: src/app/(app)/settings/index.tsx
 msgid "Synchronizuj grupy między telefonami"
@@ -2337,6 +2357,10 @@ msgstr "Title now: {currentTitle}"
 #: src/features/history/describe-change.ts
 msgid "Tytuł: {value}"
 msgstr "Title: {value}"
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Udostępnianie grupy"
+msgstr "Sharing a group"
 
 #: src/features/balances/settle-up-summary-actions.tsx
 msgid "Udostępnij"
@@ -2689,12 +2713,12 @@ msgid "Wpisz co najmniej jedną pozycję osobistą."
 msgstr "Enter at least one personal item."
 
 #: src/features/onboarding/how-it-works.tsx
-msgid "Wpisz imiona albo zaproś linkiem. Osoba w grupie nie musi mieć konta. Zapraszanie linkiem wymaga zalogowania."
-msgstr "Type names or invite with a link. People in a group don’t need an account. Inviting with a link requires signing in."
+msgid "Wpisz imiona osób, z którymi dzielisz koszty. Nie muszą mieć konta ani aplikacji."
+msgstr "Type the names of the people you split costs with. They don’t need an account or the app."
 
 #: src/features/onboarding/first-steps.tsx
-msgid "Wpisz imiona. Po zalogowaniu możesz też zapraszać linkiem."
-msgstr "Type their names. Once signed in, you can also invite with a link."
+msgid "Wpisz imiona. Żeby zapraszać linkiem, zaloguj się przed utworzeniem grupy."
+msgstr "Type their names. To invite with a link, sign in before you create the group."
 
 #: src/app/(auth)/sign-in.tsx
 msgid "Wpisz kod wysłany na {email}."
