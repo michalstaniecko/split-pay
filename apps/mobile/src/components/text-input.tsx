@@ -13,6 +13,9 @@ export function TextInput({ style, ref, ...props }: TextInputProps) {
   return <NativeTextInput ref={ref} {...props} style={[styles.base, style]} />;
 }
 
+/** The text input that has the keyboard, for measuring; null when none does. */
+export const focusedTextInput = () => NativeTextInput.State.currentlyFocusedInput();
+
 const styles = StyleSheet.create(() => ({
   // iOS Fabric recycles native text input views without resetting their text
   // attributes, and an input that leaves letterSpacing/textAlign unset sends
