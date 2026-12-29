@@ -123,6 +123,10 @@ _Avoid_: Transaction, operation, record
 An entry this version of the app can't read, because a newer version added its kind or split mode. It keeps its place in lists as "Update the app to see this entry", can't be edited or deleted from this version, and never counts in balances computed on the device.
 _Avoid_: Unknown entry, broken entry
 
+**Unsupported change** (PL: Nieobsługiwana zmiana):
+A change in Activity or the change history this version of the app can't read, because a newer version added its kind. It keeps its place as "Update the app to see this change" and can't be undone from this version.
+_Avoid_: Unknown change
+
 **Entry date** (PL: Data wpisu):
 The calendar day an entry belongs to; it orders the Conversation and decides who is present for the default split. Any day is allowed, also outside the trip dates or in the future (e.g. a deposit paid before the trip).
 _Avoid_: Transaction date, booking date

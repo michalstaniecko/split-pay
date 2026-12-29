@@ -2808,6 +2808,10 @@ msgstr "Update"
 msgid "Zaktualizuj aplikację"
 msgstr "Update the app"
 
+#: src/features/history/describe-change.ts
+msgid "Zaktualizuj aplikację, aby zobaczyć tę zmianę"
+msgstr "Update the app to see this change"
+
 #: src/features/entries/unsupported-entry-text.ts
 msgid "Zaktualizuj aplikację, aby zobaczyć ten wpis"
 msgstr "Update the app to see this entry"
