@@ -1,0 +1,337 @@
+---
+import type { Locale } from '../i18n/paths';
+import { strings } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const s = strings[Astro.props.locale];
+const f = s.features;
+const tripDays = [
+  { initial: 'A', present: [1, 1, 1, 1, 1] },
+  { initial: 'S', present: [1, 1, 1, 0, 0] },
+  { initial: 'J', present: [0, 1, 1, 1, 1] },
+  { initial: 'P', present: [0, 0, 1, 1, 1] },
+];
+---
+
+<section class="features" aria-labelledby="features">
+  <h2 id="features">{s.featuresHeading}</h2>
+  <ul>
+    <li class="trips">
+      <div class="copy">
+        <h3>{f.trips.title}</h3>
+        <p>{f.trips.text}</p>
+      </div>
+      <div class="days" aria-hidden="true">
+        {
+          tripDays.map(({ initial, present }) => (
+            <div>
+              <b>{initial}</b>
+              {present.map((isPresent) => <i class:list={{ present: isPresent }} />)}
+            </div>
+          ))
+        }
+      </div>
+    </li>
+    <li class="quick">
+      <div class="art bill" aria-hidden="true">
+        <strong>{f.quickBill.amount}</strong>
+        <span>{tripDays.map(({ initial }) => <b>{initial}</b>)}</span>
+      </div>
+      <div class="copy">
+        <h3>{f.quickBill.title}</h3>
+        <p>{f.quickBill.text}</p>
+      </div>
+    </li>
+    <li class="currency">
+      <div class="art coins" aria-hidden="true"><b>€</b><b>zł</b><b>$</b><b>£</b></div>
+      <div class="copy">
+        <h3>{f.currency.title}</h3>
+        <p>{f.currency.text}</p>
+      </div>
+    </li>
+    <li class="link">
+      <div class="copy">
+        <h3>{f.link.title}</h3>
+        <p>{f.link.text}</p>
+      </div>
+      <div class="url" aria-hidden="true">tabwick.app/g/<em>…</em></div>
+    </li>
+    <li class="account">
+      <div class="copy">
+        <h3>{f.noAccount.title}</h3>
+        <p>{f.noAccount.text}</p>
+      </div>
+      <div class="struck" aria-hidden="true"><s>{f.noAccount.email}</s><s>{f.noAccount.password}</s></div>
+    </li>
+    <li class="offline">
+      <div class="copy">
+        <h3>{f.offline.title}</h3>
+        <p>{f.offline.text}</p>
+      </div>
+      <div class="bubbles" aria-hidden="true">
+        <span>{f.offline.first}</span>
+        <span class="waiting">{f.offline.second}</span>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .features {
+    max-inline-size: 1160px;
+    margin-inline: auto;
+    padding-inline: 24px;
+  }
+  h2 {
+    margin-block: clamp(56px, 8vw, 96px) 28px;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    grid-column: span 3;
+    min-block-size: 300px;
+    padding: 32px;
+    overflow: clip;
+    border-radius: 28px;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+  h3 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0;
+    max-inline-size: 42ch;
+  }
+  .trips,
+  .link {
+    grid-column: span 4;
+  }
+  .quick,
+  .currency {
+    grid-column: span 2;
+  }
+  .trips {
+    flex-direction: row;
+    align-items: center;
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: none;
+  }
+  .trips .copy {
+    flex: 1;
+  }
+  .days {
+    display: grid;
+    gap: 10px;
+  }
+  .days div {
+    display: grid;
+    grid-template-columns: repeat(6, 38px);
+    gap: 10px;
+    align-items: center;
+  }
+  .days b,
+  .bill b {
+    display: grid;
+    place-items: center;
+    inline-size: 38px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--on-primary);
+    color: var(--primary);
+    font-size: 16px;
+  }
+  .days i {
+    aspect-ratio: 1;
+    border-radius: 11px;
+    background: rgb(255 255 255 / 0.16);
+  }
+  .days .present {
+    background: var(--accent);
+  }
+  .quick {
+    background: var(--accent);
+    box-shadow: none;
+  }
+  .bill {
+    display: grid;
+    gap: 14px;
+  }
+  .bill strong {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .bill span {
+    display: flex;
+  }
+  .bill b {
+    background: var(--text);
+    color: var(--on-primary);
+    outline: 3px solid var(--accent);
+  }
+  .bill b + b {
+    margin-inline-start: -8px;
+  }
+  .coins {
+    display: flex;
+    padding-block-start: 4px;
+  }
+  .coins b {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 76px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--on-primary);
+    outline: 4px solid var(--surface);
+    font-size: 30px;
+  }
+  .coins b + b {
+    margin-inline-start: -14px;
+  }
+  .coins b:nth-child(2) {
+    background: var(--accent);
+    color: var(--text);
+  }
+  .coins b:nth-child(3) {
+    background: var(--text);
+  }
+  .coins b:nth-child(4) {
+    background: #ece4fe;
+    color: var(--primary);
+  }
+  .link {
+    background: var(--text);
+    color: var(--on-primary);
+    box-shadow: none;
+  }
+  .url {
+    margin-inline-end: -64px;
+    padding: 20px 28px;
+    border-radius: 20px;
+    background: var(--on-primary);
+    color: var(--text);
+    font-size: clamp(24px, 4vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .url em {
+    color: var(--primary);
+    font-style: normal;
+  }
+  .account {
+    background: #ece4fe;
+    box-shadow: none;
+  }
+  .struck {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    color: var(--primary);
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .struck s {
+    text-decoration-color: var(--text);
+    text-decoration-thickness: 5px;
+  }
+  .bubbles {
+    display: grid;
+    justify-items: end;
+    gap: 10px;
+  }
+  .bubbles span {
+    padding: 12px 20px;
+    border-radius: 20px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 700;
+  }
+  .bubbles .waiting {
+    background: none;
+    border: 2px dashed var(--primary);
+    color: var(--primary);
+  }
+
+  @media (max-width: 960px) {
+    li,
+    .trips,
+    .link,
+    .quick,
+    .currency {
+      grid-column: span 3;
+    }
+    .trips,
+    .link {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 660px) {
+    ul {
+      gap: 16px;
+    }
+    li,
+    .quick,
+    .currency {
+      grid-column: 1 / -1;
+      min-block-size: 0;
+      padding: 28px 24px;
+    }
+    .trips {
+      flex-direction: column;
+      align-items: start;
+    }
+    .days div {
+      grid-template-columns: repeat(6, minmax(0, 38px));
+    }
+  }
+
+  @supports (animation-timeline: view()) and (animation-range: entry 0% cover 40%) {
+    @media (prefers-reduced-motion: no-preference) {
+      li {
+        animation: rise ease-out both;
+        /* A variable, because Lightning CSS folds a literal timeline into `animation`, which browsers reject. */
+        --timeline: view();
+        animation-timeline: var(--timeline);
+        animation-range: entry 0% entry 90%;
+      }
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(70px) scale(0.94);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>

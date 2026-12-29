@@ -27,50 +27,75 @@ export const strings = {
         title: 'Split it your way',
         text: 'Equally, by exact amounts or by shares. Personal items go to one person, and several people can pay for one expense.',
         alt: 'The expense form: a seafood lunch for €86.40 split equally between four people, €21.60 each.',
+        chips: [
+          { label: 'Seafood lunch', value: '€86.40' },
+          { label: 'Your share', value: '€21.60' },
+          { label: 'Split between', value: '4 people' },
+        ],
       },
       settle: {
         title: 'Settle in the fewest transfers',
         text: 'Everyone sees their balance, and Tabwick works out the fewest transfers that bring everyone to zero.',
         alt: 'The balances sheet: a balance for each person and a list of who pays whom.',
+        chips: [
+          { label: 'Sam → you', value: '€230.01' },
+          { label: 'You are owed', value: '+€413.76' },
+          { label: 'Priya → you', value: '€133.67' },
+        ],
       },
       stats: {
         title: 'See where the money went',
         text: 'What each person paid and used on each day, and expenses by category.',
         alt: 'Trip stats: a table of days and people, and expenses by category.',
+        chips: [
+          { label: '🏠 Accommodation', value: '€640.00' },
+          { label: '🍕 Food', value: '€411.10' },
+          { label: '🎟️ Entertainment', value: '€260.00' },
+        ],
       },
       dark: {
         title: 'Light or dark',
         text: 'Two themes, Fresh and Classic, each in a light and a dark version.',
         alt: 'The flatmates group in the dark theme, with rent, groceries and a settlement.',
+        chips: [
+          { label: '🛒 Groceries', value: '£54.27' },
+          { label: 'You are owed', value: '£350.22' },
+          { label: '🚰 Water bill', value: '£42.60' },
+        ],
       },
     },
     featuresHeading: 'What else it does',
-    features: [
-      {
+    features: {
+      trips: {
         title: 'Groups and trips',
         text: 'A group for the flat, or a trip with dates where everyone pays only for the days they were there.',
       },
-      {
+      quickBill: {
         title: 'Quick bill',
         text: 'One dinner, one sheet: enter the amount, pick who was there, done.',
+        amount: '€86.40',
       },
-      {
+      currency: {
         title: 'Any currency',
-        text: 'Each expense can be in its own currency. The European Central Bank rate is saved when you add it, and you can change it.',
+        text: 'The European Central Bank rate is saved with each expense, and you can change it.',
       },
-      {
-        title: 'Works without an account',
-        text: 'Start on your phone without signing up. The data stays on your device.',
-      },
-      {
+      link: {
         title: 'Friends without the app',
         text: 'Send them the group link: they see the settle-up and the expenses in their browser.',
       },
-      {
+      noAccount: {
+        title: 'Works without an account',
+        text: 'Start a group on your phone without signing up. The data stays on your device.',
+        email: 'email',
+        password: 'password',
+      },
+      offline: {
         title: 'Works offline',
         text: 'Add expenses without a connection. They are sent once you are back online.',
+        first: 'Train to Sintra · €22.00',
+        second: 'Lunch · €18.00 · waiting for a connection',
       },
-    ],
+    },
     downloadHeading: 'Get the app',
     appStore: 'Download on the App Store',
     playStore: 'Get it on Google Play',
@@ -132,50 +157,75 @@ export const strings = {
         title: 'Dziel tak, jak chcesz',
         text: 'Po równo, dokładnymi kwotami albo według udziałów. Pozycje osobiste trafiają do jednej osoby, a za jeden wydatek może zapłacić kilka osób.',
         alt: 'Formularz wydatku: obiad za 86,40 € podzielony po równo na cztery osoby, po 21,60 €.',
+        chips: [
+          { label: 'Obiad', value: '86,40 €' },
+          { label: 'Twój udział', value: '21,60 €' },
+          { label: 'Podział na', value: '4 osoby' },
+        ],
       },
       settle: {
         title: 'Rozlicz się w kilku przelewach',
         text: 'Każdy widzi swoje saldo, a Tabwick wylicza najmniej przelewów, po których wszyscy są rozliczeni.',
         alt: 'Ekran sald: saldo każdej osoby i lista, kto komu oddaje.',
+        chips: [
+          { label: 'Sam → Ty', value: '230,01 €' },
+          { label: 'Dostaniesz', value: '+413,76 €' },
+          { label: 'Priya → Ty', value: '133,67 €' },
+        ],
       },
       stats: {
         title: 'Sprawdź, gdzie poszły pieniądze',
         text: 'Ile każda osoba zapłaciła i zużyła w poszczególne dni oraz wydatki według kategorii.',
         alt: 'Statystyki wyjazdu: tabela dni i osób oraz wydatki według kategorii.',
+        chips: [
+          { label: '🏠 Nocleg', value: '640,00 €' },
+          { label: '🍕 Jedzenie', value: '411,10 €' },
+          { label: '🎟️ Rozrywka', value: '260,00 €' },
+        ],
       },
       dark: {
         title: 'Jasny albo ciemny',
         text: 'Dwa motywy, Fresh i Classic, każdy w wersji jasnej i ciemnej.',
         alt: 'Grupa współlokatorów w ciemnym motywie: czynsz, zakupy i spłata.',
+        chips: [
+          { label: '🛒 Zakupy', value: '54,27 £' },
+          { label: 'Dostaniesz', value: '350,22 £' },
+          { label: '🚰 Woda', value: '42,60 £' },
+        ],
       },
     },
     featuresHeading: 'Co jeszcze potrafi',
-    features: [
-      {
+    features: {
+      trips: {
         title: 'Grupy i wyjazdy',
         text: 'Grupa na mieszkanie albo wyjazd z datami, na którym każdy płaci tylko za dni, kiedy był.',
       },
-      {
+      quickBill: {
         title: 'Szybki rachunek',
         text: 'Jedna kolacja, jeden formularz: wpisz kwotę, wybierz, kto był, gotowe.',
+        amount: '86,40 €',
       },
-      {
+      currency: {
         title: 'Dowolna waluta',
-        text: 'Każdy wydatek może być w innej walucie. Kurs Europejskiego Banku Centralnego zapisuje się przy dodaniu i możesz go poprawić.',
+        text: 'Kurs Europejskiego Banku Centralnego zapisuje się przy każdym wydatku i możesz go poprawić.',
       },
-      {
-        title: 'Działa bez konta',
-        text: 'Zacznij na telefonie bez rejestracji. Dane zostają na Twoim urządzeniu.',
-      },
-      {
+      link: {
         title: 'Znajomi bez aplikacji',
         text: 'Wyślij im link grupy: rozliczenie i wydatki zobaczą w przeglądarce.',
       },
-      {
+      noAccount: {
+        title: 'Działa bez konta',
+        text: 'Załóż grupę na telefonie bez rejestracji. Dane zostają na Twoim urządzeniu.',
+        email: 'e-mail',
+        password: 'hasło',
+      },
+      offline: {
         title: 'Działa offline',
         text: 'Dodawaj wydatki bez internetu. Wyślą się, gdy odzyskasz połączenie.',
+        first: 'Pociąg do Sintry · 22,00 €',
+        second: 'Obiad · 18,00 € · czeka na połączenie',
       },
-    ],
+    },
     downloadHeading: 'Pobierz aplikację',
     appStore: 'Pobierz z App Store',
     playStore: 'Pobierz z Google Play',

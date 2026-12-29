@@ -1,16 +1,15 @@
 ---
 import { APP_STORE_URL, PLAY_STORE_URL } from 'astro:env/server';
 import balances from '../assets/screens/balances.webp';
-import conversationDark from '../assets/screens/conversation-dark.webp';
 import conversation from '../assets/screens/conversation.webp';
-import expenseForm from '../assets/screens/expense-form.webp';
 import inbox from '../assets/screens/inbox.webp';
-import stats from '../assets/screens/stats.webp';
 import Base from '../layouts/Base.astro';
 import type { Locale } from '../i18n/paths';
 import { sponsorUrl, strings } from '../i18n/strings';
+import Features from './Features.astro';
 import Phone from './Phone.astro';
 import Stores from './Stores.astro';
+import Tour from './Tour.astro';
 
 interface Props {
   locale: Locale;
@@ -19,21 +18,15 @@ interface Props {
 const { locale } = Astro.props;
 const s = strings[locale];
 const isLaunched = Boolean(APP_STORE_URL || PLAY_STORE_URL);
-const tour = [
-  { ...s.tour.split, screen: expenseForm },
-  { ...s.tour.settle, screen: balances },
-  { ...s.tour.stats, screen: stats },
-  { ...s.tour.dark, screen: conversationDark },
-];
 ---
 
 <Base locale={locale} page="home" title={s.homeTitle} description={s.homeDescription} fullBleed>
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        {!isLaunched && <p class="launch">{s.launchSoon}</p>}
         <h1>{s.heroTitle}</h1>
         <p class="pitch">{s.heroText}</p>
+        {!isLaunched && <p class="launch">{s.launchSoon}</p>}
         <Stores locale={locale} />
       </div>
       <div class="hero-phones">
@@ -44,38 +37,8 @@ const tour = [
     </div>
   </section>
 
-  <section class="container" aria-labelledby="tour">
-    <h2 id="tour">{s.tourHeading}</h2>
-    <ul class="tour">
-      {
-        tour.map(({ title, text, alt, screen }) => (
-          <li>
-            <div class="tour-copy">
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </div>
-            <div class="tour-phone">
-              <Phone screen={screen} alt={alt} />
-            </div>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section class="container" aria-labelledby="features">
-    <h2 id="features">{s.featuresHeading}</h2>
-    <ul class="features">
-      {
-        s.features.map((feature) => (
-          <li>
-            <h3>{feature.title}</h3>
-            <p>{feature.text}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
+  <Tour locale={locale} />
+  <Features locale={locale} />
 
   <section class="download" aria-labelledby="download">
     <div class="container download-inner">
@@ -111,12 +74,9 @@ const tour = [
     padding-block-end: 56px;
   }
   .launch {
-    display: inline-block;
-    margin: 0 0 24px;
-    padding: 6px 16px;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--text);
+    margin: 0 0 14px;
+    color: var(--accent);
+    font-size: 20px;
     font-weight: 700;
   }
   h1 {
@@ -128,7 +88,7 @@ const tour = [
     text-wrap: balance;
   }
   .pitch {
-    margin-block: 20px 32px;
+    margin-block: 20px 28px;
     max-inline-size: 40ch;
     font-size: clamp(18px, 1.6vw, 20px);
   }
@@ -174,67 +134,10 @@ const tour = [
     padding-inline: 24px;
   }
   h2 {
-    margin-block: clamp(56px, 8vw, 96px) 28px;
     font-size: clamp(28px, 4vw, 40px);
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.02em;
-  }
-  h3 {
-    margin: 0 0 8px;
-    font-size: 20px;
-    font-weight: 800;
-    line-height: 1.25;
-  }
-  .tour,
-  .features {
-    display: grid;
-    gap: 20px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .tour {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .tour li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 24px;
-    padding: 32px;
-    border-radius: var(--radius-lg);
-    background: #ece4fe;
-  }
-  .tour h3 {
-    font-size: clamp(22px, 2.2vw, 28px);
-    line-height: 1.15;
-  }
-  .tour p {
-    margin: 0;
-  }
-  .tour li:nth-child(2) {
-    background: var(--accent);
-  }
-  .tour li:nth-child(3) {
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--border);
-  }
-  .tour li:nth-child(4) {
-    background: var(--text);
-    color: var(--on-primary);
-  }
-  .features {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
-  }
-  .features li {
-    border-block-start: 2px solid var(--primary);
-    padding-block-start: 16px;
-  }
-  .features p {
-    margin: 0;
-    color: var(--text-muted);
   }
   .download {
     margin-block-start: clamp(56px, 8vw, 96px);
@@ -261,16 +164,6 @@ const tour = [
     margin-block-start: 32px;
     color: var(--text-muted);
   }
-  @media (max-width: 1000px) {
-    .tour li {
-      grid-template-columns: minmax(0, 1fr);
-      align-content: space-between;
-    }
-    .tour-phone {
-      justify-self: center;
-      inline-size: min(100%, 260px);
-    }
-  }
   @media (max-width: 780px) {
     .hero-inner {
       grid-template-columns: minmax(0, 1fr);
@@ -282,18 +175,6 @@ const tour = [
     .hero-phones {
       inline-size: min(100%, 480px);
       margin-inline: auto;
-    }
-    .features {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 600px) {
-    .tour,
-    .features {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .tour li {
-      padding: 28px 24px;
     }
   }
 </style>
