@@ -118,6 +118,13 @@ describe('describeChange', () => {
     );
   });
 
+  it('leaves out who paid when only the amount changed', () => {
+    const after: Expense = { ...pizza, version: 2, amount: 12_000, payers: [{ memberId: ANIA, amount: 12_000 }] };
+    expect(describe_('pl', { kind: 'entry.edit', targetId: pizza.id, before: pizza, after }).details).toEqual([
+      'Kwota: 100,00 zł → 120,00 zł',
+    ]);
+  });
+
   it('names a removed name (marker) "Deleted user" in the viewer’s language (ADR-0019)', () => {
     const renamed = { kind: 'member.rename', targetId: BARTEK, before: { displayName: null }, after: { displayName: 'Bartek' } };
     expect(describe_('pl', renamed).title).toBe('Zmieniono imię: Usunięte konto → Bartek');

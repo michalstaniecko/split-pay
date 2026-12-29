@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { ModalBackdrop } from '@/components/modal-backdrop';
 import type { EntryAction } from './entry-edit';
 
 /** Translated labels of the entry actions (also the bubble's accessibility actions). */
@@ -32,8 +33,8 @@ export function EntryActionsMenu({
   const labels = useEntryActionLabels();
   return (
     <Modal visible={title !== null} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel={t`Zamknij`}>
-        <View style={styles.menu} accessibilityViewIsModal>
+      <ModalBackdrop style={styles.backdrop} onClose={onClose}>
+        <View style={styles.menu}>
           <Text style={styles.title} numberOfLines={1}>
             {title}
           </Text>
@@ -57,18 +58,16 @@ export function EntryActionsMenu({
             );
           })}
         </View>
-      </Pressable>
+      </ModalBackdrop>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   backdrop: {
-    flex: 1,
     justifyContent: 'flex-end',
     padding: theme.space(4),
     paddingBottom: theme.space(10),
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   menu: {
     borderRadius: theme.radius.lg,
