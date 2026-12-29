@@ -60,6 +60,7 @@ import { OfflineBanner } from '@/features/offline/offline-banner';
 import { OutboxBlockedError } from '@/features/offline/offline-changes';
 import { useOutboxState } from '@/features/offline/outbox-query';
 import { useIsOnline } from '@/features/offline/use-offline-sync';
+import { EmptyConversation } from '@/features/onboarding/empty-conversation';
 import { SettlementSystemMessage } from '@/features/settlements/settlement-system-message';
 import { useLocale } from '@/i18n/locale-provider';
 import { authClient } from '@/lib/auth-client';
@@ -214,7 +215,6 @@ function Conversation({
   me: string | null;
   focusEntryId: string | undefined;
 }) {
-  const { t } = useLingui();
   const { items, stickyHeaderIndices } = useMemo(
     () => conversationItems(entries, { members: group.members, myMemberId: me, baseCurrency: group.baseCurrency, claims }),
     [entries, group.members, me, group.baseCurrency, claims],
@@ -250,10 +250,7 @@ function Conversation({
   return (
     <View style={styles.container}>
       {items.length === 0 ? (
-        <View style={styles.center}>
-          <Text style={styles.emptyTitle}>{t`Brak wpisów`}</Text>
-          <Text style={styles.muted}>{t`Wpisz kwotę i tytuł poniżej, żeby dodać pierwszy wydatek.`}</Text>
-        </View>
+        <EmptyConversation archived={group.archivedAt !== null} />
       ) : (
         <FlashList
           ref={listRef}
@@ -506,11 +503,6 @@ const styles = StyleSheet.create((theme) => ({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  emptyTitle: {
-    fontSize: theme.font.sizeLg,
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.text,
   },
   muted: {
     fontSize: theme.font.sizeSm,

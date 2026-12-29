@@ -37,6 +37,7 @@ export default function SettingsScreen() {
         {privacyOptions.required ? (
           <ListRow kind="link" label={t`Prywatność reklam`} onPress={() => void privacyOptions.open()} />
         ) : null}
+        <ListRow kind="link" label={t`Jak to działa`} onPress={() => router.push('/settings/how-it-works')} />
         <ListRow kind="link" label={t`O aplikacji`} value={appVersion} onPress={() => router.push('/settings/about')} />
       </ListGroup>
     </SettingsPage>

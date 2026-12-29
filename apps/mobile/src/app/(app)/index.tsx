@@ -19,6 +19,7 @@ import { useGroupUnread } from '@/features/groups/group-unread-store';
 import { type GroupListItem, groupsQuery } from '@/features/groups/groups-query';
 import { LocalGroupBadge } from '@/features/offline/local-data-notice';
 import { OfflineBanner } from '@/features/offline/offline-banner';
+import { FirstSteps } from '@/features/onboarding/first-steps';
 import { InboxSearchField } from '@/features/search/inbox-search-field';
 import { InboxSearchResults } from '@/features/search/inbox-search-results';
 import { useFormatters } from '@/i18n/use-formatters';
@@ -76,10 +77,7 @@ export default function InboxScreen() {
           contentContainerStyle={groups.data.length === 0 ? styles.emptyContainer : styles.list}
           ListEmptyComponent={
             groups.data.length === 0 ? (
-              <View style={styles.empty}>
-                <Text style={styles.emptyTitle}>{t`Nie masz jeszcze grup`}</Text>
-                <Text style={styles.muted}>{t`Utwórz grupę dla wyjazdu, mieszkania albo jednego rachunku.`}</Text>
-              </View>
+              <FirstSteps signedIn={signedIn} />
             ) : undefined
           }
           ListFooterComponent={<ArchivedSection groups={inboxSections(groups.data).archived} />}
@@ -201,18 +199,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   emptyContainer: {
     flexGrow: 1,
-  },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.space(2),
-    padding: theme.space(6),
-  },
-  emptyTitle: {
-    fontSize: theme.font.sizeLg,
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.text,
+    paddingBottom: theme.space(24),
   },
   row: {
     flexDirection: 'row',

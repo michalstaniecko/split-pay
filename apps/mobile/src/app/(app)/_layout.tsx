@@ -114,6 +114,7 @@ export default function AppLayout() {
         {/* What needs no account, opened from Settings and Profile alike. */}
         <Stack.Screen name="settings/language" options={{ title: t`Język` }} />
         <Stack.Screen name="settings/theme" options={{ title: t`Motyw` }} />
+        <Stack.Screen name="settings/how-it-works" options={{ title: t`Jak to działa` }} />
         <Stack.Screen name="settings/about" options={{ title: t`O aplikacji` }} />
         {/*
           What needs an account (the API, the user's cache or its outbox): signed
