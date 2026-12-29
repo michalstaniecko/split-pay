@@ -4,7 +4,7 @@ import balances from '../assets/screens/balances.webp';
 import conversation from '../assets/screens/conversation.webp';
 import inbox from '../assets/screens/inbox.webp';
 import Base from '../layouts/Base.astro';
-import type { Locale } from '../i18n/paths';
+import { pagePath, type Locale } from '../i18n/paths';
 import { sponsorUrl, strings } from '../i18n/strings';
 import Features from './Features.astro';
 import Phone from './Phone.astro';
@@ -39,6 +39,10 @@ const isLaunched = Boolean(APP_STORE_URL || PLAY_STORE_URL);
 
   <Tour locale={locale} />
   <Features locale={locale} />
+
+  <p class="container guide">
+    {s.guideInvite} <a href={pagePath(locale, 'howItWorks')}>{s.guideInviteLink}</a>
+  </p>
 
   <section class="download" aria-labelledby="download">
     <div class="container download-inner">
@@ -138,6 +142,10 @@ const isLaunched = Boolean(APP_STORE_URL || PLAY_STORE_URL);
     font-weight: 800;
     line-height: 1.1;
     letter-spacing: -0.02em;
+  }
+  .guide {
+    margin-block: 40px 0;
+    font-size: 18px;
   }
   .download {
     margin-block-start: clamp(56px, 8vw, 96px);
