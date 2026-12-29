@@ -182,7 +182,7 @@ function InboxRow({ group }: { group: GroupListItem }) {
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((theme, rt) => ({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
@@ -199,7 +199,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   emptyContainer: {
     flexGrow: 1,
-    paddingBottom: theme.space(24),
+    // "Nowy" floats over the end of the list and grows with the system font.
+    paddingBottom: theme.space(24) * Math.max(1, rt.fontScale),
   },
   row: {
     flexDirection: 'row',
