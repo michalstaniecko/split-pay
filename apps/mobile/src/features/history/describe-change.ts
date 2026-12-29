@@ -159,24 +159,26 @@ function entryEditDetails(before: Entry, after: Entry, context: ChangeDescriptio
     const value = arrow(context.categoryName(before.category), context.categoryName(after.category));
     lines.push(t`Kategoria: ${value}`);
   }
+  // The amounts of a single payer follow the entry's amount, which has its own line.
+  const changedHolders = (a: string, b: string) => (a === b ? null : arrow(a, b));
   const holders = (list: readonly MemberAmount[] | undefined, currency: string) => {
     if (!list || list.length === 0) return '—';
     if (list.length === 1) return context.memberName(list[0]!.memberId);
     return list.map((h) => `${context.memberName(h.memberId)} ${money(h.amount, currency)}`).join(', ');
   };
   if (changed.has('payers') && (before.kind === 'expense' || after.kind === 'expense')) {
-    const value = arrow(
+    const value = changedHolders(
       holders(before.kind === 'expense' ? before.payers : undefined, before.currency),
       holders(after.kind === 'expense' ? after.payers : undefined, after.currency),
     );
-    lines.push(t`Kto zapłacił: ${value}`);
+    if (value) lines.push(t`Kto zapłacił: ${value}`);
   }
   if (changed.has('recipients') && (before.kind === 'income' || after.kind === 'income')) {
-    const value = arrow(
+    const value = changedHolders(
       holders(before.kind === 'income' ? before.recipients : undefined, before.currency),
       holders(after.kind === 'income' ? after.recipients : undefined, after.currency),
     );
-    lines.push(t`Kto otrzymuje: ${value}`);
+    if (value) lines.push(t`Kto otrzymuje: ${value}`);
   }
   if ((changed.has('split') || changed.has('amount')) && before.kind !== 'settlement' && after.kind !== 'settlement') {
     const splitText = (entry: Exclude<Entry, { kind: 'settlement' }>) => {

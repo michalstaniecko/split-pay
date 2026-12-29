@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { CurrencyCode } from '@split-pay/shared';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
+import { ModalBackdrop } from '@/components/modal-backdrop';
 
 /**
  * The entry currency picker of the full expense form (#149), opened from the
@@ -24,9 +25,8 @@ export function CurrencyPicker({
   const { t } = useLingui();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel={t`Zamknij`}>
-        {/* A press inside the card must not reach the backdrop. */}
-        <Pressable style={styles.card} accessibilityViewIsModal onPress={() => {}} accessible={false}>
+      <ModalBackdrop style={styles.backdrop} onClose={onClose}>
+        <View style={styles.card}>
           <Text style={styles.title}>{t`Waluta`}</Text>
           <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t`Waluta`}>
             {currencies.map((currency) => {
@@ -46,19 +46,17 @@ export function CurrencyPicker({
               );
             })}
           </View>
-        </Pressable>
-      </Pressable>
+        </View>
+      </ModalBackdrop>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   backdrop: {
-    flex: 1,
     justifyContent: 'flex-end',
     padding: theme.space(4),
     paddingBottom: theme.space(10),
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
   },
   card: {
     gap: theme.space(3),
