@@ -18,6 +18,7 @@ const [privacyBefore, privacyAfter] = s.contactPrivacyText.split('{email}');
   <article>
     <h1>{s.contactTitle}</h1>
     <p class="intro">{s.contactIntro}</p>
+    <p>{s.guideInvite} <a href={pagePath(locale, 'howItWorks')}>{s.guideInviteLink}</a></p>
 
     <section aria-labelledby="bug">
       <h2 id="bug">{s.contactBugTitle}</h2>

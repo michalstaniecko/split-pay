@@ -76,6 +76,7 @@ const tokens = `:root{--background:${colors.background};--surface:${colors.surfa
       <slot />
     </main>
     <footer class="footer">
+      <a href={pagePath(locale, 'howItWorks')}>{s.guideTitle}</a>
       <a href={pagePath(locale, 'privacy')}>{s.privacy}</a>
       <a href={pagePath(locale, 'terms')}>{s.terms}</a>
       <a href={pagePath(locale, 'contact')}>{s.contact}</a>

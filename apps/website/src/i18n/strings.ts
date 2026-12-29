@@ -102,6 +102,54 @@ export const strings = {
     downloadText: 'Tabwick is free on iPhone and Android.',
     launchHeading: 'Launching very soon',
     launchText: 'Tabwick is about to arrive on the App Store and Google Play, free on iPhone and Android.',
+    guideTitle: 'How it works',
+    guideDescription: 'The basics of Tabwick: create a group, share it, add people and expenses, fix a mistake and settle up.',
+    guideIntro: 'From the first group to the last transfer, in six steps.',
+    guide: {
+      group: {
+        title: 'Create a group',
+        text: [
+          'Tap “New” on the list of groups.',
+          '“Quick bill” is for one expense, such as a dinner. “New group” is for a trip or a shared flat.',
+        ],
+      },
+      people: {
+        title: 'Add people',
+        text: [
+          'Type the names of the people you split costs with. They don’t need an account or the app.',
+          'Want to share the group? Sign in before you create it: a group created without an account stays on your phone, even if you sign in later.',
+        ],
+      },
+      sharing: {
+        title: 'Share the group',
+        text: [
+          'Tap the share icon at the top of the group, then send an invite, copy the link or show the QR code. Without the app, the link opens a read-only view in the browser.',
+          'A new person with an email: you don’t type their address, you send them the link. They open it in the app, sign in with their email and tap “Join as a new person”.',
+          'Someone whose name is already in the group: tap the three dots at the top of the group, then “Send link” next to their name. Once signed in, they take over their profile with its expenses.',
+        ],
+      },
+      expense: {
+        title: 'Add an expense',
+        text: [
+          'At the bottom of the group, enter the amount and what it was for, then send. Tabwick records that you paid and splits it equally.',
+          'Someone else paid, or splitting another way? Tap “+” to change the payer, split, currency or date.',
+        ],
+      },
+      corrections: {
+        title: 'Fix a mistake',
+        text: ['Press and hold an expense to edit or delete it.'],
+      },
+      settlingUp: {
+        title: 'Settle up',
+        text: [
+          'Tap the balance at the top of the group to see who pays back whom.',
+          'Tabwick doesn’t send money: make the transfer yourself, then tap “Pay back” and save the settlement.',
+        ],
+      },
+    },
+    guideMore: 'Still have a question?',
+    guideInvite: 'New to Tabwick?',
+    guideInviteLink: 'See how to start in six steps',
     sponsor: 'Tabwick is free, and the mobile apps show ads. If you like it, support it on GitHub Sponsors.',
     sponsorLink: 'GitHub Sponsors',
     privacy: 'Privacy policy',
@@ -232,6 +280,54 @@ export const strings = {
     downloadText: 'Tabwick jest darmowy na iPhonie i Androidzie.',
     launchHeading: 'Premiera już za chwilę',
     launchText: 'Tabwick lada moment pojawi się w App Store i Google Play, za darmo na iPhone’a i Androida.',
+    guideTitle: 'Jak to działa',
+    guideDescription: 'Podstawy Tabwick: jak założyć i udostępnić grupę, dodać osoby i wydatki, poprawić błąd i się rozliczyć.',
+    guideIntro: 'Od pierwszej grupy do ostatniego przelewu, w sześciu krokach.',
+    guide: {
+      group: {
+        title: 'Utwórz grupę',
+        text: [
+          'Na liście grup stuknij „Nowy”.',
+          '„Szybki rachunek” to jeden wydatek, na przykład kolacja. „Nowa grupa” jest na wyjazd albo wspólne mieszkanie.',
+        ],
+      },
+      people: {
+        title: 'Dodaj osoby',
+        text: [
+          'Wpisz imiona osób, z którymi dzielisz koszty. Nie muszą mieć konta ani aplikacji.',
+          'Chcesz udostępnić grupę? Zaloguj się, zanim ją utworzysz. Grupa utworzona bez konta zostaje na Twoim telefonie, nawet jeśli zalogujesz się później.',
+        ],
+      },
+      sharing: {
+        title: 'Udostępnij grupę',
+        text: [
+          'Stuknij ikonę udostępniania na górze grupy, a potem wyślij zaproszenie, skopiuj link albo pokaż kod QR. Bez aplikacji link otwiera podgląd grupy w przeglądarce.',
+          'Nowa osoba z e-mailem: nie wpisujesz jej adresu, tylko wysyłasz link. Ta osoba otwiera go w aplikacji, loguje się swoim e-mailem i stuka „Dołącz jako nowa osoba”.',
+          'Osoba, której imię jest już w grupie: stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami.',
+        ],
+      },
+      expense: {
+        title: 'Dodaj wydatek',
+        text: [
+          'Na dole grupy wpisz kwotę i za co, a potem wyślij. Tabwick zapisze, że płacisz Ty, i podzieli po równo.',
+          'Płacił ktoś inny albo dzielicie inaczej? Pod „+” zmienisz płacącego, podział, walutę i datę.',
+        ],
+      },
+      corrections: {
+        title: 'Popraw błąd',
+        text: ['Przytrzymaj wydatek, żeby go edytować albo usunąć.'],
+      },
+      settlingUp: {
+        title: 'Rozliczcie się',
+        text: [
+          'Stuknij saldo na górze grupy, żeby zobaczyć, kto komu oddaje.',
+          'Tabwick nie wysyła pieniędzy: zrób przelew, a potem stuknij „Oddaj” i zapisz spłatę.',
+        ],
+      },
+    },
+    guideMore: 'Masz jeszcze pytanie?',
+    guideInvite: 'Zaczynasz z Tabwick?',
+    guideInviteLink: 'Zobacz, jak zacząć w sześciu krokach',
     sponsor: 'Tabwick jest darmowy, a aplikacje mobilne wyświetlają reklamy. Jeśli Ci się podoba, wesprzyj go przez GitHub Sponsors.',
     sponsorLink: 'GitHub Sponsors',
     privacy: 'Polityka prywatności',

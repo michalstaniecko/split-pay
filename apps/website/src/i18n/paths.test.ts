@@ -7,6 +7,7 @@ describe('pagePath', () => {
     expect(pagePath('en', 'privacy')).toBe('/privacy');
     expect(pagePath('en', 'terms')).toBe('/terms');
     expect(pagePath('en', 'contact')).toBe('/contact');
+    expect(pagePath('en', 'howItWorks')).toBe('/how-it-works');
   });
 
   it('puts Polish under /pl/ with English slugs', () => {
@@ -14,6 +15,7 @@ describe('pagePath', () => {
     expect(pagePath('pl', 'privacy')).toBe('/pl/privacy');
     expect(pagePath('pl', 'terms')).toBe('/pl/terms');
     expect(pagePath('pl', 'contact')).toBe('/pl/contact');
+    expect(pagePath('pl', 'howItWorks')).toBe('/pl/how-it-works');
   });
 });
 
