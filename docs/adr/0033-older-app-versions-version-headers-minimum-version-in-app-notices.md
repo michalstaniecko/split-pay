@@ -86,6 +86,7 @@ type AppNotice = {
 ## Consequences
 
 - 1.0.0 cannot ship without the headers, the 426 handling and the update screen, entry parsing at the boundary, and notice rendering.
-- Every API change is reviewed against the rules above. A contract test that replays a released version's requests against the current API, and parses the responses with that version's schemas, would catch breaks in CI. It is not built yet.
+- Every API change is reviewed against the rules above. A contract test (`apps/api/test/contract`, #241) catches breaks in CI. For each released version it replays the recorded requests against the current API, checks that every recorded field is still there with the same value, and parses the responses with that version's schemas. The recording is made once per release with `pnpm --filter @split-pay/api contract:record <version> <git ref>`, by the API of that release, and is committed with a bundle of its schemas, so CI needs no git history. Never edit a recording to make a change pass; delete it once `minSupported` is above its version.
+- The contract test cannot see data that only newer versions create. Entries are covered by the rules above; a change kind 1.0.0 does not know breaks its Activity screen, so `change-kinds.test.ts` fails the type check when one is added.
 - `minSupported` is the only way to make an old build stop. Raising it locks out everyone below it until they update, so the `X-App-Version` data has to justify it.
 - Every route except the exempt ones depends on the version middleware. A bug there can lock out every version, so it needs tests at the version boundaries.
