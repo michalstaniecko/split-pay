@@ -335,6 +335,16 @@ No `includeSubDomains` and no `preload`: preload is hard to undo, and `includeSu
 - **Which commit runs**: `pnpm deploy:status` (or `pnpm deploy:status prod`) fetches `origin`, asks both APIs and lists the `apps/api` / `packages/shared` commits on `origin/main` each one lacks. By hand: `curl -s https://api.tabwick.app/version` (staging: its own API domain) answers `{"commit":"<sha>"}`, then `git log --oneline <sha>..origin/main -- apps/api packages/shared` lists API changes that are merged but not deployed. The SHA comes from `SOURCE_COMMIT`, which Coolify sets in the running container on every deploy (the same variable Sentry takes its release from), so nothing has to be enabled: leave *Advanced > Build > Source commit availability* (*Include source commit in build*) off, it only adds the variable to the Docker build and breaks the layer cache. `{"commit":null}` means the container has no usable `SOURCE_COMMIT`; check *Environment Variables* for a user-defined `SOURCE_COMMIT` overriding it. A 404 means the deployed API predates the endpoint.
 - `pnpm release:ios` / `pnpm release:android` read the same endpoint (the `EXPO_PUBLIC_API_URL` of the build env) and print an **API WARNING** when the API lacks `apps/api` or `packages/shared` commits that the app build has: deploy the production API before shipping a build that needs them.
 
+### Testing a release branch on production
+
+Test builds of a release branch (`release/X.Y.Z`, see *Release branches* in `CLAUDE.md`) use the production API, which normally deploys `main`. Running the release branch there also shows whether the app versions already installed keep working on the new API, which they must ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md): the API only grows).
+
+1. Merge every API change into the release branch and wait for green CI. Migrations must only add: going back to `main` does not undo them.
+2. In Coolify, set the branch of `api-prod-split-pay` to `release/X.Y.Z` and press **Deploy**. `pnpm deploy:prod` cannot do this: it expects the head of `main`.
+3. Check that `curl -s https://api.tabwick.app/version` reports the head of the release branch, then build. The release scripts print no **API WARNING** when it does.
+4. After later API fixes on the release branch, press **Deploy** again.
+5. Once the release PR is merged, set the branch back to `main` and run `pnpm deploy:prod`.
+
 ### Minimum app version
 
 Every request from the app names its build in `X-App-Version` (the `version` from `app.json`) and `X-App-Platform` (`ios` / `android`), and the API refuses store builds older than `MIN_APP_VERSION_IOS` / `MIN_APP_VERSION_ANDROID` ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)). Such a build gets `426 {"code":"APP_UPDATE_REQUIRED"}` on every route except `/app-config`, `/flags` and `/version`, and shows a blocking screen with a button to its store page. Its outbox stays on the device and is sent after the update. Unset or empty = no minimum for that platform. The web export sends no headers and is never refused. Check the current values with `curl -s https://api.tabwick.app/app-config`.
@@ -351,13 +361,15 @@ To undo, lower or clear the variable and **Restart**. Apps already showing the u
 
 ### In-app notices
 
-The API shows notices to chosen app versions, as a banner above the group list in the inbox or as a modal shown once ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)). A notice is a row in `app_notices`; until the admin panel has a form, insert it with SQL in the `split-pay-postgres` **Terminal** (`psql -U postgres -d splitpay_production`). `/app-config` serves a row to a store build when:
+The API shows notices to chosen app versions, as a banner above the group list in the inbox or as a modal shown once ([ADR-0033](adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)). Add, edit and end notices in the admin panel (`https://tabwick.app/admin` or the app's Profile → *Powiadomienia w aplikacji*); each change goes to the admin action log. Days in the form are whole days in the time zone of the device you use, and the last day is included.
+
+A notice is a row in `app_notices`. `/app-config` serves it to a store build when:
 
 - its platform is in `platforms` (`ios`, `android`; the web never gets notices);
 - its version is at most `max_version` and at least `min_version` (if set), both `MAJOR.MINOR.PATCH`;
 - now is at or after `starts_at` and before `ends_at` (either may be null).
 
-A soft update prompt for everyone on 1.3.0 or older, with a button to the store page:
+If the panel is unavailable, use SQL in the `split-pay-postgres` **Terminal** (`psql -U postgres -d splitpay_production`); it skips the panel's checks and the action log. A soft update prompt for everyone on 1.3.0 or older, with a button to the store page:
 
 ```sql
 INSERT INTO app_notices (max_version, platforms, presentation, dismissible, action, text)
@@ -375,9 +387,9 @@ RETURNING id;
 
 `text.en` is required; the app falls back to it when the app's language has no text. To target one broken version, set `min_version` and `max_version` to it. Times are `timestamptz`, e.g. `ends_at = '2027-02-01 00:00+01'`.
 
-- **Check:** `curl -s -H 'X-App-Platform: ios' -H 'X-App-Version: 1.3.0' https://api.tabwick.app/app-config` lists the notice. A row that does not parse (a version like `1.3`, no `en` text) is left out and logged as `[app-notices] row <id> is not a valid notice` in the API's **Logs**.
+- **Check:** `curl -s -H 'X-App-Platform: ios' -H 'X-App-Version: 1.3.0' https://api.tabwick.app/app-config` lists the notice. A row that does not parse (a version like `1.3`, no `en` text) is left out and logged as `[app-notices] row <id> is not a valid notice` in the API's **Logs**; the panel shows it as invalid and can only end it.
 - **When apps see it:** on their next start or within the hour. The app keeps the last answer for its own version, so an update prompt disappears as soon as the user updates.
-- **End a notice:** `UPDATE app_notices SET ends_at = now() WHERE id = '<id>';`.
+- **End a notice:** *Zakończ* in the panel, or `UPDATE app_notices SET ends_at = now() WHERE id = '<id>';`.
 - **Change the text:** fix a typo in place. To show the notice again to people who dismissed it, end it and insert a new one: dismissals are kept on the device by `id`.
 
 ### Troubleshooting

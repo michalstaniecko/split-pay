@@ -10,6 +10,9 @@ import { GroupAvatar } from '@/components/group-avatar';
 import { Icon } from '@/components/icon';
 import { AdBanner } from '@/features/ads/ad-banner';
 import { InboxNotices } from '@/features/app-notices/inbox-notices';
+import { bannerLabel } from '@/features/balances/balance-label';
+import { balanceState } from '@/features/balances/balances';
+import { InboxRowBalance } from '@/features/balances/inbox-row-balance';
 import { unsupportedEntryText } from '@/features/entries/unsupported-entry-text';
 import { inboxSections } from '@/features/groups/group-lifecycle';
 import { useGroupUnread } from '@/features/groups/group-unread-store';
@@ -146,25 +149,37 @@ function InboxRow({ group }: { group: GroupListItem }) {
     : last.kind === 'unsupported'
       ? unsupportedEntryText()
       : `${last.title ?? t`Spłata`} · ${format.amount(last.amount, last.currency)}`;
+  const rowLabel = [
+    unread ? t`${group.name}, nowe wpisy. ${preview}` : `${group.name}. ${preview}`,
+    group.myBalance === null
+      ? null
+      : bannerLabel(balanceState(group.myBalance), { baseCurrency: group.baseCurrency, spokenAmount: format.spokenAmount }),
+    group.local ? t`Tylko na tym telefonie` : null,
+  ]
+    .filter((part) => part !== null)
+    .join('. ');
   return (
     // Not `<Link asChild>`: its Slot spreads the child's style as an object, which drops this
     // `({ pressed }) => …` style function and leaves the row unstyled.
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={unread ? t`${group.name}, nowe wpisy. ${preview}` : undefined}
+      accessibilityLabel={rowLabel}
       onPress={() => router.push({ pathname: '/groups/[groupId]', params: { groupId: group.id } })}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <GroupAvatar emoji={group.emoji} color={group.color} />
       <View style={styles.rowText}>
-        <Text style={[styles.name, unread && styles.unreadText]} numberOfLines={1}>
-          {group.name}
-        </Text>
+        <View style={styles.nameLine}>
+          <Text style={[styles.name, unread && styles.unreadText]} numberOfLines={1}>
+            {group.name}
+          </Text>
+          {unread ? <View style={styles.unreadDot} /> : null}
+        </View>
         <Text style={[styles.preview, unread && styles.unreadPreview]} numberOfLines={1}>
           {preview}
         </Text>
         {group.local ? <LocalGroupBadge /> : null}
       </View>
-      {unread ? <View style={styles.unreadDot} /> : null}
+      {group.myBalance === null ? null : <InboxRowBalance balance={group.myBalance} baseCurrency={group.baseCurrency} />}
     </Pressable>
   );
 }
@@ -210,7 +225,13 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     gap: theme.space(1),
   },
+  nameLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.space(2),
+  },
   name: {
+    flexShrink: 1,
     fontSize: theme.font.sizeMd,
     fontWeight: '500',
     color: theme.colors.text,

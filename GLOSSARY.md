@@ -58,6 +58,14 @@ _Avoid_: Kick, ban, delete member
 A user an admin has cut off from all groups for breaking the rules. They can still sign in, but can only sign out or delete their account. The block is on their email, so deleting the account and signing in again does not lift it.
 _Avoid_: Banned user, suspended account
 
+**Person** (PL: Osoba, screen „Osoby”):
+Another user, seen across all the active groups I share with them. Matched by account, never by name or email, so a member without an account is not a person in this sense.
+_Avoid_: Friend, contact, znajomy
+
+**Pinned person** (PL: Przypięta osoba; „Przypnij osobę”, „Odepnij”):
+A person a user keeps on the „Osoby” screen to see the balance with them. Private and one-sided: nobody is asked, invited or told.
+_Avoid_: Friend, follow, favourite, invitation
+
 **Admin** (PL: Administrator):
 An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews reports, redacts reported content, blocks and unblocks users, grants ad-free. Admins cannot be blocked.
 _Avoid_: Moderator role, group admin, owner
@@ -115,6 +123,10 @@ _Avoid_: Transaction, operation, record
 An entry this version of the app can't read, because a newer version added its kind or split mode. It keeps its place in lists as "Update the app to see this entry", can't be edited or deleted from this version, and never counts in balances computed on the device.
 _Avoid_: Unknown entry, broken entry
 
+**Unsupported change** (PL: Nieobsługiwana zmiana):
+A change in Activity or the change history this version of the app can't read, because a newer version added its kind. It keeps its place as "Update the app to see this change" and can't be undone from this version.
+_Avoid_: Unknown change
+
 **Entry date** (PL: Data wpisu):
 The calendar day an entry belongs to; it orders the Conversation and decides who is present for the default split. Any day is allowed, also outside the trip dates or in the future (e.g. a deposit paid before the trip).
 _Avoid_: Transaction date, booking date
@@ -158,6 +170,10 @@ _Avoid_: Exception, exclusion
 **Balance** (PL: Saldo):
 The difference between what a member paid and what they consumed, in the group's base currency.
 _Avoid_: Debt, net
+
+**Balance with a person** (PL: Saldo z osobą):
+What a person and I still pay each other according to the settle-up of each active group we share, summed per base currency and never converted.
+_Avoid_: Debt, total debt, friend balance
 
 **Consumption** (PL: Konsumpcja):
 The sum of a member's shares over a given period (e.g. a day).

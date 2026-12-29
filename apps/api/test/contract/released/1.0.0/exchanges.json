@@ -1,0 +1,4528 @@
+{
+  "version": "1.0.0",
+  "commit": "77a7732beb3a6b5ad15ab807711c6806725862f7",
+  "exchanges": [
+    {
+      "request": {
+        "as": null,
+        "method": "GET",
+        "path": "/app-config",
+        "readAs": "appConfig"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "minSupported": {
+            "ios": "0.0.0",
+            "android": "0.0.0"
+          },
+          "notices": []
+        }
+      }
+    },
+    {
+      "request": {
+        "as": null,
+        "method": "GET",
+        "path": "/flags"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "ads": false
+        }
+      }
+    },
+    {
+      "request": {
+        "as": null,
+        "method": "GET",
+        "path": "/groups"
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "error": "unauthorized"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": null,
+        "method": "POST",
+        "path": "/api/auth/email-otp/send-verification-otp",
+        "body": {
+          "email": "ania@example.com",
+          "type": "sign-in"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": null,
+        "method": "POST",
+        "path": "/api/auth/sign-in/email-otp",
+        "body": {
+          "email": "ania@example.com",
+          "otp": "<code from the email>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "kxreG92UCO8YOHUUtrmnUovsCQXgzZGN",
+          "user": {
+            "name": "",
+            "email": "ania@example.com",
+            "emailVerified": true,
+            "image": null,
+            "createdAt": "2026-12-29T09:51:45.147Z",
+            "updatedAt": "2026-12-29T09:51:45.147Z",
+            "id": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "as": null,
+        "method": "POST",
+        "path": "/api/auth/email-otp/send-verification-otp",
+        "body": {
+          "email": "bartek@example.com",
+          "type": "sign-in"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": null,
+        "method": "POST",
+        "path": "/api/auth/sign-in/email-otp",
+        "body": {
+          "email": "bartek@example.com",
+          "otp": "<code from the email>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "f0a3oBl49ETbxGsVMig4hZuvP5NYUmj8",
+          "user": {
+            "name": "",
+            "email": "bartek@example.com",
+            "emailVerified": true,
+            "image": null,
+            "createdAt": "2026-12-29T09:51:45.168Z",
+            "updatedAt": "2026-12-29T09:51:45.168Z",
+            "id": "0060c2af-a891-4124-bc35-a4a0fd9ba79b"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "as": null,
+        "method": "POST",
+        "path": "/api/auth/email-otp/send-verification-otp",
+        "body": {
+          "email": "kasia@example.com",
+          "type": "sign-in"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": null,
+        "method": "POST",
+        "path": "/api/auth/sign-in/email-otp",
+        "body": {
+          "email": "kasia@example.com",
+          "otp": "<code from the email>"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "ILzE5xPuH9xkm8nIvHlnh1N0euaqETB5",
+          "user": {
+            "name": "",
+            "email": "kasia@example.com",
+            "emailVerified": true,
+            "image": null,
+            "createdAt": "2026-12-29T09:51:45.184Z",
+            "updatedAt": "2026-12-29T09:51:45.184Z",
+            "id": "31940c23-ee53-4f0b-bc02-87ffc78f0fc5"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/api/auth/get-session"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "session": {
+            "expiresAt": "2027-01-05T09:51:45.149Z",
+            "token": "kxreG92UCO8YOHUUtrmnUovsCQXgzZGN",
+            "createdAt": "2026-12-29T09:51:45.149Z",
+            "updatedAt": "2026-12-29T09:51:45.149Z",
+            "ipAddress": "127.0.0.1",
+            "userAgent": "",
+            "userId": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+            "id": "8c61e185-151b-4829-a5ac-e7b9f58ccd1b"
+          },
+          "user": {
+            "name": "",
+            "email": "ania@example.com",
+            "emailVerified": true,
+            "image": null,
+            "createdAt": "2026-12-29T09:51:45.147Z",
+            "updatedAt": "2026-12-29T09:51:45.147Z",
+            "id": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/api/auth/update-user",
+        "body": {
+          "name": "Ania"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "status": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/me"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "email": "ania@example.com",
+          "name": "Ania",
+          "isAdmin": false,
+          "blocked": false,
+          "entitlements": []
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/me/payout-details"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "bankAccount": null,
+          "blikPhone": null
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PUT",
+        "path": "/me/payout-details",
+        "body": {
+          "bankAccount": "PL61109010140000071219812874",
+          "blikPhone": "+48600100200"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "bankAccount": "PL61109010140000071219812874",
+          "blikPhone": "+48600100200"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/me/notifications"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PUT",
+        "path": "/me/notifications",
+        "body": {
+          "enabled": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PUT",
+        "path": "/me/push-tokens",
+        "body": {
+          "token": "ExponentPushToken[ania]",
+          "platform": "ios",
+          "locale": "pl"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "registered": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/me/avatar/uploads",
+        "body": {
+          "contentType": "image/jpeg",
+          "size": 1000
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "photoId": "03750574-15da-4bf2-83a3-ef9a449b0b00",
+          "upload": {
+            "method": "PUT",
+            "url": "https://storage.test/avatars/0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e/03750574-15da-4bf2-83a3-ef9a449b0b00.jpg?upload&expires=2026-12-29T10:01:45.240Z",
+            "headers": {
+              "Content-Type": "image/jpeg"
+            }
+          },
+          "expiresAt": "2026-12-29T10:01:45.236Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PUT",
+        "path": "/me/avatar",
+        "body": {
+          "photoId": "03750574-15da-4bf2-83a3-ef9a449b0b00"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "avatar": {
+            "photoId": "03750574-15da-4bf2-83a3-ef9a449b0b00",
+            "url": "https://storage.test/avatars/0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e/03750574-15da-4bf2-83a3-ef9a449b0b00.jpg?expires=2026-12-29T10:01:45.247Z",
+            "expiresAt": "2026-12-29T10:01:45.247Z"
+          },
+          "removedByReport": false
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/me/avatar"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "avatar": {
+            "photoId": "03750574-15da-4bf2-83a3-ef9a449b0b00",
+            "url": "https://storage.test/avatars/0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e/03750574-15da-4bf2-83a3-ef9a449b0b00.jpg?expires=2026-12-29T10:01:45.252Z",
+            "expiresAt": "2026-12-29T10:01:45.252Z"
+          },
+          "removedByReport": false
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/rates/2026-07-12?base=PLN",
+        "readAs": "rateTable"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "base": "PLN",
+          "date": "2026-07-12",
+          "ratesDate": "2026-07-10",
+          "rates": {
+            "EUR": "4.3157",
+            "PLN": "1",
+            "USD": "3.99158"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups",
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000100",
+          "name": "Mazury",
+          "emoji": "⛵",
+          "color": "#1E88E5",
+          "baseCurrency": "PLN",
+          "startDate": "2026-07-10",
+          "endDate": "2026-07-14"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000100",
+          "name": "Mazury",
+          "emoji": "⛵",
+          "color": "#1E88E5",
+          "baseCurrency": "PLN",
+          "startDate": "2026-07-10",
+          "endDate": "2026-07-14",
+          "simplifyDebts": true,
+          "archivedAt": null,
+          "ownerMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.261Z",
+          "lastActivityAt": "2026-12-29T09:51:45.261Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "00000000-0000-4000-8000-000000000100",
+            "name": "Mazury",
+            "emoji": "⛵",
+            "color": "#1E88E5",
+            "baseCurrency": "PLN",
+            "startDate": "2026-07-10",
+            "endDate": "2026-07-14",
+            "simplifyDebts": true,
+            "archivedAt": null,
+            "ownerMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "createdAt": "2026-12-29T09:51:45.261Z",
+            "lastActivityAt": "2026-12-29T09:51:45.261Z",
+            "lastEntry": null,
+            "lastEntryByOthersAt": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000100",
+          "name": "Mazury",
+          "emoji": "⛵",
+          "color": "#1E88E5",
+          "baseCurrency": "PLN",
+          "startDate": "2026-07-10",
+          "endDate": "2026-07-14",
+          "simplifyDebts": true,
+          "archivedAt": null,
+          "ownerMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.261Z",
+          "lastActivityAt": "2026-12-29T09:51:45.261Z",
+          "members": [
+            {
+              "id": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "displayName": "Ania",
+              "userId": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "attendance": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/members",
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000101",
+          "displayName": "Bartek"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000101",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "displayName": "Bartek",
+          "userId": null,
+          "attendance": null
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/members",
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "displayName": "Ola",
+          "attendance": [
+            {
+              "from": "2026-07-10",
+              "to": "2026-07-11"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "displayName": "Ola",
+          "userId": null,
+          "attendance": [
+            {
+              "to": "2026-07-11",
+              "from": "2026-07-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PATCH",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/members/00000000-0000-4000-8000-000000000102",
+        "body": {
+          "displayName": "Aleksandra"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "displayName": "Aleksandra",
+          "userId": null,
+          "attendance": [
+            {
+              "to": "2026-07-11",
+              "from": "2026-07-10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PUT",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/members/00000000-0000-4000-8000-000000000102/attendance",
+        "body": {
+          "attendance": [
+            {
+              "from": "2026-07-12",
+              "to": "2026-07-14"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "displayName": "Aleksandra",
+          "userId": null,
+          "attendance": [
+            {
+              "to": "2026-07-14",
+              "from": "2026-07-12"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/link"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "1JnnwKxocoAndbXTIPz6sqBrqr-YFxvB"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/members/00000000-0000-4000-8000-000000000101/claim-link"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "mBFm2KYgDbSmgACerTwBYXdlHB5FldAk"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/links/1JnnwKxocoAndbXTIPz6sqBrqr-YFxvB"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "group": {
+            "id": "00000000-0000-4000-8000-000000000100",
+            "name": "Mazury",
+            "emoji": "⛵",
+            "color": "#1E88E5"
+          },
+          "memberCount": 3,
+          "isMember": false,
+          "claimable": [
+            {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "displayName": "Bartek"
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000102",
+              "displayName": "Aleksandra"
+            }
+          ],
+          "claimFor": null
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "POST",
+        "path": "/links/1JnnwKxocoAndbXTIPz6sqBrqr-YFxvB/claim",
+        "body": {
+          "memberId": "00000000-0000-4000-8000-000000000101"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "memberId": "00000000-0000-4000-8000-000000000101"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "POST",
+        "path": "/links/1JnnwKxocoAndbXTIPz6sqBrqr-YFxvB/join"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "memberId": "f2addd15-e3ef-4602-bec6-9671ecea2d27"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/claims"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff",
+            "memberId": "00000000-0000-4000-8000-000000000101",
+            "memberName": "Bartek",
+            "userId": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+            "claimerName": "bartek",
+            "claimedAt": "2026-12-29T09:51:45.329Z",
+            "undoneAt": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/members/752976c8-cc34-451b-aeab-165a18a720d7/payout-details"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "bankAccount": "PL61109010140000071219812874",
+          "blikPhone": "+48600100200"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/avatars"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "avatars": [
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "photoId": "03750574-15da-4bf2-83a3-ef9a449b0b00",
+              "url": "https://storage.test/avatars/0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e/03750574-15da-4bf2-83a3-ef9a449b0b00.jpg?expires=2026-12-29T10:01:45.363Z"
+            }
+          ],
+          "removedByReport": [],
+          "expiresAt": "2026-12-29T10:01:45.363Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/notifications"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "enabled": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "PUT",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/notifications",
+        "body": {
+          "enabled": false
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/receipts/uploads",
+        "body": {
+          "entryId": "00000000-0000-4000-8000-000000000201",
+          "contentType": "image/jpeg",
+          "size": 1000
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "photoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+          "upload": {
+            "method": "PUT",
+            "url": "https://storage.test/receipts/00000000-0000-4000-8000-000000000100/340460a4-8043-4ade-ac7b-58217483a6b6.jpg?upload&expires=2026-12-29T10:01:45.381Z",
+            "headers": {
+              "Content-Type": "image/jpeg"
+            }
+          },
+          "expiresAt": "2026-12-29T10:01:45.378Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/receipts/uploads/340460a4-8043-4ade-ac7b-58217483a6b6/complete"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "photoId": "340460a4-8043-4ade-ac7b-58217483a6b6"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries",
+        "body": {
+          "date": "2026-07-11",
+          "currency": "PLN",
+          "rateToBase": "1",
+          "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000201",
+          "title": "Pizza",
+          "amount": 9000,
+          "category": "food",
+          "payers": [
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 9000
+            }
+          ],
+          "split": {
+            "mode": "equal",
+            "memberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101",
+              "00000000-0000-4000-8000-000000000102"
+            ]
+          }
+        },
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000201",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.393Z",
+          "updatedAt": "2026-12-29T09:51:45.393Z",
+          "deletedAt": null,
+          "date": "2026-07-11",
+          "amount": 9000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "title": "Pizza",
+          "category": "food",
+          "split": {
+            "mode": "equal",
+            "memberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101",
+              "00000000-0000-4000-8000-000000000102"
+            ]
+          },
+          "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+          "payers": [
+            {
+              "amount": 9000,
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries",
+        "body": {
+          "date": "2026-07-11",
+          "currency": "EUR",
+          "rateToBase": "4.3157",
+          "receiptPhotoId": null,
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000202",
+          "title": "Paliwo",
+          "amount": 5000,
+          "category": "transport",
+          "payers": [
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 5000
+            }
+          ],
+          "split": {
+            "mode": "exact",
+            "amounts": [
+              {
+                "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+                "amount": 2000
+              },
+              {
+                "memberId": "00000000-0000-4000-8000-000000000101",
+                "amount": 3000
+              }
+            ]
+          }
+        },
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000202",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.413Z",
+          "updatedAt": "2026-12-29T09:51:45.413Z",
+          "deletedAt": null,
+          "date": "2026-07-11",
+          "amount": 5000,
+          "currency": "EUR",
+          "rateToBase": "4.3157",
+          "title": "Paliwo",
+          "category": "transport",
+          "split": {
+            "mode": "exact",
+            "amounts": [
+              {
+                "amount": 2000,
+                "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              {
+                "amount": 3000,
+                "memberId": "00000000-0000-4000-8000-000000000101"
+              }
+            ]
+          },
+          "receiptPhotoId": null,
+          "payers": [
+            {
+              "amount": 5000,
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries",
+        "body": {
+          "date": "2026-07-11",
+          "currency": "PLN",
+          "rateToBase": "1",
+          "receiptPhotoId": null,
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000203",
+          "title": "Domek",
+          "amount": 30000,
+          "category": "accommodation",
+          "payers": [
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 10000
+            },
+            {
+              "memberId": "00000000-0000-4000-8000-000000000101",
+              "amount": 20000
+            }
+          ],
+          "split": {
+            "mode": "shares",
+            "weights": [
+              {
+                "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+                "weight": 2
+              },
+              {
+                "memberId": "00000000-0000-4000-8000-000000000101",
+                "weight": 1
+              }
+            ]
+          }
+        },
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000203",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.426Z",
+          "updatedAt": "2026-12-29T09:51:45.426Z",
+          "deletedAt": null,
+          "date": "2026-07-11",
+          "amount": 30000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "title": "Domek",
+          "category": "accommodation",
+          "split": {
+            "mode": "shares",
+            "weights": [
+              {
+                "weight": 2,
+                "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              {
+                "weight": 1,
+                "memberId": "00000000-0000-4000-8000-000000000101"
+              }
+            ]
+          },
+          "receiptPhotoId": null,
+          "payers": [
+            {
+              "amount": 10000,
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            {
+              "amount": 20000,
+              "memberId": "00000000-0000-4000-8000-000000000101"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries",
+        "body": {
+          "date": "2026-07-11",
+          "currency": "PLN",
+          "rateToBase": "1",
+          "receiptPhotoId": null,
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000204",
+          "title": "Zakupy",
+          "amount": 8000,
+          "category": "groceries",
+          "payers": [
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 8000
+            }
+          ],
+          "split": {
+            "mode": "commonPlusPersonal",
+            "commonMemberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101"
+            ],
+            "personal": [
+              {
+                "memberId": "00000000-0000-4000-8000-000000000102",
+                "amount": 1500
+              }
+            ]
+          }
+        },
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000204",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.437Z",
+          "updatedAt": "2026-12-29T09:51:45.437Z",
+          "deletedAt": null,
+          "date": "2026-07-11",
+          "amount": 8000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "title": "Zakupy",
+          "category": "groceries",
+          "split": {
+            "mode": "commonPlusPersonal",
+            "personal": [
+              {
+                "amount": 1500,
+                "memberId": "00000000-0000-4000-8000-000000000102"
+              }
+            ],
+            "commonMemberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101"
+            ]
+          },
+          "receiptPhotoId": null,
+          "payers": [
+            {
+              "amount": 8000,
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries",
+        "body": {
+          "date": "2026-07-11",
+          "currency": "PLN",
+          "rateToBase": "1",
+          "receiptPhotoId": null,
+          "kind": "income",
+          "id": "00000000-0000-4000-8000-000000000205",
+          "title": "Zwrot kaucji",
+          "amount": 4000,
+          "category": "accommodation",
+          "recipients": [
+            {
+              "memberId": "00000000-0000-4000-8000-000000000101",
+              "amount": 4000
+            }
+          ],
+          "split": {
+            "mode": "equal",
+            "memberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101"
+            ]
+          }
+        },
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "kind": "income",
+          "id": "00000000-0000-4000-8000-000000000205",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.449Z",
+          "updatedAt": "2026-12-29T09:51:45.449Z",
+          "deletedAt": null,
+          "date": "2026-07-11",
+          "amount": 4000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "title": "Zwrot kaucji",
+          "category": "accommodation",
+          "split": {
+            "mode": "equal",
+            "memberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101"
+            ]
+          },
+          "receiptPhotoId": null,
+          "recipients": [
+            {
+              "amount": 4000,
+              "memberId": "00000000-0000-4000-8000-000000000101"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries",
+        "body": {
+          "date": "2026-07-11",
+          "currency": "PLN",
+          "rateToBase": "1",
+          "kind": "settlement",
+          "id": "00000000-0000-4000-8000-000000000206",
+          "amount": 1000,
+          "from": "00000000-0000-4000-8000-000000000101",
+          "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "expenseId": "00000000-0000-4000-8000-000000000201"
+        },
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "kind": "settlement",
+          "id": "00000000-0000-4000-8000-000000000206",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+          "createdByMember": "00000000-0000-4000-8000-000000000101",
+          "createdAt": "2026-12-29T09:51:45.460Z",
+          "updatedAt": "2026-12-29T09:51:45.460Z",
+          "deletedAt": null,
+          "date": "2026-07-11",
+          "amount": 1000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "from": "00000000-0000-4000-8000-000000000101",
+          "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "expenseId": "00000000-0000-4000-8000-000000000201"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PUT",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries/00000000-0000-4000-8000-000000000201",
+        "body": {
+          "baseVersion": 1,
+          "entry": {
+            "date": "2026-07-11",
+            "currency": "PLN",
+            "rateToBase": "1",
+            "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+            "kind": "expense",
+            "id": "00000000-0000-4000-8000-000000000201",
+            "title": "Pizza i cola",
+            "amount": 9000,
+            "category": "food",
+            "payers": [
+              {
+                "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+                "amount": 9000
+              }
+            ],
+            "split": {
+              "mode": "equal",
+              "memberIds": [
+                "752976c8-cc34-451b-aeab-165a18a720d7",
+                "00000000-0000-4000-8000-000000000101",
+                "00000000-0000-4000-8000-000000000102"
+              ]
+            }
+          }
+        },
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000201",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 2,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.393Z",
+          "updatedAt": "2026-12-29T09:51:45.473Z",
+          "deletedAt": null,
+          "date": "2026-07-11",
+          "amount": 9000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "title": "Pizza i cola",
+          "category": "food",
+          "split": {
+            "mode": "equal",
+            "memberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101",
+              "00000000-0000-4000-8000-000000000102"
+            ]
+          },
+          "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+          "payers": [
+            {
+              "amount": 9000,
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "PUT",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries/00000000-0000-4000-8000-000000000201",
+        "body": {
+          "baseVersion": 1,
+          "entry": {
+            "date": "2026-07-11",
+            "currency": "PLN",
+            "rateToBase": "1",
+            "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+            "kind": "expense",
+            "id": "00000000-0000-4000-8000-000000000201",
+            "title": "Obiad",
+            "amount": 9000,
+            "category": "food",
+            "payers": [
+              {
+                "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+                "amount": 9000
+              }
+            ],
+            "split": {
+              "mode": "equal",
+              "memberIds": [
+                "752976c8-cc34-451b-aeab-165a18a720d7",
+                "00000000-0000-4000-8000-000000000101",
+                "00000000-0000-4000-8000-000000000102"
+              ]
+            }
+          }
+        },
+        "readAs": "entryConflict"
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "version_conflict",
+          "entry": {
+            "kind": "expense",
+            "id": "00000000-0000-4000-8000-000000000201",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "version": 2,
+            "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+            "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "createdAt": "2026-12-29T09:51:45.393Z",
+            "updatedAt": "2026-12-29T09:51:45.473Z",
+            "deletedAt": null,
+            "date": "2026-07-11",
+            "amount": 9000,
+            "currency": "PLN",
+            "rateToBase": "1",
+            "title": "Pizza i cola",
+            "category": "food",
+            "split": {
+              "mode": "equal",
+              "memberIds": [
+                "752976c8-cc34-451b-aeab-165a18a720d7",
+                "00000000-0000-4000-8000-000000000101",
+                "00000000-0000-4000-8000-000000000102"
+              ]
+            },
+            "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+            "payers": [
+              {
+                "amount": 9000,
+                "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "DELETE",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries/00000000-0000-4000-8000-000000000205?baseVersion=1",
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "kind": "income",
+          "id": "00000000-0000-4000-8000-000000000205",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.449Z",
+          "updatedAt": "2026-12-29T09:51:45.493Z",
+          "deletedAt": "2026-12-29T09:51:45.493Z",
+          "date": "2026-07-11",
+          "amount": 4000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "title": "Zwrot kaucji",
+          "category": "accommodation",
+          "split": {
+            "mode": "equal",
+            "memberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101"
+            ]
+          },
+          "receiptPhotoId": null,
+          "recipients": [
+            {
+              "amount": 4000,
+              "memberId": "00000000-0000-4000-8000-000000000101"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries/00000000-0000-4000-8000-000000000205/restore",
+        "body": {
+          "baseVersion": 1
+        },
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "kind": "income",
+          "id": "00000000-0000-4000-8000-000000000205",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.449Z",
+          "updatedAt": "2026-12-29T09:51:45.505Z",
+          "deletedAt": null,
+          "date": "2026-07-11",
+          "amount": 4000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "title": "Zwrot kaucji",
+          "category": "accommodation",
+          "split": {
+            "mode": "equal",
+            "memberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101"
+            ]
+          },
+          "receiptPhotoId": null,
+          "recipients": [
+            {
+              "amount": 4000,
+              "memberId": "00000000-0000-4000-8000-000000000101"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "DELETE",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries/00000000-0000-4000-8000-000000000204?baseVersion=1",
+        "readAs": "entry"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000204",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "version": 1,
+          "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+          "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.437Z",
+          "updatedAt": "2026-12-29T09:51:45.517Z",
+          "deletedAt": "2026-12-29T09:51:45.517Z",
+          "date": "2026-07-11",
+          "amount": 8000,
+          "currency": "PLN",
+          "rateToBase": "1",
+          "title": "Zakupy",
+          "category": "groceries",
+          "split": {
+            "mode": "commonPlusPersonal",
+            "personal": [
+              {
+                "amount": 1500,
+                "memberId": "00000000-0000-4000-8000-000000000102"
+              }
+            ],
+            "commonMemberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101"
+            ]
+          },
+          "receiptPhotoId": null,
+          "payers": [
+            {
+              "amount": 8000,
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "00000000-0000-4000-8000-000000000100",
+            "name": "Mazury",
+            "emoji": "⛵",
+            "color": "#1E88E5",
+            "baseCurrency": "PLN",
+            "startDate": "2026-07-10",
+            "endDate": "2026-07-14",
+            "simplifyDebts": true,
+            "archivedAt": null,
+            "ownerMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "createdAt": "2026-12-29T09:51:45.261Z",
+            "lastActivityAt": "2026-12-29T09:51:45.473Z",
+            "lastEntry": {
+              "id": "00000000-0000-4000-8000-000000000206",
+              "kind": "settlement",
+              "title": null,
+              "amount": 1000,
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.460Z"
+            },
+            "lastEntryByOthersAt": "2026-12-29T09:51:45.449Z"
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/receipts"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "receipts": [
+            {
+              "photoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "entryId": "00000000-0000-4000-8000-000000000201",
+              "url": "https://storage.test/receipts/00000000-0000-4000-8000-000000000100/340460a4-8043-4ade-ac7b-58217483a6b6.jpg?expires=2026-12-29T10:01:45.534Z"
+            }
+          ],
+          "removedByReport": [],
+          "expiresAt": "2026-12-29T10:01:45.534Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/sync",
+        "readAs": "groupDelta"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "group": {
+            "id": "00000000-0000-4000-8000-000000000100",
+            "name": "Mazury",
+            "emoji": "⛵",
+            "color": "#1E88E5",
+            "baseCurrency": "PLN",
+            "startDate": "2026-07-10",
+            "endDate": "2026-07-14",
+            "simplifyDebts": true,
+            "archivedAt": null,
+            "ownerMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "createdAt": "2026-12-29T09:51:45.261Z",
+            "lastActivityAt": "2026-12-29T09:51:45.473Z",
+            "members": [
+              {
+                "id": "752976c8-cc34-451b-aeab-165a18a720d7",
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "displayName": "Ania",
+                "userId": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "attendance": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000101",
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "displayName": "Bartek",
+                "userId": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+                "attendance": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000102",
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "displayName": "Aleksandra",
+                "userId": null,
+                "attendance": [
+                  {
+                    "to": "2026-07-14",
+                    "from": "2026-07-12"
+                  }
+                ]
+              },
+              {
+                "id": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "displayName": "kasia",
+                "userId": "31940c23-ee53-4f0b-bc02-87ffc78f0fc5",
+                "attendance": null
+              }
+            ]
+          },
+          "entries": [
+            {
+              "kind": "expense",
+              "id": "00000000-0000-4000-8000-000000000202",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.413Z",
+              "updatedAt": "2026-12-29T09:51:45.413Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 5000,
+              "currency": "EUR",
+              "rateToBase": "4.3157",
+              "title": "Paliwo",
+              "category": "transport",
+              "split": {
+                "mode": "exact",
+                "amounts": [
+                  {
+                    "amount": 2000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  },
+                  {
+                    "amount": 3000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ]
+              },
+              "receiptPhotoId": null,
+              "payers": [
+                {
+                  "amount": 5000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ]
+            },
+            {
+              "kind": "expense",
+              "id": "00000000-0000-4000-8000-000000000203",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.426Z",
+              "updatedAt": "2026-12-29T09:51:45.426Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 30000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "title": "Domek",
+              "category": "accommodation",
+              "split": {
+                "mode": "shares",
+                "weights": [
+                  {
+                    "weight": 2,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  },
+                  {
+                    "weight": 1,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ]
+              },
+              "receiptPhotoId": null,
+              "payers": [
+                {
+                  "amount": 10000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                },
+                {
+                  "amount": 20000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ]
+            },
+            {
+              "kind": "settlement",
+              "id": "00000000-0000-4000-8000-000000000206",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+              "createdByMember": "00000000-0000-4000-8000-000000000101",
+              "createdAt": "2026-12-29T09:51:45.460Z",
+              "updatedAt": "2026-12-29T09:51:45.460Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 1000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "from": "00000000-0000-4000-8000-000000000101",
+              "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "expenseId": "00000000-0000-4000-8000-000000000201"
+            },
+            {
+              "kind": "expense",
+              "id": "00000000-0000-4000-8000-000000000201",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 2,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "updatedAt": "2026-12-29T09:51:45.473Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 9000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "title": "Pizza i cola",
+              "category": "food",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101",
+                  "00000000-0000-4000-8000-000000000102"
+                ]
+              },
+              "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "payers": [
+                {
+                  "amount": 9000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ]
+            },
+            {
+              "kind": "income",
+              "id": "00000000-0000-4000-8000-000000000205",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.449Z",
+              "updatedAt": "2026-12-29T09:51:45.505Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 4000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "title": "Zwrot kaucji",
+              "category": "accommodation",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "receiptPhotoId": null,
+              "recipients": [
+                {
+                  "amount": 4000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ]
+            },
+            {
+              "kind": "expense",
+              "id": "00000000-0000-4000-8000-000000000204",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.437Z",
+              "updatedAt": "2026-12-29T09:51:45.517Z",
+              "deletedAt": "2026-12-29T09:51:45.517Z",
+              "date": "2026-07-11",
+              "amount": 8000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "title": "Zakupy",
+              "category": "groceries",
+              "split": {
+                "mode": "commonPlusPersonal",
+                "personal": [
+                  {
+                    "amount": 1500,
+                    "memberId": "00000000-0000-4000-8000-000000000102"
+                  }
+                ],
+                "commonMemberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "receiptPhotoId": null,
+              "payers": [
+                {
+                  "amount": 8000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ]
+            }
+          ],
+          "cursor": "2026-12-29T09:51:45.517Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/sync?since=2026-12-29T09%3A51%3A45.517Z",
+        "readAs": "groupDelta"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "group": {
+            "id": "00000000-0000-4000-8000-000000000100",
+            "name": "Mazury",
+            "emoji": "⛵",
+            "color": "#1E88E5",
+            "baseCurrency": "PLN",
+            "startDate": "2026-07-10",
+            "endDate": "2026-07-14",
+            "simplifyDebts": true,
+            "archivedAt": null,
+            "ownerMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "createdAt": "2026-12-29T09:51:45.261Z",
+            "lastActivityAt": "2026-12-29T09:51:45.473Z",
+            "members": [
+              {
+                "id": "752976c8-cc34-451b-aeab-165a18a720d7",
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "displayName": "Ania",
+                "userId": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "attendance": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000101",
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "displayName": "Bartek",
+                "userId": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+                "attendance": null
+              },
+              {
+                "id": "00000000-0000-4000-8000-000000000102",
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "displayName": "Aleksandra",
+                "userId": null,
+                "attendance": [
+                  {
+                    "to": "2026-07-14",
+                    "from": "2026-07-12"
+                  }
+                ]
+              },
+              {
+                "id": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "displayName": "kasia",
+                "userId": "31940c23-ee53-4f0b-bc02-87ffc78f0fc5",
+                "attendance": null
+              }
+            ]
+          },
+          "entries": [
+            {
+              "kind": "expense",
+              "id": "00000000-0000-4000-8000-000000000202",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.413Z",
+              "updatedAt": "2026-12-29T09:51:45.413Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 5000,
+              "currency": "EUR",
+              "rateToBase": "4.3157",
+              "title": "Paliwo",
+              "category": "transport",
+              "split": {
+                "mode": "exact",
+                "amounts": [
+                  {
+                    "amount": 2000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  },
+                  {
+                    "amount": 3000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ]
+              },
+              "receiptPhotoId": null,
+              "payers": [
+                {
+                  "amount": 5000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ]
+            },
+            {
+              "kind": "expense",
+              "id": "00000000-0000-4000-8000-000000000203",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.426Z",
+              "updatedAt": "2026-12-29T09:51:45.426Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 30000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "title": "Domek",
+              "category": "accommodation",
+              "split": {
+                "mode": "shares",
+                "weights": [
+                  {
+                    "weight": 2,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  },
+                  {
+                    "weight": 1,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ]
+              },
+              "receiptPhotoId": null,
+              "payers": [
+                {
+                  "amount": 10000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                },
+                {
+                  "amount": 20000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ]
+            },
+            {
+              "kind": "settlement",
+              "id": "00000000-0000-4000-8000-000000000206",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+              "createdByMember": "00000000-0000-4000-8000-000000000101",
+              "createdAt": "2026-12-29T09:51:45.460Z",
+              "updatedAt": "2026-12-29T09:51:45.460Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 1000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "from": "00000000-0000-4000-8000-000000000101",
+              "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "expenseId": "00000000-0000-4000-8000-000000000201"
+            },
+            {
+              "kind": "expense",
+              "id": "00000000-0000-4000-8000-000000000201",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 2,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "updatedAt": "2026-12-29T09:51:45.473Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 9000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "title": "Pizza i cola",
+              "category": "food",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101",
+                  "00000000-0000-4000-8000-000000000102"
+                ]
+              },
+              "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "payers": [
+                {
+                  "amount": 9000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ]
+            },
+            {
+              "kind": "income",
+              "id": "00000000-0000-4000-8000-000000000205",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.449Z",
+              "updatedAt": "2026-12-29T09:51:45.505Z",
+              "deletedAt": null,
+              "date": "2026-07-11",
+              "amount": 4000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "title": "Zwrot kaucji",
+              "category": "accommodation",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "receiptPhotoId": null,
+              "recipients": [
+                {
+                  "amount": 4000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ]
+            },
+            {
+              "kind": "expense",
+              "id": "00000000-0000-4000-8000-000000000204",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "createdAt": "2026-12-29T09:51:45.437Z",
+              "updatedAt": "2026-12-29T09:51:45.517Z",
+              "deletedAt": "2026-12-29T09:51:45.517Z",
+              "date": "2026-07-11",
+              "amount": 8000,
+              "currency": "PLN",
+              "rateToBase": "1",
+              "title": "Zakupy",
+              "category": "groceries",
+              "split": {
+                "mode": "commonPlusPersonal",
+                "personal": [
+                  {
+                    "amount": 1500,
+                    "memberId": "00000000-0000-4000-8000-000000000102"
+                  }
+                ],
+                "commonMemberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "receiptPhotoId": null,
+              "payers": [
+                {
+                  "amount": 8000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ]
+            }
+          ],
+          "cursor": "2026-12-29T09:51:45.517Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/balances"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "baseCurrency": "PLN",
+          "simplifyDebts": true,
+          "balances": [
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 9947
+            },
+            {
+              "memberId": "00000000-0000-4000-8000-000000000101",
+              "amount": -6947
+            },
+            {
+              "memberId": "00000000-0000-4000-8000-000000000102",
+              "amount": -3000
+            },
+            {
+              "memberId": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+              "amount": 0
+            }
+          ],
+          "transfers": [
+            {
+              "from": "00000000-0000-4000-8000-000000000101",
+              "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 6947
+            },
+            {
+              "from": "00000000-0000-4000-8000-000000000102",
+              "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 3000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PATCH",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/settings",
+        "body": {
+          "simplifyDebts": false
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "simplifyDebts": false
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/balances"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "baseCurrency": "PLN",
+          "simplifyDebts": false,
+          "balances": [
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 9947
+            },
+            {
+              "memberId": "00000000-0000-4000-8000-000000000101",
+              "amount": -6947
+            },
+            {
+              "memberId": "00000000-0000-4000-8000-000000000102",
+              "amount": -3000
+            },
+            {
+              "memberId": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+              "amount": 0
+            }
+          ],
+          "transfers": [
+            {
+              "from": "00000000-0000-4000-8000-000000000101",
+              "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 6947
+            },
+            {
+              "from": "00000000-0000-4000-8000-000000000102",
+              "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 3000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/stats"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "baseCurrency": "PLN",
+          "days": [
+            {
+              "date": "2026-07-11",
+              "members": [
+                {
+                  "memberId": "00000000-0000-4000-8000-000000000101",
+                  "paid": 16000,
+                  "consumed": 23947
+                },
+                {
+                  "memberId": "00000000-0000-4000-8000-000000000102",
+                  "paid": 0,
+                  "consumed": 3000
+                },
+                {
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "paid": 40579,
+                  "consumed": 29632
+                }
+              ],
+              "total": 56579
+            }
+          ],
+          "members": [
+            {
+              "memberId": "00000000-0000-4000-8000-000000000101",
+              "paid": 16000,
+              "consumed": 23947
+            },
+            {
+              "memberId": "00000000-0000-4000-8000-000000000102",
+              "paid": 0,
+              "consumed": 3000
+            },
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "paid": 40579,
+              "consumed": 29632
+            }
+          ],
+          "categories": [
+            {
+              "category": "accommodation",
+              "amount": 26000
+            },
+            {
+              "category": "transport",
+              "amount": 21579
+            },
+            {
+              "category": "food",
+              "amount": 9000
+            }
+          ],
+          "total": 56579
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/nudges"
+      },
+      "response": {
+        "status": 200,
+        "body": []
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/nudges",
+        "body": {
+          "memberId": "00000000-0000-4000-8000-000000000101"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "memberId": "00000000-0000-4000-8000-000000000101",
+          "nudgedAt": "2026-12-29T09:51:45.599Z",
+          "nextNudgeAt": "2026-12-30T09:51:45.599Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "POST",
+        "path": "/reports",
+        "body": {
+          "kind": "entry",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "entryId": "00000000-0000-4000-8000-000000000202",
+          "reason": "spam",
+          "details": "reklama"
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "reported": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "POST",
+        "path": "/reports",
+        "body": {
+          "kind": "member",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "memberId": "00000000-0000-4000-8000-000000000102",
+          "reason": "other",
+          "details": ""
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "reported": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "POST",
+        "path": "/reports",
+        "body": {
+          "kind": "group",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "reason": "other",
+          "details": ""
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "reported": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "POST",
+        "path": "/reports",
+        "body": {
+          "kind": "photo",
+          "photoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+          "reason": "privacy",
+          "details": ""
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "reported": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/changes",
+        "readAs": "changes"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "a879c9d9-560e-4454-a5c1-c9710433cc68",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "settings.update",
+            "targetId": "00000000-0000-4000-8000-000000000100",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": {
+              "simplifyDebts": true
+            },
+            "after": {
+              "simplifyDebts": false
+            },
+            "createdAt": "2026-12-29T09:51:45.571Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "7741aaa4-d090-4c90-8685-a8c40d95f070",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.delete",
+            "targetId": "00000000-0000-4000-8000-000000000204",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": {
+              "id": "00000000-0000-4000-8000-000000000204",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "commonPlusPersonal",
+                "personal": [
+                  {
+                    "amount": 1500,
+                    "memberId": "00000000-0000-4000-8000-000000000102"
+                  }
+                ],
+                "commonMemberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "title": "Zakupy",
+              "amount": 8000,
+              "payers": [
+                {
+                  "amount": 8000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "groceries",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.437Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.437Z",
+              "rateToBase": "1",
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000204",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "commonPlusPersonal",
+                "personal": [
+                  {
+                    "amount": 1500,
+                    "memberId": "00000000-0000-4000-8000-000000000102"
+                  }
+                ],
+                "commonMemberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "title": "Zakupy",
+              "amount": 8000,
+              "payers": [
+                {
+                  "amount": 8000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "groceries",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.437Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": "2026-12-29T09:51:45.517Z",
+              "updatedAt": "2026-12-29T09:51:45.517Z",
+              "rateToBase": "1",
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.517Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "22f2d97d-80be-4d17-b237-2c83eba7b706",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.restore",
+            "targetId": "00000000-0000-4000-8000-000000000205",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": {
+              "id": "00000000-0000-4000-8000-000000000205",
+              "date": "2026-07-11",
+              "kind": "income",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "title": "Zwrot kaucji",
+              "amount": 4000,
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "accommodation",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.449Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": "2026-12-29T09:51:45.493Z",
+              "updatedAt": "2026-12-29T09:51:45.493Z",
+              "rateToBase": "1",
+              "recipients": [
+                {
+                  "amount": 4000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ],
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000205",
+              "date": "2026-07-11",
+              "kind": "income",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "title": "Zwrot kaucji",
+              "amount": 4000,
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "accommodation",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.449Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.505Z",
+              "rateToBase": "1",
+              "recipients": [
+                {
+                  "amount": 4000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ],
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.505Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "4d99bc40-150d-4254-90fd-bc995fefe626",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.delete",
+            "targetId": "00000000-0000-4000-8000-000000000205",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": {
+              "id": "00000000-0000-4000-8000-000000000205",
+              "date": "2026-07-11",
+              "kind": "income",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "title": "Zwrot kaucji",
+              "amount": 4000,
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "accommodation",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.449Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.449Z",
+              "rateToBase": "1",
+              "recipients": [
+                {
+                  "amount": 4000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ],
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000205",
+              "date": "2026-07-11",
+              "kind": "income",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "title": "Zwrot kaucji",
+              "amount": 4000,
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "accommodation",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.449Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": "2026-12-29T09:51:45.493Z",
+              "updatedAt": "2026-12-29T09:51:45.493Z",
+              "rateToBase": "1",
+              "recipients": [
+                {
+                  "amount": 4000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ],
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.493Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "0e7a2465-7a5d-463d-9f8e-0e802592afc9",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.edit",
+            "targetId": "00000000-0000-4000-8000-000000000201",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": {
+              "id": "00000000-0000-4000-8000-000000000201",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101",
+                  "00000000-0000-4000-8000-000000000102"
+                ]
+              },
+              "title": "Pizza",
+              "amount": 9000,
+              "payers": [
+                {
+                  "amount": 9000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "food",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.393Z",
+              "rateToBase": "1",
+              "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000201",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101",
+                  "00000000-0000-4000-8000-000000000102"
+                ]
+              },
+              "title": "Pizza i cola",
+              "amount": 9000,
+              "payers": [
+                {
+                  "amount": 9000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 2,
+              "category": "food",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.473Z",
+              "rateToBase": "1",
+              "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.473Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "91d2a4fd-c291-40c4-b562-5bf74fb6f258",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.create",
+            "targetId": "00000000-0000-4000-8000-000000000206",
+            "actorMemberId": "00000000-0000-4000-8000-000000000101",
+            "before": null,
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000206",
+              "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "date": "2026-07-11",
+              "from": "00000000-0000-4000-8000-000000000101",
+              "kind": "settlement",
+              "amount": 1000,
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.460Z",
+              "createdBy": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+              "deletedAt": null,
+              "expenseId": "00000000-0000-4000-8000-000000000201",
+              "updatedAt": "2026-12-29T09:51:45.460Z",
+              "rateToBase": "1",
+              "createdByMember": "00000000-0000-4000-8000-000000000101"
+            },
+            "createdAt": "2026-12-29T09:51:45.460Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "d352d176-3c01-4c88-90fa-495380676412",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.create",
+            "targetId": "00000000-0000-4000-8000-000000000205",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000205",
+              "date": "2026-07-11",
+              "kind": "income",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "title": "Zwrot kaucji",
+              "amount": 4000,
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "accommodation",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.449Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.449Z",
+              "rateToBase": "1",
+              "recipients": [
+                {
+                  "amount": 4000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ],
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.449Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "2c504747-a02a-43fa-bd92-ca9a17f53f48",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.create",
+            "targetId": "00000000-0000-4000-8000-000000000204",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000204",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "commonPlusPersonal",
+                "personal": [
+                  {
+                    "amount": 1500,
+                    "memberId": "00000000-0000-4000-8000-000000000102"
+                  }
+                ],
+                "commonMemberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101"
+                ]
+              },
+              "title": "Zakupy",
+              "amount": 8000,
+              "payers": [
+                {
+                  "amount": 8000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "groceries",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.437Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.437Z",
+              "rateToBase": "1",
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.437Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "10fbad2b-0874-44e1-9b4b-4a8aa70e3528",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.create",
+            "targetId": "00000000-0000-4000-8000-000000000203",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000203",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "shares",
+                "weights": [
+                  {
+                    "weight": 2,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  },
+                  {
+                    "weight": 1,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ]
+              },
+              "title": "Domek",
+              "amount": 30000,
+              "payers": [
+                {
+                  "amount": 10000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                },
+                {
+                  "amount": 20000,
+                  "memberId": "00000000-0000-4000-8000-000000000101"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "accommodation",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.426Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.426Z",
+              "rateToBase": "1",
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.426Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "3958e584-f1d7-40ac-9994-2a6d1d41730d",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.create",
+            "targetId": "00000000-0000-4000-8000-000000000202",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000202",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "exact",
+                "amounts": [
+                  {
+                    "amount": 2000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  },
+                  {
+                    "amount": 3000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ]
+              },
+              "title": "Paliwo",
+              "amount": 5000,
+              "payers": [
+                {
+                  "amount": 5000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "transport",
+              "currency": "EUR",
+              "createdAt": "2026-12-29T09:51:45.413Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.413Z",
+              "rateToBase": "4.3157",
+              "receiptPhotoId": null,
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.413Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "390480b1-811b-4930-8561-d08d548bc35a",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.create",
+            "targetId": "00000000-0000-4000-8000-000000000201",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000201",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101",
+                  "00000000-0000-4000-8000-000000000102"
+                ]
+              },
+              "title": "Pizza",
+              "amount": 9000,
+              "payers": [
+                {
+                  "amount": 9000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "food",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.393Z",
+              "rateToBase": "1",
+              "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.393Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "b3d668a9-742d-437c-9fdf-509f4b6c0ccd",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "member.join",
+            "targetId": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+            "actorMemberId": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+            "before": null,
+            "after": {
+              "displayName": "kasia"
+            },
+            "createdAt": "2026-12-29T09:51:45.346Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "claim",
+            "targetId": "00000000-0000-4000-8000-000000000101",
+            "actorMemberId": "00000000-0000-4000-8000-000000000101",
+            "before": null,
+            "after": {
+              "claimId": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff"
+            },
+            "createdAt": "2026-12-29T09:51:45.329Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "bdf3840d-0015-4e26-bc77-eaac08419725",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "member.attendance",
+            "targetId": "00000000-0000-4000-8000-000000000102",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": {
+              "attendance": [
+                {
+                  "to": "2026-07-11",
+                  "from": "2026-07-10"
+                }
+              ]
+            },
+            "after": {
+              "attendance": [
+                {
+                  "to": "2026-07-14",
+                  "from": "2026-07-12"
+                }
+              ]
+            },
+            "createdAt": "2026-12-29T09:51:45.304Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "adaf0d66-3780-4092-b60c-a1dd2130753a",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "member.rename",
+            "targetId": "00000000-0000-4000-8000-000000000102",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": {
+              "displayName": "Ola"
+            },
+            "after": {
+              "displayName": "Aleksandra"
+            },
+            "createdAt": "2026-12-29T09:51:45.297Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "4b4617d8-4033-476a-8e1d-7029fd017871",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "member.add",
+            "targetId": "00000000-0000-4000-8000-000000000102",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "displayName": "Ola"
+            },
+            "createdAt": "2026-12-29T09:51:45.288Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "40bb461a-8642-492d-8f99-e29c60a84d6d",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "member.add",
+            "targetId": "00000000-0000-4000-8000-000000000101",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "displayName": "Bartek"
+            },
+            "createdAt": "2026-12-29T09:51:45.280Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "f92fc952-d842-43e8-ba0d-4bdd7059d1f3",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "group.create",
+            "targetId": "00000000-0000-4000-8000-000000000100",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "name": "Mazury",
+              "emoji": "⛵"
+            },
+            "createdAt": "2026-12-29T09:51:45.261Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/changes?entryId=00000000-0000-4000-8000-000000000201",
+        "readAs": "changes"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "0e7a2465-7a5d-463d-9f8e-0e802592afc9",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.edit",
+            "targetId": "00000000-0000-4000-8000-000000000201",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": {
+              "id": "00000000-0000-4000-8000-000000000201",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101",
+                  "00000000-0000-4000-8000-000000000102"
+                ]
+              },
+              "title": "Pizza",
+              "amount": 9000,
+              "payers": [
+                {
+                  "amount": 9000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "food",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.393Z",
+              "rateToBase": "1",
+              "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000201",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101",
+                  "00000000-0000-4000-8000-000000000102"
+                ]
+              },
+              "title": "Pizza i cola",
+              "amount": 9000,
+              "payers": [
+                {
+                  "amount": 9000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 2,
+              "category": "food",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.473Z",
+              "rateToBase": "1",
+              "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.473Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          },
+          {
+            "id": "390480b1-811b-4930-8561-d08d548bc35a",
+            "groupId": "00000000-0000-4000-8000-000000000100",
+            "kind": "entry.create",
+            "targetId": "00000000-0000-4000-8000-000000000201",
+            "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+            "before": null,
+            "after": {
+              "id": "00000000-0000-4000-8000-000000000201",
+              "date": "2026-07-11",
+              "kind": "expense",
+              "split": {
+                "mode": "equal",
+                "memberIds": [
+                  "752976c8-cc34-451b-aeab-165a18a720d7",
+                  "00000000-0000-4000-8000-000000000101",
+                  "00000000-0000-4000-8000-000000000102"
+                ]
+              },
+              "title": "Pizza",
+              "amount": 9000,
+              "payers": [
+                {
+                  "amount": 9000,
+                  "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                }
+              ],
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "version": 1,
+              "category": "food",
+              "currency": "PLN",
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+              "deletedAt": null,
+              "updatedAt": "2026-12-29T09:51:45.393Z",
+              "rateToBase": "1",
+              "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+              "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+            },
+            "createdAt": "2026-12-29T09:51:45.393Z",
+            "undoesChangeId": null,
+            "undoneByChangeId": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/changes/a879c9d9-560e-4454-a5c1-c9710433cc68/undo"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "2ba09ba4-09a1-4b9a-a6ae-335dd12d05f8",
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "kind": "settings.update",
+          "targetId": "00000000-0000-4000-8000-000000000100",
+          "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "before": {
+            "simplifyDebts": false
+          },
+          "after": {
+            "simplifyDebts": true
+          },
+          "createdAt": "2026-12-29T09:51:45.644Z",
+          "undoesChangeId": "a879c9d9-560e-4454-a5c1-c9710433cc68",
+          "undoneByChangeId": null
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/changes/4b4617d8-4033-476a-8e1d-7029fd017871/undo"
+      },
+      "response": {
+        "status": 400,
+        "body": {
+          "error": "not_undoable"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/members/f2addd15-e3ef-4602-bec6-9671ecea2d27/remove"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "removed": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100"
+      },
+      "response": {
+        "status": 404,
+        "body": {
+          "error": "not_found"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "POST",
+        "path": "/links/1JnnwKxocoAndbXTIPz6sqBrqr-YFxvB/join"
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "groupId": "00000000-0000-4000-8000-000000000100",
+          "memberId": "f82f1fbd-9e47-43f0-bf03-9ca8d4b08be1"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/leave"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "left": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/leave"
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "non_zero_balance",
+          "balance": -6947
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/claims"
+      },
+      "response": {
+        "status": 200,
+        "body": [
+          {
+            "id": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff",
+            "memberId": "00000000-0000-4000-8000-000000000101",
+            "memberName": "Bartek",
+            "userId": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+            "claimerName": "bartek",
+            "claimedAt": "2026-12-29T09:51:45.329Z",
+            "undoneAt": null
+          }
+        ]
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/claims/2a48bf8f-9e7d-4d5c-9379-53816b99f2ff/undo"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff",
+          "memberId": "00000000-0000-4000-8000-000000000101",
+          "memberName": "Bartek",
+          "userId": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+          "claimerName": "bartek",
+          "claimedAt": "2026-12-29T09:51:45.329Z",
+          "undoneAt": "2026-12-29T09:51:45.695Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/activity/latest"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "latestByOthersAt": "2026-12-29T09:51:45.677Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "GET",
+        "path": "/activity",
+        "readAs": "changes"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "0cb78887-a932-4ffc-bcf9-3253245dd15c",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "claim.undo",
+              "targetId": "00000000-0000-4000-8000-000000000101",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "claimId": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff"
+              },
+              "after": null,
+              "createdAt": "2026-12-29T09:51:45.695Z",
+              "undoesChangeId": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff",
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "e60f95d2-4847-4d07-b99f-f6ab154ee962",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "member.leave",
+              "targetId": "f82f1fbd-9e47-43f0-bf03-9ca8d4b08be1",
+              "actorMemberId": "f82f1fbd-9e47-43f0-bf03-9ca8d4b08be1",
+              "before": null,
+              "after": null,
+              "createdAt": "2026-12-29T09:51:45.677Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": false
+            },
+            {
+              "id": "cedf4190-7575-4399-8bdb-420f9bad9899",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "member.join",
+              "targetId": "f82f1fbd-9e47-43f0-bf03-9ca8d4b08be1",
+              "actorMemberId": "f82f1fbd-9e47-43f0-bf03-9ca8d4b08be1",
+              "before": null,
+              "after": {
+                "displayName": "kasia"
+              },
+              "createdAt": "2026-12-29T09:51:45.667Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": false
+            },
+            {
+              "id": "fa4e6b59-fbe7-459e-87f0-9c7fec743b16",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "member.remove",
+              "targetId": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": null,
+              "createdAt": "2026-12-29T09:51:45.657Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "2ba09ba4-09a1-4b9a-a6ae-335dd12d05f8",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "settings.update",
+              "targetId": "00000000-0000-4000-8000-000000000100",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "simplifyDebts": false
+              },
+              "after": {
+                "simplifyDebts": true
+              },
+              "createdAt": "2026-12-29T09:51:45.644Z",
+              "undoesChangeId": "a879c9d9-560e-4454-a5c1-c9710433cc68",
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "a879c9d9-560e-4454-a5c1-c9710433cc68",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "settings.update",
+              "targetId": "00000000-0000-4000-8000-000000000100",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "simplifyDebts": true
+              },
+              "after": {
+                "simplifyDebts": false
+              },
+              "createdAt": "2026-12-29T09:51:45.571Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": "2ba09ba4-09a1-4b9a-a6ae-335dd12d05f8",
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "7741aaa4-d090-4c90-8685-a8c40d95f070",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.delete",
+              "targetId": "00000000-0000-4000-8000-000000000204",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "id": "00000000-0000-4000-8000-000000000204",
+                "date": "2026-07-11",
+                "kind": "expense",
+                "split": {
+                  "mode": "commonPlusPersonal",
+                  "personal": [
+                    {
+                      "amount": 1500,
+                      "memberId": "00000000-0000-4000-8000-000000000102"
+                    }
+                  ],
+                  "commonMemberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101"
+                  ]
+                },
+                "title": "Zakupy",
+                "amount": 8000,
+                "payers": [
+                  {
+                    "amount": 8000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  }
+                ],
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "groceries",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.437Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.437Z",
+                "rateToBase": "1",
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000204",
+                "date": "2026-07-11",
+                "kind": "expense",
+                "split": {
+                  "mode": "commonPlusPersonal",
+                  "personal": [
+                    {
+                      "amount": 1500,
+                      "memberId": "00000000-0000-4000-8000-000000000102"
+                    }
+                  ],
+                  "commonMemberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101"
+                  ]
+                },
+                "title": "Zakupy",
+                "amount": 8000,
+                "payers": [
+                  {
+                    "amount": 8000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  }
+                ],
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "groceries",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.437Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": "2026-12-29T09:51:45.517Z",
+                "updatedAt": "2026-12-29T09:51:45.517Z",
+                "rateToBase": "1",
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.517Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "22f2d97d-80be-4d17-b237-2c83eba7b706",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.restore",
+              "targetId": "00000000-0000-4000-8000-000000000205",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "id": "00000000-0000-4000-8000-000000000205",
+                "date": "2026-07-11",
+                "kind": "income",
+                "split": {
+                  "mode": "equal",
+                  "memberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101"
+                  ]
+                },
+                "title": "Zwrot kaucji",
+                "amount": 4000,
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "accommodation",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.449Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": "2026-12-29T09:51:45.493Z",
+                "updatedAt": "2026-12-29T09:51:45.493Z",
+                "rateToBase": "1",
+                "recipients": [
+                  {
+                    "amount": 4000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ],
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000205",
+                "date": "2026-07-11",
+                "kind": "income",
+                "split": {
+                  "mode": "equal",
+                  "memberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101"
+                  ]
+                },
+                "title": "Zwrot kaucji",
+                "amount": 4000,
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "accommodation",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.449Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.505Z",
+                "rateToBase": "1",
+                "recipients": [
+                  {
+                    "amount": 4000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ],
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.505Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "4d99bc40-150d-4254-90fd-bc995fefe626",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.delete",
+              "targetId": "00000000-0000-4000-8000-000000000205",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "id": "00000000-0000-4000-8000-000000000205",
+                "date": "2026-07-11",
+                "kind": "income",
+                "split": {
+                  "mode": "equal",
+                  "memberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101"
+                  ]
+                },
+                "title": "Zwrot kaucji",
+                "amount": 4000,
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "accommodation",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.449Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.449Z",
+                "rateToBase": "1",
+                "recipients": [
+                  {
+                    "amount": 4000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ],
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000205",
+                "date": "2026-07-11",
+                "kind": "income",
+                "split": {
+                  "mode": "equal",
+                  "memberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101"
+                  ]
+                },
+                "title": "Zwrot kaucji",
+                "amount": 4000,
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "accommodation",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.449Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": "2026-12-29T09:51:45.493Z",
+                "updatedAt": "2026-12-29T09:51:45.493Z",
+                "rateToBase": "1",
+                "recipients": [
+                  {
+                    "amount": 4000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ],
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.493Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "0e7a2465-7a5d-463d-9f8e-0e802592afc9",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.edit",
+              "targetId": "00000000-0000-4000-8000-000000000201",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "id": "00000000-0000-4000-8000-000000000201",
+                "date": "2026-07-11",
+                "kind": "expense",
+                "split": {
+                  "mode": "equal",
+                  "memberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101",
+                    "00000000-0000-4000-8000-000000000102"
+                  ]
+                },
+                "title": "Pizza",
+                "amount": 9000,
+                "payers": [
+                  {
+                    "amount": 9000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  }
+                ],
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "food",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.393Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.393Z",
+                "rateToBase": "1",
+                "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000201",
+                "date": "2026-07-11",
+                "kind": "expense",
+                "split": {
+                  "mode": "equal",
+                  "memberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101",
+                    "00000000-0000-4000-8000-000000000102"
+                  ]
+                },
+                "title": "Pizza i cola",
+                "amount": 9000,
+                "payers": [
+                  {
+                    "amount": 9000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  }
+                ],
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 2,
+                "category": "food",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.393Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.473Z",
+                "rateToBase": "1",
+                "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.473Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "91d2a4fd-c291-40c4-b562-5bf74fb6f258",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.create",
+              "targetId": "00000000-0000-4000-8000-000000000206",
+              "actorMemberId": "00000000-0000-4000-8000-000000000101",
+              "before": null,
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000206",
+                "to": "752976c8-cc34-451b-aeab-165a18a720d7",
+                "date": "2026-07-11",
+                "from": "00000000-0000-4000-8000-000000000101",
+                "kind": "settlement",
+                "amount": 1000,
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.460Z",
+                "createdBy": "0060c2af-a891-4124-bc35-a4a0fd9ba79b",
+                "deletedAt": null,
+                "expenseId": "00000000-0000-4000-8000-000000000201",
+                "updatedAt": "2026-12-29T09:51:45.460Z",
+                "rateToBase": "1",
+                "createdByMember": "00000000-0000-4000-8000-000000000101"
+              },
+              "createdAt": "2026-12-29T09:51:45.460Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": false
+            },
+            {
+              "id": "d352d176-3c01-4c88-90fa-495380676412",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.create",
+              "targetId": "00000000-0000-4000-8000-000000000205",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000205",
+                "date": "2026-07-11",
+                "kind": "income",
+                "split": {
+                  "mode": "equal",
+                  "memberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101"
+                  ]
+                },
+                "title": "Zwrot kaucji",
+                "amount": 4000,
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "accommodation",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.449Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.449Z",
+                "rateToBase": "1",
+                "recipients": [
+                  {
+                    "amount": 4000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ],
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.449Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "2c504747-a02a-43fa-bd92-ca9a17f53f48",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.create",
+              "targetId": "00000000-0000-4000-8000-000000000204",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000204",
+                "date": "2026-07-11",
+                "kind": "expense",
+                "split": {
+                  "mode": "commonPlusPersonal",
+                  "personal": [
+                    {
+                      "amount": 1500,
+                      "memberId": "00000000-0000-4000-8000-000000000102"
+                    }
+                  ],
+                  "commonMemberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101"
+                  ]
+                },
+                "title": "Zakupy",
+                "amount": 8000,
+                "payers": [
+                  {
+                    "amount": 8000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  }
+                ],
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "groceries",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.437Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.437Z",
+                "rateToBase": "1",
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.437Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "10fbad2b-0874-44e1-9b4b-4a8aa70e3528",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.create",
+              "targetId": "00000000-0000-4000-8000-000000000203",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000203",
+                "date": "2026-07-11",
+                "kind": "expense",
+                "split": {
+                  "mode": "shares",
+                  "weights": [
+                    {
+                      "weight": 2,
+                      "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                    },
+                    {
+                      "weight": 1,
+                      "memberId": "00000000-0000-4000-8000-000000000101"
+                    }
+                  ]
+                },
+                "title": "Domek",
+                "amount": 30000,
+                "payers": [
+                  {
+                    "amount": 10000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  },
+                  {
+                    "amount": 20000,
+                    "memberId": "00000000-0000-4000-8000-000000000101"
+                  }
+                ],
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "accommodation",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.426Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.426Z",
+                "rateToBase": "1",
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.426Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "3958e584-f1d7-40ac-9994-2a6d1d41730d",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.create",
+              "targetId": "00000000-0000-4000-8000-000000000202",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000202",
+                "date": "2026-07-11",
+                "kind": "expense",
+                "split": {
+                  "mode": "exact",
+                  "amounts": [
+                    {
+                      "amount": 2000,
+                      "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                    },
+                    {
+                      "amount": 3000,
+                      "memberId": "00000000-0000-4000-8000-000000000101"
+                    }
+                  ]
+                },
+                "title": "Paliwo",
+                "amount": 5000,
+                "payers": [
+                  {
+                    "amount": 5000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  }
+                ],
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "transport",
+                "currency": "EUR",
+                "createdAt": "2026-12-29T09:51:45.413Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.413Z",
+                "rateToBase": "4.3157",
+                "receiptPhotoId": null,
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.413Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "390480b1-811b-4930-8561-d08d548bc35a",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "entry.create",
+              "targetId": "00000000-0000-4000-8000-000000000201",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": {
+                "id": "00000000-0000-4000-8000-000000000201",
+                "date": "2026-07-11",
+                "kind": "expense",
+                "split": {
+                  "mode": "equal",
+                  "memberIds": [
+                    "752976c8-cc34-451b-aeab-165a18a720d7",
+                    "00000000-0000-4000-8000-000000000101",
+                    "00000000-0000-4000-8000-000000000102"
+                  ]
+                },
+                "title": "Pizza",
+                "amount": 9000,
+                "payers": [
+                  {
+                    "amount": 9000,
+                    "memberId": "752976c8-cc34-451b-aeab-165a18a720d7"
+                  }
+                ],
+                "groupId": "00000000-0000-4000-8000-000000000100",
+                "version": 1,
+                "category": "food",
+                "currency": "PLN",
+                "createdAt": "2026-12-29T09:51:45.393Z",
+                "createdBy": "0bfdcf85-a896-4c3e-82ea-b8e4a5dc952e",
+                "deletedAt": null,
+                "updatedAt": "2026-12-29T09:51:45.393Z",
+                "rateToBase": "1",
+                "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+                "createdByMember": "752976c8-cc34-451b-aeab-165a18a720d7"
+              },
+              "createdAt": "2026-12-29T09:51:45.393Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "b3d668a9-742d-437c-9fdf-509f4b6c0ccd",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "member.join",
+              "targetId": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+              "actorMemberId": "f2addd15-e3ef-4602-bec6-9671ecea2d27",
+              "before": null,
+              "after": {
+                "displayName": "kasia"
+              },
+              "createdAt": "2026-12-29T09:51:45.346Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": false
+            },
+            {
+              "id": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "claim",
+              "targetId": "00000000-0000-4000-8000-000000000101",
+              "actorMemberId": "00000000-0000-4000-8000-000000000101",
+              "before": null,
+              "after": {
+                "claimId": "2a48bf8f-9e7d-4d5c-9379-53816b99f2ff"
+              },
+              "createdAt": "2026-12-29T09:51:45.329Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": "0cb78887-a932-4ffc-bcf9-3253245dd15c",
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": false
+            },
+            {
+              "id": "bdf3840d-0015-4e26-bc77-eaac08419725",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "member.attendance",
+              "targetId": "00000000-0000-4000-8000-000000000102",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "attendance": [
+                  {
+                    "to": "2026-07-11",
+                    "from": "2026-07-10"
+                  }
+                ]
+              },
+              "after": {
+                "attendance": [
+                  {
+                    "to": "2026-07-14",
+                    "from": "2026-07-12"
+                  }
+                ]
+              },
+              "createdAt": "2026-12-29T09:51:45.304Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "adaf0d66-3780-4092-b60c-a1dd2130753a",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "member.rename",
+              "targetId": "00000000-0000-4000-8000-000000000102",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": {
+                "displayName": "Ola"
+              },
+              "after": {
+                "displayName": "Aleksandra"
+              },
+              "createdAt": "2026-12-29T09:51:45.297Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "4b4617d8-4033-476a-8e1d-7029fd017871",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "member.add",
+              "targetId": "00000000-0000-4000-8000-000000000102",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": {
+                "displayName": "Ola"
+              },
+              "createdAt": "2026-12-29T09:51:45.288Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "40bb461a-8642-492d-8f99-e29c60a84d6d",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "member.add",
+              "targetId": "00000000-0000-4000-8000-000000000101",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": {
+                "displayName": "Bartek"
+              },
+              "createdAt": "2026-12-29T09:51:45.280Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            },
+            {
+              "id": "f92fc952-d842-43e8-ba0d-4bdd7059d1f3",
+              "groupId": "00000000-0000-4000-8000-000000000100",
+              "kind": "group.create",
+              "targetId": "00000000-0000-4000-8000-000000000100",
+              "actorMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "before": null,
+              "after": {
+                "name": "Mazury",
+                "emoji": "⛵"
+              },
+              "createdAt": "2026-12-29T09:51:45.261Z",
+              "undoesChangeId": null,
+              "undoneByChangeId": null,
+              "group": {
+                "id": "00000000-0000-4000-8000-000000000100",
+                "name": "Mazury",
+                "emoji": "⛵",
+                "color": "#1E88E5"
+              },
+              "byMe": true
+            }
+          ],
+          "memberNames": {
+            "752976c8-cc34-451b-aeab-165a18a720d7": "Ania",
+            "00000000-0000-4000-8000-000000000102": "Aleksandra",
+            "f2addd15-e3ef-4602-bec6-9671ecea2d27": "kasia",
+            "f82f1fbd-9e47-43f0-bf03-9ca8d4b08be1": "kasia",
+            "00000000-0000-4000-8000-000000000101": "Bartek"
+          },
+          "nextCursor": null
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "PUT",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/archive"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000100",
+          "name": "Mazury",
+          "emoji": "⛵",
+          "color": "#1E88E5",
+          "baseCurrency": "PLN",
+          "startDate": "2026-07-10",
+          "endDate": "2026-07-14",
+          "simplifyDebts": true,
+          "archivedAt": "2026-12-29T09:51:45.714Z",
+          "ownerMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.261Z",
+          "lastActivityAt": "2026-12-29T09:51:45.473Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/entries",
+        "body": {
+          "date": "2026-07-11",
+          "currency": "PLN",
+          "rateToBase": "1",
+          "receiptPhotoId": "340460a4-8043-4ade-ac7b-58217483a6b6",
+          "kind": "expense",
+          "id": "00000000-0000-4000-8000-000000000208",
+          "title": "Pizza",
+          "amount": 9000,
+          "category": "food",
+          "payers": [
+            {
+              "memberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+              "amount": 9000
+            }
+          ],
+          "split": {
+            "mode": "equal",
+            "memberIds": [
+              "752976c8-cc34-451b-aeab-165a18a720d7",
+              "00000000-0000-4000-8000-000000000101",
+              "00000000-0000-4000-8000-000000000102"
+            ]
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "body": {
+          "error": "archived"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "DELETE",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/archive"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "00000000-0000-4000-8000-000000000100",
+          "name": "Mazury",
+          "emoji": "⛵",
+          "color": "#1E88E5",
+          "baseCurrency": "PLN",
+          "startDate": "2026-07-10",
+          "endDate": "2026-07-14",
+          "simplifyDebts": true,
+          "archivedAt": null,
+          "ownerMemberId": "752976c8-cc34-451b-aeab-165a18a720d7",
+          "createdAt": "2026-12-29T09:51:45.261Z",
+          "lastActivityAt": "2026-12-29T09:51:45.473Z"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "POST",
+        "path": "/groups/00000000-0000-4000-8000-000000000100/link/revoke"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "-iEJoVbdzx06OS2kcomtqkBJgpaCUMtr"
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "DELETE",
+        "path": "/groups/00000000-0000-4000-8000-000000000100"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "deleted": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "POST",
+        "path": "/quick-bills",
+        "body": {
+          "groupId": "00000000-0000-4000-8000-000000000400",
+          "expenseId": "00000000-0000-4000-8000-000000000401",
+          "title": "Kolacja",
+          "amount": 12000,
+          "currency": "PLN",
+          "date": "2026-07-11",
+          "color": "#1E88E5",
+          "people": [
+            {
+              "id": "00000000-0000-4000-8000-000000000402",
+              "displayName": "Tomek"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "body": {
+          "group": {
+            "id": "00000000-0000-4000-8000-000000000400",
+            "name": "Kolacja",
+            "emoji": "🧾",
+            "color": "#1E88E5",
+            "baseCurrency": "PLN",
+            "startDate": null,
+            "endDate": null,
+            "simplifyDebts": true,
+            "archivedAt": null,
+            "ownerMemberId": "ab6a26cf-97d4-409f-a91f-637089e5c6ce",
+            "createdAt": "2026-12-29T09:51:45.738Z",
+            "lastActivityAt": "2026-12-29T09:51:45.743Z"
+          }
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "DELETE",
+        "path": "/me/avatar"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "avatar": null,
+          "removedByReport": false
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "ania",
+        "method": "DELETE",
+        "path": "/me/push-tokens",
+        "body": {
+          "token": "ExponentPushToken[ania]"
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "removed": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "kasia",
+        "method": "DELETE",
+        "path": "/me",
+        "body": {
+          "removeName": true
+        }
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "deleted": true
+        }
+      }
+    },
+    {
+      "request": {
+        "as": "bartek",
+        "method": "POST",
+        "path": "/api/auth/sign-out",
+        "body": {}
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true
+        }
+      }
+    }
+  ]
+}

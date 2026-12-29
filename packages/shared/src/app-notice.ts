@@ -36,6 +36,34 @@ export const AppNotice = z.object({
 });
 export type AppNotice = z.output<typeof AppNotice>;
 
+const isOrdered = (start: string | undefined, end: string | undefined) => !start || !end || Date.parse(start) < Date.parse(end);
+
+/**
+ * A notice as an admin enters it (#240). Stricter than `AppNotice`, which has to
+ * read whatever a newer API sends: here a typo is an error, not a fallback.
+ */
+export const NewAppNotice = AppNotice.omit({ id: true })
+  .extend({
+    platforms: AppNotice.shape.platforms.min(1),
+    presentation: z.enum(['banner', 'modal']),
+    action: z.union([z.literal('store'), z.object({ url: z.url({ protocol: /^https$/ }) })]).optional(),
+  })
+  .refine((notice) => !notice.minVersion || compareVersions(notice.minVersion, notice.maxVersion) <= 0, {
+    path: ['minVersion'],
+    message: 'minVersion is above maxVersion',
+  })
+  .refine((notice) => isOrdered(notice.startsAt, notice.endsAt), { path: ['endsAt'], message: 'endsAt is not after startsAt' });
+export type NewAppNotice = z.output<typeof NewAppNotice>;
+
+export type NoticeStatus = 'scheduled' | 'active' | 'ended';
+
+/** Where a notice is in its life at `now`: `startsAt` is inclusive, `endsAt` exclusive. */
+export function noticeStatus(notice: Pick<AppNotice, 'startsAt' | 'endsAt'>, now: Date): NoticeStatus {
+  if (notice.endsAt && now.getTime() >= Date.parse(notice.endsAt)) return 'ended';
+  if (notice.startsAt && now.getTime() < Date.parse(notice.startsAt)) return 'scheduled';
+  return 'active';
+}
+
 /** A list of notices where one that does not parse is dropped and the others are kept. */
 export const AppNotices = z.array(z.unknown()).transform((items) =>
   items.flatMap((item) => {
@@ -55,7 +83,5 @@ export function noticeAppliesTo(notice: AppNotice, client: ClientVersion, now: D
   if (!notice.platforms.includes(client.platform)) return false;
   if (compareVersions(client.version, notice.maxVersion) > 0) return false;
   if (notice.minVersion && compareVersions(client.version, notice.minVersion) < 0) return false;
-  if (notice.startsAt && now.getTime() < Date.parse(notice.startsAt)) return false;
-  if (notice.endsAt && now.getTime() >= Date.parse(notice.endsAt)) return false;
-  return true;
+  return noticeStatus(notice, now) === 'active';
 }

@@ -72,6 +72,8 @@ export function describeChange(change: ReceivedChange, context: ChangeDescriptio
     }
     case 'entry.unsupported':
       return only(unsupportedEntryText());
+    case 'change.unsupported':
+      return only(t`Zaktualizuj aplikację, aby zobaczyć tę zmianę`);
     case 'member.add': {
       const name = memberName(change.after, context.locale);
       return only(t`Dodano osobę bez konta: ${name}`);

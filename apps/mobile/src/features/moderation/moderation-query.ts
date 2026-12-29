@@ -18,6 +18,7 @@ export const moderationKeys = {
   reports: () => [...moderationKeys.all, 'reports'] as const,
   blocked: () => [...moderationKeys.all, 'blocked'] as const,
   adFree: () => [...moderationKeys.all, 'adFree'] as const,
+  notices: () => [...moderationKeys.all, 'notices'] as const,
   /** Every view of the admin action log. */
   logs: () => [...moderationKeys.all, 'log'] as const,
   /** The admin action log, all of it (`targetId` null) or one user's, photo's or report's. */

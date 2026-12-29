@@ -50,6 +50,12 @@ describe('admin action log entries (#185)', () => {
     });
   });
 
+  it.each(['notice.create', 'notice.update', 'notice.end'])('names the notice by its English title: %s (#240)', (action) => {
+    const notice = { maxVersion: '1.0.0', text: { en: { title: 'Update', body: 'Now' }, pl: { title: 'Aktualizacja', body: 'Teraz' } } };
+    expect(adminLogDetails(entry(action, { notice }))).toEqual({ action: 'notice', title: 'Update' });
+    expect(adminLogDetails(entry(action, { notice: { text: 'x' } }))).toEqual({ action: 'notice', title: null });
+  });
+
   it('shows less instead of failing on unexpected details or unknown actions', () => {
     expect(adminLogDetails(entry('photo.delete', { kind: 42, closedReports: 'x' }))).toEqual({
       action: 'photo.delete',

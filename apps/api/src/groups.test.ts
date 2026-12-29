@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import { parseResponse } from 'hono/client';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { entries } from './db/schema';
 import { createTestApp } from '../test/app';
+import { testDb } from '../test/db';
 
 const newGroup = (overrides: Record<string, unknown> = {}) => ({
   id: randomUUID(),
@@ -133,6 +136,108 @@ describe('groups', () => {
       query: { baseVersion: String(pizza.version) },
     });
     expect((await inboxRow(ania)).lastEntryByOthersAt).toBeNull();
+  });
+
+  it('gives each member their own balance per group, the same as the balance drawer', async () => {
+    const ania = await signIn('ania@example.com');
+    const bartek = await signIn('bartek@example.com');
+    const shared = newGroup();
+    const empty = newGroup();
+    const { ownerMemberId: aniaId } = await parseResponse(client(ania).groups.$post({ json: shared }));
+    await parseResponse(client(ania).groups.$post({ json: empty }));
+    const { token } = await parseResponse(client(ania).groups[':groupId'].link.$get({ param: { groupId: shared.id } }));
+    const { memberId: bartekId } = await parseResponse(client(bartek).links[':token'].join.$post({ param: { token } }));
+    const myBalance = async (session: typeof ania, groupId: string) =>
+      (await parseResponse(client(session).groups.$get())).find((g) => g.id === groupId)?.myBalance;
+    const drawerBalance = async (memberId: string) =>
+      (
+        await parseResponse(client(ania).groups[':groupId'].balances.$get({ param: { groupId: shared.id } }))
+      ).balances.find((b) => b.memberId === memberId)?.amount;
+
+    expect(await myBalance(ania, shared.id)).toBeNull();
+
+    const added = await parseResponse(
+      client(ania).groups[':groupId'].entries.$post({
+        param: { groupId: shared.id },
+        json: {
+          kind: 'expense',
+          id: randomUUID(),
+          date: '2026-07-11',
+          title: 'Pizza',
+          amount: 10_000,
+          currency: 'PLN',
+          rateToBase: '1',
+          category: 'food',
+          receiptPhotoId: null,
+          payers: [{ memberId: aniaId, amount: 10_000 }],
+          split: { mode: 'equal', memberIds: [aniaId, bartekId] },
+        },
+      }),
+    );
+    expect(await myBalance(ania, shared.id)).toBe(5_000);
+    expect(await myBalance(bartek, shared.id)).toBe(-5_000);
+    expect(await drawerBalance(aniaId)).toBe(5_000);
+    expect(await drawerBalance(bartekId)).toBe(-5_000);
+    expect(await myBalance(ania, empty.id)).toBeNull();
+
+    const settlement = await client(bartek).groups[':groupId'].entries.$post({
+      param: { groupId: shared.id },
+      json: {
+        kind: 'settlement',
+        id: randomUUID(),
+        date: '2026-07-12',
+        amount: 5_000,
+        currency: 'PLN',
+        rateToBase: '1',
+        from: bartekId,
+        to: aniaId,
+      },
+    });
+    expect(settlement.status).toBe(201);
+    expect(await myBalance(bartek, shared.id)).toBe(0);
+
+    await client(ania).groups[':groupId'].entries[':entryId'].$delete({
+      param: { groupId: shared.id, entryId: added.id },
+      query: { baseVersion: String(added.version) },
+    });
+    expect(await myBalance(bartek, shared.id)).toBe(5_000);
+  });
+
+  it('still lists every group when the entries of one do not add up', async () => {
+    const ania = await signIn('ania@example.com');
+    const [broken, healthy] = [newGroup(), newGroup()];
+    for (const group of [broken, healthy]) {
+      const { ownerMemberId } = await parseResponse(client(ania).groups.$post({ json: group }));
+      await parseResponse(
+        client(ania).groups[':groupId'].entries.$post({
+          param: { groupId: group.id },
+          json: {
+            kind: 'expense',
+            id: randomUUID(),
+            date: '2026-07-11',
+            title: 'Pizza',
+            amount: 10_000,
+            currency: 'PLN',
+            rateToBase: '1',
+            category: 'food',
+            receiptPhotoId: null,
+            payers: [{ memberId: ownerMemberId, amount: 10_000 }],
+            split: { mode: 'equal', memberIds: [ownerMemberId] },
+          },
+        }),
+      );
+    }
+    await testDb.db
+      .update(entries)
+      .set({ split: { mode: 'equal', memberIds: [] } })
+      .where(eq(entries.groupId, broken.id));
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const list = await parseResponse(client(ania).groups.$get());
+
+    expect(new Map(list.map((g) => [g.id, g.myBalance]))).toEqual(new Map([[broken.id, null], [healthy.id, 0]]));
+    expect(logged).toHaveBeenCalledOnce();
+    logged.mockRestore();
   });
 
   it("gives no access to other users' groups", async () => {

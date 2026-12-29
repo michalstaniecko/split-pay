@@ -20,6 +20,7 @@ import {
   isUnknownUserEmail,
   useAdminActions,
 } from '@/features/moderation/moderation-query';
+import { NoticesSection } from '@/features/moderation/notices-section';
 import { photoCacheKey } from '@/features/photos/member-avatar';
 import { useLocale } from '@/i18n/locale-provider';
 import { useFormatters } from '@/i18n/use-formatters';
@@ -36,7 +37,7 @@ const ReportPhoto = withUnistyles(Image);
  * Admin panel (#27): open reports of photos, entries, members and groups
  * (remove the photo or redact the text, #220; dismiss the report, block the
  * reported user), blocked accounts (unblock), ad-free
- * accounts (grant by email, revoke an admin grant; #135) and the admin action
+ * accounts (grant by email, revoke an admin grant; #135), in-app notices (#240) and the admin action
  * log (#185), all of it or one blocked account's entries. Reached from
  * Profile, and on the web at `/admin` (ADR-0028); the API allows it only to
  * ADMIN_EMAILS.
@@ -102,6 +103,8 @@ export default function AdminScreen() {
       ))}
 
       <AdFreeSection grants={adFree.data} grantAdFree={actions.grantAdFree} revokeAdFree={actions.revokeAdFree} />
+
+      <NoticesSection />
 
       <AdminLogSection target={logTarget} onShowAll={() => setLogTarget(null)} />
     </ScrollView>
@@ -273,6 +276,9 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
     'entry.redact': t`Ukrycie tytułu wpisu`,
     'member.redact': t`Ukrycie imienia osoby`,
     'group.redact': t`Ukrycie nazwy grupy`,
+    'notice.create': t`Dodanie powiadomienia w aplikacji`,
+    'notice.update': t`Zmiana powiadomienia w aplikacji`,
+    'notice.end': t`Zakończenie powiadomienia w aplikacji`,
   };
   const label = (labels as Record<string, string | undefined>)[entry.action] ?? entry.action;
   const details = adminLogDetails(entry);
@@ -283,6 +289,8 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
         return details.photoKind === 'avatar' ? t`Zdjęcie profilowe` : t`Zdjęcie paragonu`;
       case 'report.dismiss':
         return t`Zgłoszenie`;
+      case 'notice':
+        return details.title ?? '—';
       case 'unknown':
         return email ?? '—';
       default:

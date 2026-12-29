@@ -8,7 +8,7 @@ import type { Db } from '../db/client';
 import { groups, members } from '../db/schema';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage } from '../storage/object-storage';
-import { balancesRoutes, groupSettingsRoutes } from './balances';
+import { balancesRoutes, groupSettingsRoutes, myBalances } from './balances';
 import { memberIdOfUser, recordChange } from './change-log';
 import { deltaSyncRoutes } from './delta-sync';
 import { entriesRoutes, latestEntries, latestEntriesByOthers } from './entries';
@@ -93,20 +93,23 @@ export const groupsRoutes = ({
       /** My groups, most recent activity first (inbox). */
       .get('/', async (c) => {
         const rows = await db
-          .select({ group: groups })
+          .select({ group: groups, myMemberId: members.id })
           .from(groups)
           .innerJoin(members, and(eq(members.groupId, groups.id), eq(members.userId, c.get('user').id)))
           .orderBy(desc(groups.lastActivityAt), desc(groups.createdAt), asc(groups.id));
         const groupIds = rows.map((r) => r.group.id);
         const previews = await latestEntries(db, groupIds);
         const byOthers = await latestEntriesByOthers(db, groupIds, c.get('user').id);
+        const balances = await myBalances(db, rows);
         // `lastEntry`: the most recently added entry, previewed in the inbox row.
         // `lastEntryByOthersAt`: when someone else last added one (unread marker, #40).
+        // `myBalance`: null while the group has no entries, so the row shows no balance.
         return c.json(
           rows.map((r) => ({
             ...toGroupDto(r.group),
             lastEntry: previews.get(r.group.id) ?? null,
             lastEntryByOthersAt: byOthers.get(r.group.id) ?? null,
+            myBalance: balances.get(r.group.id) ?? null,
           })),
         );
       })

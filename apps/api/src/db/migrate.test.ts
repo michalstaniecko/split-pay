@@ -24,7 +24,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await fresh?.end();
-  await admin.query(`DROP DATABASE IF EXISTS "${name}" WITH (FORCE)`);
+  // Not WITH (FORCE): `end()` resolves before the connections have closed, and one terminated then is
+  // an uncaught error that fails the run. A plain DROP waits for them.
+  await admin.query(`DROP DATABASE IF EXISTS "${name}"`);
   await admin.end();
 });
 

@@ -48,6 +48,8 @@ export const localGroups = sqliteTable('groups', {
   lastEntry: text({ mode: 'json' }).$type<EntryPreview | null>(),
   /** When someone else last added an entry (`GET /groups`), for the inbox unread marker (#40). */
   lastEntryByOthersAt: text(),
+  /** My balance in the base currency (`GET /groups`); null without entries. A local group's is computed on reading. */
+  myBalance: integer(),
   lastActivityAt: text().notNull(),
   createdAt: text().notNull(),
   /** A local group (ADR-0021): lives only in the device database, never synced. False for groups from the API. */

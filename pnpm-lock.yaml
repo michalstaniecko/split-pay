@@ -237,6 +237,9 @@ importers:
       drizzle-kit:
         specifier: ^0.31.11
         version: 0.31.11
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       tsdown:
         specifier: ^0.23.7
         version: 0.23.7(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(unrun@0.3.1)
