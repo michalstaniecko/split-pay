@@ -32,7 +32,7 @@ appId: app.tabwick
 - assertVisible: "Sam"
 - tapOn: "Done"
 - extendedWaitUntil:
-    visible: "No entries"
+    visible: "Add the first expense"
     timeout: 10000
 - assertVisible: "Verify trip.*"
 - takeScreenshot: conversation-empty

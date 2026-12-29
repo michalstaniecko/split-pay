@@ -26,7 +26,7 @@ Steps:
 - **Fill it in.** Tap the placeholder, `inputText: "Verify trip"`, `hideKeyboard`, scroll to `EUR` and tap it, then scroll to `Create group`.
 - **Create.** `tapOn: "Create group"`. The Conversation opens with the sheet `Add people to “Verify trip”`.
 - **Add a person.** `tapOn: {text: "Name", index: 0}`, `inputText: "Sam"`, `hideKeyboard`, `tapOn: "Add"`. `Sam` shows under `Added people`.
-- **Finish.** `tapOn: "Done"`. The Conversation shows `No entries`.
+- **Finish.** `tapOn: "Done"`. The Conversation shows `Add the first expense`.
 - **Proof.** Take the `new-group-filled` and `conversation-empty` screenshots. Then query:
 
   ```sh

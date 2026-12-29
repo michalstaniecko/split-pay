@@ -348,8 +348,8 @@ msgstr "No open reports."
 msgid "Brak powiadomień."
 msgstr "No notices."
 
-#: src/app/(app)/groups/[groupId]/index.tsx
 #: src/app/(app)/index.tsx
+#: src/features/onboarding/empty-conversation.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Brak wpisów"
 msgstr "No entries"
@@ -540,6 +540,7 @@ msgstr "Add a person without an account"
 
 #: src/app/(app)/_layout.tsx
 #: src/features/groups/add-people-banner.tsx
+#: src/features/onboarding/first-steps.tsx
 msgid "Dodaj osoby"
 msgstr "Add people"
 
@@ -548,9 +549,17 @@ msgstr "Add people"
 msgid "Dodaj osoby do „{0}”"
 msgstr "Add people to “{0}”"
 
+#: src/features/onboarding/empty-conversation.tsx
+msgid "Dodaj pierwszy wydatek"
+msgstr "Add the first expense"
+
 #: src/features/moderation/notices-section.tsx
 msgid "Dodaj powiadomienie"
 msgstr "Add a notice"
+
+#: src/features/onboarding/first-steps.tsx
+msgid "Dodaj wydatek"
+msgstr "Add an expense"
 
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
@@ -671,6 +680,7 @@ msgid "Gotowe"
 msgstr "Done"
 
 #: src/app/(app)/admin.tsx
+#: src/features/onboarding/how-it-works.tsx
 msgid "Grupa"
 msgstr "Group"
 
@@ -784,6 +794,12 @@ msgstr "Other people in the groups will see ordinary settlements."
 #: src/app/(app)/report.tsx
 msgid "Inny powód"
 msgstr "Something else"
+
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/profile/index.tsx
+#: src/app/(app)/settings/index.tsx
+msgid "Jak to działa"
+msgstr "How it works"
 
 #: src/features/profile/delete-account-section.tsx
 msgid "Jak usunąć konto"
@@ -1059,6 +1075,10 @@ msgstr "Theme"
 msgid "Można zamknąć"
 msgstr "Can be dismissed"
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Na dole grupy wpisz kwotę i za co: płacisz Ty, po równo. Pod „+” zmienisz płacącego, podział, walutę i datę."
+msgstr "At the bottom of a group, enter the amount and what it was for: you paid, split equally. Tap “+” to change the payer, split, currency or date."
+
 #: src/app/(app)/people/pin.tsx
 msgid "Na razie nie ma takich osób. Zaproś znajomych linkiem grupy."
 msgstr "Nobody here yet. Invite friends with a group link."
@@ -1132,10 +1152,6 @@ msgstr "There was no admin grant."
 #: src/features/people/people-gate.tsx
 msgid "Nie macie już wspólnych aktywnych grup."
 msgstr "You no longer share any active groups."
-
-#: src/app/(app)/index.tsx
-msgid "Nie masz jeszcze grup"
-msgstr "You have no groups yet"
 
 #: src/app/(app)/people/index.tsx
 msgid "Nie masz jeszcze przypiętych osób."
@@ -1353,6 +1369,10 @@ msgstr "Couldn't save. Please try again."
 msgid "Nie udało się. Spróbuj ponownie."
 msgstr "That didn't work. Try again."
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Nie wpisujesz jej adresu, tylko wysyłasz link do grupy. Ta osoba otwiera go w aplikacji, loguje się swoim e-mailem i stuka „Dołącz jako nowa osoba”."
+msgstr "You don’t type their address, you send them the group link. They open it in the app, sign in with their email and tap “Join as a new person”."
+
 #: src/features/entries/entry-bubble.tsx
 #: src/features/settlements/settlement-system-message.tsx
 msgid "nie wysłano"
@@ -1402,6 +1422,10 @@ msgstr "Accommodation"
 #: src/app/(app)/new.tsx
 msgid "Nowa grupa"
 msgstr "New group"
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Nowa osoba z e-mailem"
+msgstr "A new person with an email"
 
 #: src/features/notifications/notification-switches.tsx
 msgid "Nowe i zmienione wydatki z Twoim udziałem, spłaty dla Ciebie, przypomnienia."
@@ -1548,8 +1572,13 @@ msgstr "Member without an account"
 msgid "Osoba zostanie w grupie bez konta, z tymi samymi wpisami i saldem."
 msgstr "The person stays in the group without an account, with the same entries and balance."
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Osoba, którą masz już w grupie"
+msgstr "Someone already in the group"
+
 #: src/app/(app)/_layout.tsx
 #: src/components/inbox-header-buttons.tsx
+#: src/features/onboarding/how-it-works.tsx
 msgid "Osoby"
 msgstr "People"
 
@@ -1616,6 +1645,10 @@ msgstr "Receipt"
 #: src/features/entries/composer.tsx
 msgid "Pełny formularz wydatku"
 msgstr "Full expense form"
+
+#: src/features/onboarding/empty-conversation.tsx
+msgid "Płacił ktoś inny albo dzielicie inaczej? Stuknij „+”."
+msgstr "Someone else paid, or splitting another way? Tap “+”."
 
 #: src/features/moderation/notice-editor.tsx
 msgid "Po angielsku"
@@ -1740,6 +1773,10 @@ msgstr "Privacy Policy"
 msgid "Popraw zaznaczone pola."
 msgstr "Correct the marked fields."
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Poprawki"
+msgstr "Corrections"
+
 #: src/app/(app)/admin.tsx
 msgid "Potwierdź"
 msgstr "Confirm"
@@ -1862,6 +1899,10 @@ msgstr "Remind"
 msgid "Przypomnij: {0}"
 msgstr "Remind: {0}"
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Przytrzymaj wydatek, żeby go edytować albo usunąć."
+msgstr "Press and hold an expense to edit or delete it."
+
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Przywróć z archiwum"
 msgstr "Unarchive"
@@ -1914,6 +1955,10 @@ msgstr "Entry type"
 #: src/features/history/describe-change.ts
 msgid "Rodzaj: {value}"
 msgstr "Type: {value}"
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Rozliczenie"
+msgstr "Settling up"
 
 #: src/features/balances/inbox-row-balance.tsx
 #: src/features/people/net-amounts.tsx
@@ -2052,6 +2097,26 @@ msgstr "The old link and QR code will stop working. Members stay in the group."
 #: src/features/web-view/group-preview-view.tsx
 msgid "Statystyki"
 msgstr "Stats"
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Stuknij „Nowy”. „Szybki rachunek” to jeden wydatek, „Nowa grupa” jest na wyjazd albo wspólne mieszkanie."
+msgstr "Tap “New”. “Quick bill” is for one expense, “New group” is for a trip or a shared flat."
+
+#: src/features/onboarding/first-steps.tsx
+msgid "Stuknij „Nowy”. Grupa może być na wyjazd, mieszkanie albo jeden rachunek."
+msgstr "Tap “New”. A group can be for a trip, a flat or a single bill."
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Stuknij ikonę udostępniania na górze grupy: wyślij zaproszenie, skopiuj link albo pokaż kod QR. Zaloguj się, zanim utworzysz grupę, bo grupy utworzonej bez konta nie da się udostępnić."
+msgstr "Tap the share icon at the top of a group: send an invite, copy the link or show the QR code. Sign in before you create the group, because a group created without an account can’t be shared."
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Stuknij saldo na górze grupy, żeby zobaczyć, kto komu oddaje. Tabwick nie wysyła pieniędzy: zrób przelew, a potem zapisz spłatę."
+msgstr "Tap the balance at the top of a group to see who pays back whom. Tabwick doesn’t send money: make the transfer, then record the settlement."
+
+#: src/features/onboarding/how-it-works.tsx
+msgid "Stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami."
+msgstr "Tap the three dots at the top of the group, then “Send link” next to their name. Once signed in, they take over their profile with its expenses."
 
 #: src/app/(app)/settings/index.tsx
 msgid "Synchronizuj grupy między telefonami"
@@ -2293,6 +2358,10 @@ msgstr "Title now: {currentTitle}"
 msgid "Tytuł: {value}"
 msgstr "Title: {value}"
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Udostępnianie grupy"
+msgstr "Sharing a group"
+
 #: src/features/balances/settle-up-summary-actions.tsx
 msgid "Udostępnij"
 msgstr "Share"
@@ -2516,12 +2585,9 @@ msgid "Utwórz"
 msgstr "Create"
 
 #: src/app/(app)/new-group.tsx
+#: src/features/onboarding/first-steps.tsx
 msgid "Utwórz grupę"
 msgstr "Create group"
-
-#: src/app/(app)/index.tsx
-msgid "Utwórz grupę dla wyjazdu, mieszkania albo jednego rachunku."
-msgstr "Create a group for a trip, a flat or a single bill."
 
 #: src/features/history/describe-change.ts
 msgid "Utworzono grupę {group}"
@@ -2646,13 +2712,25 @@ msgstr "Entries"
 msgid "Wpisz co najmniej jedną pozycję osobistą."
 msgstr "Enter at least one personal item."
 
+#: src/features/onboarding/how-it-works.tsx
+msgid "Wpisz imiona osób, z którymi dzielisz koszty. Nie muszą mieć konta ani aplikacji."
+msgstr "Type the names of the people you split costs with. They don’t need an account or the app."
+
+#: src/features/onboarding/first-steps.tsx
+msgid "Wpisz imiona. Żeby zapraszać linkiem, zaloguj się przed utworzeniem grupy."
+msgstr "Type their names. To invite with a link, sign in before you create the group."
+
 #: src/app/(auth)/sign-in.tsx
 msgid "Wpisz kod wysłany na {email}."
 msgstr "Enter the code sent to {email}."
 
-#: src/app/(app)/groups/[groupId]/index.tsx
-msgid "Wpisz kwotę i tytuł poniżej, żeby dodać pierwszy wydatek."
-msgstr "Type an amount and a title below to add the first expense."
+#: src/features/onboarding/first-steps.tsx
+msgid "Wpisz kwotę i za co. Tabwick wyliczy, kto komu oddaje."
+msgstr "Enter the amount and what it was for. Tabwick works out who pays back whom."
+
+#: src/features/onboarding/empty-conversation.tsx
+msgid "Wpisz na dole kwotę i za co. Zapiszemy, że płacisz Ty, i podzielimy po równo."
+msgstr "Enter the amount and what it was for below. We’ll record that you paid and split it equally."
 
 #: src/features/entries/split-fields.tsx
 msgid "Wpisz, ile zapłaciła co najmniej jedna osoba."
@@ -2792,6 +2870,7 @@ msgid "wydatek"
 msgstr "expense"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/onboarding/how-it-works.tsx
 msgid "Wydatek"
 msgstr "Expense"
 
@@ -2869,6 +2948,10 @@ msgstr "Resend code"
 #: src/features/claims/personal-claim-link-button.tsx
 msgid "Wyślij link"
 msgstr "Send link"
+
+#: src/features/onboarding/first-steps.tsx
+msgid "Wyślij link albo wpisz imiona."
+msgstr "Send a link or type their names."
 
 #: src/features/claims/personal-claim-link-button.tsx
 msgid "Wyślij osobisty link: {name}"
@@ -2948,6 +3031,10 @@ msgstr "Keep their version and edit"
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Zachowaj moją wersję"
 msgstr "Keep my version"
+
+#: src/features/onboarding/first-steps.tsx
+msgid "Zacznij w trzech krokach"
+msgstr "Get started in three steps"
 
 #: src/features/moderation/notices-section.tsx
 msgid "Zakończ"
