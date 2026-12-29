@@ -1,8 +1,8 @@
 import { boolean, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 /**
- * In-app notices (ADR-0033), inserted with SQL until the admin panel has a
- * form (runbook). Columns mirror `AppNotice` (`@split-pay/shared`); `/app-config`
+ * In-app notices (ADR-0033), written by the admin panel (#240) or with SQL
+ * (runbook). Columns mirror `AppNotice` (`@split-pay/shared`); `/app-config`
  * parses each row with it, so a row that does not parse is never served.
  */
 export const appNotices = pgTable('app_notices', {

@@ -73,6 +73,9 @@ export const ADMIN_ACTION_KINDS = [
   'entry.redact',
   'member.redact',
   'group.redact',
+  'notice.create',
+  'notice.update',
+  'notice.end',
 ] as const;
 export type AdminActionKind = (typeof ADMIN_ACTION_KINDS)[number];
 
@@ -90,7 +93,7 @@ export const adminActions = pgTable(
     /** Email of the admin who acted. */
     adminEmail: text().notNull(),
     action: text().$type<AdminActionKind>().notNull(),
-    /** The user, photo, report, entry, member or group acted on (by `action`). */
+    /** The user, photo, report, entry, member, group or notice acted on (by `action`). */
     targetId: uuid().notNull(),
     /** What the action changed, e.g. the reason of a block, or the block an unblock removed. */
     details: jsonb().$type<Record<string, unknown>>().notNull(),
