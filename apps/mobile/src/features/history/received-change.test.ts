@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { activateLocale } from '../../i18n/i18n';
 import { describeChange } from './describe-change';
 import { canUndo } from './history';
-import { parseActivityPage, parseChange, type ReceivedChange } from './received-change';
+import { parseActivityPage, parseChange, parseChanges, type ReceivedChange } from './received-change';
 
 const id = (n: number) => `00000000-0000-4000-8000-${n.toString().padStart(12, '0')}`;
 const ANIA = id(1);
@@ -70,9 +70,44 @@ describe('parseChange', () => {
     expect(canUndo(received, { archivedAt: null })).toBe(false);
   });
 
-  it('leaves changes of anything but entries as they are', () => {
+  it.each([
+    { kind: 'group.create', before: null, after: { name: 'Mazury', emoji: '⛵' } },
+    { kind: 'group.archive', before: null, after: null },
+    { kind: 'group.unarchive', before: null, after: null },
+    { kind: 'member.add', before: null, after: { displayName: 'Ania' } },
+    { kind: 'member.join', before: null, after: { displayName: null } },
+    { kind: 'member.leave', before: null, after: null },
+    { kind: 'member.remove', before: null, after: null },
+    { kind: 'member.rename', before: { displayName: 'A' }, after: { displayName: '—' } },
+    { kind: 'member.attendance', before: { attendance: null }, after: { attendance: [{ from: '2026-07-10', to: '2026-07-11' }] } },
+    { kind: 'settings.update', before: { simplifyDebts: true }, after: { simplifyDebts: false } },
+    { kind: 'claim', before: null, after: { claimId: id(700) } },
+    { kind: 'claim.undo', before: { claimId: id(700) }, after: null },
+  ])('leaves a known $kind as it is', (fields) => {
+    const known = change(fields);
+    expect(parseChange(known)).toBe(known);
+  });
+
+  it.each([
+    ['a kind added after this build', { kind: 'group.transfer', before: null, after: { to: ANIA } }],
+    ['a known kind whose snapshot it rejects', { kind: 'member.rename', before: null, after: { displayName: 'B' } }],
+  ])('makes %s unsupported: "Update the app…" and no "Cofnij"', (_, fields) => {
+    const received = parseChange(change(fields));
+    expect(received).toEqual({ ...meta, kind: 'change.unsupported' });
+    expect(describeIn('pl', received)).toBe('Zaktualizuj aplikację, aby zobaczyć tę zmianę');
+    expect(describeIn('en', received)).toBe('Update the app to see this change');
+    expect(canUndo(received, { archivedAt: null })).toBe(false);
+  });
+
+  it('keeps the other rows of a list intact, skipping what cannot be a row at all', () => {
     const rename = change({ kind: 'member.rename', before: { displayName: 'A' }, after: { displayName: 'B' } });
-    expect(parseChange(rename)).toBe(rename);
+    const unknown = change({ kind: 'group.transfer', before: null, after: null });
+    const notAChange = null as unknown as Change;
+    expect(parseChanges([rename, unknown, notAChange, rename]).map((c) => c.kind)).toEqual([
+      'member.rename',
+      'change.unsupported',
+      'member.rename',
+    ]);
   });
 
   it('parses every item of an Activity page, keeping the rest of each item', () => {
@@ -82,5 +117,18 @@ describe('parseChange', () => {
       nextCursor: null,
     } as ActivityPage;
     expect(parseActivityPage(page).items).toEqual([{ ...meta, kind: 'entry.unsupported', group: page.items[0]!.group, byMe: false }]);
+  });
+
+  it('keeps an Activity item of an unknown kind among the others', () => {
+    const inMazury = { group: { id: id(100), name: 'Mazury', emoji: '⛵', color: '#1E88E5' }, byMe: false };
+    const page = {
+      items: [
+        { ...change({ kind: 'group.transfer', before: null, after: null }), ...inMazury },
+        { ...change({ kind: 'member.leave', before: null, after: null }), ...inMazury },
+      ],
+      memberNames: {},
+      nextCursor: null,
+    } as unknown as ActivityPage;
+    expect(parseActivityPage(page).items.map((item) => item.kind)).toEqual(['change.unsupported', 'member.leave']);
   });
 });
