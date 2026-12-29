@@ -11,7 +11,7 @@ COPY . .
 RUN pnpm install --frozen-lockfile --filter @split-pay/website...
 # The public origin, for canonical, hreflang and Open Graph URLs; required.
 ARG SITE_URL
-# Optional: each store button is hidden while its URL is unset.
+# Optional: a store shows as coming soon while its URL is unset.
 ARG APP_STORE_URL
 ARG PLAY_STORE_URL
 WORKDIR /repo/apps/website

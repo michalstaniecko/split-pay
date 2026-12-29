@@ -253,7 +253,7 @@ Build variables (check **Build Variable**; the pages are static, so a change nee
 
 ```
 SITE_URL=https://app-stage.splitpay.on.ihumbak.website   # required: canonical, hreflang and Open Graph URLs
-APP_STORE_URL=                                       # optional, each store button is hidden while unset
+APP_STORE_URL=                                       # optional, a store shows as coming soon while unset
 PLAY_STORE_URL=
 ```
 

@@ -1,0 +1,465 @@
+---
+import balances from '../assets/screens/balances.webp';
+import conversationDark from '../assets/screens/conversation-dark.webp';
+import expenseForm from '../assets/screens/expense-form.webp';
+import stats from '../assets/screens/stats.webp';
+import type { Locale } from '../i18n/paths';
+import { strings } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const s = strings[Astro.props.locale];
+const scenes = [
+  { name: 'split', ...s.tour.split, screen: expenseForm },
+  { name: 'settle', ...s.tour.settle, screen: balances },
+  { name: 'stats', ...s.tour.stats, screen: stats },
+  { name: 'dark', ...s.tour.dark, screen: conversationDark },
+];
+---
+
+<section class="tour" aria-labelledby="tour" style={`--scenes:${scenes.length}`}>
+  <div class="stage">
+    <h2 id="tour">{s.tourHeading}</h2>
+    <ul class="scenes">
+      {
+        scenes.map(({ name, title, text, alt, screen, chips }, index) => (
+          <li class:list={['scene', name]} style={`--scene:${index}`}>
+            <div class="copy">
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+            <div class="device">
+              <div class="frame">
+                <div class="glass">
+                  <img src={screen.src} width={screen.width} height={screen.height} alt={alt} decoding="async" />
+                </div>
+              </div>
+              {chips.map((chip) => (
+                <div class="chip" aria-hidden="true">
+                  <span>{chip.label}</span>
+                  <strong>{chip.value}</strong>
+                </div>
+              ))}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="progress" aria-hidden="true">
+      {scenes.map((_, index) => <span style={`--scene:${index}`} />)}
+    </div>
+  </div>
+</section>
+
+<style>
+  .tour {
+    --phone: min(68vw, 280px);
+    --lilac: #ece4fe;
+  }
+  h2 {
+    max-inline-size: 1160px;
+    margin: clamp(56px, 8vw, 96px) auto 28px;
+    padding-inline: 24px;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .scenes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: 24px 56px;
+    padding: 72px max(24px, calc((100% - 1112px) / 2));
+  }
+  .split {
+    background: var(--lilac);
+  }
+  .settle {
+    background: var(--accent);
+  }
+  .stats {
+    background: var(--surface);
+  }
+  .dark {
+    background: var(--text);
+  }
+  .dark .copy {
+    color: var(--on-primary);
+  }
+  h3 {
+    margin: 0 0 16px;
+    max-inline-size: 12ch;
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .copy p {
+    margin: 0;
+    max-inline-size: 38ch;
+    font-size: clamp(17px, 1.6vw, 21px);
+    line-height: 1.5;
+  }
+  .device {
+    position: relative;
+    justify-self: center;
+    inline-size: var(--phone);
+  }
+  .frame {
+    position: relative;
+    z-index: 1;
+    padding: 2.6%;
+    border-radius: 15.5% / 7.4%;
+    background: #0e0a1a;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.22),
+      0 28px 56px -16px rgb(26 16 51 / 0.45);
+  }
+  .glass {
+    overflow: clip;
+    border-radius: 13.5% / 6.2%;
+  }
+  .glass img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+  .chip {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    padding: 14px 20px;
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 18px 40px -12px rgb(26 16 51 / 0.4);
+    font-size: 15px;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .chip strong {
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip:nth-of-type(2) {
+    --travel: 90svh;
+    inset-block-start: 16%;
+    inset-inline-end: 78%;
+  }
+  .chip:nth-of-type(3) {
+    --travel: 130svh;
+    inset-block-start: 44%;
+    inset-inline-start: 80%;
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .chip:nth-of-type(4) {
+    --travel: 78svh;
+    z-index: 0;
+    inset-block-start: 74%;
+    inset-inline-end: 98%;
+  }
+  .dark .chip:nth-of-type(3) {
+    background: var(--accent);
+    color: var(--text);
+  }
+  .progress {
+    display: none;
+  }
+
+  @media (max-width: 780px) {
+    .scene {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 56px;
+    }
+    .chip {
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13px;
+    }
+    .chip strong {
+      font-size: 18px;
+    }
+    .chip:nth-of-type(2) {
+      inset-inline-end: 68%;
+    }
+    .chip:nth-of-type(3) {
+      inset-inline-start: 68%;
+    }
+    .chip:nth-of-type(4) {
+      z-index: 2;
+      inset-inline-end: 72%;
+    }
+  }
+
+  /* Pinned: the stage holds still for the length of .tour and scrolling plays the scenes. */
+  @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+      .tour {
+        --phone: min(26vw, 360px, calc(82svh * 0.475));
+        --copy-travel: 24svh;
+        --length: calc(100% / var(--scenes));
+        block-size: calc(100svh + var(--scenes) * 85svh);
+        /* A variable, because Lightning CSS folds a literal timeline into `animation`, which browsers reject. */
+        --timeline: --tour;
+        view-timeline: --tour block;
+      }
+      .stage {
+        position: sticky;
+        inset-block-start: 0;
+        block-size: 100svh;
+        overflow: clip;
+        background: var(--lilac);
+        animation: backdrop linear both;
+        animation-timeline: var(--timeline);
+        animation-range: contain 0% contain 100%;
+      }
+      h2 {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .scenes {
+        display: grid;
+        block-size: 100%;
+      }
+      .scene {
+        grid-area: 1 / 1;
+        padding-block: 0;
+        background: none;
+        pointer-events: none;
+      }
+      .copy {
+        animation: copy-pass linear both;
+        animation-timeline: var(--timeline);
+        animation-range: contain calc(var(--scene) * var(--length) - 0.5%)
+          contain calc((var(--scene) + 1) * var(--length) + 0.5%);
+      }
+      .scene:first-child .copy {
+        animation-name: copy-leave;
+      }
+      .scene:last-child .copy {
+        animation-name: copy-enter;
+      }
+      .frame {
+        animation: sway linear both;
+        animation-timeline: var(--timeline);
+        animation-range: contain 0% contain 100%;
+      }
+      .scene:not(:first-child) .frame {
+        background: none;
+        box-shadow: none;
+      }
+      .scene:not(:first-child) img {
+        animation: screen-enter cubic-bezier(0.3, 0, 0.2, 1) both;
+        animation-timeline: var(--timeline);
+        animation-range: contain calc(var(--scene) * var(--length) - 6%)
+          contain calc(var(--scene) * var(--length) + 5%);
+      }
+      .chip {
+        animation: drift linear both;
+        animation-timeline: var(--timeline);
+        animation-range: contain calc(var(--scene) * var(--length) - 5%)
+          contain calc((var(--scene) + 1) * var(--length) + 5%);
+      }
+      .scene:first-child .chip {
+        animation-name: drift-away;
+      }
+      .scene:last-child .chip {
+        animation-name: drift-in;
+      }
+      .progress {
+        position: absolute;
+        inset-block-end: 28px;
+        inset-inline: 0;
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+      .progress span {
+        inline-size: 36px;
+        block-size: 5px;
+        overflow: clip;
+        border-radius: 5px;
+        background: rgb(124 58 237 / 0.25);
+      }
+      .progress span::before {
+        content: '';
+        display: block;
+        block-size: 100%;
+        background: var(--primary);
+        transform-origin: 0 50%;
+        animation: fill linear both;
+        animation-timeline: var(--timeline);
+        animation-range: contain calc(var(--scene) * var(--length)) contain calc((var(--scene) + 1) * var(--length));
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) and (min-height: 560px) and (max-width: 780px) {
+      .tour {
+        --phone: min(60vw, calc(56svh * 0.475));
+        --copy-travel: 9svh;
+      }
+      .scene {
+        grid-template-rows: 32svh minmax(0, 1fr);
+        gap: 0;
+      }
+      .copy {
+        align-self: end;
+        padding-block-end: 20px;
+      }
+      .device {
+        align-self: start;
+      }
+      h3 {
+        max-inline-size: none;
+        margin-block-end: 8px;
+        font-size: clamp(26px, 8vw, 36px);
+      }
+      .copy p {
+        font-size: 16px;
+        line-height: 1.4;
+      }
+      .progress {
+        inset-block-end: 16px;
+      }
+    }
+  }
+
+  @keyframes backdrop {
+    0%,
+    22% {
+      background-color: var(--lilac);
+    }
+    28%,
+    47% {
+      background-color: var(--accent);
+    }
+    53%,
+    72% {
+      background-color: var(--surface);
+    }
+    78%,
+    100% {
+      background-color: var(--text);
+    }
+  }
+  @keyframes copy-pass {
+    0% {
+      opacity: 0;
+      translate: 0 var(--copy-travel);
+    }
+    20%,
+    82% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 -var(--copy-travel);
+    }
+  }
+  @keyframes copy-leave {
+    0%,
+    82% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 -var(--copy-travel);
+    }
+  }
+  @keyframes copy-enter {
+    0% {
+      opacity: 0;
+      translate: 0 var(--copy-travel);
+    }
+    20%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes screen-enter {
+    from {
+      translate: 0 101%;
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+  @keyframes sway {
+    0% {
+      transform: perspective(1400px) rotateY(-14deg) rotateZ(3deg);
+    }
+    33% {
+      transform: perspective(1400px) rotateY(10deg) rotateZ(-2deg);
+    }
+    66% {
+      transform: perspective(1400px) rotateY(-10deg) rotateZ(2deg);
+    }
+    100% {
+      transform: perspective(1400px) rotateY(0) rotateZ(0);
+    }
+  }
+  /* Fast through the edges, slow past the phone; --travel sets each chip's depth. */
+  @keyframes drift {
+    0% {
+      translate: 0 var(--travel);
+    }
+    30% {
+      translate: 0 calc(var(--travel) * 0.08);
+    }
+    70% {
+      translate: 0 calc(var(--travel) * -0.08);
+    }
+    100% {
+      translate: 0 calc(var(--travel) * -1.2);
+    }
+  }
+  @keyframes drift-away {
+    0% {
+      translate: 0 calc(var(--travel) * 0.12);
+    }
+    70% {
+      translate: 0 calc(var(--travel) * -0.08);
+    }
+    100% {
+      translate: 0 calc(var(--travel) * -1.2);
+    }
+  }
+  @keyframes drift-in {
+    0% {
+      translate: 0 var(--travel);
+    }
+    30% {
+      translate: 0 calc(var(--travel) * 0.08);
+    }
+    100% {
+      translate: 0 calc(var(--travel) * -0.08);
+    }
+  }
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+</style>

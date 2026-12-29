@@ -71,6 +71,6 @@ PNG without alpha (`capture.sh` strips it). `tabwick-app-preview-886x1920.mp4` i
 
 ## Where the results go
 
-Screenshots, videos and frames are gitignored. Upload them to App Store Connect and Play Console, the promo video to YouTube, and attach the set to a GitHub Release (e.g. `store-media-YYYY-MM-DD`) as the archive. Not to git.
+Screenshots, videos and frames are gitignored. Upload them to App Store Connect and Play Console, the promo video to YouTube, and attach the set to a GitHub Release (e.g. `store-media-YYYY-MM-DD`) as the archive. Not to git, except the small WebP copies on the website (`apps/website/src/assets/screens/`).
 
 The storyboard (`video/storyboard/index.html`, captions, timing and the upload checklist) opens in a browser straight from disk; `render.mjs` serves it with `?render` and draws it frame by frame.
