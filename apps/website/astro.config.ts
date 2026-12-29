@@ -14,7 +14,7 @@ export default defineConfig({
   trailingSlash: 'ignore',
   env: {
     schema: {
-      // Store listings; each button is hidden while its URL is unset.
+      // Store listings; a store shows as coming soon while its URL is unset.
       APP_STORE_URL: envField.string({ context: 'server', access: 'public', optional: true, url: true }),
       PLAY_STORE_URL: envField.string({ context: 'server', access: 'public', optional: true, url: true }),
     },

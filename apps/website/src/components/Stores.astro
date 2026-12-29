@@ -1,0 +1,69 @@
+---
+import { APP_STORE_URL, PLAY_STORE_URL } from 'astro:env/server';
+import type { Locale } from '../i18n/paths';
+import { strings } from '../i18n/strings';
+
+interface Props {
+  locale: Locale;
+}
+
+const s = strings[Astro.props.locale];
+const stores = [
+  { name: 'App Store', url: APP_STORE_URL, download: s.appStore },
+  { name: 'Google Play', url: PLAY_STORE_URL, download: s.playStore },
+];
+---
+
+<ul class="stores">
+  {
+    stores.map(({ name, url, download }) => (
+      <li>
+        {url ? (
+          <a class="store available" href={url}>
+            {download}
+          </a>
+        ) : (
+          <span class="store">
+            <strong>{name}</strong>
+            <span class="soon">{s.storeSoon}</span>
+          </span>
+        )}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .store {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: 52px;
+    padding: 8px 20px;
+    border: 1.5px solid rgb(255 255 255 / 0.55);
+    border-radius: var(--radius-md);
+    color: var(--on-primary);
+    text-decoration: none;
+  }
+  .soon {
+    font-size: 15px;
+  }
+  .available {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--text);
+    font-weight: 700;
+  }
+  .available:focus-visible {
+    outline: 3px solid var(--on-primary);
+    outline-offset: 3px;
+  }
+</style>
