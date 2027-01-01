@@ -20,7 +20,7 @@ export function ReadingPanel({
       <Text style={styles.text}>
         {reading
           ? t`Odczytuję pozycje. To może potrwać kilkanaście sekund.`
-          : t`Po stuknięciu wyślemy zdjęcie do OVHcloud, które odczyta pozycje. Możesz też wpisać kwoty ręcznie: stuknij w zdjęcie.`}
+          : t`Po stuknięciu wyślemy zdjęcie do OVHcloud, gdzie pozycje odczyta model AI. Możesz też wpisać kwoty ręcznie: stuknij w zdjęcie.`}
       </Text>
       {problem ? <Text style={styles.error}>{problem}</Text> : null}
     </PanelFrame>

@@ -1,7 +1,7 @@
 ---
 title: Regulamin
 description: Zasady korzystania z Tabwick, usuwania konta i zgłaszania nielegalnych treści.
-updated: 2026-12-18
+updated: 2027-01-01
 ---
 
 Ten regulamin określa zasady korzystania z Tabwick – aplikacji do dzielenia wydatków ze znajomymi – na iOS, Androidzie i przez podgląd grupy w przeglądarce. Tabwick udostępnia iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, VAT PL6462645510 („my”). Zakładając konto lub korzystając z aplikacji, akceptujesz ten regulamin. Sposób przetwarzania Twoich danych opisuje [polityka prywatności](/pl/privacy).
@@ -32,9 +32,11 @@ Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, n
 
 ## Usługa
 
-Tabwick pozwala tworzyć grupy (wyjazd, wspólne mieszkanie, szybki rachunek), zapisywać wydatki, wpływy i spłaty, dzielić je między członków na kilka sposobów oraz widzieć salda i proponowane rozliczenie. Oferuje też statystyki, historię zmian z możliwością cofania, waluty obce przeliczane po kursach Europejskiego Banku Centralnego, zdjęcia paragonów i powiadomienia push.
+Tabwick pozwala tworzyć grupy (wyjazd, wspólne mieszkanie, szybki rachunek), zapisywać wydatki, wpływy i spłaty, dzielić je między członków na kilka sposobów oraz widzieć salda i proponowane rozliczenie. Oferuje też statystyki, historię zmian z możliwością cofania, waluty obce przeliczane po kursach Europejskiego Banku Centralnego, zdjęcia paragonów, odczyt kwot ze zdjęcia paragonu i powiadomienia push.
 
 Tabwick tylko oblicza, kto komu ile jest winien. **Nie obsługuje płatności**: pieniądze przelewacie poza aplikacją, a zapisanie spłaty jedynie oznacza ją jako wykonaną.
+
+**Odczyt paragonu.** Gdy stukniesz **Odczytaj kwoty**, model AI działający w OVHcloud odczyta pozycje i ceny ze zdjęcia paragonu. Odczyt jest tylko propozycją i może się mylić: kwota, nazwa, tłumaczenie lub rabat mogą być odczytane błędnie albo pominięte. Zanim zapiszesz wydatek, porównaj kwoty z paragonem. To Ty decydujesz, kto za co płaci, a zamiast odczytu możesz wpisać kwoty ręcznie. Liczba odczytów dziennie jest ograniczona, a funkcja może być czasowo niedostępna. Wysyłaj tylko zdjęcia paragonów; co się z nimi dzieje, wyjaśnia [polityka prywatności](/pl/privacy).
 
 Tabwick jest bezpłatny i nie ma zakupów w aplikacji. Aplikacje na iOS i Androida wyświetlają reklamy; [polityka prywatności](/pl/privacy) wyjaśnia, jak reklamy korzystają z Twoich danych i jak zmienić zgodę na reklamy.
 

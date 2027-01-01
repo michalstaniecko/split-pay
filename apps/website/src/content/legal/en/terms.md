@@ -1,7 +1,7 @@
 ---
 title: Terms of service
 description: The rules for using Tabwick, deleting your account and reporting illegal content.
-updated: 2026-12-18
+updated: 2027-01-01
 ---
 
 These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, VAT PL6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
@@ -32,9 +32,11 @@ Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address
 
 ## The service
 
-Tabwick lets you create groups (a trip, a shared flat, a quick bill), record expenses, incomes and settlements, split them between members in several ways, and see balances and a suggested settle-up. It also offers statistics, the change history with undo, foreign currencies converted at European Central Bank rates, receipt photos and push notifications.
+Tabwick lets you create groups (a trip, a shared flat, a quick bill), record expenses, incomes and settlements, split them between members in several ways, and see balances and a suggested settle-up. It also offers statistics, the change history with undo, foreign currencies converted at European Central Bank rates, receipt photos, reading the amounts from a receipt photo and push notifications.
 
 Tabwick only calculates who owes whom. **It does not handle payments**: money is transferred outside the app, and recording a settlement only marks it as done.
+
+**Receipt reading.** When you tap **Read the amounts**, an AI model run by OVHcloud reads the items and prices from your receipt photo. The reading is only a suggestion and can be wrong: an amount, a name, a translation or a discount may be misread or missing. Check the amounts against the receipt before you save the expense. You decide who pays for what, and you can skip the reading and type the amounts in yourself. The number of readings per day is limited, and the feature may be unavailable at times. Send only photos of receipts; the [privacy policy](/privacy) explains what happens to them.
 
 Tabwick is free and has no in-app purchases. The iOS and Android apps show ads; the [privacy policy](/privacy) explains how ads use your data and how to change your ad consent.
 

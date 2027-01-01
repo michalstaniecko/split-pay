@@ -20,7 +20,7 @@ export function shouldShowAds({
   viewer,
 }: {
   buildEnabled: boolean;
-  flags: FeatureFlags;
+  flags: Pick<FeatureFlags, 'ads'>;
   viewer: AdsViewer;
 }): boolean {
   if (!buildEnabled || !flags.ads) return false;
