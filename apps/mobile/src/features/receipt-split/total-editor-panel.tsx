@@ -9,6 +9,7 @@ import { AmountField } from './amount-field';
 import { AmountKeypad } from './amount-keypad';
 import { EditorActions } from './editor-actions';
 import { afterKey } from './item-editor';
+import { PanelFrame } from './panel-frame';
 import { type ReceiptSplit, suggestedTotals } from './receipt-split';
 
 /** The total of the receipt: the amount of the expense. */
@@ -30,7 +31,10 @@ export function TotalEditorPanel({
   const separator = decimalSeparator(locale);
   const total = typed === null ? split.total : parseAmountInput(typed, digits);
   return (
-    <>
+    <PanelFrame
+      actions={
+        <EditorActions onCancel={onCancel} onSave={() => total !== null && onSave(total)} canSave={total !== null} />
+      }>
       <AmountField
         title={t`Suma paragonu`}
         amount={format.amount(total ?? 0, split.currency)}
@@ -43,7 +47,6 @@ export function TotalEditorPanel({
         }))}
       />
       <AmountKeypad separator={separator} onKey={(key) => setTyped(afterKey(typed ?? '', key, digits, separator))} />
-      <EditorActions onCancel={onCancel} onSave={() => total !== null && onSave(total)} canSave={total !== null} />
-    </>
+    </PanelFrame>
   );
 }

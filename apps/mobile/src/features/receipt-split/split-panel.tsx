@@ -1,3 +1,4 @@
+import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import type { Member } from '@split-pay/shared';
 import { Pressable, Text, View } from 'react-native';
@@ -8,6 +9,7 @@ import { useFormatters } from '@/i18n/use-formatters';
 import { ChoiceChips } from './choice-chips';
 import type { MemberMark } from './member-marks';
 import { MemberStrip } from './member-strip';
+import { PanelFrame } from './panel-frame';
 import {
   canApply,
   memberTotals,
@@ -28,6 +30,7 @@ export function SplitPanel({
   lastItem,
   payerMemberId,
   paidByMe,
+  unplaced,
   onPickMember,
   onEditItem,
   onEditTotal,
@@ -43,6 +46,8 @@ export function SplitPanel({
   lastItem: ReceiptItem | undefined;
   payerMemberId: string | null;
   paidByMe: boolean;
+  /** Read items that only the list shows, because the reading gave no place for them. */
+  unplaced: number;
   onPickMember: (memberId: string) => void;
   onEditItem: (item: ReceiptItem) => void;
   onEditTotal: () => void;
@@ -62,7 +67,13 @@ export function SplitPanel({
   };
 
   return (
-    <>
+    <PanelFrame actions={<Button label={t`Gotowe`} onPress={onDone} disabled={!canApply(split)} />}>
+      {unplaced > 0 ? <Text style={styles.detail}>{t`${plural(unplaced, {
+                one: '# pozycja jest tylko na liście: odczyt nie wskazał jej miejsca.',
+                few: '# pozycje są tylko na liście: odczyt nie wskazał ich miejsca.',
+                many: '# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.',
+                other: '# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.',
+              })}`}</Text> : null}
       <SplitNotice split={split} lastItem={lastItem} onEditItem={onEditItem} onEditTotal={onEditTotal} />
       <MemberStrip
         label={t`Komu przypisujesz kwoty?`}
@@ -98,8 +109,7 @@ export function SplitPanel({
       {unassigned !== null && unassigned < 0 ? (
         <Text style={styles.error}>{t`Kwoty przekraczają sumę paragonu o ${money(-unassigned)}.`}</Text>
       ) : null}
-      <Button label={t`Gotowe`} onPress={onDone} disabled={!canApply(split)} />
-    </>
+    </PanelFrame>
   );
 }
 
@@ -189,6 +199,10 @@ const styles = StyleSheet.create((theme) => ({
   hint: {
     fontSize: theme.font.sizeSm,
     fontWeight: '400',
+    color: theme.colors.textMuted,
+  },
+  detail: {
+    fontSize: theme.font.sizeSm,
     color: theme.colors.textMuted,
   },
   error: {

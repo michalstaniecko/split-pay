@@ -10,6 +10,7 @@ import type { ReceiptItem, ReceiptSplit } from './receipt-split';
 
 vi.mock('react-native', async () => (await import('@/test/native-stub')).reactNative);
 vi.mock('react-native-unistyles', async () => (await import('@/test/native-stub')).unistyles);
+vi.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ bottom: 0 }) }));
 vi.mock('@/i18n/use-formatters', () => ({ useFormatters: () => createFormatters('pl') }));
 
 const { SplitPanel } = await import('./split-panel');
@@ -54,6 +55,7 @@ function renderPanel(change: Partial<ReceiptSplit>, payer: { id: string | null; 
         lastItem={undefined}
         payerMemberId={payer.id}
         paidByMe={payer.isMe}
+        unplaced={0}
         onPickMember={nothing}
         onEditItem={nothing}
         onEditTotal={nothing}

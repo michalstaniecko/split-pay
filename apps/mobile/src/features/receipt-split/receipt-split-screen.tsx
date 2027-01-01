@@ -1,9 +1,8 @@
-import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import type { ReceiptBox } from '@split-pay/shared';
 import { randomUUID } from 'expo-crypto';
 import { useEffect, useState } from 'react';
-import { BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
+import { BackHandler, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
 import { useFeatureFlags } from '@/features/flags/feature-flags';
@@ -161,35 +160,34 @@ export function ReceiptSplitScreen({ session, onClose }: { session: ReceiptSplit
         />
       );
     }
+    if (canRead) {
+      return (
+        <ReadingPanel
+          reading={reading.isPending}
+          problem={reading.isError ? readingProblemMessage(reading.error) : null}
+          onRead={() => reading.mutate(split.currency)}
+        />
+      );
+    }
     return (
-      <>
-        {canRead ? (
-          <ReadingPanel
-            reading={reading.isPending}
-            problem={reading.isError ? readingProblemMessage(reading.error) : null}
-            onRead={() => reading.mutate(split.currency)}
-          />
-        ) : null}
-        {canRead ? null : (
-          <SplitPanel
-            split={split}
-            members={members}
-            marks={marks}
-            nameOf={nameOf}
-            activeMemberId={activeMemberId}
-            lastItem={split.items.find((item) => item.id === lastItemId)}
-            payerMemberId={payerMemberId}
-            paidByMe={payerMemberId === myMemberId}
-            onPickMember={setActiveMemberId}
-            onEditItem={(item) => setEditor(editorFor(item, { isNew: false }))}
-            onEditTotal={() => setEditor('total')}
-            onChangeUnassigned={(unassigned) => {
-              if (unassigned !== split.unassigned) change({ ...split, unassigned });
-            }}
-            onDone={finish}
-          />
-        )}
-      </>
+      <SplitPanel
+        split={split}
+        members={members}
+        marks={marks}
+        nameOf={nameOf}
+        activeMemberId={activeMemberId}
+        lastItem={split.items.find((item) => item.id === lastItemId)}
+        payerMemberId={payerMemberId}
+        paidByMe={payerMemberId === myMemberId}
+        unplaced={showsList ? 0 : unplaced}
+        onPickMember={setActiveMemberId}
+        onEditItem={(item) => setEditor(editorFor(item, { isNew: false }))}
+        onEditTotal={() => setEditor('total')}
+        onChangeUnassigned={(unassigned) => {
+          if (unassigned !== split.unassigned) change({ ...split, unassigned });
+        }}
+        onDone={finish}
+      />
     );
   };
 
@@ -249,27 +247,10 @@ export function ReceiptSplitScreen({ session, onClose }: { session: ReceiptSplit
           />
         )}
       </View>
-      <View style={[styles.panel, { paddingBottom: insets.bottom + PANEL_PADDING }]}>
-        {/* Large system text or a small phone: the panel scrolls instead of covering the photo. */}
-        <ScrollView bounces={false} contentContainerStyle={styles.panelContent}>
-          {unplaced > 0 && !showsList && !editor ? (
-            <Text style={styles.hint}>
-              {t`${plural(unplaced, {
-                one: '# pozycja jest tylko na liście: odczyt nie wskazał jej miejsca.',
-                few: '# pozycje są tylko na liście: odczyt nie wskazał ich miejsca.',
-                many: '# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.',
-                other: '# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.',
-              })}`}
-            </Text>
-          ) : null}
-          {panel()}
-        </ScrollView>
-      </View>
+      {panel()}
     </View>
   );
 }
-
-const PANEL_PADDING = 12;
 
 const styles = StyleSheet.create((theme) => ({
   screen: {
@@ -300,21 +281,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   stage: {
     flex: 1,
-    minHeight: 160,
-  },
-  panel: {
-    flexShrink: 1,
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.background,
-    paddingTop: PANEL_PADDING,
-  },
-  panelContent: {
-    gap: theme.space(3),
-    paddingHorizontal: theme.space(3),
-  },
-  hint: {
-    fontSize: theme.font.sizeSm,
-    color: theme.colors.textMuted,
+    minHeight: 120,
   },
 }));

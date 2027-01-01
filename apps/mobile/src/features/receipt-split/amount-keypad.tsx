@@ -44,15 +44,15 @@ export function AmountKeypad({ separator, onKey }: { separator: string; onKey: (
 const styles = StyleSheet.create((theme) => ({
   keypad: {
     direction: 'ltr',
-    gap: theme.space(1.5),
+    gap: theme.space(1),
   },
   row: {
     flexDirection: 'row',
-    gap: theme.space(1.5),
+    gap: theme.space(1),
   },
   key: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: theme.radius.sm,

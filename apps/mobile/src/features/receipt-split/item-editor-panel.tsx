@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { type Member, minorUnitDigits } from '@split-pay/shared';
-import { Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import type { Named } from '@/features/groups/member-name';
 import { decimalSeparator } from '@/i18n/locale';
@@ -24,6 +24,7 @@ import {
 } from './item-editor';
 import type { MemberMark } from './member-marks';
 import { MemberStrip } from './member-strip';
+import { PanelFrame } from './panel-frame';
 import { itemMemberIds, itemShares, type ReceiptItem, type ReceiptSplit, suggestedAmount } from './receipt-split';
 
 /** One amount from the receipt: how much, who shares it, evenly or in different amounts. */
@@ -58,26 +59,30 @@ export function ItemEditorPanel({
   const shares = new Map(itemShares(item).map((share) => [share.memberId, share.amount]));
   const sharedBy = itemMemberIds(item);
   const evenly = item.assignment.kind === 'even';
-  const suggestion = suggestedAmount(split, item);
+  const storedItem = split.items.find((other) => other.id === item.id);
+  const suggestion = storedItem ? suggestedAmount(split, storedItem) : null;
   const remainder = editorRemainder(editor);
 
   const hint = () => {
     if (remainder < 0) return t`Za dużo o ${money(-remainder)}.`;
     if (remainder > 0) return t`Zostaje nieprzypisane: ${money(remainder)}`;
     if (sharedBy.length > 0) return null;
-    return item.source === 'read' ? t`Wybierz, czyja to kwota. Bez wyboru zostaje nieprzypisana.` : t`Wybierz, czyja to kwota.`;
+    return item.source === 'read' ? t`Bez wyboru osoby kwota zostaje nieprzypisana.` : t`Wybierz, czyja to kwota.`;
   };
   const message = hint();
 
   return (
-    <>
+    <PanelFrame
+      actions={
+        <EditorActions onCancel={onCancel} onSave={() => onSave(savedItem(editor))} canSave={canSaveItem(editor)} />
+      }>
       <AmountField
         title={item.name ?? t`Kwota na paragonie`}
         amount={money(item.amount)}
         active={field.kind === 'amount'}
         onPress={() => onChange(withField(editor, { kind: 'amount' }))}
         suggestions={
-          suggestion === null
+          suggestion === null || suggestion === item.amount
             ? []
             : [
                 {
@@ -102,31 +107,55 @@ export function ItemEditorPanel({
         })}
         onPress={(memberId) => onChange(withPressedMember(editor, memberId))}
       />
-      <ChoiceChips
-        label={t`Podział kwoty`}
-        options={[
-          { value: 'even', label: t`Po równo` },
-          { value: 'amounts', label: t`Różne kwoty` },
-        ]}
-        selected={item.assignment.kind}
-        onSelect={(kind) => {
-          if (kind === item.assignment.kind) return;
-          onChange(kind === 'even' ? withEvenAmounts(editor) : withDifferentAmounts(editor, members[0]?.id ?? ''));
-        }}
-      />
+      <View style={styles.options}>
+        <ChoiceChips
+          label={t`Podział kwoty`}
+          options={[
+            { value: 'even', label: t`Po równo` },
+            { value: 'amounts', label: t`Różne kwoty` },
+          ]}
+          selected={item.assignment.kind}
+          onSelect={(kind) => {
+            if (kind === item.assignment.kind) return;
+            onChange(kind === 'even' ? withEvenAmounts(editor) : withDifferentAmounts(editor, members[0]?.id ?? ''));
+          }}
+        />
+        {editor.isNew ? null : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onRemove}
+            hitSlop={8}
+            style={({ pressed }) => [styles.remove, pressed && styles.pressed]}>
+            <Text style={styles.removeLabel}>{t`Usuń`}</Text>
+          </Pressable>
+        )}
+      </View>
       {message ? <Text style={remainder < 0 ? styles.error : styles.hint}>{message}</Text> : null}
       <AmountKeypad separator={separator} onKey={(key) => onChange(withKey(editor, key, digits, separator))} />
-      <EditorActions
-        onCancel={onCancel}
-        onRemove={editor.isNew ? undefined : onRemove}
-        onSave={() => onSave(savedItem(editor))}
-        canSave={canSaveItem(editor)}
-      />
-    </>
+    </PanelFrame>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
+  options: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.space(2),
+  },
+  remove: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: theme.space(2),
+  },
+  removeLabel: {
+    fontSize: theme.font.sizeSm,
+    fontWeight: theme.font.weightBold,
+    color: theme.colors.negative,
+  },
+  pressed: {
+    opacity: 0.6,
+  },
   hint: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.textMuted,

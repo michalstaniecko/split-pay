@@ -99,10 +99,6 @@ msgstr "{label}, no entries"
 msgid "{label}, razem {0}"
 msgstr "{label}, total {0}"
 
-#: src/app/g/[token]/index.tsx
-msgid "{memberCount, plural, one {# osoba w grupie} few {# osoby w grupie} many {# osób w grupie} other {# osoby w grupie}}"
-msgstr "{memberCount, plural, one {# person in the group} other {# people in the group}}"
-
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "{name} (Ty)"
 msgstr "{name} (you)"
@@ -164,7 +160,7 @@ msgstr "{personName} → You"
 msgid "{rest} i {last}"
 msgstr "{rest} and {last}"
 
-#: src/features/receipt-split/receipt-split-screen.tsx
+#: src/features/receipt-split/split-panel.tsx
 msgid "{unplaced, plural, one {# pozycja jest tylko na liście: odczyt nie wskazał jej miejsca.} few {# pozycje są tylko na liście: odczyt nie wskazał ich miejsca.} many {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.} other {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.}}"
 msgstr "{unplaced, plural, one {# item is only on the list: the reading did not find its place.} other {# items are only on the list: the reading did not find their place.}}"
 
@@ -307,6 +303,10 @@ msgstr "No share of yours"
 #: src/features/web-view/group-preview-view.tsx
 msgid "Bez upraszczania długów"
 msgstr "Debts not simplified"
+
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Bez wyboru osoby kwota zostaje nieprzypisana."
+msgstr "Without a person the amount stays unassigned."
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Bez wydatku (zwykła spłata)"
@@ -610,17 +610,9 @@ msgstr "Added by {addedBy}, {0}"
 msgid "Dokładne kwoty"
 msgstr "Exact amounts"
 
-#: src/app/g/[token]/index.tsx
-msgid "Dołącz do grupy"
-msgstr "Join group"
-
 #: src/features/group-link/group-share-panel.tsx
 msgid "Dołącz do grupy „{groupName}” w Tabwick: {url}"
 msgstr "Join “{groupName}” on Tabwick: {url}"
-
-#: src/app/g/[token]/index.tsx
-msgid "Dołącz jako nowa osoba"
-msgstr "Join as a new person"
 
 #: src/features/history/describe-change.ts
 msgid "Dołączenie do grupy: {name}"
@@ -856,14 +848,6 @@ msgstr "One person paid"
 #: src/features/entries/use-entry-labels.ts
 msgid "Jedzenie"
 msgstr "Food"
-
-#: src/app/g/[token]/index.tsx
-msgid "Jestem {personalName}"
-msgstr "I am {personalName}"
-
-#: src/app/g/[token]/index.tsx
-msgid "Jesteś na tej liście?"
-msgstr "Are you one of them?"
 
 #: src/features/offline/offline-banner.tsx
 msgid "Jesteś offline. Nowe wpisy wyślemy po połączeniu."
@@ -1266,10 +1250,6 @@ msgstr "Couldn't add the income. Try again."
 msgid "Nie udało się dodać wydatku. Spróbuj ponownie."
 msgstr "Couldn't add the expense. Try again."
 
-#: src/app/g/[token]/index.tsx
-msgid "Nie udało się dołączyć. Spróbuj ponownie."
-msgstr "Couldn't join. Please try again."
-
 #: src/features/receipt-split/receipt-reading.ts
 msgid "Nie udało się odczytać paragonu. Spróbuj ponownie albo wpisz kwoty ręcznie."
 msgstr "The receipt could not be read. Try again or type the amounts in yourself."
@@ -1278,17 +1258,9 @@ msgstr "The receipt could not be read. Try again or type the amounts in yourself
 msgid "Nie udało się opuścić grupy."
 msgstr "Couldn't leave the group."
 
-#: src/app/g/[token]/index.tsx
-msgid "Nie udało się otworzyć linku grupy."
-msgstr "Couldn't open the group link."
-
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Nie udało się policzyć"
 msgstr "Couldn't be counted"
-
-#: src/app/g/[token]/index.tsx
-msgid "Nie udało się przejąć profilu. Spróbuj ponownie."
-msgstr "Couldn't claim the profile. Try again."
 
 #: src/app/(app)/groups/[groupId]/index.tsx
 msgid "Nie udało się przywrócić wpisu."
@@ -1999,10 +1971,6 @@ msgstr "{claimerName} claimed the {memberName} profile"
 msgid "Przejęto profil {name}"
 msgstr "Claimed the {name} profile"
 
-#: src/app/g/[token]/index.tsx
-msgid "Przejmij profil osoby bez konta razem z historią wydatków."
-msgstr "Claim the profile of a member without an account, with their expense history."
-
 #: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
 msgid "Przemoc lub drastyczne treści"
@@ -2251,7 +2219,6 @@ msgstr "Check"
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 #: src/app/(app)/index.tsx
 #: src/app/(app)/people/[userId]/index.tsx
-#: src/app/g/[token]/index.tsx
 #: src/components/group-not-found.tsx
 #: src/features/balances/payout-details-box.tsx
 #: src/features/group-link/group-share-panel.tsx
@@ -2268,7 +2235,6 @@ msgid "Stary link i kod QR przestaną działać. Osoby w grupie zostają."
 msgstr "The old link and QR code will stop working. Members stay in the group."
 
 #: src/app/(app)/_layout.tsx
-#: src/app/g/[token]/_layout.tsx
 #: src/features/groups/group-info-links.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Statystyki"
@@ -2395,18 +2361,6 @@ msgstr "This conflict is already resolved."
 #: src/features/web-view/public-error.tsx
 msgid "Ten link grupy jest już nieważny"
 msgstr "This group link is no longer valid"
-
-#: src/app/g/[token]/index.tsx
-msgid "Ten link grupy jest nieważny. Poproś kogoś z grupy o nowy."
-msgstr "This group link is no longer valid. Ask someone in the group for a new one."
-
-#: src/app/g/[token]/index.tsx
-msgid "Ten link jest dla osoby „{personalName}”. Przejmij ten profil razem z historią wydatków."
-msgstr "This link is for “{personalName}”. Claim this profile with its expense history."
-
-#: src/app/g/[token]/index.tsx
-msgid "Ten profil został już przejęty."
-msgstr "This profile has already been claimed."
 
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Ten wpis nie czeka już na wysłanie."
@@ -2648,7 +2602,7 @@ msgstr "Settings"
 
 #: src/app/(app)/admin.tsx
 #: src/features/entries/entry-actions-menu.tsx
-#: src/features/receipt-split/editor-actions.tsx
+#: src/features/receipt-split/item-editor-panel.tsx
 msgid "Usuń"
 msgstr "Delete"
 
@@ -2874,7 +2828,6 @@ msgstr "Debt simplification turned on"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/admin.tsx
-#: src/app/g/[token]/_layout.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Wpis"
 msgstr "Entry"
@@ -2962,10 +2915,6 @@ msgstr "{names} received {amount} for {title}, {date}."
 msgid "Wpływ {amount}: {title}. Dla: {recipients}. {date}."
 msgstr "Income {amount}: {title}. Received by {recipients}. {date}."
 
-#: src/app/g/[token]/index.tsx
-msgid "Wróć"
-msgstr "Back"
-
 #: src/features/receipt-split/receipt-split-screen.tsx
 msgid "Wróć do kwot"
 msgstr "Back to the amounts"
@@ -3045,10 +2994,6 @@ msgstr "Choose a currency."
 #: src/features/receipt-split/item-editor-panel.tsx
 msgid "Wybierz, czyja to kwota."
 msgstr "Choose whose amount this is."
-
-#: src/features/receipt-split/item-editor-panel.tsx
-msgid "Wybierz, czyja to kwota. Bez wyboru zostaje nieprzypisana."
-msgstr "Choose whose amount this is. Without a choice it stays unassigned."
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Wybierz, komu oddaje – inną osobę niż oddającą."
