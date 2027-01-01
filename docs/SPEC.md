@@ -80,7 +80,7 @@ From the receipt in the expense form (add and edit, expenses only), "Rozpisz kwo
 - **Unassigned part** ("Nieprzypisane"): split equally among the form's participants, or covered by the payer.
 - The result is an ordinary **common + personal** split, so older app versions show it. The items themselves are not saved: they stay while the form is open.
 - A receipt in another currency switches the entry's currency. A total already typed in the same currency is kept, and the printed one is offered.
-- Limits (`RECEIPT_READING_LIMITS` in `@split-pay/shared`): 30 readings per account in 24 hours. Reading is shown only when the API has a receipt reader (`receiptReading` in `/flags`); typing by hand works without it. Not available in local groups, which have no photos.
+- Limits (`RECEIPT_READING_LIMITS` in `@split-pay/shared`): 20 readings per account and 500 of all accounts together in any 24 hours; the API can be configured otherwise (`RECEIPT_READINGS_*`). Failed readings count. Reading is shown only when the API has a receipt reader (`receiptReading` in `/flags`); typing by hand works without it. Not available in local groups, which have no photos.
 
 ### Income
 
@@ -211,6 +211,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
   - **redact** the text: an entry's title becomes "—"; a member's name is cleared to the "Usunięte konto" / "Deleted user" marker ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)); a group's name becomes "—" and its emoji is reset.
 - A redaction also scrubs the old text from the group's change history, so members cannot undo it; the admin cannot undo it either. Every admin action is recorded in the admin action log (ADR-0030).
 - The admin panel also lists **in-app notices** for chosen app versions ([ADR-0033](./adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)), where an admin adds, edits and ends them.
+- The admin panel shows **AI usage** (ADR-0036): receipt readings and tokens in the last 24 hours against the limits, and in the last 30 days by day, model and account.
 - Moderation decisions send no notifications to the reporter, the reported user or the blocked user. A blocked user can still sign in, but sees only a "Konto zablokowane" screen whose only actions are signing out and account deletion ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)).
 - Moderation data after account deletion (#180): a report keeps its snapshot, without the link to the deleted account; a block keeps the normalized email until an admin unblocks it (the unblock deletes the row, ADR-0029); admin action log entries are deleted 12 months after they were written, by a daily job (ADR-0030).
 

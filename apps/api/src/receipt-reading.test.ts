@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { type NewEntry, RECEIPT_READING_LIMITS, type ReceiptReading } from '@split-pay/shared';
-import { eq } from 'drizzle-orm';
+import { type NewEntry, type ReceiptReading } from '@split-pay/shared';
 import { parseResponse } from 'hono/client';
 import { describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../test/app';
@@ -66,6 +65,7 @@ describe('receipt reading (ADR-0036)', () => {
     expect(receiptReader.read).toHaveBeenCalledWith(
       { jpeg: expect.any(Uint8Array) },
       { language: 'pl', currency: 'EUR' },
+      expect.any(Function),
     );
   });
 
@@ -89,20 +89,26 @@ describe('receipt reading (ADR-0036)', () => {
     expect(receiptReader.read).not.toHaveBeenCalled();
   });
 
-  it('stops at the daily limit and forgets readings older than a day', async () => {
-    const { ania, bartek, read, attach } = await setup({ receiptReader: workingReader() });
+  it('stops an account at its daily limit, and only that account', async () => {
+    const readingLimits = { perAccount: 2, total: 100 };
+    const { ania, bartek, read, attach } = await setup({ receiptReader: workingReader(), readingLimits });
     await attach();
-    const used = Array.from({ length: RECEIPT_READING_LIMITS.maxPerDay }, () => ({ requestedBy: ania.userId }));
-    await testDb.db.insert(receiptReadings).values(used);
-    const refused = await read(ania);
-    expect(refused.status).toBe(429);
-    expect(await refused.json()).toEqual({ error: 'daily_reading_limit', limit: RECEIPT_READING_LIMITS.maxPerDay });
-    expect((await read(bartek)).status).toBe(200);
-
     const yesterday = new Date(Date.now() - 25 * 60 * 60 * 1000);
-    await testDb.db.update(receiptReadings).set({ requestedAt: yesterday }).where(eq(receiptReadings.requestedBy, ania.userId));
-    expect((await read(ania)).status).toBe(200);
-    expect(await testDb.db.$count(receiptReadings, eq(receiptReadings.requestedBy, ania.userId))).toBe(1);
+    await testDb.db.insert(receiptReadings).values({ requestedBy: ania.userId, requestedAt: yesterday });
+    const statuses = await Promise.all([read(ania), read(ania), read(ania)]);
+    expect(statuses.map((res) => res.status).sort()).toEqual([200, 200, 429]);
+    const refused = await read(ania);
+    expect(await refused.json()).toEqual({ error: 'daily_reading_limit', limit: 2 });
+    expect((await read(bartek)).status).toBe(200);
+  });
+
+  it('stops everyone at the total limit, also counting deleted accounts', async () => {
+    const receiptReader = workingReader();
+    const { ania, read } = await setup({ receiptReader, readingLimits: { perAccount: 5, total: 1 } });
+    await testDb.db.insert(receiptReadings).values({ requestedBy: null });
+    const refused = await read(ania);
+    expect([refused.status, await refused.json()]).toEqual([429, { error: 'total_reading_limit', limit: 1 }]);
+    expect(receiptReader.read).not.toHaveBeenCalled();
   });
 
   it('tells an unreadable photo from a failing provider, and reports only the latter', async () => {

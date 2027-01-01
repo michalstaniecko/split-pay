@@ -18,7 +18,7 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 
 **Receipt photos and avatars.** A photo you attach to an entry, and your avatar. The app shrinks each photo and removes its EXIF metadata, including GPS location, on your device before uploading it.
 
-**Receipt reading.** If you tap **Read the amounts** on a receipt photo, we send that photo, the app language and the currency of the entry to OVHcloud, where an AI model reads the items, their prices and their place on the photo. We do not send your name, your email address or the names of group members, but the photo shows everything printed on the receipt, such as the shop, the date or the last digits of a card. Nothing is sent until you tap, and you can always type the amounts in yourself. The items that were read are shown on your device and are not stored on our server; the expense keeps only the amount per person. We store the time of each reading, to apply the daily limit.
+**Receipt reading.** If you tap **Read the amounts** on a receipt photo, we send that photo, the app language and the currency of the entry to OVHcloud, where an AI model reads the items, their prices and their place on the photo. We do not send your name, your email address or the names of group members, but the photo shows everything printed on the receipt, such as the shop, the date or the last digits of a card. Nothing is sent until you tap, and you can always type the amounts in yourself. The items that were read are shown on your device and are not stored on our server; the expense keeps only the amount per person. We store when and from which account a reading was requested, whether it succeeded, and the model name and usage (number of tokens), to apply the daily limits, detect abuse and control costs.
 
 **Payout details.** If you enter them in your Profile: a bank account number and a BLIK phone number.
 
@@ -53,7 +53,8 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 | Purpose | Data | Legal basis (GDPR) |
 |---|---|---|
 | Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, pinned people, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
-| Reading the items from a receipt photo, when you ask for it | The receipt photo, app language, currency, times of readings | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
+| Reading the items from a receipt photo, when you ask for it | The receipt photo, app language, currency | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
+| Limits on receipt readings, detecting abuse and controlling costs | Account, time, result and usage of readings | Art. 6(1)(f): our legitimate interest in protecting the service from abuse and excessive costs |
 | Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
 | Handling reports of illegal content and moderation | Reports with copies of the reported text, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
 | Improving the app based on feedback | Feedback, the account that sent it, app version and platform | Art. 6(1)(f): our legitimate interest in improving the service |
@@ -95,7 +96,7 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 - **Pinned people:** until you unpin them, or until your account or theirs is deleted.
 - **Group content:** as long as the group exists. Deleting a group is permanent. Group content stays after you leave a group, another member removes you from it, or you delete your account, because other members' balances depend on it (see [Deleting your account](#delete-account)).
 - **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
-- **Receipt readings:** the items that were read are not stored on our server. The time of a reading is deleted with your first reading after 24 hours have passed, or with your account.
+- **Receipt readings:** the items that were read are not stored on our server. Which account a reading came from is deleted after 30 days, or with your account. The time, result and usage, no longer linked to an account, are deleted after 12 months.
 - **Avatars:** deleted with your account or when you replace them.
 - **Reports:** kept, with the copy of the reported text, as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.
 - **Feedback:** until you delete your account. Text already published on GitHub stays there; to have it removed, write to us.

@@ -173,6 +173,8 @@ WEB_URL=https://app-stage.splitpay.on.ihumbak.website            # the website's
 WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origins allowed to sign in to the admin panel (ADR-0028), https only
 OVH_AI_ENDPOINTS_ACCESS_TOKEN=<AI Endpoints key> # optional, turns on receipt reading (ADR-0036); see Receipt reading
 GITHUB_ISSUES_TOKEN=<fine-grained token>         # optional, lets admins send feedback to GitHub; see Feedback
+RECEIPT_READINGS_PER_ACCOUNT=                    # optional, readings per account in 24 hours, default 20
+RECEIPT_READINGS_TOTAL=                          # optional, readings of all accounts in 24 hours, default 500
 MIN_APP_VERSION_IOS=                             # optional, oldest supported app version (ADR-0033); see Minimum app version
 MIN_APP_VERSION_ANDROID=
 ```
@@ -580,8 +582,16 @@ The API sends a receipt photo to a vision model on OVHcloud AI Endpoints when a 
 | `OVH_AI_ENDPOINTS_ACCESS_TOKEN` | To turn reading on | The access key. Unset = reading is off, `/flags` says so, and the app offers only typing by hand |
 | `OVH_AI_RECEIPT_MODEL` | No | Model id, default `qwen3-vl-30b-a3b`. It has to accept images, support a JSON schema (structured output) and give boxes on a 0–1000 grid, like the Qwen3-VL family |
 | `OVH_AI_ENDPOINTS_URL` | No | Base URL, default `https://oai.endpoints.kepler.ai.cloud.ovh.net/v1` |
+| `RECEIPT_READINGS_PER_ACCOUNT` | No | Readings per account in any 24 hours, default 20 |
+| `RECEIPT_READINGS_TOTAL` | No | Readings of all accounts together in any 24 hours, default 500. This caps the bill, however many accounts someone makes. `0` stops reading. Anything but a whole number stops the API start |
 
 Reading also needs the photo bucket (`S3_*`): the API reads the photo from it.
+
+### Limits and usage
+
+The admin panel (*Zużycie AI*) shows readings and tokens for the last 24 hours against the limits, and for the last 30 days by day, model and account. Failed and unreadable answers count too, because OVHcloud bills them. A request that got no answer (e.g. a timeout) counts as a reading but has no tokens, so the bill can be slightly higher.
+
+The limits count readings, not money. OVHcloud's own bill is in *Public Cloud → AI Endpoints*.
 
 ### When reading fails
 
@@ -676,7 +686,7 @@ Messages carry no push tokens or user ids. Ticket ids waiting for their receipt 
 - DSNs: **Project settings → Client Keys (DSN)**. They must contain `.de.`. The API uses `SENTRY_DSN` and `SENTRY_ENVIRONMENT`. The app uses `EXPO_PUBLIC_SENTRY_DSN` and `EXPO_PUBLIC_SENTRY_ENVIRONMENT`, set at build time. Each DSN ends in its project's id: check that the app's DSN ends in the id of `split-pay-mobile`, not `split-pay-api` (`sentry api /projects/ihumbakwebsite/split-pay-mobile/` shows it). A mobile DSN pointing at the API project sends app events to `split-pay-api` (SDK `sentry.javascript.react-native`), and `split-pay-mobile` stays empty.
 - Render and effect errors reach Sentry only through the root layout's `ErrorBoundary` (`apps/mobile/src/lib/error-reporting.ts`). React hands them straight to React Native, past Sentry's global handler, and the native SDK drops the resulting crash.
 - Mobile source maps need `SENTRY_AUTH_TOKEN` (plus `SENTRY_ORG` and `SENTRY_PROJECT`) at build time. They're not set up yet: that comes with the first EAS builds. The API's stack traces are readable without them.
-- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`, `admin-action-retention`), failed sign-in code emails with `job: otp-email`, and failed receipt readings with `job: receipt-reading`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
+- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`, `admin-action-retention`, `receipt-reading-retention`), failed sign-in code emails with `job: otp-email`, and failed receipt readings with `job: receipt-reading`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
 
 ### Check that errors arrive
 

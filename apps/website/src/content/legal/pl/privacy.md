@@ -18,7 +18,7 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 
 **Zdjęcia paragonów i zdjęcia profilowe.** Zdjęcie dołączone do wpisu oraz Twoje zdjęcie profilowe. Przed wysłaniem aplikacja zmniejsza każde zdjęcie i usuwa z niego metadane EXIF, w tym lokalizację GPS – jeszcze na Twoim urządzeniu.
 
-**Odczyt paragonu.** Jeśli przy zdjęciu paragonu stukniesz **Odczytaj kwoty**, wyślemy to zdjęcie, język aplikacji i walutę wpisu do OVHcloud, gdzie model AI odczyta pozycje, ich ceny i położenie na zdjęciu. Nie wysyłamy Twojej nazwy, adresu e-mail ani nazw członków grupy, ale na zdjęciu widać wszystko, co wydrukowano na paragonie, np. sklep, datę albo ostatnie cyfry karty. Przed stuknięciem niczego nie wysyłamy, a kwoty zawsze możesz wpisać ręcznie. Odczytane pozycje widać na Twoim urządzeniu i nie zapisujemy ich na naszym serwerze; w wydatku zostają tylko kwoty na osobę. Zapisujemy czas każdego odczytu, żeby stosować dzienny limit.
+**Odczyt paragonu.** Jeśli przy zdjęciu paragonu stukniesz **Odczytaj kwoty**, wyślemy to zdjęcie, język aplikacji i walutę wpisu do OVHcloud, gdzie model AI odczyta pozycje, ich ceny i położenie na zdjęciu. Nie wysyłamy Twojej nazwy, adresu e-mail ani nazw członków grupy, ale na zdjęciu widać wszystko, co wydrukowano na paragonie, np. sklep, datę albo ostatnie cyfry karty. Przed stuknięciem niczego nie wysyłamy, a kwoty zawsze możesz wpisać ręcznie. Odczytane pozycje widać na Twoim urządzeniu i nie zapisujemy ich na naszym serwerze; w wydatku zostają tylko kwoty na osobę. Zapisujemy, kiedy i z jakiego konta poproszono o odczyt, czy się udał, oraz nazwę modelu i zużycie (liczbę tokenów), żeby stosować dzienne limity, wykrywać nadużycia i kontrolować koszty.
 
 **Dane do spłaty.** Jeśli podasz je w Profilu: numer konta bankowego i numer telefonu do BLIK.
 
@@ -53,7 +53,8 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 | Cel | Dane | Podstawa prawna (RODO) |
 |---|---|---|
 | Działanie aplikacji: konto, logowanie, grupy, salda, synchronizacja, powiadomienia | Konto, zawartość grup, zdjęcia, dane do spłaty, przypięte osoby, sesje, tokeny powiadomień | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
-| Odczyt pozycji ze zdjęcia paragonu, gdy o niego poprosisz | Zdjęcie paragonu, język aplikacji, waluta, czas odczytów | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
+| Odczyt pozycji ze zdjęcia paragonu, gdy o niego poprosisz | Zdjęcie paragonu, język aplikacji, waluta | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
+| Limity odczytów paragonów, wykrywanie nadużyć i kontrola kosztów | Konto, czas, wynik i zużycie odczytów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes, czyli ochrona usługi przed nadużyciami i nadmiernymi kosztami |
 | Bezpieczeństwo usługi, zapobieganie nadużyciom, naprawianie błędów | Sesje (adres IP, identyfikator klienta), raporty błędów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej i sprawnej usłudze |
 | Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia z kopiami zgłoszonego tekstu, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
 | Ulepszanie aplikacji na podstawie opinii | Opinie, konto, z którego je wysłano, wersja aplikacji i system | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w ulepszaniu usługi |
@@ -95,7 +96,7 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 - **Przypięte osoby:** do odpięcia albo do usunięcia konta Twojego lub przypiętej osoby.
 - **Zawartość grup:** dopóki grupa istnieje. Usunięcie grupy jest nieodwracalne. Zawartość grupy zostaje po Twoim wyjściu z grupy, usunięciu Cię z niej przez innego członka lub usunięciu konta, bo zależą od niej salda pozostałych członków (zob. [Usuwanie konta](#delete-account)).
 - **Zdjęcia paragonów:** usuwamy je 365 dni po zarchiwizowaniu grupy. Zdjęcia z usuniętych grup oraz zdjęcia, które w ciągu doby nie zostały dołączone do wpisu ani ustawione jako zdjęcie profilowe, usuwa codzienne zadanie.
-- **Odczyty paragonów:** odczytanych pozycji nie przechowujemy na serwerze. Czas odczytu usuwamy przy pierwszym odczycie po upływie 24 godzin albo razem z kontem.
+- **Odczyty paragonów:** odczytanych pozycji nie przechowujemy na serwerze. Informację, z jakiego konta był odczyt, usuwamy po 30 dniach albo razem z kontem. Czas, wynik i zużycie, już bez powiązania z kontem, usuwamy po 12 miesiącach.
 - **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
 - **Zgłoszenia:** przechowujemy wraz z kopią zgłoszonego tekstu jako zapis decyzji moderacyjnej; po usunięciu konta zgłaszającego lub zgłoszonego usuwamy powiązanie z tym kontem.
 - **Opinie:** do usunięcia konta. Treść opublikowana wcześniej w serwisie GitHub tam pozostaje; jeśli chcesz ją usunąć, napisz do nas.

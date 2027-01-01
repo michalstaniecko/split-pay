@@ -16,6 +16,7 @@ import { createRequireTrustedOrigin } from './middleware/require-trusted-origin'
 import { type AuthEnv, createRequireUser } from './middleware/require-user';
 import { deleteAccount } from './routes/account';
 import { activityRoutes } from './routes/activity';
+import { adminAiUsageRoutes } from './routes/admin-ai-usage';
 import { adminNoticeRoutes } from './routes/admin-notices';
 import { adminFeedbackRoutes, feedbackRoutes } from './routes/feedback';
 import { adminRoutes, reportRoutes } from './routes/moderation';
@@ -30,6 +31,7 @@ import { publicViewRoutes } from './routes/public-view';
 import { quickBillsRoutes } from './routes/quick-bills';
 import { ratesRoutes } from './routes/rates';
 import type { IssueTracker } from './feedback/issue-tracker';
+import { defaultReadingLimits, type ReadingLimits } from './receipt-reading/reading-limits';
 import type { ReceiptReader } from './receipt-reading/receipt-reader';
 import type { ObjectStorage } from './storage/object-storage';
 
@@ -46,6 +48,8 @@ export interface AppDeps {
   receiptReader?: ReceiptReader;
   /** Where admins send approved feedback; they can only read and dismiss it when omitted. */
   issueTracker?: IssueTracker;
+  /** Daily limits of receipt readings; `defaultReadingLimits` when omitted. */
+  readingLimits?: ReadingLimits;
   /** Origin of the web app (`WEB_URL`), where link previews send people; unset until the domain exists. */
   webUrl?: string | undefined;
   /**
@@ -75,6 +79,7 @@ export const createApp = ({
   storage,
   receiptReader,
   issueTracker,
+  readingLimits = defaultReadingLimits,
   webUrl,
   webOrigins = [],
   errorReporter,
@@ -175,6 +180,7 @@ export const createApp = ({
           requireUser,
           storage,
           receiptReader,
+          readingLimits,
           onReadingError: (error) => errorReporter?.captureJob(error, 'receipt-reading'),
         }),
       )
@@ -202,6 +208,10 @@ export const createApp = ({
           issueTracker,
           onIssueError: (error) => errorReporter?.captureJob(error, 'feedback-issue'),
         }),
+      )
+      .route(
+        '/admin/ai-usage',
+        adminAiUsageRoutes({ db, requireUser, requireAdmin, enabled: canReadReceipts, limits: readingLimits }),
       )
       .route('/admin/notices', adminNoticeRoutes({ db, requireUser, requireAdmin }))
       .route('/admin', adminRoutes({ db, requireUser, requireAdmin, adminEmails, storage }))

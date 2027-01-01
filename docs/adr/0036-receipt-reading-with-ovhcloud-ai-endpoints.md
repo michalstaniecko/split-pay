@@ -7,7 +7,7 @@ On a shared receipt everyone pays for their own items. Users want to work that o
 - **OVHcloud, because it is an EU company that runs the models in the EU** (Gravelines, France) and states that it does not store the data. Receipts can show shops, dates and card digits.
 - **The model only proposes.** Its answer is checked and normalised in code: amounts are decimal strings turned into minor units without floats (ADR-0003), a discount is taken off its line, and lines that don't add up to the total are shown to the user, never corrected silently. Nothing is assigned or saved by the model.
 - **The photo is sent only when the user taps "Odczytaj kwoty"**, and the screen says where it goes. The API sends the photo, the language and the currency, never names or ids.
-- **The reading is not stored.** It lives in the open form. The saved expense is an ordinary `commonPlusPersonal` split, so there is no data model change and older app versions show it (ADR-0033). The table `receipt_readings` holds only who asked and when, for the daily limit.
+- **The reading is not stored.** It lives in the open form. The saved expense is an ordinary `commonPlusPersonal` split, so there is no data model change and older app versions show it (ADR-0033). The table `receipt_readings` holds only who asked, when, the outcome, the model and the tokens used, for the limits and the admin panel. The account is removed from a row after 30 days or with the account; the row is deleted after 12 months.
 - **Typing by hand is a full mode, not a fallback screen**: it works offline, without the provider and with receipts the model can't read.
 
 ## Considered Options
@@ -22,5 +22,5 @@ On a shared receipt everyone pays for their own items. Users want to work that o
 
 - OVHcloud processes receipt photos for us: it is listed in the privacy policy, and a data processing agreement is needed.
 - Editing a saved expense starts the amounts on the photo from scratch.
-- Every reading costs money, so it is limited per account (`RECEIPT_READING_LIMITS`).
+- Every reading costs money, so it is limited in any 24 hours per account and for all accounts together (`RECEIPT_READING_LIMITS`, overridden by `RECEIPT_READINGS_*`). The total limit is the one that caps the bill: accounts are free to make, and deleting one resets its own limit. The price is that one abuser with many accounts can use up everyone's readings for a day; typing by hand still works.
 - The model was not compared with others on real receipts before the choice. `ovh.live.test.ts` runs the real adapter on a photo; use it before changing the model.

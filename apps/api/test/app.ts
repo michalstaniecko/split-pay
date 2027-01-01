@@ -4,6 +4,7 @@ import { createApp } from '../src/app';
 import { createAuth } from '../src/auth';
 import type { ErrorReporter } from '../src/error-reporting';
 import type { IssueTracker } from '../src/feedback/issue-tracker';
+import type { ReadingLimits } from '../src/receipt-reading/reading-limits';
 import type { ReceiptReader } from '../src/receipt-reading/receipt-reader';
 import type { SignInLimits } from '../src/sign-in-code-cap';
 import { createApiClient } from '../src/client';
@@ -26,6 +27,7 @@ export function createTestApp(
     receiptReader?: ReceiptReader;
     /** Feedback cannot be sent to GitHub when omitted. */
     issueTracker?: IssueTracker;
+    readingLimits?: ReadingLimits;
     errorReporter?: ErrorReporter;
     storage?: MemoryStorage | null;
     adminEmails?: string[];
