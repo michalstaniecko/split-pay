@@ -16,12 +16,14 @@ import { type PhotoSource, pickPhoto } from './pick-photo';
  * one "Dodaj zdjęcie" button; with one, a preview with "Usuń zdjęcie" and
  * "Zmień zdjęcie". Both ask for the camera or the gallery. The photo is only
  * prepared here (downscaled, EXIF dropped); the form uploads it on save.
+ * With a photo, "Rozpisz kwoty na zdjęciu" leads to who pays for what.
  */
 export function ReceiptField({
   draft,
   storedUrl,
   problem,
   onChange,
+  onSplitAmounts,
 }: {
   draft: ReceiptDraft;
   /** Signed URL of the entry's stored receipt (edit mode). */
@@ -29,6 +31,8 @@ export function ReceiptField({
   /** Why the last upload failed. */
   problem: PhotoProblem | null;
   onChange: (draft: ReceiptDraft) => void;
+  /** Opens the amounts on the photo (ADR-0036); omitted where they can't be used. */
+  onSplitAmounts?: ((photoUri: string) => void) | undefined;
 }) {
   const { t } = useLingui();
   const { theme } = useUnistyles();
@@ -93,6 +97,15 @@ export function ReceiptField({
         </Pressable>
       ) : (
         <View style={styles.actions}>
+          {preview && onSplitAmounts ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onSplitAmounts(preview)}
+              style={({ pressed }) => [styles.action, styles.mainAction, styles.actionWithIcon, pressed && styles.pressed]}>
+              <Icon name="Receipt" size={theme.font.sizeSm} color={theme.colors.primary} />
+              <Text style={styles.mainActionLabel}>{t`Rozpisz kwoty na zdjęciu`}</Text>
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             onPress={() => void choose()}
@@ -173,6 +186,14 @@ const styles = StyleSheet.create((theme) => ({
   actionLabel: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.text,
+  },
+  mainAction: {
+    borderColor: theme.colors.primary,
+  },
+  mainActionLabel: {
+    fontSize: theme.font.sizeSm,
+    fontWeight: theme.font.weightBold,
+    color: theme.colors.primary,
   },
   pressed: {
     opacity: 0.6,

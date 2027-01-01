@@ -164,6 +164,10 @@ msgstr "{personName} → You"
 msgid "{rest} i {last}"
 msgstr "{rest} and {last}"
 
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "{unplaced, plural, one {# pozycja jest tylko na liście: odczyt nie wskazał jej miejsca.} few {# pozycje są tylko na liście: odczyt nie wskazał ich miejsca.} many {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.} other {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.}}"
+msgstr "{unplaced, plural, one {# item is only on the list: the reading did not find its place.} other {# items are only on the list: the reading did not find their place.}}"
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/entries/entry-bubble.tsx
 msgid "↓ Wpływ"
@@ -249,6 +253,7 @@ msgstr "Alcohol"
 #: src/features/moderation/notices-section.tsx
 #: src/features/photos/receipt-field.tsx
 #: src/features/profile/delete-account-section.tsx
+#: src/features/receipt-split/editor-actions.tsx
 msgid "Anuluj"
 msgstr "Cancel"
 
@@ -310,6 +315,10 @@ msgstr "No expense (a plain settlement)"
 #: src/app/(app)/admin.tsx
 msgid "bezterminowo"
 msgstr "no expiry"
+
+#: src/features/receipt-split/split-panel.tsx
+msgid "Biorę na siebie"
+msgstr "I'll cover it"
 
 #: src/features/web-view/public-error.tsx
 msgid "Błąd"
@@ -406,6 +415,7 @@ msgstr "Undid claiming the {name} profile"
 
 #: src/features/entries/undo-snackbar.tsx
 #: src/features/history/change-row.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
 msgid "Cofnij"
 msgstr "Undo"
 
@@ -425,6 +435,10 @@ msgstr "Partly paid back · {left} left"
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Członkowie"
 msgstr "Members"
+
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Czyja to kwota?"
+msgstr "Whose amount is this?"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/profile/index.tsx
@@ -526,6 +540,10 @@ msgstr "Add"
 #: src/app/(app)/quick-bill.tsx
 msgid "Dodaj co najmniej jedną osobę."
 msgstr "Add at least one person."
+
+#: src/features/receipt-split/receipt-canvas.tsx
+msgid "Dodaj kwotę w tym miejscu zdjęcia"
+msgstr "Add an amount at this spot on the photo"
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
@@ -633,6 +651,10 @@ msgstr "Admin action log for {0}"
 msgid "Dzisiaj"
 msgstr "Today"
 
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Dzisiejszy limit {perDay} odczytów został wykorzystany. Kwoty możesz wpisać ręcznie."
+msgstr "Today's limit of {perDay} readings is used up. You can type the amounts in yourself."
+
 #: src/features/photos/photo-messages.ts
 msgid "Dzisiejszy limit {perDay} zdjęć został wykorzystany. Spróbuj jutro."
 msgstr "Today's limit of {perDay} photos is used up. Try again tomorrow."
@@ -676,6 +698,8 @@ msgstr "Top amount: paid, bottom: consumed."
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/people/pin.tsx
+#: src/features/receipt-split/editor-actions.tsx
+#: src/features/receipt-split/split-panel.tsx
 msgid "Gotowe"
 msgstr "Done"
 
@@ -901,6 +925,10 @@ msgstr "Colour"
 msgid "Komu"
 msgstr "To whom"
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Komu przypisujesz kwoty?"
+msgstr "Who are you assigning amounts to?"
+
 #: src/features/entries/entry-bubble.tsx
 #: src/features/settlements/settlement-system-message.tsx
 msgid "konflikt zmian"
@@ -976,6 +1004,10 @@ msgstr "Copy link"
 msgid "Kopiuj: {label}"
 msgstr "Copy: {label}"
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Koszt: {payerName}"
+msgstr "Paid by {payerName}"
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "Kto"
 msgstr "Who"
@@ -997,6 +1029,10 @@ msgstr "Received by"
 #: src/features/history/describe-change.ts
 msgid "Kto otrzymuje: {value}"
 msgstr "Received by: {value}"
+
+#: src/features/receipt-split/split-panel.tsx
+msgid "Kto pokrywa nieprzypisaną część?"
+msgstr "Who covers the unassigned part?"
 
 #: src/features/entries/entry-detail-body.tsx
 #: src/features/entries/split-fields.tsx
@@ -1035,9 +1071,29 @@ msgstr "Rate: 1 {0} = ? {1}"
 msgid "Kwota"
 msgstr "Amount"
 
+#: src/features/receipt-split/use-item-label.ts
+msgid "kwota do sprawdzenia"
+msgstr "check this amount"
+
+#: src/features/receipt-split/item-editor-panel.tsx
+#: src/features/receipt-split/receipt-item-list.tsx
+#: src/features/receipt-split/split-panel.tsx
+#: src/features/receipt-split/use-item-label.ts
+msgid "Kwota na paragonie"
+msgstr "Amount on the receipt"
+
 #: src/features/history/describe-change.ts
 msgid "Kwota: {value}"
 msgstr "Amount: {value}"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Kwoty na paragonie"
+msgstr "Amounts on the receipt"
+
+#. placeholder {0}: money(-unassigned)
+#: src/features/receipt-split/split-panel.tsx
+msgid "Kwoty przekraczają sumę paragonu o {0}."
+msgstr "The amounts exceed the receipt total by {0}."
 
 #: src/features/entries/split-fields.tsx
 msgid "Kwoty sumują się do {sum} z {total} — brakuje {diff}."
@@ -1082,6 +1138,10 @@ msgstr "At the bottom of a group, enter the amount and what it was for: you paid
 #: src/app/(app)/people/pin.tsx
 msgid "Na razie nie ma takich osób. Zaproś znajomych linkiem grupy."
 msgstr "Nobody here yet. Invite friends with a group link."
+
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Na zdjęciu nie widać pozycji paragonu. Kwoty możesz wpisać ręcznie."
+msgstr "No receipt items could be found on the photo. You can type the amounts in yourself."
 
 #: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
@@ -1209,6 +1269,10 @@ msgstr "Couldn't add the expense. Try again."
 #: src/app/g/[token]/index.tsx
 msgid "Nie udało się dołączyć. Spróbuj ponownie."
 msgstr "Couldn't join. Please try again."
+
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Nie udało się odczytać paragonu. Spróbuj ponownie albo wpisz kwoty ręcznie."
+msgstr "The receipt could not be read. Try again or type the amounts in yourself."
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Nie udało się opuścić grupy."
@@ -1403,6 +1467,15 @@ msgstr "Invalid notice. No app shows it."
 msgid "Nieprawidłowy lub wygasły kod."
 msgstr "Invalid or expired code."
 
+#: src/features/receipt-split/use-item-label.ts
+msgid "nieprzypisane"
+msgstr "unassigned"
+
+#. placeholder {0}: money(unassigned)
+#: src/features/receipt-split/split-panel.tsx
+msgid "Nieprzypisane {0}"
+msgstr "Unassigned {0}"
+
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/g/[token]/entries/[entryId].tsx
 #: src/features/activity/activity-row.tsx
@@ -1498,6 +1571,22 @@ msgstr "Account unblocked"
 msgid "Odblokuj"
 msgstr "Unblock"
 
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Odczyt jest teraz niedostępny. Kwoty możesz wpisać ręcznie."
+msgstr "Reading is unavailable right now. You can type the amounts in yourself."
+
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Odczyt wymaga internetu. Kwoty możesz wpisać ręcznie."
+msgstr "Reading needs an internet connection. You can type the amounts in yourself."
+
+#: src/features/receipt-split/reading-panel.tsx
+msgid "Odczytaj kwoty"
+msgstr "Read the amounts"
+
+#: src/features/receipt-split/reading-panel.tsx
+msgid "Odczytuję pozycje. To może potrwać kilkanaście sekund."
+msgstr "Reading the items. This can take several seconds."
+
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/people/[userId]/index.tsx
 #: src/features/balances/balances-view.tsx
@@ -1521,6 +1610,10 @@ msgstr "Unpin"
 msgid "Odepnij: {name}"
 msgstr "Unpin {name}"
 
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Odrzuć"
+msgstr "Discard"
+
 #: src/app/(app)/admin.tsx
 msgid "Odrzuć zgłoszenie"
 msgstr "Dismiss report"
@@ -1532,6 +1625,10 @@ msgstr "Discard the change"
 #: src/app/(app)/admin.tsx
 msgid "Odrzucenie zgłoszenia"
 msgstr "Report dismissed"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Odrzucić kwoty z paragonu?"
+msgstr "Discard the receipt amounts?"
 
 #. placeholder {0}: format.date(rates.data.table.ratesDate)
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
@@ -1650,6 +1747,11 @@ msgstr "Full expense form"
 msgid "Płacił ktoś inny albo dzielicie inaczej? Stuknij „+”."
 msgstr "Someone else paid, or splitting another way? Tap “+”."
 
+#. placeholder {0}: money(Math.round(amount / split.sharedBy.length))
+#: src/features/receipt-split/split-panel.tsx
+msgid "po {0} na osobę"
+msgstr "{0} per person"
+
 #: src/features/moderation/notice-editor.tsx
 msgid "Po angielsku"
 msgstr "In English"
@@ -1659,8 +1761,13 @@ msgid "Po polsku (opcjonalnie)"
 msgstr "In Polish (optional)"
 
 #: src/features/entries/use-entry-labels.ts
+#: src/features/receipt-split/item-editor-panel.tsx
 msgid "Po równo"
 msgstr "Equally"
+
+#: src/features/receipt-split/reading-panel.tsx
+msgid "Po stuknięciu wyślemy zdjęcie do OVHcloud, które odczyta pozycje. Możesz też wpisać kwoty ręcznie: stuknij w zdjęcie."
+msgstr "When you tap the button, we send the photo to OVHcloud, which reads the items. You can also type the amounts in yourself: tap the photo."
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Pobieram kurs EBC…"
@@ -1699,6 +1806,10 @@ msgstr "Enter a full address starting with https://."
 msgid "Podaj poprawny adres e-mail."
 msgstr "Enter a valid email address."
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Podaj sumę paragonu."
+msgstr "Enter the receipt total."
+
 #: src/app/(app)/new-group.tsx
 #: src/app/(app)/quick-bill.tsx
 msgid "Podaj swoje imię."
@@ -1729,13 +1840,25 @@ msgstr "Enter a version like 1.0.0."
 msgid "Podział"
 msgstr "Split"
 
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Podział kwoty"
+msgstr "How to split the amount"
+
 #: src/features/history/describe-change.ts
 msgid "Podział: {value}"
 msgstr "Split: {value}"
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Podziel po równo"
+msgstr "Split equally"
+
 #: src/app/(app)/admin.tsx
 msgid "Pokaż cały dziennik"
 msgstr "Show the whole log"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Pokaż listę"
+msgstr "Show the list"
 
 #: src/app/(app)/admin.tsx
 msgid "Pokaż w dzienniku"
@@ -1744,6 +1867,10 @@ msgstr "Show in the log"
 #: src/features/moderation/notice-editor.tsx
 msgid "Pokaż w okienku"
 msgstr "Show as a window"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Pokaż zdjęcie"
+msgstr "Show the photo"
 
 #: src/features/moderation/notice-editor.tsx
 msgid "Pokazuj bezterminowo"
@@ -1765,13 +1892,31 @@ msgstr "Show right away"
 msgid "Pokazuje salda i kto komu ile oddaje"
 msgstr "Shows balances and who pays whom how much"
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Pokrywa {payerName}"
+msgstr "{payerName} covers it"
+
 #: src/features/profile/about-section.tsx
 msgid "Polityka prywatności"
 msgstr "Privacy Policy"
 
+#: src/features/receipt-split/receipt-canvas.tsx
+msgid "Pomniejsz"
+msgstr "Zoom out"
+
+#: src/features/receipt-split/receipt-item-list.tsx
+#: src/features/receipt-split/split-panel.tsx
+msgid "Popraw"
+msgstr "Correct"
+
 #: src/features/moderation/notice-editor.tsx
 msgid "Popraw zaznaczone pola."
 msgstr "Correct the marked fields."
+
+#. placeholder {0}: labelOf(item)
+#: src/features/receipt-split/receipt-item-list.tsx
+msgid "Popraw: {0}"
+msgstr "Correct: {0}"
 
 #: src/features/onboarding/how-it-works.tsx
 msgid "Poprawki"
@@ -1798,6 +1943,10 @@ msgstr "In-app notices"
 msgid "Powiadomienia z tej grupy"
 msgstr "Notifications from this group"
 
+#: src/features/receipt-split/receipt-canvas.tsx
+msgid "Powiększ"
+msgstr "Zoom in"
+
 #: src/app/(app)/report.tsx
 msgid "Powód zgłoszenia"
 msgstr "Reason for the report"
@@ -1815,6 +1964,12 @@ msgstr "Former members"
 #: src/app/(app)/new-group.tsx
 msgid "Pozostałe osoby"
 msgstr "Other people"
+
+#. placeholder {0}: money(mismatch.itemsSum)
+#. placeholder {1}: money(mismatch.total)
+#: src/features/receipt-split/split-panel.tsx
+msgid "Pozycje dają {0}, a suma to {1}."
+msgstr "The items add up to {0}, but the total is {1}."
 
 #: src/features/entries/split-fields.tsx
 msgid "Pozycje osobiste"
@@ -1965,6 +2120,14 @@ msgstr "Settling up"
 msgid "rozliczone"
 msgstr "settled up"
 
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Różne kwoty"
+msgstr "Different amounts"
+
+#: src/features/photos/receipt-field.tsx
+msgid "Rozpisz kwoty na zdjęciu"
+msgstr "Assign amounts on the photo"
+
 #: src/features/entries/use-entry-labels.ts
 msgid "Rozrywka"
 msgstr "Entertainment"
@@ -1983,6 +2146,10 @@ msgstr "Balances ›"
 msgid "Saldo zmieniło się w międzyczasie. Sprawdź nowe kwoty i zapisz jeszcze raz."
 msgstr "The balance has changed in the meantime. Check the new amounts and save again."
 
+#: src/features/receipt-split/amount-keypad.tsx
+msgid "Separator dziesiętny"
+msgstr "Decimal separator"
+
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Serwer odrzucił wpis jako niepoprawny — na przykład jedna z osób we wpisie opuściła grupę."
 msgstr "The server rejected the entry as invalid, for example because a participant left the group."
@@ -1990,6 +2157,10 @@ msgstr "The server rejected the entry as invalid, for example because a particip
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Serwer odrzucił wpis."
 msgstr "The server rejected the entry."
+
+#: src/features/receipt-split/amount-keypad.tsx
+msgid "Skasuj cyfrę"
+msgstr "Delete a digit"
 
 #: src/features/balances/payout-details-box.tsx
 #: src/features/balances/settle-up-summary-actions.tsx
@@ -2069,6 +2240,11 @@ msgstr "Settlement: {from} → {to} · {expense}"
 msgid "spłatę {from} → {to}"
 msgstr "settlement {from} → {to}"
 
+#: src/features/receipt-split/receipt-item-list.tsx
+#: src/features/receipt-split/split-panel.tsx
+msgid "Sprawdź"
+msgstr "Check"
+
 #: src/app/(app)/activity.tsx
 #: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/index.tsx
@@ -2117,6 +2293,29 @@ msgstr "Tap the balance at the top of a group to see who pays back whom. Tabwick
 #: src/features/onboarding/how-it-works.tsx
 msgid "Stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami."
 msgstr "Tap the three dots at the top of the group, then “Send link” next to their name. Once signed in, they take over their profile with its expenses."
+
+#: src/features/receipt-split/total-editor-panel.tsx
+msgid "Suma paragonu"
+msgstr "Receipt total"
+
+#. placeholder {0}: format.amount(amount, split.currency)
+#: src/features/receipt-split/total-editor-panel.tsx
+msgid "Suma pozycji: {0}"
+msgstr "Sum of the items: {0}"
+
+#: src/features/receipt-split/split-panel.tsx
+msgid "Suma się zgadza, ale odczyt może się mylić. Sprawdź kwoty i przypisz je do osób."
+msgstr "The total matches, but the reading can be wrong. Check the amounts and assign them to people."
+
+#. placeholder {0}: format.amount(amount, split.currency)
+#: src/features/receipt-split/total-editor-panel.tsx
+msgid "Suma z paragonu: {0}"
+msgstr "Total on the receipt: {0}"
+
+#. placeholder {0}: format.amount(split.total, split.currency)
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Suma: {0}"
+msgstr "Total: {0}"
 
 #: src/app/(app)/settings/index.tsx
 msgid "Synchronizuj grupy między telefonami"
@@ -2287,6 +2486,10 @@ msgstr "Your email, sign-in methods, profile photo and payout details will be de
 msgid "Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu zostaną usunięte. W grupach zostanie po Tobie członek bez konta pod obecną nazwą, a wydatki i salda się nie zmienią. Tego nie można cofnąć."
 msgstr "Your email, sign-in methods, profile photo and payout details will be deleted. In your groups you will stay as a member without an account under your current name; expenses and balances stay the same. This can't be undone."
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Twój koszt"
+msgstr "Your cost"
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "Twój udział"
 msgstr "Your share"
@@ -2322,6 +2525,7 @@ msgstr "Your changes were not saved."
 #: src/features/activity/activity-row.tsx
 #: src/features/balances/balances-view.tsx
 #: src/features/entries/split-fields.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
 #: src/features/settlements/settlement-message.ts
 msgid "Ty"
 msgstr "You"
@@ -2444,6 +2648,7 @@ msgstr "Settings"
 
 #: src/app/(app)/admin.tsx
 #: src/features/entries/entry-actions-menu.tsx
+#: src/features/receipt-split/editor-actions.tsx
 msgid "Usuń"
 msgstr "Delete"
 
@@ -2732,6 +2937,11 @@ msgstr "Enter the amount and what it was for. Tabwick works out who pays back wh
 msgid "Wpisz na dole kwotę i za co. Zapiszemy, że płacisz Ty, i podzielimy po równo."
 msgstr "Enter the amount and what it was for below. We’ll record that you paid and split it equally."
 
+#: src/features/receipt-split/receipt-split-screen.tsx
+#: src/features/receipt-split/split-panel.tsx
+msgid "Wpisz sumę"
+msgstr "Enter the total"
+
 #: src/features/entries/split-fields.tsx
 msgid "Wpisz, ile zapłaciła co najmniej jedna osoba."
 msgstr "Enter how much at least one person paid."
@@ -2755,6 +2965,10 @@ msgstr "Income {amount}: {title}. Received by {recipients}. {date}."
 #: src/app/g/[token]/index.tsx
 msgid "Wróć"
 msgstr "Back"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Wróć do kwot"
+msgstr "Back to the amounts"
 
 #: src/components/group-not-found.tsx
 msgid "Wróć do listy grup"
@@ -2816,6 +3030,10 @@ msgstr "Choose an emoji."
 msgid "Wybierz kolor."
 msgstr "Choose a colour."
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Wybierz osobę i stuknij w zdjęcie obok kwoty."
+msgstr "Pick a person and tap the photo next to an amount."
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "Wybierz siebie, żeby wyróżnić swoje saldo i udział we wpisach."
 msgstr "Choose yourself to highlight your balance and your share of each entry."
@@ -2823,6 +3041,14 @@ msgstr "Choose yourself to highlight your balance and your share of each entry."
 #: src/app/(app)/new-group.tsx
 msgid "Wybierz walutę."
 msgstr "Choose a currency."
+
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Wybierz, czyja to kwota."
+msgstr "Choose whose amount this is."
+
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Wybierz, czyja to kwota. Bez wyboru zostaje nieprzypisana."
+msgstr "Choose whose amount this is. Without a choice it stays unassigned."
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Wybierz, komu oddaje – inną osobę niż oddającą."
@@ -2981,6 +3207,11 @@ msgstr "With whom"
 msgid "Z paragonem"
 msgstr "Receipt attached"
 
+#. placeholder {0}: format.amount(item.discount, currency)
+#: src/features/receipt-split/receipt-item-list.tsx
+msgid "z rabatem {0}"
+msgstr "with a discount of {0}"
+
 #: src/features/group-link/group-share-panel.tsx
 msgid "Z tym linkiem można dołączyć do grupy."
 msgstr "Anyone with this link can join the group."
@@ -2998,6 +3229,11 @@ msgstr "What for?"
 #: src/app/(app)/quick-bill.tsx
 msgid "Za co? np. Pizza u Kasi"
 msgstr "What for? e.g. Pizza at Kasia's"
+
+#. placeholder {0}: money(-remainder)
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Za dużo o {0}."
+msgstr "Too much by {0}."
 
 #: src/app/(auth)/sign-in.tsx
 msgid "Za dużo prób. Spróbuj ponownie za kilka minut."
@@ -3120,6 +3356,7 @@ msgstr "Reports closed: {0}"
 #: src/app/g/[token]/entries/[entryId].tsx
 #: src/components/modal-backdrop.tsx
 #: src/features/app-notices/inbox-notices.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
 msgid "Zamknij"
 msgstr "Close"
 
@@ -3203,6 +3440,7 @@ msgstr "The photo is too large (max {megabytes} MB)."
 #: src/features/entries/composer.tsx
 #: src/features/photos/receipt-field.tsx
 #: src/features/photos/receipt-photo.tsx
+#: src/features/receipt-split/receipt-canvas.tsx
 msgid "Zdjęcie paragonu"
 msgstr "Receipt photo"
 
@@ -3283,6 +3521,10 @@ msgstr "Reported title: {reported}"
 msgid "Zmiana powiadomienia w aplikacji"
 msgstr "In-app notice changed"
 
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Zmiany na tym ekranie nie trafią do wydatku."
+msgstr "The changes on this screen will not be added to the expense."
+
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Zmień"
 msgstr "Edit"
@@ -3295,6 +3537,19 @@ msgstr "Change email address"
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Zmień imię"
 msgstr "Rename"
+
+#. placeholder {0}: money(suggestion)
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Zmień na {0}, wtedy suma się zgadza"
+msgstr "Change to {0} so that the total matches"
+
+#: src/features/receipt-split/split-panel.tsx
+msgid "Zmień sumę"
+msgstr "Change the total"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Zmień sumę paragonu"
+msgstr "Change the receipt total"
 
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
@@ -3337,6 +3592,11 @@ msgstr "Member without an account again: {memberName}"
 #: src/app/(app)/people/index.tsx
 msgid "Zobacz jedno saldo z kimś, z kim dzielisz kilka grup."
 msgstr "See one balance with someone you share several groups with."
+
+#. placeholder {0}: money(remainder)
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Zostaje nieprzypisane: {0}"
+msgstr "Left unassigned: {0}"
 
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx

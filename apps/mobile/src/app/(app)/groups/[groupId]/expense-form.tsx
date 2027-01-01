@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { availableGroupActions, Category, defaultEntryDate, LocalDate, minorUnitDigits } from '@split-pay/shared';
 import { onlineManager, useQuery } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -57,6 +57,8 @@ import {
 } from '@/features/photos/photo-draft';
 import { receiptsQuery, uploadReceipt } from '@/features/photos/photos-query';
 import { ReceiptField } from '@/features/photos/receipt-field';
+import { type ReceiptSplit, receiptSplitFromForm, withReceiptSplit } from '@/features/receipt-split/receipt-split';
+import { receiptSplitSession } from '@/features/receipt-split/receipt-split-session';
 import { useFormatters } from '@/i18n/use-formatters';
 import { authClient } from '@/lib/auth-client';
 import { closeSheet } from '@/lib/close-sheet';
@@ -73,7 +75,8 @@ import { closeSheet } from '@/lib/close-sheet';
  * Secondary fields stay out of the way (#149): the currency is picked from the
  * amount's currency suffix, the rate shows only for a foreign currency, and
  * category, date and receipt sit in a collapsed "Więcej szczegółów" section
- * with a one-line summary.
+ * with a one-line summary. From the receipt, "Rozpisz kwoty na zdjęciu" opens the
+ * amounts on the photo (ADR-0036), which come back as the amount and the split.
  * With `?entryId=` it is the edit screen (#11, long-press "Edytuj" or "Edytuj"
  * in the entry detail): prefilled from the cached entry, saved with the
  * version it was based on; a version conflict closes it and marks the bubble.
@@ -127,6 +130,8 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
     const taken = pendingReceipt.get(group.id);
     return taken ? { kind: 'local', photo: taken } : { kind: 'none' };
   });
+  // The amounts on the receipt photo, kept while the form is open so that they can be corrected.
+  const [receiptSplit, setReceiptSplit] = useState<ReceiptSplit>();
   const [uploading, setUploading] = useState(false);
   const [receiptProblem, setReceiptProblem] = useState<PhotoProblem | null>(null);
   const [currencyPickerOpen, setCurrencyPickerOpen] = useState(false);
@@ -163,6 +168,26 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
     { kind: 'expense', label: t`Wydatek` },
     { kind: 'income', label: t`↓ Wpływ` },
   ];
+
+  const openReceiptSplit = (photoUri: string) => {
+    receiptSplitSession.open({
+      groupId: group.id,
+      entryId: editing?.id ?? id,
+      receipt,
+      photoUri,
+      split: receiptSplitFromForm(form, group.members, receiptSplit),
+      members: group.members,
+      myMemberId: me,
+      payerMemberId: form.payers.multiple || form.payerMemberId === '' ? null : form.payerMemberId,
+      onUploaded: (photoId) => setReceipt((current) => withUploadedReceipt(current, photoId)),
+      onDone: (split) => {
+        setReceiptSplit(split);
+        setForm((current) => withReceiptSplit(current, split, group.baseCurrency));
+        setErrors((current) => current.filter((f) => !['amount', 'rate', 'split'].includes(f)));
+      },
+    });
+    router.push({ pathname: '/groups/[groupId]/receipt-split', params: { groupId: group.id } });
+  };
 
   /**
    * The receipt's photo id, uploading a new photo first; `undefined` when the upload failed.
@@ -446,8 +471,10 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
                 problem={receiptProblem}
                 onChange={(next) => {
                   setReceipt(next);
+                  setReceiptSplit(undefined);
                   setReceiptProblem(null);
                 }}
+                onSplitAmounts={income ? undefined : openReceiptSplit}
               />
             ) : null}
           </>

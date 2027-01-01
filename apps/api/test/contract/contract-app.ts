@@ -2,6 +2,7 @@ import { createTestApp } from '../app';
 import { testDb } from '../db';
 import type { RateDay } from '../../src/rates/source';
 import { syncRates } from '../../src/rates/sync';
+import type { ReceiptReader } from '../../src/receipt-reading/receipt-reader';
 import type { ContractRequest, Exchange, Person } from './exchange';
 
 const EMAIL_CODE = '<code from the email>';
@@ -11,9 +12,19 @@ export const signInBody = (person: Person) => ({ email: emailOf(person), otp: EM
 
 const RATE_DAY: RateDay = { date: '2026-07-10', perEur: { PLN: '4.3157', USD: '1.0812' } };
 
+const receiptReader: ReceiptReader = {
+  read: async (_photo, { currency }) => ({
+    currency,
+    total: 9_000,
+    lines: [
+      { text: 'PIZZA', translation: 'pizza', amount: 9_000, discount: -500, box: { x: 0.1, y: 0.2, width: 0.8, height: 0.05 }, unsure: false },
+    ],
+  }),
+};
+
 /** The API as an installed app reaches it: over HTTP requests, naming its version (ADR-0033). */
 export async function createContractApp(appVersion: string) {
-  const { app, sentOtps, storage } = createTestApp();
+  const { app, sentOtps, storage } = createTestApp({ receiptReader });
   await syncRates(testDb.db, { fetchDays: async () => [RATE_DAY] }, RATE_DAY.date);
   const cookies = new Map<Person, string>();
 

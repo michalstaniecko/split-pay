@@ -80,6 +80,7 @@ export async function playScenario({ send, hasRoute }: ScenarioApi) {
 
   const receipt = await ania<{ photoId: string }>('POST', `${group}/receipts/uploads`, { entryId: id(201), ...PHOTO });
   await ania('POST', `${group}/receipts/uploads/${receipt.photoId}/complete`);
+  await ania('POST', `${group}/receipts/${receipt.photoId}/reading`, { language: 'pl', currency: 'PLN' });
   const paidByAnia = (amount: number) => ({ payers: [{ memberId: aniaMember, amount }] });
   const entry = { date: DAY, currency: 'PLN', rateToBase: '1', receiptPhotoId: null };
   const pizza = {

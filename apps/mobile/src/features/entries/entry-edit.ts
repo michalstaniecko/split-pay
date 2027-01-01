@@ -12,21 +12,13 @@ import {
 } from '@split-pay/shared';
 import { DetailedError } from 'hono/client';
 import { decimalSeparator } from '../../i18n/locale';
+import { decimalText } from './amount-input';
 import { parseKnownEntry } from './received-entry';
 import { type ExpenseForm, type ExpenseGroup, type ParsedExpenseForm, parseExpenseForm } from './expense-draft';
 import { initialPayersForm, initialSplitForm, type SplitForm } from './split-form';
 
 /** An entry the full form edits (expense or income). */
 export type FormEntry = Expense | Income;
-
-/** Minor units as plain decimal text ("123.45", "100"), no grouping — what the amount fields accept. */
-function decimalText(minor: MinorAmount, digits: number, separator: string): string {
-  if (digits === 0) return String(minor);
-  const text = String(minor).padStart(digits + 1, '0');
-  const whole = text.slice(0, -digits);
-  const fraction = text.slice(-digits).replace(/0+$/, '');
-  return fraction === '' ? whole : `${whole}${separator}${fraction}`;
-}
 
 const holders = (entry: FormEntry) => (entry.kind === 'expense' ? entry.payers : entry.recipients);
 

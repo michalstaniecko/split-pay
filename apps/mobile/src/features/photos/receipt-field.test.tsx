@@ -13,11 +13,11 @@ vi.mock('./ask-photo-source', () => ({ askPhotoSource: vi.fn() }));
 
 const { ReceiptField } = await import('./receipt-field');
 
-function renderField(draft: ReceiptDraft) {
+function renderField(draft: ReceiptDraft, onSplitAmounts?: () => void) {
   i18n.activate('pl');
   return render(
     <I18nProvider i18n={i18n}>
-      <ReceiptField draft={draft} storedUrl={undefined} problem={null} onChange={() => {}} />
+      <ReceiptField draft={draft} storedUrl={undefined} problem={null} onChange={() => {}} onSplitAmounts={onSplitAmounts} />
     </I18nProvider>,
   );
 }
@@ -38,5 +38,12 @@ describe('ReceiptField', () => {
     expect(html).not.toContain('Zrób nowe');
     expect(html).not.toContain('Z galerii');
     expect(html).not.toContain('Dodaj zdjęcie');
+  });
+
+  it('offers amounts on the photo only where the form can use them', () => {
+    const local: ReceiptDraft = { kind: 'local', photo };
+    expect(renderField(local, () => {})).toContain('Rozpisz kwoty na zdjęciu');
+    expect(renderField(local)).not.toContain('Rozpisz kwoty na zdjęciu');
+    expect(renderField({ kind: 'none' }, () => {})).not.toContain('Rozpisz kwoty na zdjęciu');
   });
 });
