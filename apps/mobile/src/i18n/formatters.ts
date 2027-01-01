@@ -16,6 +16,7 @@ export function createFormatters(locale: string) {
     /** For screen readers: the currency name spelled out, e.g. "45,50 złotego polskiego". */
     spokenAmount: (amount: MinorAmount, currency: CurrencyCode) =>
       formatAmount(amount, currency, locale, { currencyDisplay: 'name' }),
+    count: (value: number) => new Intl.NumberFormat(locale).format(value),
     date: (date: LocalDate) => formatDate(date, locale),
     /** With the short weekday, e.g. "czw., 17 gru 2026". */
     dateWithWeekday: (date: LocalDate) => formatDateWithWeekday(date, locale),

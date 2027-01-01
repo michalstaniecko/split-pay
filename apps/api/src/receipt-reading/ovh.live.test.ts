@@ -15,7 +15,7 @@ const reader = ovhReceiptReaderFromEnv(process.env);
 describe.skipIf(!receiptPath || !reader)('OVHcloud AI Endpoints (live)', () => {
   it('reads the lines of a receipt', { timeout: 90_000 }, async () => {
     const jpeg = new Uint8Array(await readFile(receiptPath!));
-    const reading = await reader!.read({ jpeg }, { language: 'pl', currency: 'EUR' });
+    const reading = await reader!.read({ jpeg }, { language: 'pl', currency: 'EUR' }, (usage) => console.log(usage));
     console.table(reading.lines.map(({ box, ...line }) => ({ ...line, placed: box !== null })));
     console.log({
       currency: reading.currency,

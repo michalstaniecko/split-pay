@@ -3,6 +3,7 @@ import { parseResponse } from 'hono/client';
 import { createApp } from '../src/app';
 import { createAuth } from '../src/auth';
 import type { ErrorReporter } from '../src/error-reporting';
+import type { ReadingLimits } from '../src/receipt-reading/reading-limits';
 import type { ReceiptReader } from '../src/receipt-reading/receipt-reader';
 import type { SignInLimits } from '../src/sign-in-code-cap';
 import { createApiClient } from '../src/client';
@@ -23,6 +24,7 @@ export function createTestApp(
     webUrl?: string;
     /** Receipt reading is off when omitted (ADR-0036). */
     receiptReader?: ReceiptReader;
+    readingLimits?: ReadingLimits;
     errorReporter?: ErrorReporter;
     storage?: MemoryStorage | null;
     adminEmails?: string[];

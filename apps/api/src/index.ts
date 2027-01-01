@@ -15,6 +15,8 @@ import { assertReviewAccountIsNotAdmin, reviewAccountFromEnv, type ReviewAccount
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { signInLimitsFromEnv, type SignInLimits } from './sign-in-code-cap';
 import { ovhReceiptReaderFromEnv } from './receipt-reading/ovh';
+import { type ReadingLimits, readingLimitsFromEnv } from './receipt-reading/reading-limits';
+import { startReadingRetentionJob } from './receipt-reading/reading-log';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
 import { frankfurterRateSource } from './rates/source';
@@ -124,6 +126,14 @@ if (!storage) console.warn('[photos] S3_* not set: receipt photos and avatars ar
 // OVH_AI_ENDPOINTS_URL are optional. Without the key the app offers only typing amounts by hand.
 const receiptReader = ovhReceiptReaderFromEnv(process.env);
 if (!receiptReader) console.warn('[receipt-reading] OVH_AI_ENDPOINTS_ACCESS_TOKEN not set: receipt reading is off');
+// RECEIPT_READINGS_PER_ACCOUNT / RECEIPT_READINGS_TOTAL: readings allowed in 24 hours, so abuse can't
+// run up the bill. Unset = the defaults; a value that is not a whole number stops the start.
+let readingLimits: ReadingLimits;
+try {
+  readingLimits = readingLimitsFromEnv(process.env);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
+}
 const app = createApp({
   auth,
   db,
@@ -137,6 +147,7 @@ const app = createApp({
   minSupported,
   ...(storage ? { storage } : {}),
   ...(receiptReader ? { receiptReader } : {}),
+  readingLimits,
 });
 // Daily ECB rates (ADR-0014); FRANKFURTER_URL points at a self-hosted instance if set.
 // Failed runs of background jobs go to Sentry too (tagged `job`), not only to the log.
@@ -162,6 +173,8 @@ startPushJob({
 if (storage) startPhotoRetentionJob({ db, storage, onError: reportJob('photo-retention') });
 // Daily: admin action log entries older than 12 months (#180, ADR-0030).
 startAdminActionRetentionJob({ db, onError: reportJob('admin-action-retention') });
+// Daily: receipt readings lose their account after 30 days and are deleted after 12 months (ADR-0036).
+startReadingRetentionJob({ db, onError: reportJob('receipt-reading-retention') });
 
 serve({ fetch: app.fetch, port }, (info) => {
   console.log(`API listening on http://localhost:${info.port}`);

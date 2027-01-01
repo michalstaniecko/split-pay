@@ -20,6 +20,7 @@ import {
   isUnknownUserEmail,
   useAdminActions,
 } from '@/features/moderation/moderation-query';
+import { AiUsageSection } from '@/features/moderation/ai-usage-section';
 import { NoticesSection } from '@/features/moderation/notices-section';
 import { photoCacheKey } from '@/features/photos/member-avatar';
 import { useLocale } from '@/i18n/locale-provider';
@@ -105,6 +106,8 @@ export default function AdminScreen() {
       <AdFreeSection grants={adFree.data} grantAdFree={actions.grantAdFree} revokeAdFree={actions.revokeAdFree} />
 
       <NoticesSection />
+
+      <AiUsageSection />
 
       <AdminLogSection target={logTarget} onShowAll={() => setLogTarget(null)} />
     </ScrollView>
