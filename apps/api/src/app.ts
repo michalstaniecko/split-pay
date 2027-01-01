@@ -18,6 +18,7 @@ import { deleteAccount } from './routes/account';
 import { activityRoutes } from './routes/activity';
 import { adminAiUsageRoutes } from './routes/admin-ai-usage';
 import { adminNoticeRoutes } from './routes/admin-notices';
+import { adminFeedbackRoutes, feedbackRoutes } from './routes/feedback';
 import { adminRoutes, reportRoutes } from './routes/moderation';
 import { linksRoutes } from './routes/group-links';
 import { groupsRoutes } from './routes/groups';
@@ -29,6 +30,7 @@ import { peopleRoutes } from './routes/people';
 import { publicViewRoutes } from './routes/public-view';
 import { quickBillsRoutes } from './routes/quick-bills';
 import { ratesRoutes } from './routes/rates';
+import type { IssueTracker } from './feedback/issue-tracker';
 import { defaultReadingLimits, type ReadingLimits } from './receipt-reading/reading-limits';
 import type { ReceiptReader } from './receipt-reading/receipt-reader';
 import type { ObjectStorage } from './storage/object-storage';
@@ -44,6 +46,8 @@ export interface AppDeps {
   storage?: ObjectStorage;
   /** Reads receipt lines (ADR-0036); off when omitted, and `receiptReading` in `/flags` says so. */
   receiptReader?: ReceiptReader;
+  /** Where admins send approved feedback; they can only read and dismiss it when omitted. */
+  issueTracker?: IssueTracker;
   /** Daily limits of receipt readings; `defaultReadingLimits` when omitted. */
   readingLimits?: ReadingLimits;
   /** Origin of the web app (`WEB_URL`), where link previews send people; unset until the domain exists. */
@@ -74,6 +78,7 @@ export const createApp = ({
   flags = defaultFeatureFlags,
   storage,
   receiptReader,
+  issueTracker,
   readingLimits = defaultReadingLimits,
   webUrl,
   webOrigins = [],
@@ -192,6 +197,18 @@ export const createApp = ({
       .route('/og', openGraphRoutes({ db, webUrl }))
       /** Content reporting and the admin panel (#27). */
       .route('/reports', reportRoutes({ db, requireUser }))
+      /** Feedback about the app, and sending it on to GitHub Issues. */
+      .route('/feedback', feedbackRoutes({ db, requireUser }))
+      .route(
+        '/admin/feedback',
+        adminFeedbackRoutes({
+          db,
+          requireUser,
+          requireAdmin,
+          issueTracker,
+          onIssueError: (error) => errorReporter?.captureJob(error, 'feedback-issue'),
+        }),
+      )
       .route(
         '/admin/ai-usage',
         adminAiUsageRoutes({ db, requireUser, requireAdmin, enabled: canReadReceipts, limits: readingLimits }),

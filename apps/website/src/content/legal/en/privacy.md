@@ -28,6 +28,8 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 
 **Reports and moderation.** If you report a photo, an entry, a member or a group: the reason, any details you write, who reported it, which account added the content, and for text a copy of what was reported (an entry's title, a member's name, or a group's name and emoji) as it was at that moment. If an account is blocked: its email address, the reason, which administrator blocked it and when. Every action of our administrators (removing a photo, removing reported text from an entry, member or group, dismissing a report, blocking or unblocking an account, granting or removing ad-free) is recorded in an action log: which administrator, what they did, to which account, photo or report, and the details, such as the reason for a block, the removed text or the email address of the account concerned. When an administrator removes reported text, it is also removed from the group's change history.
 
+**Feedback.** If you send feedback from your Profile: its kind and text, your account, the app version and platform, and when you sent it. An administrator can publish the text as an issue in the app's repository on GitHub, where anyone can read it. We add the app version and platform to it, but not your name or email address. Please don't put personal data in it.
+
 **Error reports.** When the app or the server fails, an error report with technical details (app version, device and system type, the failing request) and your account's internal ID, but not your email, name or IP address.
 
 **On your device.** The app keeps your session token in the system's secure storage and a copy of your groups in a local database, so it also works offline. **Local groups**, created without an account, stay only on your device and never reach our servers.
@@ -43,7 +45,8 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 - **Members of your groups** see the group's content, the names and avatars of its members, receipt photos, and the payout details of users in groups they share with you (so they know where to send money).
 - **Anyone holding a group link** can open the group preview on the web: the group's name, members' names, balances, the settle-up and the list of entries with amounts. The preview shows no photos, email addresses or payout details. Group links can be forwarded, so share them only with people you trust; any member can revoke the link.
 - **Link previews.** When a group link is pasted into a messenger, the preview shows the group's name and number of members.
-- **Our administrator** sees the reported content when handling a report (the photo, or the copy of the reported text and the content in its group), the blocked accounts and the action log.
+- **Our administrator** sees the reported content when handling a report (the photo, or the copy of the reported text and the content in its group), the blocked accounts and the action log. They also see the feedback you send, with your email address.
+- **Anyone** can read feedback that our administrator has published on GitHub, without your name and email address.
 
 ## Why we process it
 
@@ -54,6 +57,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 | Limits on receipt readings, detecting abuse and controlling costs | Account, time, result and usage of readings | Art. 6(1)(f): our legitimate interest in protecting the service from abuse and excessive costs |
 | Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
 | Handling reports of illegal content and moderation | Reports with copies of the reported text, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
+| Improving the app based on feedback | Feedback, the account that sent it, app version and platform | Art. 6(1)(f): our legitimate interest in improving the service |
 | Keeping a blocked user out, also after they delete their account | Email address of a blocked account, the reason and date of the block | Art. 6(1)(f): our legitimate interest in preventing abuse of the service |
 | Accountability of moderation and security of the service | Administrator action log | Art. 6(1)(f): our legitimate interest in a secure service and in being able to check and explain moderation decisions |
 | Backups | All data in the database | Art. 6(1)(f): protecting data against loss |
@@ -95,6 +99,7 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 - **Receipt readings:** the items that were read are not stored on our server. Which account a reading came from is deleted after 30 days, or with your account. The time, result and usage, no longer linked to an account, are deleted after 12 months.
 - **Avatars:** deleted with your account or when you replace them.
 - **Reports:** kept, with the copy of the reported text, as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.
+- **Feedback:** until you delete your account. Text already published on GitHub stays there; to have it removed, write to us.
 - **Account blocks:** as long as the block is active, also after the account is deleted (see [Deleting your account](#delete-account)). When we lift a block, we delete it together with the email address.
 - **Administrator action log:** 12 months from each entry; older entries are deleted by a daily job.
 - **Database backups:** kept for 7 days, then overwritten.

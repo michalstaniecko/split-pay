@@ -172,6 +172,7 @@ ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in pr
 WEB_URL=https://app-stage.splitpay.on.ihumbak.website            # the website's origin; link previews send people there
 WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origins allowed to sign in to the admin panel (ADR-0028), https only
 OVH_AI_ENDPOINTS_ACCESS_TOKEN=<AI Endpoints key> # optional, turns on receipt reading (ADR-0036); see Receipt reading
+GITHUB_ISSUES_TOKEN=<fine-grained token>         # optional, lets admins send feedback to GitHub; see Feedback
 RECEIPT_READINGS_PER_ACCOUNT=                    # optional, readings per account in 24 hours, default 20
 RECEIPT_READINGS_TOTAL=                          # optional, readings of all accounts in 24 hours, default 500
 MIN_APP_VERSION_IOS=                             # optional, oldest supported app version (ADR-0033); see Minimum app version
@@ -598,6 +599,16 @@ The limits count readings, not money. OVHcloud's own bill is in *Public Cloud �
 - Failures are in Sentry under `job: receipt-reading` with the HTTP status: 401/403 = a wrong or expired key, 404 = the model id is wrong or retired, 429 = over the limit of 400 requests a minute per project and model.
 - OVHcloud retires models. Before changing the model, run step 3 on a few receipts with the new id.
 
+## Feedback
+
+Admins turn users' feedback into GitHub issues from the admin panel. The API needs a token for that; without it they can only read and dismiss feedback.
+
+1. On GitHub: *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*. **Repository access**: *Only select repositories* → `split-pay`. **Permissions → Repository → Issues**: *Read and write*, nothing else. Issues are created as the token's owner.
+2. In Coolify, set `GITHUB_ISSUES_TOKEN` on the API application (runtime only) and **Restart**. `GITHUB_ISSUES_REPOSITORY` (`owner/name`) is optional, default `michalstaniecko/split-pay`. With a token on staging, feedback sent from the staging panel makes real issues there too.
+3. Check: the admin panel no longer says that sending to GitHub is off, and the API log has no `[feedback] GITHUB_ISSUES_TOKEN not set` at start.
+
+Failures are in Sentry under `job: feedback-issue` with the HTTP status: 401 = the token is wrong or expired, 403 = it lacks *Issues: write*, 404 = it has no access to the repository, 410 = issues are turned off there. The feedback stays open, so it can be sent again. To rotate, generate a new token, replace it in Coolify, **Restart**, then delete the old one.
+
 ## Push notifications
 
 The API sends pushes through the Expo push service, which forwards them to APNs (iOS) and FCM (Android). The APNs and FCM keys live only in Expo, never in the repo or Coolify.
@@ -695,6 +706,7 @@ Last checked: 2026-11-25 on staging.
 | `BETTER_AUTH_SECRET` (per environment) | Password manager, Coolify |
 | Database passwords (per environment) | Password manager, Coolify (`DATABASE_URL`) |
 | OVHcloud AI Endpoints access key (per environment) | Password manager, Coolify (`OVH_AI_ENDPOINTS_ACCESS_TOKEN`) |
+| GitHub token for feedback issues | Password manager, Coolify (`GITHUB_ISSUES_TOKEN`) |
 | ZeptoMail Send Mail token (per environment) | Password manager, Coolify (`ZEPTOMAIL_TOKEN`) |
 | Sentry DSNs | Coolify (API), build environment (app). Not secret, but kept out of the repo |
 | Sentry auth token (source maps) | Build environment only, when it exists |

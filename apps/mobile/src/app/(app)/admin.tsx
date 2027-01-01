@@ -7,6 +7,7 @@ import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles, withUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { TextInput } from '@/components/text-input';
+import { FeedbackSection } from '@/features/feedback/feedback-section';
 import { adminLogDetails, adminLogTargetEmail } from '@/features/moderation/admin-log';
 import {
   type AdFreeGrant,
@@ -37,7 +38,7 @@ const ReportPhoto = withUnistyles(Image);
 /**
  * Admin panel (#27): open reports of photos, entries, members and groups
  * (remove the photo or redact the text, #220; dismiss the report, block the
- * reported user), blocked accounts (unblock), ad-free
+ * reported user), users' feedback (send it to GitHub Issues or dismiss it), blocked accounts (unblock), ad-free
  * accounts (grant by email, revoke an admin grant; #135), in-app notices (#240) and the admin action
  * log (#185), all of it or one blocked account's entries. Reached from
  * Profile, and on the web at `/admin` (ADR-0028); the API allows it only to
@@ -80,6 +81,8 @@ export default function AdminScreen() {
       {reports.data.map((report) => (
         <ReportCard key={report.id} report={report} actions={actions} />
       ))}
+
+      <FeedbackSection />
 
       <Text style={styles.heading}>{t`Zablokowane konta`}</Text>
       {blocked.data.length === 0 ? <Text style={styles.muted}>{t`Brak zablokowanych kont.`}</Text> : null}
@@ -282,6 +285,8 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
     'notice.create': t`Dodanie powiadomienia w aplikacji`,
     'notice.update': t`Zmiana powiadomienia w aplikacji`,
     'notice.end': t`Zakończenie powiadomienia w aplikacji`,
+    'feedback.send': t`Wysłanie opinii do GitHub`,
+    'feedback.dismiss': t`Odrzucenie opinii`,
   };
   const label = (labels as Record<string, string | undefined>)[entry.action] ?? entry.action;
   const details = adminLogDetails(entry);
@@ -294,6 +299,10 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
         return t`Zgłoszenie`;
       case 'notice':
         return details.title ?? '—';
+      case 'feedback.send':
+        return details.issueUrl ?? '—';
+      case 'feedback.dismiss':
+        return t`Opinia`;
       case 'unknown':
         return email ?? '—';
       default:

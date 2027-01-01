@@ -15,6 +15,7 @@ import { assertReviewAccountIsNotAdmin, reviewAccountFromEnv, type ReviewAccount
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { signInLimitsFromEnv, type SignInLimits } from './sign-in-code-cap';
 import { ovhReceiptReaderFromEnv } from './receipt-reading/ovh';
+import { gitHubIssuesFromEnv } from './feedback/github-issues';
 import { type ReadingLimits, readingLimitsFromEnv } from './receipt-reading/reading-limits';
 import { startReadingRetentionJob } from './receipt-reading/reading-log';
 import { startPushJob } from './push/dispatch';
@@ -126,6 +127,14 @@ if (!storage) console.warn('[photos] S3_* not set: receipt photos and avatars ar
 // OVH_AI_ENDPOINTS_URL are optional. Without the key the app offers only typing amounts by hand.
 const receiptReader = ovhReceiptReaderFromEnv(process.env);
 if (!receiptReader) console.warn('[receipt-reading] OVH_AI_ENDPOINTS_ACCESS_TOKEN not set: receipt reading is off');
+// Feedback to GitHub Issues: GITHUB_ISSUES_TOKEN turns sending on, GITHUB_ISSUES_REPOSITORY is optional.
+let issueTracker: ReturnType<typeof gitHubIssuesFromEnv>;
+try {
+  issueTracker = gitHubIssuesFromEnv(process.env);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
+}
+if (!issueTracker) console.warn('[feedback] GITHUB_ISSUES_TOKEN not set: feedback cannot be sent to GitHub');
 // RECEIPT_READINGS_PER_ACCOUNT / RECEIPT_READINGS_TOTAL: readings allowed in 24 hours, so abuse can't
 // run up the bill. Unset = the defaults; a value that is not a whole number stops the start.
 let readingLimits: ReadingLimits;
@@ -147,6 +156,7 @@ const app = createApp({
   minSupported,
   ...(storage ? { storage } : {}),
   ...(receiptReader ? { receiptReader } : {}),
+  ...(issueTracker ? { issueTracker } : {}),
   readingLimits,
 });
 // Daily ECB rates (ADR-0014); FRANKFURTER_URL points at a self-hosted instance if set.

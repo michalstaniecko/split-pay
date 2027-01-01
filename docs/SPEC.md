@@ -215,6 +215,16 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
 - Moderation decisions send no notifications to the reporter, the reported user or the blocked user. A blocked user can still sign in, but sees only a "Konto zablokowane" screen whose only actions are signing out and account deletion ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)).
 - Moderation data after account deletion (#180): a report keeps its snapshot, without the link to the deleted account; a block keeps the normalized email until an admin unblocks it (the unblock deletes the row, ADR-0029); admin action log entries are deleted 12 months after they were written, by a daily job (ADR-0030).
 
+## Feedback
+
+- **"Podziel się opinią"** in Profile (signed in): a kind (new option; change or improvement; something doesn't work) and a text of up to 2000 characters, at most 10 a day per account. The form says that the text may be published on GitHub without the author. It is separate from [reporting content](#reporting-and-moderation).
+- Open feedback is listed in the admin panel with its author's email and the app version. Nothing leaves the API until an admin acts:
+  - **send to GitHub**: the admin edits the title and body, and the API creates an issue labelled `needs-triage` and `enhancement` or `bug`. It adds the app version and platform, never the author, and breaks `@mentions` so nobody is notified. Sending the same feedback twice at once makes one issue;
+  - **dismiss**.
+- Both close the feedback and go to the admin action log ([ADR-0030](./adr/0030-append-only-admin-action-log.md)), with the issue's address. The author is not notified.
+- Without `GITHUB_ISSUES_TOKEN` on the API, feedback can only be read and dismissed.
+- Feedback is deleted with its author's account; an issue made from it stays.
+
 ## Group and account lifecycle
 
 - **"Opuść grupę"** in Group info, above archive / delete. You cannot leave a group with a non-zero balance (warning + block). Leaving keeps your member as a member without an account (same name), so entries and balances stay intact and it can be claimed again.
