@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { type CurrencyCode, RECEIPT_READING_LIMITS, type ReceiptReading, type ReceiptReadingError } from '@split-pay/shared';
 import { onlineManager, useMutation } from '@tanstack/react-query';
 import { DetailedError, parseResponse } from 'hono/client';
+import { useRef } from 'react';
 import { useLocale } from '@/i18n/locale-provider';
 import { api } from '@/lib/api';
 import { type PhotoProblem, photoProblem, receiptPhotoIdToSave } from '../photos/photo-draft';
@@ -50,12 +51,15 @@ async function uploadedPhotoId({ groupId, entryId, receipt, onUploaded }: Receip
 /** Has the receipt read by the API (ADR-0036), uploading a photo that isn't in the bucket yet. */
 export function useReceiptReading(session: ReceiptSplitSession, onRead: (reading: ReceiptReading) => void) {
   const { locale } = useLocale();
+  /** Trying again after a failed reading must not use up another upload of the entry's limit. */
+  const uploadedId = useRef<string | null>(null);
   return useMutation({
     // Without this an offline press would wait for the network instead of saying so.
     networkMode: 'always',
     mutationFn: async (currency: CurrencyCode) => {
       if (!onlineManager.isOnline()) throw new ReceiptReadingProblem({ kind: 'offline' });
-      const photoId = await uploadedPhotoId(session);
+      const photoId = uploadedId.current ?? (await uploadedPhotoId(session));
+      uploadedId.current = photoId;
       try {
         return await parseResponse(
           api.groups[':groupId'].receipts[':photoId'].reading.$post({
