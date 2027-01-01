@@ -5,8 +5,18 @@ import type { ReceiptReading, ReceiptReadingRequest } from '@split-pay/shared';
  * this port, like the photo bucket. Implementation: `ovhReceiptReader` (`./ovh`).
  */
 export interface ReceiptReader {
-  /** Throws `UnreadableReceiptError` when the photo shows no lines, any other error when the provider fails. */
-  read(photo: ReceiptPhoto, request: ReceiptReadingRequest): Promise<ReceiptReading>;
+  /**
+   * Throws `UnreadableReceiptError` when the photo shows no lines, any other error when the
+   * provider fails. `onUsage` gets what the request used, also when its answer turns out to be useless.
+   */
+  read(photo: ReceiptPhoto, request: ReceiptReadingRequest, onUsage: (usage: TokenUsage) => void): Promise<ReceiptReading>;
+}
+
+/** What one request cost, in the provider's tokens. */
+export interface TokenUsage {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
 }
 
 export interface ReceiptPhoto {

@@ -651,13 +651,13 @@ msgstr "The log is empty."
 msgid "Dziennik konta: {0}"
 msgstr "Admin action log for {0}"
 
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Dzienny limit odczytów w całej aplikacji został wykorzystany. Kwoty możesz wpisać ręcznie."
+msgstr "The daily limit of readings for the whole app is used up. You can type the amounts in yourself."
+
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Dzisiaj"
 msgstr "Today"
-
-#: src/features/receipt-split/receipt-reading.ts
-msgid "Dzisiejszy limit {perDay} odczytów został wykorzystany. Kwoty możesz wpisać ręcznie."
-msgstr "Today's limit of {perDay} readings is used up. You can type the amounts in yourself."
 
 #: src/features/photos/photo-messages.ts
 msgid "Dzisiejszy limit {perDay} zdjęć został wykorzystany. Spróbuj jutro."
@@ -955,6 +955,10 @@ msgstr "The end must be after the start."
 msgid "Konta bez reklam"
 msgstr "Ad-free accounts"
 
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Konta z największą liczbą odczytów"
+msgstr "Accounts with the most readings"
+
 #: src/app/(app)/_layout.tsx
 msgid "Konto"
 msgstr "Account"
@@ -1114,6 +1118,12 @@ msgstr "Licence: GNU AGPL v3"
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Liczymy tylko aktywne grupy, bez zarchiwizowanych."
 msgstr "Only active groups count, not archived ones."
+
+#. placeholder {0}: format.count(usage.limits.total)
+#. placeholder {1}: format.count(usage.limits.perAccount)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Limit na 24 godziny: {0} łącznie, {1} na konto"
+msgstr "Limit per 24 hours: {0} in total, {1} per account"
 
 #: src/app/(app)/_layout.tsx
 #: src/features/groups/group-info-links.tsx
@@ -1381,6 +1391,10 @@ msgstr "Couldn't load the entries."
 msgid "Nie udało się wczytać zdjęcia paragonu."
 msgstr "Couldn't load the receipt photo."
 
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Nie udało się wczytać zużycia AI."
+msgstr "Could not load the AI usage."
+
 #: src/app/(auth)/sign-in.tsx
 msgid "Nie udało się wysłać kodu. Spróbuj ponownie."
 msgstr "Couldn't send the code. Please try again."
@@ -1479,6 +1493,11 @@ msgstr "unassigned"
 #: src/features/receipt-split/split-panel.tsx
 msgid "Nieprzypisane {0}"
 msgstr "Unassigned {0}"
+
+#. placeholder {0}: format.count(sums.failed)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "nieudane: {0}"
+msgstr "failed: {0}"
 
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/g/[token]/entries/[entryId].tsx
@@ -1579,6 +1598,10 @@ msgstr "Unblock"
 msgid "Odczyt jest teraz niedostępny. Kwoty możesz wpisać ręcznie."
 msgstr "Reading is unavailable right now. You can type the amounts in yourself."
 
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Odczyt paragonów jest wyłączony na tym serwerze."
+msgstr "Receipt reading is off on this server."
+
 #: src/features/receipt-split/receipt-reading.ts
 msgid "Odczyt wymaga internetu. Kwoty możesz wpisać ręcznie."
 msgstr "Reading needs an internet connection. You can type the amounts in yourself."
@@ -1590,6 +1613,11 @@ msgstr "Read the amounts"
 #: src/features/receipt-split/reading-panel.tsx
 msgid "Odczytuję pozycje. To może potrwać kilkanaście sekund."
 msgstr "Reading the items. This can take several seconds."
+
+#. placeholder {0}: format.count(sums.readings)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Odczyty: {0}"
+msgstr "Readings: {0}"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/people/[userId]/index.tsx
@@ -1686,6 +1714,14 @@ msgstr "People"
 #: src/app/(app)/people/pin.tsx
 msgid "Osoby z kontem, z którymi masz wspólne aktywne grupy."
 msgstr "People with an account who share an active group with you."
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Ostatnie 24 godziny"
+msgstr "Last 24 hours"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Ostatnie 30 dni"
+msgstr "Last 30 days"
 
 #: src/app/(app)/admin.tsx
 msgid "Otwarte zgłoszenia"
@@ -2260,6 +2296,7 @@ msgstr "Check"
 #: src/features/balances/payout-details-box.tsx
 #: src/features/group-link/group-share-panel.tsx
 #: src/features/moderation/admin-gate.tsx
+#: src/features/moderation/ai-usage-section.tsx
 #: src/features/moderation/notices-section.tsx
 #: src/features/notifications/nudge-button.tsx
 #: src/features/people/people-gate.tsx
@@ -2457,6 +2494,12 @@ msgstr "This is your profile — claim it in the app"
 msgid "Tobie"
 msgstr "you"
 
+#. placeholder {0}: format.count(sums.inputTokens)
+#. placeholder {1}: format.count(sums.outputTokens)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Tokeny: {0} wejściowych, {1} wyjściowych"
+msgstr "Tokens: {0} input, {1} output"
+
 #: src/features/entries/use-entry-labels.ts
 msgid "Transport"
 msgstr "Transport"
@@ -2481,6 +2524,10 @@ msgstr "Light/dark mode"
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Tu nic sobie nie oddajecie. Każde z was może mieć spłaty z innymi osobami."
 msgstr "You owe each other nothing here. Each of you may still have payments with others."
+
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Twój dzienny limit odczytów został wykorzystany. Kwoty możesz wpisać ręcznie."
+msgstr "Your daily limit of readings is used up. You can type the amounts in yourself."
 
 #: src/features/profile/delete-account-section.tsx
 msgid "Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu zostaną usunięte. W grupach zostanie po Tobie członek bez konta „Usunięte konto”, a wydatki i salda się nie zmienią. Tego nie można cofnąć."
@@ -2839,6 +2886,14 @@ msgstr "Currency: {0}. Change currency"
 #: src/app/(app)/admin.tsx
 msgid "Wczytaj starsze"
 msgstr "Load older entries"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Według dni (UTC)"
+msgstr "By day (UTC)"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Według modeli"
+msgstr "By model"
 
 #: src/features/moderation/notices-section.tsx
 msgid "wersje do {maxVersion}"
@@ -3610,6 +3665,10 @@ msgstr "Take a photo, then fill in the expense"
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 msgid "Zrobię to później"
 msgstr "I'll do it later"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Zużycie AI (odczyt paragonów)"
+msgstr "AI usage (receipt reading)"
 
 #: src/features/entries/entry-detail-body.tsx
 msgid "Zwrócone"

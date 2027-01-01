@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { type CurrencyCode, RECEIPT_READING_LIMITS, type ReceiptReading, type ReceiptReadingError } from '@split-pay/shared';
+import { type CurrencyCode, type ReceiptReading, type ReceiptReadingError } from '@split-pay/shared';
 import { onlineManager, useMutation } from '@tanstack/react-query';
 import { DetailedError, parseResponse } from 'hono/client';
 import { useRef } from 'react';
@@ -25,6 +25,7 @@ export class ReceiptReadingProblem extends Error {
 const readingErrors: readonly ReceiptReadingError[] = [
   'receipt_reading_unavailable',
   'daily_reading_limit',
+  'total_reading_limit',
   'receipt_unreadable',
   'receipt_reading_failed',
 ];
@@ -78,10 +79,10 @@ export function useReceiptReading(session: ReceiptSplitSession, onRead: (reading
 export function useReadingProblemMessage(): (error: unknown) => string {
   const { t } = useLingui();
   const photoMessages = usePhotoProblemMessages();
-  const perDay = RECEIPT_READING_LIMITS.maxPerDay;
   const byCode: Record<ReceiptReadingError, string> = {
     receipt_reading_unavailable: t`Odczyt jest teraz niedostępny. Kwoty możesz wpisać ręcznie.`,
-    daily_reading_limit: t`Dzisiejszy limit ${perDay} odczytów został wykorzystany. Kwoty możesz wpisać ręcznie.`,
+    daily_reading_limit: t`Twój dzienny limit odczytów został wykorzystany. Kwoty możesz wpisać ręcznie.`,
+    total_reading_limit: t`Dzienny limit odczytów w całej aplikacji został wykorzystany. Kwoty możesz wpisać ręcznie.`,
     receipt_unreadable: t`Na zdjęciu nie widać pozycji paragonu. Kwoty możesz wpisać ręcznie.`,
     receipt_reading_failed: t`Nie udało się odczytać paragonu. Spróbuj ponownie albo wpisz kwoty ręcznie.`,
   };

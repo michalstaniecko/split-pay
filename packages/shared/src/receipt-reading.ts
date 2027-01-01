@@ -6,8 +6,10 @@ import { CurrencyCode, MinorAmount, PositiveMinorAmount } from './money';
  * photo, people check them and assign them to members. Nothing read is stored.
  */
 export const RECEIPT_READING_LIMITS = {
-  /** Readings per account in any 24 hours; each one costs money at the provider. */
-  maxPerDay: 30,
+  /** Readings per account in any 24 hours, unless the API is configured otherwise; each one costs money at the provider. */
+  maxPerDay: 20,
+  /** Readings of all accounts together in any 24 hours, unless the API is configured otherwise. */
+  maxPerDayInTotal: 500,
   /** Lines kept from one receipt. */
   maxLines: 150,
 } as const;
@@ -57,5 +59,6 @@ export type ReceiptReading = z.infer<typeof ReceiptReading>;
 export type ReceiptReadingError =
   | 'receipt_reading_unavailable'
   | 'daily_reading_limit'
+  | 'total_reading_limit'
   | 'receipt_unreadable'
   | 'receipt_reading_failed';
