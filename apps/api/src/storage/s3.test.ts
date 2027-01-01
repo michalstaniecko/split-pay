@@ -91,6 +91,25 @@ describe('s3Storage', () => {
     await expect(refused.inspectObject('a.jpg')).rejects.toThrow(/^object storage refused to inspect a\.jpg: 403$/);
   });
 
+  it('reads the bytes of an object; a missing one gives null and a refusal throws', async () => {
+    const urls: URL[] = [];
+    const answering = (response: Response) =>
+      s3Storage({
+        ...awsExample,
+        fetch: async (url) => {
+          urls.push(new URL(String(url)));
+          return response;
+        },
+      });
+    expect(await answering(new Response(new Uint8Array([1, 2, 3]))).readObject('a.jpg')).toEqual(new Uint8Array([1, 2, 3]));
+    expect(urls[0]?.origin).toBe('https://examplebucket.s3.amazonaws.com');
+    expect(urls[0]?.searchParams.has('X-Amz-Signature')).toBe(true);
+    expect(await answering(new Response(null, { status: 404 })).readObject('a.jpg')).toBeNull();
+    await expect(answering(new Response('denied', { status: 403 })).readObject('a.jpg')).rejects.toThrow(
+      /^object storage refused to read a\.jpg: 403$/,
+    );
+  });
+
   it('deletes each object with a signed DELETE request', async () => {
     const calls: { url: string; init: RequestInit | undefined }[] = [];
     const storage = s3Storage({

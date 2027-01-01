@@ -176,6 +176,13 @@
       "when": 1798387304806,
       "tag": "0024_pinned_people",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798814947091,
+      "tag": "0025_receipt_readings",
+      "breakpoints": true
     }
   ]
 }

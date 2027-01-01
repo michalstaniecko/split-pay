@@ -28,6 +28,7 @@ import { peopleRoutes } from './routes/people';
 import { publicViewRoutes } from './routes/public-view';
 import { quickBillsRoutes } from './routes/quick-bills';
 import { ratesRoutes } from './routes/rates';
+import type { ReceiptReader } from './receipt-reading/receipt-reader';
 import type { ObjectStorage } from './storage/object-storage';
 
 export interface AppDeps {
@@ -39,6 +40,8 @@ export interface AppDeps {
   flags?: FeatureFlags;
   /** Photo bucket (ADR-0006); photo routes answer 503 when omitted. */
   storage?: ObjectStorage;
+  /** Reads receipt lines (ADR-0036); off when omitted, and `receiptReading` in `/flags` says so. */
+  receiptReader?: ReceiptReader;
   /** Origin of the web app (`WEB_URL`), where link previews send people; unset until the domain exists. */
   webUrl?: string | undefined;
   /**
@@ -66,6 +69,7 @@ export const createApp = ({
   adminEmails = [],
   flags = defaultFeatureFlags,
   storage,
+  receiptReader,
   webUrl,
   webOrigins = [],
   errorReporter,
@@ -75,6 +79,7 @@ export const createApp = ({
   // A blocked session (#48) passes only where `blocked-session.ts` allows.
   const requireUser = createRequireUser(auth, db);
   const requireAdmin = createRequireAdmin(adminEmails);
+  const canReadReceipts = storage !== undefined && receiptReader !== undefined;
   // The admin panel on the web (ADR-0028): only the web origins, with the session cookie.
   const webCorsFor = (allowMethods: string[]) =>
     cors({
@@ -123,7 +128,7 @@ export const createApp = ({
       /** The deployed commit. Public: release scripts check that production has the API a build needs. */
       .get('/version', (c) => c.json({ commit }))
       /** Feature flags. Public: the app reads them before and without signing in. */
-      .get('/flags', (c) => c.json<FeatureFlags>({ ...flags }))
+      .get('/flags', (c) => c.json<FeatureFlags>({ ...flags, receiptReading: canReadReceipts }))
       /** What the app checks on start, with the notices for the calling build (ADR-0033). Public and open to every version, like `/flags`. */
       .get('/app-config', async (c) =>
         c.json<AppConfig>({ minSupported, notices: await noticesFor(db, c.get('clientVersion'), new Date()) }),
@@ -158,7 +163,16 @@ export const createApp = ({
       /** Push notifications (#24): this device's token and the global switch. */
       .route('/me/push-tokens', myPushTokenRoutes({ db, requireUser }))
       .route('/me/notifications', myNotificationSettingsRoutes({ db, requireUser }))
-      .route('/groups', groupsRoutes({ db, requireUser, storage }))
+      .route(
+        '/groups',
+        groupsRoutes({
+          db,
+          requireUser,
+          storage,
+          receiptReader,
+          onReadingError: (error) => errorReporter?.captureJob(error, 'receipt-reading'),
+        }),
+      )
       /** Activity: changes from all my groups, newest first (#21). */
       .route('/activity', activityRoutes({ db, requireUser }))
       /** People I share groups with and the balance with each across them (ADR-0035). */
