@@ -157,6 +157,11 @@ export default function AppLayout() {
             name="groups/[groupId]/receipt"
             options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }}
           />
+          {/* Amounts on the receipt photo (ADR-0036): covers the expense form it was opened from. */}
+          <Stack.Screen
+            name="groups/[groupId]/receipt-split"
+            options={{ presentation: 'fullScreenModal', headerShown: false }}
+          />
           {/* People across groups (ADR-0035). */}
           <Stack.Screen name="people/index" options={{ title: t`Osoby` }} />
           <Stack.Screen

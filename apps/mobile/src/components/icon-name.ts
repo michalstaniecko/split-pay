@@ -23,6 +23,11 @@ export const ICON_NAMES = [
   'Settings',
   'Flag',
   'Pin',
+  'Plus',
+  'Minus',
+  'List',
+  'Undo2',
+  'Delete',
   // Classic's category glyphs.
   'ShoppingCart',
   'Utensils',

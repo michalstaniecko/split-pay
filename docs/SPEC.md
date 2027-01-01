@@ -69,7 +69,18 @@ Confirmed decisions about the shapes in `packages/shared` (the source of truth f
 3. **Shares / weights** (e.g. 2:1:1).
 4. **Common + personal**: the total amount minus personal items assigned to specific people, the rest split equally (e.g. "Tomek's personal items: 24 PLN").
 
-Percentages — no (they are shares in another form). Splitting by receipt line items (OCR) — v2.
+Percentages — no (they are shares in another form). Splitting by what is on the receipt: see [Amounts on the receipt photo](#amounts-on-the-receipt-photo).
+
+### Amounts on the receipt photo
+
+From the receipt in the expense form (add and edit, expenses only), "Rozpisz kwoty na zdjęciu" opens the photo full screen ([ADR-0036](./adr/0036-receipt-reading-with-ovhcloud-ai-endpoints.md)).
+
+- **By hand**: pick a person, tap the photo next to an amount and type it. An amount can be shared evenly by several people or split into different amounts.
+- **Receipt reading** ("Odczytaj kwoty"): a vision model proposes the receipt lines with their place on the photo and a name in the app's language. Tapping a line gives it to the picked person. Lines the model wasn't sure of are marked. When the lines don't add up to the total, the screen says so and offers a correction. The photo is sent only after the tap, and the screen says where it goes.
+- **Unassigned part** ("Nieprzypisane"): split equally among the form's participants, or covered by the payer.
+- The result is an ordinary **common + personal** split, so older app versions show it. The items themselves are not saved: they stay while the form is open.
+- A receipt in another currency switches the entry's currency. A total already typed in the same currency is kept, and the printed one is offered.
+- Limits (`RECEIPT_READING_LIMITS` in `@split-pay/shared`): 30 readings per account in 24 hours. Reading is shown only when the API has a receipt reader (`receiptReading` in `/flags`); typing by hand works without it. Not available in local groups, which have no photos.
 
 ### Income
 
@@ -351,6 +362,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 - Local groups without an account (device only)
 - Days × people stats, categories
 - Receipt photo, avatar
+- Amounts on the receipt photo, receipt reading (1.2.0)
 - View-only web
 - Chat-style layout: inbox, Conversation, Group info ([ADR-0017](./adr/0017-chat-style-navigation.md))
 - Search, unread markers, day strip
@@ -365,7 +377,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 
 ### v2
 
-- Receipt OCR (possibly as a separate Python microservice)
+- Saving the receipt lines with the expense
 - Custom categories per group
 - CSV / PDF export
 - More languages (up to 15+), RTL

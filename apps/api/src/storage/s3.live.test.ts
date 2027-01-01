@@ -28,6 +28,7 @@ describe.skipIf(!storage)('s3Storage against a real store', () => {
       const read = await fetch(await s3.signedReadUrl(key, { expiresInSeconds: 60 }));
       expect(read.status).toBe(200);
       expect(new Uint8Array(await read.arrayBuffer())).toEqual(body);
+      expect(await s3.readObject(key)).toEqual(body);
     } finally {
       await s3.deleteObjects([key]);
     }

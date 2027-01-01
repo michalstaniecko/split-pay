@@ -1,7 +1,7 @@
 ---
 title: Privacy policy
 description: How Tabwick handles your data, who processes it, how long we keep it and how to delete your account.
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 
 This policy explains how the Tabwick app (iOS, Android and the group preview on the web) and the website tabwick.app handle personal data. Tabwick is published by iHumbak. To delete your account, go straight to [Deleting your account](#delete-account). The rules for using the app are in the [terms of service](/terms).
@@ -17,6 +17,8 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 **Group content.** Everything you and other members add to a group: the group's name, dates and settings, members and their names, attendance, expenses, incomes, settlements, categories, amounts and currencies, and the change history (including earlier names of members, so a change can be undone). Members without an account are added by others under a name they choose; that name is the only data we hold about them.
 
 **Receipt photos and avatars.** A photo you attach to an entry, and your avatar. The app shrinks each photo and removes its EXIF metadata, including GPS location, on your device before uploading it.
+
+**Receipt reading.** If you tap **Read the amounts** on a receipt photo, we send that photo, the app language and the currency of the entry to OVHcloud, where an AI model reads the items, their prices and their place on the photo. We do not send your name, your email address or the names of group members, but the photo shows everything printed on the receipt, such as the shop, the date or the last digits of a card. Nothing is sent until you tap, and you can always type the amounts in yourself. The items that were read are shown on your device and are not stored on our server; the expense keeps only the amount per person. We store the time of each reading, to apply the daily limit.
 
 **Payout details.** If you enter them in your Profile: a bank account number and a BLIK phone number.
 
@@ -48,6 +50,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 | Purpose | Data | Legal basis (GDPR) |
 |---|---|---|
 | Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, pinned people, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
+| Reading the items from a receipt photo, when you ask for it | The receipt photo, app language, currency, times of readings | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
 | Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
 | Handling reports of illegal content and moderation | Reports with copies of the reported text, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
 | Keeping a blocked user out, also after they delete their account | Email address of a blocked account, the reason and date of the block | Art. 6(1)(f): our legitimate interest in preventing abuse of the service |
@@ -69,6 +72,7 @@ We use the following providers, bound by data processing agreements:
 |---|---|---|
 | Hetzner Online GmbH (Germany) | Server and database hosting | Falkenstein, Germany (EU) |
 | Cloudflare, Inc. (USA) — R2 | Storage of receipt photos, avatars and database backups | Buckets in the EU jurisdiction |
+| OVHcloud (OVH SAS, France) — AI Endpoints | Reading the items from a receipt photo, only when you ask for it | Gravelines, France (EU) |
 | Zoho Corporation — ZeptoMail | Sending sign-in code emails | EU data centre |
 | Functional Software, Inc. (USA) — Sentry | Error reports | EU region (Germany) |
 | Expo (650 Industries, Inc., USA) | Delivering push notifications, via Apple Push Notification service and Firebase Cloud Messaging (Google) | USA |
@@ -76,6 +80,8 @@ We use the following providers, bound by data processing agreements:
 **Ads.** Google Ireland Limited (Ireland) and Google LLC (USA) provide AdMob. For ads, Google is an independent controller, not our processor: it decides how it uses ad data under its own [privacy policy](https://policies.google.com/privacy). Google explains this in [How Google uses information from sites or apps that use our services](https://policies.google.com/technologies/partner-sites). Google LLC is certified under the [EU–US Data Privacy Framework](https://www.dataprivacyframework.gov/).
 
 Exchange rates come from the European Central Bank through Frankfurter; we send it no personal data.
+
+**Receipt reading.** OVHcloud states that it does not store or share the data sent to its AI models during or after use.
 
 **Transfers outside the EU.** Cloudflare and Sentry are US companies; our data is stored in the EU, but the company may access it from the US. Expo, Apple and Google process push tokens and notification text in the US, and Google may process ad data there. These transfers are covered by the EU–US Data Privacy Framework where the provider is certified, and otherwise by the European Commission's standard contractual clauses in the provider's data processing agreement (for Cloudflare: the Cloudflare DPA). You can ask us for a copy of the safeguards.
 
@@ -85,6 +91,7 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 - **Pinned people:** until you unpin them, or until your account or theirs is deleted.
 - **Group content:** as long as the group exists. Deleting a group is permanent. Group content stays after you leave a group, another member removes you from it, or you delete your account, because other members' balances depend on it (see [Deleting your account](#delete-account)).
 - **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
+- **Receipt readings:** the items that were read are not stored on our server. The time of a reading is deleted with your first reading after 24 hours have passed, or with your account.
 - **Avatars:** deleted with your account or when you replace them.
 - **Reports:** kept, with the copy of the reported text, as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.
 - **Account blocks:** as long as the block is active, also after the account is deleted (see [Deleting your account](#delete-account)). When we lift a block, we delete it together with the email address.

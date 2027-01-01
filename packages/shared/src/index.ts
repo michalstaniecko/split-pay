@@ -24,6 +24,7 @@ export * from './payout-details';
 export * from './people';
 export * from './photos';
 export * from './rates';
+export * from './receipt-reading';
 export * from './redaction';
 export * from './reports';
 export * from './settle-up';

@@ -1,7 +1,7 @@
 ---
 title: Polityka prywatności
 description: Jak Tabwick przetwarza Twoje dane, kto je przetwarza, jak długo je przechowujemy i jak usunąć konto.
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 
 Ta polityka wyjaśnia, jak aplikacja Tabwick (iOS, Android oraz podgląd grupy w przeglądarce) i strona tabwick.app przetwarzają dane osobowe. Wydawcą Tabwick jest iHumbak. Jeśli chcesz usunąć konto, przejdź od razu do sekcji [Usuwanie konta](#delete-account). Zasady korzystania z aplikacji opisuje [regulamin](/pl/terms).
@@ -17,6 +17,8 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 **Zawartość grup.** Wszystko, co Ty i inni członkowie dodajecie do grupy: nazwa, daty i ustawienia grupy, członkowie i ich nazwy, obecność, wydatki, wpływy, spłaty, kategorie, kwoty i waluty oraz historia zmian (także wcześniejsze nazwy członków, by dało się cofnąć zmianę). Członków bez konta dodają inni, pod wybraną przez siebie nazwą – to jedyna informacja, jaką o nich mamy.
 
 **Zdjęcia paragonów i zdjęcia profilowe.** Zdjęcie dołączone do wpisu oraz Twoje zdjęcie profilowe. Przed wysłaniem aplikacja zmniejsza każde zdjęcie i usuwa z niego metadane EXIF, w tym lokalizację GPS – jeszcze na Twoim urządzeniu.
+
+**Odczyt paragonu.** Jeśli przy zdjęciu paragonu stukniesz **Odczytaj kwoty**, wyślemy to zdjęcie, język aplikacji i walutę wpisu do OVHcloud, gdzie model AI odczyta pozycje, ich ceny i położenie na zdjęciu. Nie wysyłamy Twojej nazwy, adresu e-mail ani nazw członków grupy, ale na zdjęciu widać wszystko, co wydrukowano na paragonie, np. sklep, datę albo ostatnie cyfry karty. Przed stuknięciem niczego nie wysyłamy, a kwoty zawsze możesz wpisać ręcznie. Odczytane pozycje widać na Twoim urządzeniu i nie zapisujemy ich na naszym serwerze; w wydatku zostają tylko kwoty na osobę. Zapisujemy czas każdego odczytu, żeby stosować dzienny limit.
 
 **Dane do spłaty.** Jeśli podasz je w Profilu: numer konta bankowego i numer telefonu do BLIK.
 
@@ -48,6 +50,7 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 | Cel | Dane | Podstawa prawna (RODO) |
 |---|---|---|
 | Działanie aplikacji: konto, logowanie, grupy, salda, synchronizacja, powiadomienia | Konto, zawartość grup, zdjęcia, dane do spłaty, przypięte osoby, sesje, tokeny powiadomień | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
+| Odczyt pozycji ze zdjęcia paragonu, gdy o niego poprosisz | Zdjęcie paragonu, język aplikacji, waluta, czas odczytów | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
 | Bezpieczeństwo usługi, zapobieganie nadużyciom, naprawianie błędów | Sesje (adres IP, identyfikator klienta), raporty błędów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej i sprawnej usłudze |
 | Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia z kopiami zgłoszonego tekstu, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
 | Niedopuszczenie zablokowanego użytkownika z powrotem, także po usunięciu przez niego konta | Adres e-mail zablokowanego konta, powód i data blokady | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w zapobieganiu nadużyciom |
@@ -69,6 +72,7 @@ Korzystamy z poniższych dostawców, związanych z nami umowami powierzenia prze
 |---|---|---|
 | Hetzner Online GmbH (Niemcy) | Serwer i baza danych | Falkenstein, Niemcy (UE) |
 | Cloudflare, Inc. (USA) – R2 | Przechowywanie zdjęć paragonów, zdjęć profilowych i kopii zapasowych bazy | Zasobniki w jurysdykcji UE |
+| OVHcloud (OVH SAS, Francja) – AI Endpoints | Odczyt pozycji ze zdjęcia paragonu, tylko na Twoją prośbę | Gravelines, Francja (UE) |
 | Zoho Corporation – ZeptoMail | Wysyłka e-maili z kodem logowania | Centrum danych w UE |
 | Functional Software, Inc. (USA) – Sentry | Raporty błędów | Region UE (Niemcy) |
 | Expo (650 Industries, Inc., USA) | Dostarczanie powiadomień push, przez Apple Push Notification service i Firebase Cloud Messaging (Google) | USA |
@@ -76,6 +80,8 @@ Korzystamy z poniższych dostawców, związanych z nami umowami powierzenia prze
 **Reklamy.** Usługę AdMob świadczą Google Ireland Limited (Irlandia) i Google LLC (USA). W zakresie reklam Google jest odrębnym administratorem, a nie podmiotem przetwarzającym w naszym imieniu: sam decyduje, jak korzysta z danych reklamowych, zgodnie ze swoją [polityką prywatności](https://policies.google.com/privacy?hl=pl). Google opisuje to w dokumencie [Jak Google wykorzystuje informacje z witryn i aplikacji, które korzystają z usług Google](https://policies.google.com/technologies/partner-sites?hl=pl). Google LLC ma certyfikację w ramach [Ram ochrony danych UE–USA (EU–US Data Privacy Framework)](https://www.dataprivacyframework.gov/).
 
 Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter; nie przekazujemy mu żadnych danych osobowych.
+
+**Odczyt paragonu.** OVHcloud deklaruje, że nie przechowuje ani nie udostępnia danych wysyłanych do swoich modeli AI, ani w trakcie, ani po ich użyciu.
 
 **Przekazywanie danych poza UE.** Cloudflare i Sentry to firmy amerykańskie; nasze dane są przechowywane w UE, ale firma może mieć do nich dostęp z USA. Expo, Apple i Google przetwarzają tokeny i treść powiadomień w USA, a Google może tam przetwarzać także dane reklamowe. Podstawą tych transferów są Ramy ochrony danych UE–USA (EU–US Data Privacy Framework), jeśli dostawca ma certyfikację, a w pozostałych przypadkach standardowe klauzule umowne Komisji Europejskiej zawarte w umowie powierzenia dostawcy (w przypadku Cloudflare: Cloudflare DPA). Możesz poprosić nas o kopię tych zabezpieczeń.
 
@@ -85,6 +91,7 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 - **Przypięte osoby:** do odpięcia albo do usunięcia konta Twojego lub przypiętej osoby.
 - **Zawartość grup:** dopóki grupa istnieje. Usunięcie grupy jest nieodwracalne. Zawartość grupy zostaje po Twoim wyjściu z grupy, usunięciu Cię z niej przez innego członka lub usunięciu konta, bo zależą od niej salda pozostałych członków (zob. [Usuwanie konta](#delete-account)).
 - **Zdjęcia paragonów:** usuwamy je 365 dni po zarchiwizowaniu grupy. Zdjęcia z usuniętych grup oraz zdjęcia, które w ciągu doby nie zostały dołączone do wpisu ani ustawione jako zdjęcie profilowe, usuwa codzienne zadanie.
+- **Odczyty paragonów:** odczytanych pozycji nie przechowujemy na serwerze. Czas odczytu usuwamy przy pierwszym odczycie po upływie 24 godzin albo razem z kontem.
 - **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
 - **Zgłoszenia:** przechowujemy wraz z kopią zgłoszonego tekstu jako zapis decyzji moderacyjnej; po usunięciu konta zgłaszającego lub zgłoszonego usuwamy powiązanie z tym kontem.
 - **Blokady kont:** dopóki blokada obowiązuje, także po usunięciu konta (zob. [Usuwanie konta](#delete-account)). Gdy zdejmujemy blokadę, usuwamy ją razem z adresem e-mail.

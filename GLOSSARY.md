@@ -74,6 +74,18 @@ _Avoid_: Moderator role, group admin, owner
 Where admins moderate: in the app from Profile, and in a browser at `/admin` — the only place with sign-in on the web.
 _Avoid_: Dashboard, back office
 
+**Receipt reading** (PL: Odczyt paragonu; „Odczytaj kwoty”):
+A vision model proposing the receipt lines of a receipt photo. Always asked for by a user, always checked by a person, never saved by the API.
+_Avoid_: OCR, scan, import
+
+**Receipt line** (PL: Pozycja):
+One purchased item on a receipt, with what is to pay for it after its discount, its name and its place on the photo.
+_Avoid_: Row, product, entry (an entry is an expense, income or settlement)
+
+**Unassigned part** (PL: Nieprzypisane):
+The part of a receipt's total that no amount on the photo gives to a member. Split equally or covered by the payer.
+_Avoid_: Rest, remainder, common part (the split mode's name for it once saved)
+
 **Report** (PL: Zgłoszenie):
 A signed-in member's complaint about a photo, an entry (title), a member (name) or a group (name, emoji), with a reason and a snapshot of the reported text, sent to the admin panel. The reported user is not told.
 _Avoid_: Flag, complaint, ticket

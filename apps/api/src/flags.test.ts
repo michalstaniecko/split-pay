@@ -5,11 +5,11 @@ import { createTestApp } from '../test/app';
 describe('GET /flags', () => {
   it('serves the defaults when nothing is configured, without signing in', async () => {
     const { client } = createTestApp();
-    expect(await parseResponse(client().flags.$get())).toEqual({ ads: false });
+    expect(await parseResponse(client().flags.$get())).toEqual({ ads: false, receiptReading: false });
   });
 
   it('serves the configured flags', async () => {
-    const { client } = createTestApp({ flags: { ads: true } });
-    expect(await parseResponse(client().flags.$get())).toEqual({ ads: true });
+    const { client } = createTestApp({ flags: { ads: true, receiptReading: false } });
+    expect(await parseResponse(client().flags.$get())).toEqual({ ads: true, receiptReading: false });
   });
 });

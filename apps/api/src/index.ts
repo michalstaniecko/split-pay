@@ -14,6 +14,7 @@ import { webAuthOriginsFromEnv } from './web-origins';
 import { assertReviewAccountIsNotAdmin, reviewAccountFromEnv, type ReviewAccount } from './review-account';
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { signInLimitsFromEnv, type SignInLimits } from './sign-in-code-cap';
+import { ovhReceiptReaderFromEnv } from './receipt-reading/ovh';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
 import { frankfurterRateSource } from './rates/source';
@@ -119,6 +120,10 @@ const flags = parseFeatureFlagsJson(process.env.FEATURE_FLAGS);
 // Photo bucket (ADR-0006): S3_* variables; without them photo routes answer 503.
 const storage = s3StorageFromEnv(process.env);
 if (!storage) console.warn('[photos] S3_* not set: receipt photos and avatars are disabled');
+// Receipt reading (ADR-0036): OVH_AI_ENDPOINTS_ACCESS_TOKEN turns it on; OVH_AI_RECEIPT_MODEL and
+// OVH_AI_ENDPOINTS_URL are optional. Without the key the app offers only typing amounts by hand.
+const receiptReader = ovhReceiptReaderFromEnv(process.env);
+if (!receiptReader) console.warn('[receipt-reading] OVH_AI_ENDPOINTS_ACCESS_TOKEN not set: receipt reading is off');
 const app = createApp({
   auth,
   db,
@@ -131,6 +136,7 @@ const app = createApp({
   commit: deployedCommitFromEnv(process.env),
   minSupported,
   ...(storage ? { storage } : {}),
+  ...(receiptReader ? { receiptReader } : {}),
 });
 // Daily ECB rates (ADR-0014); FRANKFURTER_URL points at a self-hosted instance if set.
 // Failed runs of background jobs go to Sentry too (tagged `job`), not only to the log.
