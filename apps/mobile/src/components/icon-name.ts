@@ -28,6 +28,11 @@ export const ICON_NAMES = [
   'List',
   'Undo2',
   'Delete',
+  'MessageSquare',
+  'Ban',
+  'BadgeCheck',
+  'Sparkles',
+  'ScrollText',
   // Classic's category glyphs.
   'ShoppingCart',
   'Utensils',

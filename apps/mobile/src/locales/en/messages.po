@@ -186,7 +186,7 @@ msgstr "+ Add person"
 msgid "+ Dodaj osobę bez konta"
 msgstr "+ Add a person without an account"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "admin"
 msgstr "admin"
 
@@ -206,8 +206,8 @@ msgstr "An administrator will review this entry and hide its title if needed."
 msgid "Administrator sprawdzi to zdjęcie i w razie potrzeby je usunie."
 msgstr "An administrator will review this photo and remove it if needed."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(auth)/sign-in.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Adres e-mail"
 msgstr "Email address"
 
@@ -236,7 +236,6 @@ msgstr "Active"
 msgid "Alkohol"
 msgstr "Alcohol"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/feedback.tsx
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
@@ -252,8 +251,10 @@ msgstr "Alcohol"
 #: src/features/groups/attendance-grid-view.tsx
 #: src/features/groups/group-lifecycle-section.tsx
 #: src/features/history/change-row.tsx
+#: src/features/moderation/ad-free-section.tsx
 #: src/features/moderation/notice-editor.tsx
 #: src/features/moderation/notices-section.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/photos/receipt-field.tsx
 #: src/features/profile/delete-account-section.tsx
 #: src/features/receipt-split/editor-actions.tsx
@@ -268,7 +269,7 @@ msgstr "Apps will stop showing it within an hour."
 msgid "Archiwizuj grupę"
 msgstr "Archive group"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Autor wpisu: {email}"
 msgstr "Entry author: {email}"
 
@@ -319,7 +320,8 @@ msgstr "Without a person the amount stays unassigned."
 msgid "Bez wydatku (zwykła spłata)"
 msgstr "No expense (a plain settlement)"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "bezterminowo"
 msgstr "no expiry"
 
@@ -348,7 +350,7 @@ msgstr "No payout details. Ask for them directly."
 msgid "Brak dostępu do aparatu. Wybierz zdjęcie z galerii."
 msgstr "No access to the camera. Pick a photo from your library."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Brak kont bez reklam."
 msgstr "No ad-free accounts."
 
@@ -360,7 +362,7 @@ msgstr "No ECB rate for this date — enter it manually."
 msgid "Brak nowych opinii."
 msgstr "No new feedback."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Brak otwartych zgłoszeń."
 msgstr "No open reports."
 
@@ -382,7 +384,7 @@ msgstr "No expenses yet — stats appear once the first one is added."
 msgid "Brak wyników"
 msgstr "No results"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/blocked-accounts-section.tsx
 msgid "Brak zablokowanych kont."
 msgstr "No blocked accounts."
 
@@ -497,7 +499,8 @@ msgstr "To"
 
 #. placeholder {0}: format.day(details.expiresAt)
 #. placeholder {0}: format.day(grant.expiresAt)
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "do {0}"
 msgstr "until {0}"
 
@@ -546,9 +549,9 @@ msgstr "Until: {until}"
 msgid "Do: {value}"
 msgstr "To: {value}"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Dodaj"
 msgstr "Add"
 
@@ -603,7 +606,7 @@ msgstr "Add photo"
 msgid "Dodane osoby"
 msgstr "Added people"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Dodanie powiadomienia w aplikacji"
 msgstr "In-app notice added"
 
@@ -653,18 +656,17 @@ msgstr "Thanks for your report"
 msgid "Dzień"
 msgstr "Day"
 
-#: src/app/(app)/admin.tsx
-msgid "Dziennik działań administratorów"
-msgstr "Admin action log"
+#: src/features/moderation/use-admin-menu.ts
+msgid "Dziennik działań"
+msgstr "Action log"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Dziennik jest pusty."
 msgstr "The log is empty."
 
-#. placeholder {0}: target.email
-#: src/app/(app)/admin.tsx
-msgid "Dziennik konta: {0}"
-msgstr "Admin action log for {0}"
+#: src/features/moderation/admin-log-section.tsx
+msgid "Dziennik konta: {account}"
+msgstr "Admin action log for {account}"
 
 #: src/features/receipt-split/receipt-reading.ts
 msgid "Dzienny limit odczytów w całej aplikacji został wykorzystany. Kwoty możesz wpisać ręcznie."
@@ -722,7 +724,7 @@ msgstr "Top amount: paid, bottom: consumed."
 msgid "Gotowe"
 msgstr "Done"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/onboarding/how-it-works.tsx
 msgid "Grupa"
 msgstr "Group"
@@ -755,7 +757,7 @@ msgstr "Group archived"
 msgid "Grupa zniknie z Twojej listy. Twoje wpisy zostaną w grupie."
 msgstr "The group will disappear from your list. Your entries stay in the group."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Grupa została usunięta."
 msgstr "The group has been deleted."
 
@@ -767,7 +769,7 @@ msgstr "The group was archived, so nothing in it can be changed any more."
 msgid "Grupa, jej członkowie i wszystkie wpisy znikną z tego telefonu. Tego nie da się cofnąć."
 msgstr "The group, its members and all entries will be removed from this phone. This can't be undone."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Grupa: {groupId}"
 msgstr "Group: {groupId}"
 
@@ -807,7 +809,7 @@ msgstr "Name"
 msgid "Imię może mieć najwyżej 60 znaków."
 msgstr "A name can have at most 60 characters."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Imię teraz: {currentName}"
 msgstr "Name now: {currentName}"
 
@@ -833,8 +835,8 @@ msgstr "Other"
 msgid "Inne osoby w grupach zobaczą zwykłe spłaty."
 msgstr "Other people in the groups will see ordinary settlements."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Inny powód"
 msgstr "Something else"
 
@@ -974,7 +976,7 @@ msgstr "Conflicting change: {title}. Show details"
 msgid "Koniec musi być po początku."
 msgstr "The end must be after the start."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/use-admin-menu.ts
 msgid "Konta bez reklam"
 msgstr "Ad-free accounts"
 
@@ -986,11 +988,11 @@ msgstr "Accounts with the most readings"
 msgid "Konto"
 msgstr "Account"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Konto nie było zablokowane."
 msgstr "The account was not blocked."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Konto osoby: {email}"
 msgstr "Person's account: {email}"
 
@@ -998,11 +1000,11 @@ msgstr "Person's account: {email}"
 msgid "Konto usuniesz w aplikacji."
 msgstr "You can delete the account in the app."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Konto właściciela grupy: {email}"
 msgstr "Group owner's account: {email}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "konto zablokowane"
 msgstr "blocked"
 
@@ -1180,8 +1182,8 @@ msgstr "Nobody here yet. Invite friends with a group link."
 msgid "Na zdjęciu nie widać pozycji paragonu. Kwoty możesz wpisać ręcznie."
 msgstr "No receipt items could be found on the photo. You can type the amounts in yourself."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nagość lub treści seksualne"
 msgstr "Nudity or sexual content"
 
@@ -1216,8 +1218,8 @@ msgstr "You are owed {amount}"
 msgid "Napis na przycisku (opcjonalnie)"
 msgstr "Button label (optional)"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Narusza czyjąś prywatność"
 msgstr "Violates someone's privacy"
 
@@ -1225,12 +1227,12 @@ msgstr "Violates someone's privacy"
 msgid "Nazwa"
 msgstr "Name"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nazwa teraz: {currentName}"
 msgstr "Name now: {currentName}"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nękanie lub mowa nienawiści"
 msgstr "Harassment or hate speech"
 
@@ -1242,7 +1244,7 @@ msgstr "nothing"
 msgid "Nic się jeszcze nie wydarzyło w Twoich grupach."
 msgstr "Nothing has happened in your groups yet."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Nie było przyznania przez administratora."
 msgstr "There was no admin grant."
 
@@ -1258,7 +1260,7 @@ msgstr "You haven't pinned anyone yet."
 msgid "Nie możesz opuścić grupy, dopóki Twoje saldo nie wynosi zero (teraz {balanceText}). Najpierw się rozlicz."
 msgstr "You can't leave the group until your balance is zero (now {balanceText}). Settle up first."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nie możesz zablokować własnego konta."
 msgstr "You can't block your own account."
 
@@ -1286,7 +1288,7 @@ msgstr "Couldn't undo all settlements. Check them in the groups."
 msgid "Nie udało się cofnąć zmiany. Spróbuj ponownie."
 msgstr "Couldn't undo the change. Try again."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Nie udało się dodać konta. Spróbuj ponownie."
 msgstr "Couldn't add the account. Try again."
 
@@ -1380,7 +1382,7 @@ msgstr "Couldn't load activity."
 msgid "Nie udało się wczytać danych do spłaty."
 msgstr "Couldn't load the payout details."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Nie udało się wczytać dziennika."
 msgstr "Couldn't load the log."
 
@@ -1392,6 +1394,10 @@ msgstr "Could not load groups."
 #: src/features/web-view/public-error.tsx
 msgid "Nie udało się wczytać grupy."
 msgstr "Could not load the group."
+
+#: src/features/moderation/ad-free-section.tsx
+msgid "Nie udało się wczytać kont bez reklam."
+msgstr "Couldn't load the ad-free accounts."
 
 #: src/features/group-link/group-share-panel.tsx
 msgid "Nie udało się wczytać linku grupy."
@@ -1405,10 +1411,6 @@ msgstr "Couldn't load feedback."
 msgid "Nie udało się wczytać osób. Sprawdź połączenie z internetem."
 msgstr "Couldn't load people. Check your internet connection."
 
-#: src/app/(app)/admin.tsx
-msgid "Nie udało się wczytać panelu administratora."
-msgstr "Couldn't load the admin panel."
-
 #: src/features/moderation/notices-section.tsx
 msgid "Nie udało się wczytać powiadomień."
 msgstr "Couldn't load the notices."
@@ -1417,10 +1419,18 @@ msgstr "Couldn't load the notices."
 msgid "Nie udało się wczytać wpisów."
 msgstr "Couldn't load the entries."
 
+#: src/features/moderation/blocked-accounts-section.tsx
+msgid "Nie udało się wczytać zablokowanych kont."
+msgstr "Couldn't load the blocked accounts."
+
 #: src/app/(app)/groups/[groupId]/receipt.tsx
 #: src/features/photos/receipt-photo.tsx
 msgid "Nie udało się wczytać zdjęcia paragonu."
 msgstr "Couldn't load the receipt photo."
+
+#: src/features/moderation/reports-section.tsx
+msgid "Nie udało się wczytać zgłoszeń."
+msgstr "Couldn't load the reports."
 
 #: src/features/moderation/ai-usage-section.tsx
 msgid "Nie udało się wczytać zużycia AI."
@@ -1446,7 +1456,7 @@ msgstr "Couldn't send the report. Try again."
 msgid "Nie udało się wyszukać."
 msgstr "Couldn't search."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nie udało się zablokować konta. Spróbuj ponownie."
 msgstr "Couldn't block the account. Try again."
 
@@ -1481,9 +1491,9 @@ msgstr "Couldn't save the change"
 msgid "Nie udało się zapisać. Spróbuj ponownie."
 msgstr "Couldn't save. Please try again."
 
-#: src/app/(app)/admin.tsx
 #: src/features/feedback/feedback-section.tsx
 #: src/features/moderation/notices-section.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nie udało się. Spróbuj ponownie."
 msgstr "That didn't work. Try again."
 
@@ -1505,7 +1515,7 @@ msgstr "Not sent"
 msgid "Nie wysłano: {title}. Pokaż szczegóły"
 msgstr "Not sent: {title}. Show details"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Nie znaleziono konta o tym adresie."
 msgstr "No account found with this email."
 
@@ -1626,11 +1636,11 @@ msgstr "From: {from}"
 msgid "Od: {value}"
 msgstr "From: {value}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Odblokowanie konta"
 msgstr "Account unblocked"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/blocked-accounts-section.tsx
 msgid "Odblokuj"
 msgstr "Unblock"
 
@@ -1690,7 +1700,7 @@ msgstr "Discard"
 msgid "Odrzuć opinię"
 msgstr "Dismiss feedback"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Odrzuć zgłoszenie"
 msgstr "Dismiss report"
 
@@ -1698,11 +1708,11 @@ msgstr "Dismiss report"
 msgid "Odrzuć zmianę"
 msgstr "Discard the change"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Odrzucenie opinii"
 msgstr "Feedback dismissed"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Odrzucenie zgłoszenia"
 msgstr "Report dismissed"
 
@@ -1723,7 +1733,7 @@ msgstr "Offline: last saved ECB rate from {0}."
 msgid "Okienko pojawia się raz. Bez tego powiadomienie jest paskiem nad listą grup."
 msgstr "The window appears once. Otherwise the notice is a banner above the group list."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Opinia"
 msgstr "Feedback"
 
@@ -1732,7 +1742,7 @@ msgstr "Feedback"
 msgid "Opinia od: {0}"
 msgstr "Feedback from: {0}"
 
-#: src/features/feedback/feedback-section.tsx
+#: src/features/moderation/use-admin-menu.ts
 msgid "Opinie użytkowników"
 msgstr "User feedback"
 
@@ -1749,7 +1759,7 @@ msgid "Opuszczenie grupy: {name}"
 msgstr "Left the group: {name}"
 
 #: src/app/(app)/_layout.tsx
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Osoba"
 msgstr "Person"
 
@@ -1758,7 +1768,7 @@ msgstr "Person"
 msgid "Osoba {0}"
 msgstr "Person {0}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Osoba bez konta"
 msgstr "Member without an account"
 
@@ -1787,10 +1797,6 @@ msgstr "Last 24 hours"
 #: src/features/moderation/ai-usage-section.tsx
 msgid "Ostatnie 30 dni"
 msgstr "Last 30 days"
-
-#: src/app/(app)/admin.tsx
-msgid "Otwarte zgłoszenia"
-msgstr "Open reports"
 
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 msgid "Otwiera historię wpisu"
@@ -1967,7 +1973,7 @@ msgstr "Split equally"
 msgid "Podziel się opinią"
 msgstr "Send feedback"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Pokaż cały dziennik"
 msgstr "Show the whole log"
 
@@ -1975,7 +1981,7 @@ msgstr "Show the whole log"
 msgid "Pokaż listę"
 msgstr "Show the list"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/blocked-accounts-section.tsx
 msgid "Pokaż w dzienniku"
 msgstr "Show in the log"
 
@@ -2037,7 +2043,8 @@ msgstr "Correct: {0}"
 msgid "Poprawki"
 msgstr "Corrections"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Potwierdź"
 msgstr "Confirm"
 
@@ -2050,7 +2057,7 @@ msgstr "Notifications"
 msgid "Powiadomienia push"
 msgstr "Push notifications"
 
-#: src/features/moderation/notices-section.tsx
+#: src/features/moderation/use-admin-menu.ts
 msgid "Powiadomienia w aplikacji"
 msgstr "In-app notices"
 
@@ -2068,7 +2075,7 @@ msgstr "Reason for the report"
 
 #. placeholder {0}: block.reason
 #. placeholder {0}: details.reason
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Powód: {0}"
 msgstr "Reason: {0}"
 
@@ -2122,8 +2129,8 @@ msgstr "Claimed the {name} profile"
 msgid "Przejmij profil osoby bez konta razem z historią wydatków."
 msgstr "Claim the profile of a member without an account, with their expense history."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Przemoc lub drastyczne treści"
 msgstr "Violence or graphic content"
 
@@ -2194,11 +2201,11 @@ msgid "Przywrócono grupę z archiwum"
 msgstr "Unarchived the group"
 
 #. placeholder {0}: grant.grantedBy
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Przyznane przez: {0} · {grantedAt}"
 msgstr "Granted by: {0} · {grantedAt}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Przyznanie braku reklam"
 msgstr "Ad-free granted"
 
@@ -2295,8 +2302,8 @@ msgstr "Copied"
 msgid "Skopiowano kwotę"
 msgstr "Amount copied"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Spam"
 msgstr "Spam"
 
@@ -2369,7 +2376,6 @@ msgid "Sprawdź"
 msgstr "Check"
 
 #: src/app/(app)/activity.tsx
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/index.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 #: src/app/(app)/index.tsx
@@ -2380,6 +2386,7 @@ msgstr "Check"
 #: src/features/feedback/feedback-section.tsx
 #: src/features/group-link/group-share-panel.tsx
 #: src/features/moderation/admin-gate.tsx
+#: src/features/moderation/admin-list-status.tsx
 #: src/features/moderation/ai-usage-section.tsx
 #: src/features/moderation/notices-section.tsx
 #: src/features/notifications/nudge-button.tsx
@@ -2495,8 +2502,8 @@ msgstr "These people were added by name only, so we can't tell whether they are 
 msgid "Tego wpisu już nie ma."
 msgstr "This entry no longer exists."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Tej osoby nie ma już w grupie."
 msgstr "This person is no longer in the group."
 
@@ -2504,7 +2511,7 @@ msgstr "This person is no longer in the group."
 msgid "Tej zmiany nie można cofnąć."
 msgstr "This change can't be undone."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Tekst zniknie też z historii zmian grupy. Tego nie da się cofnąć."
 msgstr "The text also disappears from the group's change history. This can't be undone."
 
@@ -2554,7 +2561,7 @@ msgstr "This is me"
 msgid "To już wszystkie opinie na dziś. Spróbuj ponownie jutro."
 msgstr "You've reached today's feedback limit. Try again tomorrow."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "To konto administratora — administratorów nie można blokować."
 msgstr "This is an admin's account — admins can't be blocked."
 
@@ -2608,8 +2615,8 @@ msgstr "We may publish the text in the project's issue list on GitHub, without y
 msgid "Treść usunięta po zgłoszeniu."
 msgstr "Removed after a report."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Treści nielegalne"
 msgstr "Illegal content"
 
@@ -2709,7 +2716,7 @@ msgstr "Title"
 msgid "Tytuł issue"
 msgstr "Issue title"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Tytuł teraz: {currentTitle}"
 msgstr "Title now: {currentTitle}"
 
@@ -2738,39 +2745,39 @@ msgstr "Shares"
 msgid "Udziały · {0}"
 msgstr "Shares · {0}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryć imię osoby?"
 msgstr "Hide the person's name?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryć nazwę i emoji grupy?"
 msgstr "Hide the group's name and emoji?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryć tytuł wpisu?"
 msgstr "Hide the entry's title?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Ukrycie imienia osoby"
 msgstr "Person's name hidden"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Ukrycie nazwy grupy"
 msgstr "Group name hidden"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Ukrycie tytułu wpisu"
 msgstr "Entry title hidden"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryj imię osoby"
 msgstr "Hide person's name"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryj nazwę grupy"
 msgstr "Hide group name"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryj tytuł wpisu"
 msgstr "Hide entry title"
 
@@ -2801,8 +2808,8 @@ msgstr "Sets a date you can change afterwards."
 msgid "Ustawienia"
 msgstr "Settings"
 
-#: src/app/(app)/admin.tsx
 #: src/features/entries/entry-actions-menu.tsx
+#: src/features/moderation/ad-free-section.tsx
 #: src/features/receipt-split/item-editor-panel.tsx
 msgid "Usuń"
 msgstr "Delete"
@@ -2845,7 +2852,7 @@ msgstr "Remove the entry"
 msgid "Usuń z grupy"
 msgstr "Remove from group"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
 msgid "Usuń zdjęcie"
@@ -2856,7 +2863,7 @@ msgid "Usunąć {name} z grupy?"
 msgstr "Remove {name} from the group?"
 
 #. placeholder {0}: grant.email
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Usunąć brak reklam dla {0}?"
 msgstr "Remove ad-free for {0}?"
 
@@ -2872,11 +2879,11 @@ msgstr "Delete “{name}”?"
 msgid "Usunąć konto?"
 msgstr "Delete account?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Usunąć zdjęcie?"
 msgstr "Remove the photo?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięcie braku reklam"
 msgstr "Ad-free revoked"
 
@@ -2892,15 +2899,15 @@ msgstr "Deleting the entry"
 msgid "Usunięcie z grupy: {name}"
 msgstr "Removed from the group: {name}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięcie zdjęcia"
 msgstr "Photo removed"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięta blokada: {by} · {at}"
 msgstr "Removed block: {by} · {at}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięte konto"
 msgstr "Deleted account"
 
@@ -2908,7 +2915,7 @@ msgstr "Deleted account"
 msgid "usunięte po zgłoszeniu"
 msgstr "removed after a report"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięte przyznanie: {by} · {at} · {expiry}"
 msgstr "Removed grant: {by} · {at} · {expiry}"
 
@@ -2996,7 +3003,7 @@ msgstr "Base currency"
 msgid "Waluta: {0}. Zmień walutę"
 msgstr "Currency: {0}. Change currency"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Wczytaj starsze"
 msgstr "Load older entries"
 
@@ -3045,13 +3052,13 @@ msgid "Włączono upraszczanie długów"
 msgstr "Debt simplification turned on"
 
 #: src/app/(app)/_layout.tsx
-#: src/app/(app)/admin.tsx
 #: src/app/g/[token]/_layout.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Wpis"
 msgstr "Entry"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Wpis jest usunięty w grupie (można go przywrócić)."
 msgstr "The entry is deleted in the group (it can be restored)."
 
@@ -3071,7 +3078,7 @@ msgstr "The entry was not deleted."
 msgid "Wpis o tym identyfikatorze już istnieje w innej grupie."
 msgstr "An entry with this ID already exists in another group."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Wpis został usunięty na stałe."
 msgstr "The entry has been permanently deleted."
 
@@ -3153,6 +3160,10 @@ msgstr "Common + personal"
 #: src/app/(app)/_layout.tsx
 msgid "Wstecz"
 msgstr "Back"
+
+#: src/app/(app)/admin.tsx
+msgid "Wszystkie sekcje"
+msgstr "All sections"
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć."
@@ -3284,7 +3295,7 @@ msgstr "Expense {amount}: {title}. Paid by {payerName}. {date}."
 msgid "Wydatki podzielisz z osobami, które są w grupie."
 msgstr "You can split expenses with the people in the group."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "wygasło"
 msgstr "expired"
 
@@ -3323,7 +3334,7 @@ msgstr "Sign out"
 msgid "Wyrównaj"
 msgstr "Even out"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Wysłanie opinii do GitHub"
 msgstr "Feedback sent to GitHub"
 
@@ -3424,19 +3435,19 @@ msgid "Za dużo prób. Spróbuj ponownie za kilka minut."
 msgstr "Too many attempts. Please try again in a few minutes."
 
 #. placeholder {0}: account.email
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zablokować konto {0}?"
 msgstr "Block the account {0}?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/use-admin-menu.ts
 msgid "Zablokowane konta"
 msgstr "Blocked accounts"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zablokowanie konta"
 msgstr "Account blocked"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zablokuj konto"
 msgstr "Block account"
 
@@ -3460,7 +3471,7 @@ msgstr "Get started in three steps"
 msgid "Zakończ"
 msgstr "End"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zakończenie powiadomienia w aplikacji"
 msgstr "In-app notice ended"
 
@@ -3489,7 +3500,7 @@ msgstr "Update the app to see this change"
 msgid "Zaktualizuj aplikację, aby zobaczyć ten wpis"
 msgstr "Update the app to see this entry"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "zakup"
 msgstr "purchase"
 
@@ -3523,7 +3534,7 @@ msgid "Zaloguj się, żeby zapraszać znajomych i mieć grupy na każdym urządz
 msgstr "Sign in to invite friends and have your groups on every device."
 
 #. placeholder {0}: details.closedReports
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zamknięte zgłoszenia: {0}"
 msgstr "Reports closed: {0}"
 
@@ -3612,7 +3623,7 @@ msgid "Zdjęcia są teraz niedostępne. Spróbuj później."
 msgstr "Photos are unavailable right now. Try again later."
 
 #. placeholder {0}: account?.email ?? '—'
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zdjęcie dodano: {0}"
 msgstr "Uploaded by: {0}"
 
@@ -3620,16 +3631,18 @@ msgstr "Uploaded by: {0}"
 msgid "Zdjęcie jest za duże (maks. {megabytes} MB)."
 msgstr "The photo is too large (max {megabytes} MB)."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/receipt.tsx
 #: src/features/entries/composer.tsx
+#: src/features/moderation/admin-log-section.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/photos/receipt-field.tsx
 #: src/features/photos/receipt-photo.tsx
 #: src/features/receipt-split/receipt-canvas.tsx
 msgid "Zdjęcie paragonu"
 msgstr "Receipt photo"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zdjęcie profilowe"
 msgstr "Profile photo"
 
@@ -3637,7 +3650,7 @@ msgstr "Profile photo"
 msgid "Zdjęcie profilowe usunięte po zgłoszeniu."
 msgstr "Profile photo removed after a report."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zdjęcie zostało już usunięte."
 msgstr "The photo has already been removed."
 
@@ -3673,12 +3686,16 @@ msgstr "Report photo"
 msgid "Zgłoś zdjęcie profilowe"
 msgstr "Report profile photo"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/use-admin-menu.ts
+msgid "Zgłoszenia"
+msgstr "Reports"
+
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zgłoszenie"
 msgstr "Report"
 
 #. placeholder {0}: report.reporter?.email ?? '—'
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zgłoszenie od: {0}"
 msgstr "Reported by: {0}"
 
@@ -3690,15 +3707,15 @@ msgstr "Report the person or remove them from the group"
 msgid "Zgłoszenie trafi do administratorów aplikacji. Zgłaszana osoba nie dostanie powiadomienia."
 msgstr "The report goes to the app's administrators. The reported person won't be notified."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zgłoszona nazwa: {reported}"
 msgstr "Reported name: {reported}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zgłoszone imię: {reported}"
 msgstr "Reported name: {reported}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zgłoszony tytuł: {reported}"
 msgstr "Reported title: {reported}"
 
@@ -3706,7 +3723,7 @@ msgstr "Reported title: {reported}"
 msgid "Zmiana lub ulepszenie"
 msgstr "Change or improvement"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zmiana powiadomienia w aplikacji"
 msgstr "In-app notice changed"
 
@@ -3804,9 +3821,9 @@ msgstr "Take a photo, then fill in the expense"
 msgid "Zrobię to później"
 msgstr "I'll do it later"
 
-#: src/features/moderation/ai-usage-section.tsx
-msgid "Zużycie AI (odczyt paragonów)"
-msgstr "AI usage (receipt reading)"
+#: src/features/moderation/use-admin-menu.ts
+msgid "Zużycie AI"
+msgstr "AI usage"
 
 #: src/features/entries/entry-detail-body.tsx
 msgid "Zwrócone"

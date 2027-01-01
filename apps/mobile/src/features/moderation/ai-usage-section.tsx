@@ -15,7 +15,6 @@ export function AiUsageSection() {
 
   return (
     <>
-      <Text style={styles.heading}>{t`Zużycie AI (odczyt paragonów)`}</Text>
       {isPending ? <ActivityIndicator color={theme.colors.primary} /> : null}
       {isError ? (
         <View style={styles.card}>

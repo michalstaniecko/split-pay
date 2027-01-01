@@ -40,7 +40,6 @@ export function FeedbackSection() {
 
   return (
     <>
-      <Text style={styles.heading}>{t`Opinie użytkowników`}</Text>
       {query.isPending ? <ActivityIndicator color={theme.colors.primary} /> : null}
       {query.isError ? (
         <View style={styles.card}>
@@ -116,11 +115,6 @@ function FeedbackSummary({ item }: { item: AdminFeedback }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  heading: {
-    fontSize: theme.font.sizeSm,
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.textMuted,
-  },
   card: {
     gap: theme.space(2),
     padding: theme.space(3),
