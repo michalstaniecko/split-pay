@@ -49,7 +49,6 @@ export function NoticesSection() {
 
   return (
     <>
-      <Text style={styles.heading}>{t`Powiadomienia w aplikacji`}</Text>
       {notices.isPending ? <ActivityIndicator color={theme.colors.primary} /> : null}
       {notices.isError ? (
         <View style={styles.card}>
@@ -149,11 +148,6 @@ function NoticeAudience({ notice }: { notice: AppNotice }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
-  heading: {
-    fontSize: theme.font.sizeSm,
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.textMuted,
-  },
   card: {
     gap: theme.space(2),
     padding: theme.space(3),
