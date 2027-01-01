@@ -15,6 +15,7 @@ import { assertReviewAccountIsNotAdmin, reviewAccountFromEnv, type ReviewAccount
 import { otpSenderFromEnv } from './otp-email/sender-from-env';
 import { signInLimitsFromEnv, type SignInLimits } from './sign-in-code-cap';
 import { ovhReceiptReaderFromEnv } from './receipt-reading/ovh';
+import { gitHubIssuesFromEnv } from './feedback/github-issues';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
 import { frankfurterRateSource } from './rates/source';
@@ -124,6 +125,14 @@ if (!storage) console.warn('[photos] S3_* not set: receipt photos and avatars ar
 // OVH_AI_ENDPOINTS_URL are optional. Without the key the app offers only typing amounts by hand.
 const receiptReader = ovhReceiptReaderFromEnv(process.env);
 if (!receiptReader) console.warn('[receipt-reading] OVH_AI_ENDPOINTS_ACCESS_TOKEN not set: receipt reading is off');
+// Feedback to GitHub Issues: GITHUB_ISSUES_TOKEN turns sending on, GITHUB_ISSUES_REPOSITORY is optional.
+let issueTracker: ReturnType<typeof gitHubIssuesFromEnv>;
+try {
+  issueTracker = gitHubIssuesFromEnv(process.env);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
+}
+if (!issueTracker) console.warn('[feedback] GITHUB_ISSUES_TOKEN not set: feedback cannot be sent to GitHub');
 const app = createApp({
   auth,
   db,
@@ -137,6 +146,7 @@ const app = createApp({
   minSupported,
   ...(storage ? { storage } : {}),
   ...(receiptReader ? { receiptReader } : {}),
+  ...(issueTracker ? { issueTracker } : {}),
 });
 // Daily ECB rates (ADR-0014); FRANKFURTER_URL points at a self-hosted instance if set.
 // Failed runs of background jobs go to Sentry too (tagged `job`), not only to the log.

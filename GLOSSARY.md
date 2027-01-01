@@ -90,6 +90,10 @@ _Avoid_: Rest, remainder, common part (the split mode's name for it once saved)
 A signed-in member's complaint about a photo, an entry (title), a member (name) or a group (name, emoji), with a reason and a snapshot of the reported text, sent to the admin panel. The reported user is not told.
 _Avoid_: Flag, complaint, ticket
 
+**Feedback** (PL: Opinia):
+What a signed-in user tells the admins about the app itself: a new option, a change or something that doesn't work. An admin sends it to GitHub Issues, without its author, or dismisses it.
+_Avoid_: Report (about other people's content), ticket, review
+
 **Redaction** (PL: Usunięcie treści):
 An admin replacing reported text: an entry's title, a member's name and a group's name become "—", and the group's emoji is reset. The app says the text was removed after a report. It also scrubs the old text from the change history and cannot be undone.
 _Avoid_: Censoring, editing (by an admin)

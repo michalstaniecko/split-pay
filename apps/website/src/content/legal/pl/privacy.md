@@ -28,6 +28,8 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 
 **Zgłoszenia i moderacja.** Jeśli zgłosisz zdjęcie, wpis, członka lub grupę: powód, ewentualny opis, kto zgłosił, które konto dodało treść, a w przypadku tekstu – kopię zgłoszonej treści (tytułu wpisu, nazwy członka albo nazwy i emoji grupy) z chwili zgłoszenia. Jeśli konto zostanie zablokowane: jego adres e-mail, powód, który administrator je zablokował i kiedy. Każde działanie naszych administratorów (usunięcie zdjęcia, usunięcie zgłoszonego tekstu z wpisu, członka lub grupy, odrzucenie zgłoszenia, zablokowanie lub odblokowanie konta, przyznanie lub odebranie konta bez reklam) zapisujemy w dzienniku działań: który administrator, co zrobił, w odniesieniu do jakiego konta, zdjęcia lub zgłoszenia, oraz szczegóły, np. powód blokady, usunięty tekst albo adres e-mail konta, którego to dotyczyło. Gdy administrator usuwa zgłoszony tekst, znika on także z historii zmian grupy.
 
+**Opinie.** Jeśli wyślesz opinię z Profilu: jej rodzaj i treść, Twoje konto, wersję aplikacji i system oraz czas wysłania. Administrator może opublikować treść jako zgłoszenie (issue) w repozytorium aplikacji w serwisie GitHub, gdzie każdy może ją przeczytać. Dopisujemy do niej wersję aplikacji i system, ale nie Twoją nazwę ani adres e-mail. Nie wpisuj w opinii danych osobowych.
+
 **Raporty błędów.** Gdy aplikacja lub serwer napotka błąd – raport z danymi technicznymi (wersja aplikacji, rodzaj urządzenia i systemu, żądanie, które się nie powiodło) i wewnętrznym identyfikatorem Twojego konta, ale bez adresu e-mail, nazwy i adresu IP.
 
 **Na Twoim urządzeniu.** Aplikacja przechowuje token sesji w bezpiecznym magazynie systemu, a kopię Twoich grup w lokalnej bazie danych, dzięki czemu działa też offline. **Grupy lokalne**, tworzone bez konta, zostają wyłącznie na Twoim urządzeniu i nigdy nie trafiają na nasze serwery.
@@ -43,7 +45,8 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 - **Członkowie Twoich grup** widzą zawartość grupy, nazwy i zdjęcia profilowe członków, zdjęcia paragonów oraz dane do spłaty użytkowników, z którymi mają wspólną grupę (żeby wiedzieć, dokąd przelać pieniądze).
 - **Każdy, kto ma link grupy**, może otworzyć podgląd grupy w przeglądarce: nazwę grupy, nazwy członków, salda, rozliczenie i listę wpisów z kwotami. Podgląd nie pokazuje zdjęć, adresów e-mail ani danych do spłaty. Link można przekazać dalej, więc udostępniaj go tylko zaufanym osobom; każdy członek może go unieważnić.
 - **Podgląd linku.** Gdy wkleisz link grupy w komunikatorze, podgląd pokaże nazwę grupy i liczbę członków.
-- **Nasz administrator** widzi zgłoszoną treść, gdy rozpatruje zgłoszenie (zdjęcie albo kopię zgłoszonego tekstu i treść w danej grupie), a także zablokowane konta i dziennik działań.
+- **Nasz administrator** widzi zgłoszoną treść, gdy rozpatruje zgłoszenie (zdjęcie albo kopię zgłoszonego tekstu i treść w danej grupie), a także zablokowane konta i dziennik działań. Widzi też wysłane przez Ciebie opinie wraz z Twoim adresem e-mail.
+- **Każdy** może przeczytać opinię, którą nasz administrator opublikował w serwisie GitHub, bez Twojej nazwy i adresu e-mail.
 
 ## W jakim celu i na jakiej podstawie
 
@@ -53,6 +56,7 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 | Odczyt pozycji ze zdjęcia paragonu, gdy o niego poprosisz | Zdjęcie paragonu, język aplikacji, waluta, czas odczytów | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
 | Bezpieczeństwo usługi, zapobieganie nadużyciom, naprawianie błędów | Sesje (adres IP, identyfikator klienta), raporty błędów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej i sprawnej usłudze |
 | Obsługa zgłoszeń nielegalnych treści i moderacja | Zgłoszenia z kopiami zgłoszonego tekstu, zgłoszone zdjęcia, blokady kont | Art. 6 ust. 1 lit. c: obowiązek prawny wynikający z aktu o usługach cyfrowych; art. 6 ust. 1 lit. f: bezpieczeństwo usługi |
+| Ulepszanie aplikacji na podstawie opinii | Opinie, konto, z którego je wysłano, wersja aplikacji i system | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w ulepszaniu usługi |
 | Niedopuszczenie zablokowanego użytkownika z powrotem, także po usunięciu przez niego konta | Adres e-mail zablokowanego konta, powód i data blokady | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w zapobieganiu nadużyciom |
 | Rozliczalność moderacji i bezpieczeństwo usługi | Dziennik działań administratorów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej usłudze oraz w możliwości sprawdzenia i wyjaśnienia decyzji moderacyjnych |
 | Kopie zapasowe | Wszystkie dane w bazie | Art. 6 ust. 1 lit. f: ochrona danych przed utratą |
@@ -94,6 +98,7 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 - **Odczyty paragonów:** odczytanych pozycji nie przechowujemy na serwerze. Czas odczytu usuwamy przy pierwszym odczycie po upływie 24 godzin albo razem z kontem.
 - **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
 - **Zgłoszenia:** przechowujemy wraz z kopią zgłoszonego tekstu jako zapis decyzji moderacyjnej; po usunięciu konta zgłaszającego lub zgłoszonego usuwamy powiązanie z tym kontem.
+- **Opinie:** do usunięcia konta. Treść opublikowana wcześniej w serwisie GitHub tam pozostaje; jeśli chcesz ją usunąć, napisz do nas.
 - **Blokady kont:** dopóki blokada obowiązuje, także po usunięciu konta (zob. [Usuwanie konta](#delete-account)). Gdy zdejmujemy blokadę, usuwamy ją razem z adresem e-mail.
 - **Dziennik działań administratorów:** 12 miesięcy od dokonania wpisu; starsze wpisy usuwa codzienne zadanie.
 - **Kopie zapasowe bazy:** przez 7 dni, potem są nadpisywane.

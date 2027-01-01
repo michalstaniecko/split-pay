@@ -208,6 +208,16 @@ export default function AppLayout() {
               headerShown: false,
             }}
           />
+          <Stack.Screen
+            name="feedback"
+            options={{
+              title: t`Podziel się opinią`,
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+              headerShown: false,
+            }}
+          />
           <Stack.Screen name="admin" options={{ title: t`Panel administratora` }} />
         </Stack.Protected>
         {/*

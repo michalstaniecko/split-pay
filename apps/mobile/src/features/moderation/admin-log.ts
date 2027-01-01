@@ -35,6 +35,9 @@ export type AdminLogDetails =
   | { action: 'entitlement.revoke'; removedGrant: RemovedGrant | null }
   /** A notice created, changed or ended (#240): its English title after the action. */
   | { action: 'notice'; title: string | null }
+  /** Feedback sent to GitHub: the issue made from it. */
+  | { action: 'feedback.send'; issueUrl: string | null }
+  | { action: 'feedback.dismiss' }
   | { action: 'unknown' };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -80,6 +83,10 @@ export function adminLogDetails(entry: AdminLogEntryInput): AdminLogDetails {
     case 'notice.update':
     case 'notice.end':
       return { action: 'notice', title: noticeTitle(d.notice) };
+    case 'feedback.send':
+      return { action: 'feedback.send', issueUrl: str(d.issueUrl) };
+    case 'feedback.dismiss':
+      return { action: 'feedback.dismiss' };
     default:
       return { action: 'unknown' };
   }

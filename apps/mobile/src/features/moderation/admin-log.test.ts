@@ -56,6 +56,12 @@ describe('admin action log entries (#185)', () => {
     expect(adminLogDetails(entry(action, { notice: { text: 'x' } }))).toEqual({ action: 'notice', title: null });
   });
 
+  it('names the issue made from feedback', () => {
+    const issueUrl = 'https://github.com/o/r/issues/7';
+    expect(adminLogDetails(entry('feedback.send', { issueNumber: 7, issueUrl }))).toEqual({ action: 'feedback.send', issueUrl });
+    expect(adminLogDetails(entry('feedback.dismiss', {}))).toEqual({ action: 'feedback.dismiss' });
+  });
+
   it('shows less instead of failing on unexpected details or unknown actions', () => {
     expect(adminLogDetails(entry('photo.delete', { kind: 42, closedReports: 'x' }))).toEqual({
       action: 'photo.delete',

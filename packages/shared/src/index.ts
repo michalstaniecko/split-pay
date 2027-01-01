@@ -10,6 +10,7 @@ export * from './entry-defaults';
 export * from './entry-edit';
 export * from './error-report';
 export * from './claims';
+export * from './feedback';
 export * from './flags';
 export * from './format';
 export * from './group-lifecycle';

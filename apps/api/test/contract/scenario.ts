@@ -184,6 +184,8 @@ export async function playScenario({ send, hasRoute }: ScenarioApi) {
   await kasia('POST', '/reports', { kind: 'group', groupId, reason: 'other', details: '' });
   await kasia('POST', '/reports', { kind: 'photo', photoId: receipt.photoId, reason: 'privacy', details: '' });
 
+  if (hasRoute('/feedback')) await kasia('POST', '/feedback', { kind: 'feature', message: 'Eksport do CSV' });
+
   const changes = await ania<{ id: string; kind: string }[]>('GET', `${group}/changes`, undefined, 'changes');
   await ania('GET', `${group}/changes?entryId=${id(201)}`, undefined, 'changes');
   const latest = (kind: string) => changes.find((change) => change.kind === kind)!.id;

@@ -237,6 +237,7 @@ msgid "Alkohol"
 msgstr "Alcohol"
 
 #: src/app/(app)/admin.tsx
+#: src/app/(app)/feedback.tsx
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/app/(app)/new-group.tsx
@@ -245,6 +246,8 @@ msgstr "Alcohol"
 #: src/app/(app)/quick-bill.tsx
 #: src/app/(app)/report.tsx
 #: src/features/claims/claim-messages.tsx
+#: src/features/feedback/feedback-section.tsx
+#: src/features/feedback/issue-editor.tsx
 #: src/features/group-link/group-link-section.tsx
 #: src/features/groups/attendance-grid-view.tsx
 #: src/features/groups/group-lifecycle-section.tsx
@@ -353,6 +356,10 @@ msgstr "No ad-free accounts."
 msgid "Brak kursu EBC dla tej daty — wpisz go ręcznie."
 msgstr "No ECB rate for this date — enter it manually."
 
+#: src/features/feedback/feedback-section.tsx
+msgid "Brak nowych opinii."
+msgstr "No new feedback."
+
 #: src/app/(app)/admin.tsx
 msgid "Brak otwartych zgłoszeń."
 msgstr "No open reports."
@@ -426,6 +433,10 @@ msgstr "Undo"
 #: src/features/claims/claim-messages.tsx
 msgid "Cofnij przejęcie"
 msgstr "Undo claim"
+
+#: src/features/feedback/use-feedback-kind-labels.ts
+msgid "Coś nie działa"
+msgstr "Something doesn't work"
 
 #: src/features/entries/entry-bubble.tsx
 #: src/features/settlements/settlement-system-message.tsx
@@ -630,6 +641,10 @@ msgstr "Join as a new person"
 msgid "Dołączenie do grupy: {name}"
 msgstr "Joined the group: {name}"
 
+#: src/app/(app)/feedback.tsx
+msgid "Dziękujemy za opinię"
+msgstr "Thank you for your feedback"
+
 #: src/app/(app)/report.tsx
 msgid "Dziękujemy za zgłoszenie"
 msgstr "Thanks for your report"
@@ -823,6 +838,10 @@ msgstr "Other people in the groups will see ordinary settlements."
 msgid "Inny powód"
 msgstr "Something else"
 
+#: src/features/feedback/issue-editor.tsx
+msgid "Issue może być publiczne. Dopiszemy wersję aplikacji, ale nie autora. Usuń z treści dane osobowe."
+msgstr "The issue may be public. We add the app version, but not the author. Remove any personal data from the text."
+
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/profile/index.tsx
 #: src/app/(app)/settings/index.tsx
@@ -832,6 +851,10 @@ msgstr "How it works"
 #: src/features/profile/delete-account-section.tsx
 msgid "Jak usunąć konto"
 msgstr "How to delete the account"
+
+#: src/app/(app)/feedback.tsx
+msgid "Jaką opcję dodać? Co zmienić? Co mogłoby działać lepiej?"
+msgstr "What should we add? What should change? What could work better?"
 
 #: src/features/theme/theme-picker.tsx
 msgid "jasny"
@@ -1326,6 +1349,10 @@ msgstr "Couldn't delete the entry. Try again."
 msgid "Nie udało się utworzyć grupy. Spróbuj ponownie."
 msgstr "Could not create the group. Try again."
 
+#: src/features/feedback/issue-editor.tsx
+msgid "Nie udało się utworzyć issue. Sprawdź w GitHub, czy jednak nie powstało, i spróbuj ponownie."
+msgstr "Couldn't create the issue. Check on GitHub that it isn't there, then try again."
+
 #: src/features/claims/personal-claim-link-button.tsx
 msgid "Nie udało się utworzyć linku."
 msgstr "Couldn't create the link."
@@ -1360,6 +1387,10 @@ msgstr "Could not load the group."
 msgid "Nie udało się wczytać linku grupy."
 msgstr "Couldn't load the group link."
 
+#: src/features/feedback/feedback-section.tsx
+msgid "Nie udało się wczytać opinii."
+msgstr "Couldn't load feedback."
+
 #: src/features/people/people-gate.tsx
 msgid "Nie udało się wczytać osób. Sprawdź połączenie z internetem."
 msgstr "Couldn't load people. Check your internet connection."
@@ -1384,6 +1415,10 @@ msgstr "Couldn't load the receipt photo."
 #: src/app/(auth)/sign-in.tsx
 msgid "Nie udało się wysłać kodu. Spróbuj ponownie."
 msgstr "Couldn't send the code. Please try again."
+
+#: src/app/(app)/feedback.tsx
+msgid "Nie udało się wysłać opinii. Spróbuj ponownie."
+msgstr "Couldn't send your feedback. Try again."
 
 #: src/features/photos/photo-messages.ts
 msgid "Nie udało się wysłać zdjęcia. Spróbuj ponownie."
@@ -1433,6 +1468,7 @@ msgid "Nie udało się zapisać. Spróbuj ponownie."
 msgstr "Couldn't save. Please try again."
 
 #: src/app/(app)/admin.tsx
+#: src/features/feedback/feedback-section.tsx
 #: src/features/moderation/notices-section.tsx
 msgid "Nie udało się. Spróbuj ponownie."
 msgstr "That didn't work. Try again."
@@ -1499,6 +1535,10 @@ msgstr "Accommodation"
 #: src/app/(app)/new.tsx
 msgid "Nowa grupa"
 msgstr "New group"
+
+#: src/features/feedback/use-feedback-kind-labels.ts
+msgid "Nowa opcja"
+msgstr "New option"
 
 #: src/features/onboarding/how-it-works.tsx
 msgid "Nowa osoba z e-mailem"
@@ -1618,6 +1658,10 @@ msgstr "Unpin {name}"
 msgid "Odrzuć"
 msgstr "Discard"
 
+#: src/features/feedback/feedback-section.tsx
+msgid "Odrzuć opinię"
+msgstr "Dismiss feedback"
+
 #: src/app/(app)/admin.tsx
 msgid "Odrzuć zgłoszenie"
 msgstr "Dismiss report"
@@ -1627,12 +1671,20 @@ msgid "Odrzuć zmianę"
 msgstr "Discard the change"
 
 #: src/app/(app)/admin.tsx
+msgid "Odrzucenie opinii"
+msgstr "Feedback dismissed"
+
+#: src/app/(app)/admin.tsx
 msgid "Odrzucenie zgłoszenia"
 msgstr "Report dismissed"
 
 #: src/features/receipt-split/receipt-split-screen.tsx
 msgid "Odrzucić kwoty z paragonu?"
 msgstr "Discard the receipt amounts?"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Odrzucić opinię?"
+msgstr "Dismiss this feedback?"
 
 #. placeholder {0}: format.date(rates.data.table.ratesDate)
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
@@ -1642,6 +1694,19 @@ msgstr "Offline: last saved ECB rate from {0}."
 #: src/features/moderation/notice-editor.tsx
 msgid "Okienko pojawia się raz. Bez tego powiadomienie jest paskiem nad listą grup."
 msgstr "The window appears once. Otherwise the notice is a banner above the group list."
+
+#: src/app/(app)/admin.tsx
+msgid "Opinia"
+msgstr "Feedback"
+
+#. placeholder {0}: item.authorEmail
+#: src/features/feedback/feedback-section.tsx
+msgid "Opinia od: {0}"
+msgstr "Feedback from: {0}"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Opinie użytkowników"
+msgstr "User feedback"
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Opuść grupę"
@@ -1715,6 +1780,10 @@ msgstr "Open"
 #: src/features/web-view/web-footer.tsx
 msgid "Otwórz w aplikacji"
 msgstr "Open in the app"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Otwórz w GitHub"
+msgstr "Open on GitHub"
 
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/entries/entry-detail-body.tsx
@@ -1856,6 +1925,12 @@ msgstr "Split: {value}"
 msgid "Podziel po równo"
 msgstr "Split equally"
 
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/feedback.tsx
+#: src/app/(app)/profile/index.tsx
+msgid "Podziel się opinią"
+msgstr "Send feedback"
+
 #: src/app/(app)/admin.tsx
 msgid "Pokaż cały dziennik"
 msgstr "Show the whole log"
@@ -1995,6 +2070,10 @@ msgstr "Profile"
 msgid "Prywatność reklam"
 msgstr "Ad privacy"
 
+#: src/app/(app)/feedback.tsx
+msgid "Przeczytamy ją i weźmiemy pod uwagę przy kolejnych wersjach."
+msgstr "We'll read it and consider it for future versions."
+
 #: src/features/claims/claim-messages.tsx
 msgid "Przejęcie profilu {memberName}: {claimerName}"
 msgstr "{claimerName} claimed the {memberName} profile"
@@ -2106,6 +2185,10 @@ msgstr "Advertisement"
 #: src/features/entries/split-fields.tsx
 msgid "Resztę dzielą po równo"
 msgstr "The rest is split equally between"
+
+#: src/app/(app)/feedback.tsx
+msgid "Rodzaj opinii"
+msgstr "Kind of feedback"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Rodzaj wpisu"
@@ -2258,6 +2341,7 @@ msgstr "Check"
 #: src/app/g/[token]/index.tsx
 #: src/components/group-not-found.tsx
 #: src/features/balances/payout-details-box.tsx
+#: src/features/feedback/feedback-section.tsx
 #: src/features/group-link/group-share-panel.tsx
 #: src/features/moderation/admin-gate.tsx
 #: src/features/moderation/notices-section.tsx
@@ -2429,6 +2513,10 @@ msgstr "Someone deleted this entry in the meantime. Your changes were not saved.
 msgid "To ja"
 msgstr "This is me"
 
+#: src/app/(app)/feedback.tsx
+msgid "To już wszystkie opinie na dziś. Spróbuj ponownie jutro."
+msgstr "You've reached today's feedback limit. Try again tomorrow."
+
 #: src/app/(app)/admin.tsx
 msgid "To konto administratora — administratorów nie można blokować."
 msgstr "This is an admin's account — admins can't be blocked."
@@ -2464,6 +2552,14 @@ msgstr "Transport"
 #: src/features/moderation/notice-editor.tsx
 msgid "Treść"
 msgstr "Text"
+
+#: src/features/feedback/issue-editor.tsx
+msgid "Treść issue"
+msgstr "Issue body"
+
+#: src/app/(app)/feedback.tsx
+msgid "Treść możemy opublikować na liście zadań projektu w GitHub, bez Twojej nazwy i adresu e-mail. Nie wpisuj w niej danych osobowych."
+msgstr "We may publish the text in the project's issue list on GitHub, without your name or email address. Don't include personal data."
 
 #: src/features/moderation/removed-after-report-notice.tsx
 msgid "Treść usunięta po zgłoszeniu."
@@ -2512,6 +2608,10 @@ msgstr "Your share {share}"
 msgid "Twój udział {share}."
 msgstr "Your share {share}."
 
+#: src/app/(app)/feedback.tsx
+msgid "Twoja opinia"
+msgstr "Your feedback"
+
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Twoja wersja"
 msgstr "Your version"
@@ -2557,6 +2657,10 @@ msgstr "Only this person can change their own name."
 #: src/features/moderation/notice-editor.tsx
 msgid "Tytuł"
 msgstr "Title"
+
+#: src/features/feedback/issue-editor.tsx
+msgid "Tytuł issue"
+msgstr "Issue title"
 
 #: src/app/(app)/admin.tsx
 msgid "Tytuł teraz: {currentTitle}"
@@ -2798,9 +2902,18 @@ msgstr "Create"
 msgid "Utwórz grupę"
 msgstr "Create group"
 
+#: src/features/feedback/issue-editor.tsx
+msgid "Utwórz issue"
+msgstr "Create issue"
+
 #: src/features/history/describe-change.ts
 msgid "Utworzono grupę {group}"
 msgstr "Created the group {group}"
+
+#. placeholder {0}: created.number
+#: src/features/feedback/feedback-section.tsx
+msgid "Utworzono issue #{0}."
+msgstr "Created issue #{0}."
 
 #: src/features/profile/delete-account-section.tsx
 msgid "W grupach zostanie po Tobie członek bez konta pod obecną nazwą, więc znajomi nadal będą wiedzieć, kto to."
@@ -3155,6 +3268,10 @@ msgstr "Sign out"
 msgid "Wyrównaj"
 msgstr "Even out"
 
+#: src/app/(app)/admin.tsx
+msgid "Wysłanie opinii do GitHub"
+msgstr "Feedback sent to GitHub"
+
 #: src/app/(auth)/sign-in.tsx
 msgid "Wyślemy Ci jednorazowy kod na e-mail. Bez haseł."
 msgstr "We'll email you a one-time code. No passwords."
@@ -3162,6 +3279,10 @@ msgstr "We'll email you a one-time code. No passwords."
 #: src/features/entries/composer.tsx
 msgid "Wyślij"
 msgstr "Send"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Wyślij do GitHub…"
+msgstr "Send to GitHub…"
 
 #: src/app/(auth)/sign-in.tsx
 msgid "Wyślij kod"
@@ -3179,6 +3300,10 @@ msgstr "Send link"
 msgid "Wyślij link albo wpisz imiona."
 msgstr "Send a link or type their names."
 
+#: src/app/(app)/feedback.tsx
+msgid "Wyślij opinię"
+msgstr "Send feedback"
+
 #: src/features/claims/personal-claim-link-button.tsx
 msgid "Wyślij osobisty link: {name}"
 msgstr "Send {name} a personal link"
@@ -3194,6 +3319,10 @@ msgstr "Send report"
 #: src/components/report-link.tsx
 msgid "Wysyła zgłoszenie do administratorów"
 msgstr "Sends a report to the administrators"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Wysyłanie do GitHub jest wyłączone: na serwerze brakuje tokenu."
+msgstr "Sending to GitHub is off: the server has no token."
 
 #: src/features/photos/receipt-field.tsx
 msgid "Z galerii"
@@ -3343,6 +3472,7 @@ msgstr "Sign in to invite friends and have your groups on every device."
 msgid "Zamknięte zgłoszenia: {0}"
 msgstr "Reports closed: {0}"
 
+#: src/app/(app)/feedback.tsx
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
@@ -3517,6 +3647,10 @@ msgstr "Reported name: {reported}"
 msgid "Zgłoszony tytuł: {reported}"
 msgstr "Reported title: {reported}"
 
+#: src/features/feedback/use-feedback-kind-labels.ts
+msgid "Zmiana lub ulepszenie"
+msgstr "Change or improvement"
+
 #: src/app/(app)/admin.tsx
 msgid "Zmiana powiadomienia w aplikacji"
 msgstr "In-app notice changed"
@@ -3584,6 +3718,10 @@ msgstr "Changed group settings"
 #: src/features/history/describe-change.ts
 msgid "Zmieniono zdjęcie paragonu"
 msgstr "Changed the receipt photo"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Zniknie z panelu i nie trafi do GitHub."
+msgstr "It disappears from the panel and doesn't go to GitHub."
 
 #: src/features/claims/claim-messages.tsx
 msgid "Znowu członek bez konta: {memberName}"
