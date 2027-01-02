@@ -2,7 +2,14 @@ import { useLingui } from '@lingui/react/macro';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
-/** The bar above a form sheet's scrolling content, so that saving and leaving never need a scroll. */
+/**
+ * The bar that stays at the top of a form sheet, so that saving and leaving
+ * never need a scroll. Render it as the sticky first child of the sheet's
+ * `FormScrollView`, and that scroll view as the screen's own root (or the first
+ * child of its root fragment): on iOS, react-native-screens stretches the
+ * sheet's scroll view over the whole sheet, covering a bar above it, and leaves
+ * the sheet blank when the scroll view is nested in another view.
+ */
 export function FormSheetHeader({
   title,
   onCancel,
@@ -61,6 +68,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.space(4),
     paddingTop: theme.space(5),
     paddingBottom: theme.space(2),
+    backgroundColor: theme.colors.background,
   },
   side: {
     flex: 1,

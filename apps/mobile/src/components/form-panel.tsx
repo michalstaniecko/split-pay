@@ -3,10 +3,11 @@ import { type ReactNode, useEffect, useEffectEvent } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { FormScrollView } from '@/components/form-scroll-view';
+import { RevealedAboveKeyboard } from '@/components/revealed-above-keyboard';
 
 /**
  * A small panel at the bottom of a form sheet, over the dimmed form. Render it
- * last in the sheet's root view. It is a view of the sheet and not a `Modal`,
+ * last in the screen, beside the form's scroll view. It is a view of the sheet and not a `Modal`,
  * so that what it opens (action sheet, camera, another route) is presented by
  * the sheet itself: iOS drops a presentation from a modal that is closing.
  */
@@ -49,7 +50,7 @@ export function FormPanel({
               <Text style={styles.closeLabel}>{closeLabel ?? t`Zamknij`}</Text>
             </Pressable>
           </View>
-          {children}
+          <RevealedAboveKeyboard>{children}</RevealedAboveKeyboard>
         </View>
       </FormScrollView>
     </View>

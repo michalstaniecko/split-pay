@@ -408,8 +408,15 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
   };
 
   return (
-    <View style={styles.sheet}>
-      <View style={styles.form} importantForAccessibility={panel === null ? 'auto' : 'no-hide-descendants'}>
+    <>
+      <FormScrollView
+        // Store screenshot mode (store/README.md): `?scroll=`; stripped from builds without the flag.
+        {...(process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1'
+          ? require('@/features/screenshots/screenshot-link').screenshotFormScrollProps
+          : null)}
+        stickyHeaderIndices={[0]}
+        importantForAccessibility={panel === null ? 'auto' : 'no-hide-descendants'}
+        style={styles.form}>
         <FormSheetHeader
           title={editing ? (income ? t`Edytuj wpływ` : t`Edytuj wydatek`) : income ? t`Nowy wpływ` : t`Nowy wydatek`}
           onCancel={closeSheet}
@@ -417,13 +424,7 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
           saving={saving.isPending || uploading}
           saveDisabled={deletedMeanwhile}
         />
-        <FormScrollView
-          // Store screenshot mode (store/README.md): `?scroll=`; stripped from builds without the flag.
-          {...(process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1'
-            ? require('@/features/screenshots/screenshot-link').screenshotFormScrollProps
-            : null)}
-          style={styles.form}
-          contentContainerStyle={styles.content}>
+        <View style={styles.content}>
           {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
           <ExpenseAmountCard
             amount={form.amount}
@@ -505,8 +506,8 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
           <ListGroup>
             <EntryKindRow kind={form.kind ?? 'expense'} onChange={(kind) => update({ ...form, kind }, [])} />
           </ListGroup>
-        </FormScrollView>
-      </View>
+        </View>
+      </FormScrollView>
       {openPanel()}
       {actions.foreignCurrencies ? (
         <CurrencyPicker
@@ -517,17 +518,14 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
           onClose={() => setCurrencyPickerOpen(false)}
         />
       ) : null}
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  sheet: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
   form: {
     flex: 1,
+    backgroundColor: theme.colors.background,
   },
   loading: {
     padding: theme.space(6),
