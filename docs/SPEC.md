@@ -76,6 +76,7 @@ Percentages — no (they are shares in another form). Splitting by what is on th
 From the receipt in the expense form (add and edit, expenses only), "Rozpisz kwoty na zdjęciu" opens the photo full screen ([ADR-0036](./adr/0036-receipt-reading-with-ovhcloud-ai-endpoints.md)).
 
 - **By hand**: pick a person, tap the photo next to an amount and type it. An amount can be shared evenly by several people or split into different amounts.
+- The photo is handled like in the phone's gallery: one finger moves it in any direction, two fingers zoom it in and out (also with the + and − buttons), and the amounts stay on their places. The receipt photo viewer in the entry detail works the same way, plus a double tap to zoom.
 - **Receipt reading** ("Odczytaj kwoty"): a vision model proposes the receipt lines with their place on the photo and a name in the app's language. Tapping a line gives it to the picked person. Lines the model wasn't sure of are marked. When the lines don't add up to the total, the screen says so and offers a correction. The photo is sent only after the tap, and the screen says where it goes.
 - **Unassigned part** ("Nieprzypisane"): split equally among the form's participants, or covered by the payer.
 - The result is an ordinary **common + personal** split, so older app versions show it. The items themselves are not saved: they stay while the form is open.

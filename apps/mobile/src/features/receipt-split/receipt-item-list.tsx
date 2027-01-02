@@ -6,9 +6,10 @@ import { FlatList, Pressable, Text, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 import { useFormatters } from '@/i18n/use-formatters';
 import { photoCacheKey } from '../photos/member-avatar';
+import type { Size } from '../photos/photo-view';
 import { MarkDots } from './mark-dots';
 import type { MemberMark } from './member-marks';
-import { type Size, stripOf } from './photo-geometry';
+import { stripOf } from './photo-geometry';
 import { itemMemberIds, type ReceiptItem } from './receipt-split';
 import { useItemLabel } from './use-item-label';
 

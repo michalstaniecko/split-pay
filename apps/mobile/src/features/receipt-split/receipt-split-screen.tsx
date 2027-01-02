@@ -8,11 +8,11 @@ import { StyleSheet } from 'react-native-unistyles';
 import { useFeatureFlags } from '@/features/flags/feature-flags';
 import { useFormatters } from '@/i18n/use-formatters';
 import { confirmAction } from '@/lib/confirm';
+import { ASSUMED_PHOTO_SIZE, type Size } from '../photos/photo-view';
 import { IconButton } from './icon-button';
 import { editorFor, type ItemEditor } from './item-editor';
 import { ItemEditorPanel } from './item-editor-panel';
 import { memberMarks } from './member-marks';
-import type { Size } from './photo-geometry';
 import { ReadingPanel } from './reading-panel';
 import { ReceiptCanvas } from './receipt-canvas';
 import { ReceiptItemList } from './receipt-item-list';
@@ -29,9 +29,6 @@ import type { ReceiptSplitSession } from './receipt-split-session';
 import { SplitPanel } from './split-panel';
 import { TotalEditorPanel } from './total-editor-panel';
 import { historyOf, undone, withChange } from './undo-history';
-
-/** Until the photo has loaded: a phone photo in portrait. */
-const ASSUMED_PHOTO_SIZE: Size = { width: 3, height: 4 };
 
 const loadedSize = ({ receipt }: ReceiptSplitSession): Size =>
   receipt.kind === 'local' || receipt.kind === 'uploaded' ? receipt.photo : ASSUMED_PHOTO_SIZE;
