@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { minorFromDecimal, type ModelAnswer, readingFromAnswer } from './model-answer';
+import { minorFromDecimal, ModelAnswer, readingFromAnswer } from './model-answer';
 import { UnreadableReceiptError } from './receipt-reader';
 
 type ModelLine = ModelAnswer['lines'][number];
 
 const line = (change: Partial<ModelLine> = {}): ModelLine => ({
-  text: 'LAVAZZA QUAL.ORO 2',
-  translation: 'kawa',
+  item: 'LAVAZZA QUAL.ORO 2',
+  item_translation: 'kawa',
   price: '11.12',
-  discount: null,
-  bbox_2d: [100, 270, 760, 300],
+  price_discount: null,
+  row_bbox_2d: [100, 270, 760, 300],
   unsure: false,
   ...change,
 });
 const answer = (lines: ModelLine[], change: Partial<ModelAnswer> = {}): ModelAnswer => ({
-  currency: 'EUR',
-  total: '11.12',
+  printed_currency: 'EUR',
+  printed_total: '11.12',
   lines,
   ...change,
 });
@@ -61,18 +61,18 @@ describe('readingFromAnswer', () => {
   });
 
   it.each(['2.84', '-2.84'])('takes a discount written as %s off the price', (discount) => {
-    expect(readingFromAnswer(answer([line({ discount })]), 'EUR').lines).toMatchObject([
+    expect(readingFromAnswer(answer([line({ price_discount: discount })]), 'EUR').lines).toMatchObject([
       { amount: 828, discount: -284 },
     ]);
   });
 
   it('takes a discount listed as a line of its own off the line above', () => {
-    const reading = readingFromAnswer(answer([line(), line({ text: 'SCONTO', price: '-2.84' })]), 'EUR');
+    const reading = readingFromAnswer(answer([line(), line({ item: 'SCONTO', price: '-2.84' })]), 'EUR');
     expect(reading.lines).toMatchObject([{ text: 'LAVAZZA QUAL.ORO 2', amount: 828, discount: -284 }]);
   });
 
   it('ignores a discount that would leave nothing to pay', () => {
-    expect(readingFromAnswer(answer([line({ discount: '20.00' })]), 'EUR').lines).toMatchObject([
+    expect(readingFromAnswer(answer([line({ price_discount: '20.00' })]), 'EUR').lines).toMatchObject([
       { amount: 1112, discount: 0 },
     ]);
   });
@@ -84,17 +84,30 @@ describe('readingFromAnswer', () => {
 
   it.each([[[]], [[1, 2, 3]], [[500, 500, 500, 600]], [[700, 100, 200, 300]]])(
     'keeps a line whose box %j is unusable, without a place',
-    (bbox_2d) => {
-      expect(readingFromAnswer(answer([line({ bbox_2d })]), 'EUR').lines[0]?.box).toBeNull();
+    (row_bbox_2d) => {
+      expect(readingFromAnswer(answer([line({ row_bbox_2d })]), 'EUR').lines[0]?.box).toBeNull();
     },
   );
 
   it('falls back to the entry currency and to no total', () => {
-    const reading = readingFromAnswer(answer([line()], { currency: 'euro', total: null }), 'PLN');
+    const reading = readingFromAnswer(answer([line()], { printed_currency: 'euro', printed_total: null }), 'PLN');
     expect(reading).toMatchObject({ currency: 'PLN', total: null });
   });
 
   it('refuses a photo without lines', () => {
     expect(() => readingFromAnswer(answer([]), 'EUR')).toThrow(UnreadableReceiptError);
+  });
+  it('does not blame the photo when the model lists lines without one usable price', () => {
+    const failed = () => readingFromAnswer(answer([line({ price: ',' })]), 'EUR');
+    expect(failed).toThrow('usable price');
+    expect(failed).not.toThrow(UnreadableReceiptError);
+  });
+});
+
+describe('ModelAnswer', () => {
+  it('keeps the lines first and an item before its price in alphabetical order, in which OVHcloud answers', () => {
+    const alphabetical = (shape: object) => Object.keys(shape).sort();
+    expect(alphabetical(ModelAnswer.shape)[0]).toBe('lines');
+    expect(alphabetical(ModelAnswer.shape.lines.element.shape).slice(0, 3)).toEqual(['item', 'item_translation', 'price']);
   });
 });

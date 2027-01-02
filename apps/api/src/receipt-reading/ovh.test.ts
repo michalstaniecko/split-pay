@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { ovhReceiptReader, ovhReceiptReaderFromEnv } from './ovh';
 
 const modelAnswer = {
-  currency: 'EUR',
-  total: '5.00',
-  lines: [{ text: 'Τζατζίκι', translation: 'tzatziki', price: '5.00', discount: null, bbox_2d: [1, 2, 3, 4], unsure: false }],
+  lines: [
+    { item: 'Τζατζίκι', item_translation: 'tzatziki', price: '5.00', price_discount: null, row_bbox_2d: [1, 2, 3, 4], unsure: false },
+  ],
+  printed_currency: 'EUR',
+  printed_total: '5.00',
 };
 const completion = (content: string, finish_reason = 'stop') =>
   Response.json({ choices: [{ finish_reason, message: { role: 'assistant', content } }] });
@@ -37,7 +39,7 @@ describe('ovhReceiptReader', () => {
     expect(body.messages[0].content[0].image_url.url).toBe('data:image/jpeg;base64,/9g=');
     expect(body.messages[0].content[1].text).toContain('Polish');
     expect(body.response_format.type).toBe('json_schema');
-    expect(body.response_format.json_schema.schema.required).toEqual(['currency', 'total', 'lines']);
+    expect(body.response_format.json_schema.schema.required).toEqual(['lines', 'printed_currency', 'printed_total']);
   });
 
   it('uses the configured model and address', async () => {

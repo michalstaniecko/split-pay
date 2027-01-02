@@ -13,20 +13,25 @@ import { UnreadableReceiptError } from './receipt-reader';
  * What the vision model is asked to answer with. Kept to plain types: the same
  * schema constrains the model's output, and providers support only basic JSON
  * Schema. Amounts are decimal strings, so no float ever holds money (ADR-0003).
+ *
+ * OVHcloud makes the model write the keys in alphabetical order, whatever the
+ * order here. The names keep that order natural: the lines before the currency
+ * and total, an item before its price. With `currency`, `lines`, `text` and
+ * `total` the model answered without lines, or with "," for every price.
  */
 export const ModelAnswer = z.object({
-  currency: z.string().nullable(),
-  total: z.string().nullable(),
   lines: z.array(
     z.object({
-      text: z.string(),
-      translation: z.string().nullable(),
+      item: z.string(),
+      item_translation: z.string().nullable(),
       price: z.string(),
-      discount: z.string().nullable(),
-      bbox_2d: z.array(z.number()),
+      price_discount: z.string().nullable(),
+      row_bbox_2d: z.array(z.number()).length(4),
       unsure: z.boolean(),
     }),
   ),
+  printed_currency: z.string().nullable(),
+  printed_total: z.string().nullable(),
 });
 export type ModelAnswer = z.infer<typeof ModelAnswer>;
 type ModelLine = ModelAnswer['lines'][number];
@@ -64,11 +69,11 @@ function withDiscount(line: ReceiptLine, discount: number): ReceiptLine {
 
 function pricedLine(line: ModelLine, price: number): ReceiptLine {
   return {
-    text: line.text.trim().slice(0, MAX_TEXT_LENGTH),
-    translation: line.translation?.trim().slice(0, MAX_TEXT_LENGTH) || null,
+    text: line.item.trim().slice(0, MAX_TEXT_LENGTH),
+    translation: line.item_translation?.trim().slice(0, MAX_TEXT_LENGTH) || null,
     amount: price,
     discount: 0,
-    box: boxFromGrid(line.bbox_2d),
+    box: boxFromGrid(line.row_bbox_2d),
     unsure: line.unsure,
   };
 }
@@ -80,7 +85,7 @@ function pricedLine(line: ModelLine, price: number): ReceiptLine {
  * a usable price are dropped; the app then shows that the lines miss the total.
  */
 export function readingFromAnswer(answer: ModelAnswer, fallbackCurrency: CurrencyCode): ReceiptReading {
-  const currency = receiptCurrency(answer.currency, fallbackCurrency);
+  const currency = receiptCurrency(answer.printed_currency, fallbackCurrency);
   const digits = minorUnitDigits(currency);
   const lines: ReceiptLine[] = [];
   for (const line of answer.lines) {
@@ -91,11 +96,12 @@ export function readingFromAnswer(answer: ModelAnswer, fallbackCurrency: Currenc
       if (above) lines.push(withDiscount(above, price));
       continue;
     }
-    const discount = line.discount === null ? null : minorFromDecimal(line.discount, digits);
+    const discount = line.price_discount === null ? null : minorFromDecimal(line.price_discount, digits);
     lines.push(withDiscount(pricedLine(line, price), -Math.abs(discount ?? 0) || 0));
   }
-  if (lines.length === 0) throw new UnreadableReceiptError();
-  const total = answer.total === null ? null : minorFromDecimal(answer.total, digits);
+  if (answer.lines.length === 0) throw new UnreadableReceiptError();
+  if (lines.length === 0) throw new Error('The model listed receipt lines without a single usable price');
+  const total = answer.printed_total === null ? null : minorFromDecimal(answer.printed_total, digits);
   return {
     currency,
     total: total !== null && total > 0 ? total : null,
