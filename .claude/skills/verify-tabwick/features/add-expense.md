@@ -5,7 +5,7 @@ A group member records an expense. The quick composer at the bottom of the Conve
 ## Sub-features
 
 - `expense-composer` adds an expense from the composer: amount, title, Send.
-- `expense-form` uses the full form: `Paid by`, `Split` (`Equally`, `Exact amounts`, `Shares`, `Common + personal`), `More details`.
+- `expense-form` uses the full form: the rows `Paid by`, `Split` (`Equally`, `Exact amounts`, `Shares`, `Common + personal`), `Category`, `Date` and `Receipt` each open a panel, closed with `Close` or `Done`. `Save` is at the top.
 - `expense-income` records `↓ Income` instead of `Expense` in the full form.
 - `expense-edit-delete`: a long press on a bubble shows Edit, Delete, History and Copy amount. Delete shows an undo snackbar, with no confirmation.
 

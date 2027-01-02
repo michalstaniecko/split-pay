@@ -124,7 +124,6 @@ const PANEL_OF_FIELD: Partial<Record<ExpenseFormField, FormPanelName>> = {
 
 function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: FormEntry }) {
   const { t } = useLingui();
-  const { theme } = useUnistyles();
   const labels = useEntryLabels();
   const session = authClient.useSession();
   const me = myMemberId(group, session.data?.user.id);

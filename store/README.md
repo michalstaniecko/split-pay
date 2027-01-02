@@ -49,7 +49,7 @@ Look at every PNG. If a sheet opened over the inbox instead of the Conversation,
 | `theme=fresh-light\|fresh-dark\|classic-…` | Saves the theme preference. |
 | `lang=en\|pl` | Saves the app language; applies from the next launch. |
 | `amount=…&title=…` on `/groups/<id>/…` | Prefills that group's composer, so the expense form opens filled in. |
-| `scroll=<dp>` | The next expense form scrolls there (iOS 365, Android 340: split preview visible). |
+| `scroll=<dp>` | The next expense form scrolls there. Not needed since the form fits one screen; `capture.sh` passes 0. |
 | `detent=<0..1>` | First detent of the next entry-detail / settle sheet (default 0.6; `0.7` on 6.3" keeps the Airbnb row whole). |
 | `sign-in?email=…&otp=…` | Requests a code and signs in. |
 
