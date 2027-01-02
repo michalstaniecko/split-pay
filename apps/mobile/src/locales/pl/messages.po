@@ -57,6 +57,7 @@ msgid "{0}: przypomniano dziś"
 msgstr "{0}: przypomniano dziś"
 
 #: src/app/(app)/groups/[groupId]/info.tsx
+#: src/features/entries/expense-rows.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 msgstr "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
@@ -156,6 +157,10 @@ msgstr "{payerName} + {otherPayers}"
 msgid "{payerName} i {otherPayers, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innej osoby}}"
 msgstr "{payerName} i {otherPayers, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innej osoby}}"
 
+#: src/features/entries/expense-rows.tsx
+msgid "{people} · Twój udział {share}"
+msgstr "{people} · Twój udział {share}"
+
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "{personName} → Tobie"
 msgstr "{personName} → Tobie"
@@ -168,7 +173,6 @@ msgstr "{rest} i {last}"
 msgid "{unplaced, plural, one {# pozycja jest tylko na liście: odczyt nie wskazał jej miejsca.} few {# pozycje są tylko na liście: odczyt nie wskazał ich miejsca.} many {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.} other {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.}}"
 msgstr "{unplaced, plural, one {# pozycja jest tylko na liście: odczyt nie wskazał jej miejsca.} few {# pozycje są tylko na liście: odczyt nie wskazał ich miejsca.} many {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.} other {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.}}"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/entries/entry-bubble.tsx
 msgid "↓ Wpływ"
 msgstr "↓ Wpływ"
@@ -237,13 +241,13 @@ msgid "Alkohol"
 msgstr "Alkohol"
 
 #: src/app/(app)/feedback.tsx
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/app/(app)/new-group.tsx
 #: src/app/(app)/new.tsx
 #: src/app/(app)/profile/index.tsx
 #: src/app/(app)/quick-bill.tsx
 #: src/app/(app)/report.tsx
+#: src/components/form-sheet-header.tsx
 #: src/features/claims/claim-messages.tsx
 #: src/features/feedback/feedback-section.tsx
 #: src/features/feedback/issue-editor.tsx
@@ -294,10 +298,6 @@ msgstr "bez konta"
 #: src/app/(app)/people/pin.tsx
 msgid "Bez konta: {names}"
 msgstr "Bez konta: {names}"
-
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Bez paragonu"
-msgstr "Bez paragonu"
 
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Bez spłat między wami"
@@ -391,6 +391,10 @@ msgstr "Brak zablokowanych kont."
 #: src/app/(app)/groups/[groupId]/history.tsx
 msgid "Brak zmian."
 msgstr "Brak zmian."
+
+#: src/features/entries/split-problem-messages.ts
+msgid "Brakuje {difference}"
+msgstr "Brakuje {difference}"
 
 #: src/features/history/describe-change.ts
 msgid "cały wyjazd"
@@ -602,8 +606,8 @@ msgstr "Dodaj powiadomienie"
 msgid "Dodaj wydatek"
 msgstr "Dodaj wydatek"
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/photos/avatar-section.tsx
-#: src/features/photos/receipt-field.tsx
 msgid "Dodaj zdjęcie"
 msgstr "Dodaj zdjęcie"
 
@@ -723,6 +727,7 @@ msgid "Górna kwota: zapłacone, dolna: zużyte."
 msgstr "Górna kwota: zapłacone, dolna: zużyte."
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/people/pin.tsx
 #: src/features/receipt-split/editor-actions.tsx
 #: src/features/receipt-split/split-panel.tsx
@@ -879,11 +884,11 @@ msgstr "Jeden przelew za wszystkie grupy."
 msgid "Jeden wydatek z kilkoma osobami"
 msgstr "Jeden wydatek z kilkoma osobami"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Jedna osoba otrzymała"
 msgstr "Jedna osoba otrzymała"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Jedna osoba zapłaciła"
 msgstr "Jedna osoba zapłaciła"
 
@@ -915,6 +920,7 @@ msgid "Język systemu"
 msgstr "Język systemu"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/entries/category-picker.tsx
 #: src/features/entries/entry-detail-body.tsx
 msgid "Kategoria"
 msgstr "Kategoria"
@@ -931,11 +937,15 @@ msgstr "Kategorie"
 msgid "Każda osoba trafi do grupy jako osoba bez konta. Płacisz Ty, dzielimy po równo."
 msgstr "Każda osoba trafi do grupy jako osoba bez konta. Płacisz Ty, dzielimy po równo."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+msgid "Kilka osób"
+msgstr "Kilka osób"
+
+#: src/features/entries/split-pickers.tsx
 msgid "Kilka osób otrzymało"
 msgstr "Kilka osób otrzymało"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Kilka osób płaciło"
 msgstr "Kilka osób płaciło"
 
@@ -1059,8 +1069,10 @@ msgstr "Kto komu oddaje"
 msgid "Kto oddaje"
 msgstr "Kto oddaje"
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/entries/entry-detail-body.tsx
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Kto otrzymuje"
 msgstr "Kto otrzymuje"
 
@@ -1072,8 +1084,10 @@ msgstr "Kto otrzymuje: {value}"
 msgid "Kto pokrywa nieprzypisaną część?"
 msgstr "Kto pokrywa nieprzypisaną część?"
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/entries/entry-detail-body.tsx
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Kto zapłacił"
 msgstr "Kto zapłacił"
 
@@ -1094,17 +1108,15 @@ msgstr "Kurs EBC z {0}."
 msgid "Kurs: {value}"
 msgstr "Kurs: {value}"
 
-#. placeholder {0}: form.currency
-#. placeholder {1}: group.baseCurrency
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Kurs: 1 {0} = ? {1}"
-msgstr "Kurs: 1 {0} = ? {1}"
+#: src/features/entries/expense-amount-card.tsx
+msgid "Kurs: 1 {currency} = ? {baseCurrency}"
+msgstr "Kurs: 1 {currency} = ? {baseCurrency}"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/app/(app)/quick-bill.tsx
 #: src/features/entries/composer.tsx
 #: src/features/entries/entry-detail-body.tsx
+#: src/features/entries/expense-amount-card.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Kwota"
 msgstr "Kwota"
@@ -1133,11 +1145,11 @@ msgstr "Kwoty na paragonie"
 msgid "Kwoty przekraczają sumę paragonu o {0}."
 msgstr "Kwoty przekraczają sumę paragonu o {0}."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Kwoty sumują się do {sum} z {total} — brakuje {diff}."
 msgstr "Kwoty sumują się do {sum} z {total} — brakuje {diff}."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Kwoty sumują się do {sum} z {total} — o {diff} za dużo."
 msgstr "Kwoty sumują się do {sum} z {total} — o {diff} za dużo."
 
@@ -1863,6 +1875,7 @@ msgstr "Panel administratora"
 msgid "Panel administratora jest dostępny tylko dla administratorów."
 msgstr "Panel administratora jest dostępny tylko dla administratorów."
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/photos/receipt-photo.tsx
 msgid "Paragon"
 msgstr "Paragon"
@@ -1964,7 +1977,9 @@ msgstr "Podaj wersję w postaci 1.0.0, nie wyższą niż „Do wersji”."
 msgid "Podaj wersję w postaci 1.0.0."
 msgstr "Podaj wersję w postaci 1.0.0."
 
-#: src/features/entries/split-fields.tsx
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/entries/expense-rows.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Podział"
 msgstr "Podział"
 
@@ -1985,6 +2000,10 @@ msgstr "Podziel po równo"
 #: src/app/(app)/profile/index.tsx
 msgid "Podziel się opinią"
 msgstr "Podziel się opinią"
+
+#: src/features/photos/receipt-field.tsx
+msgid "Pokaż całe zdjęcie"
+msgstr "Pokaż całe zdjęcie"
 
 #: src/features/moderation/admin-log-section.tsx
 msgid "Pokaż cały dziennik"
@@ -2037,6 +2056,10 @@ msgstr "Polityka prywatności"
 #: src/features/receipt-split/receipt-canvas.tsx
 msgid "Pomniejsz"
 msgstr "Pomniejsz"
+
+#: src/features/photos/receipt-field.tsx
+msgid "Pomniejsz zdjęcie"
+msgstr "Pomniejsz zdjęcie"
 
 #: src/features/receipt-split/receipt-item-list.tsx
 #: src/features/receipt-split/split-panel.tsx
@@ -2106,13 +2129,9 @@ msgstr "Pozostałe osoby"
 msgid "Pozycje dają {0}, a suma to {1}."
 msgstr "Pozycje dają {0}, a suma to {1}."
 
-#: src/features/entries/split-fields.tsx
-msgid "Pozycje osobiste"
-msgstr "Pozycje osobiste"
-
 #. placeholder {0}: money(problem.sum)
 #. placeholder {1}: money(problem.amount)
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Pozycje osobiste ({0}) przekraczają kwotę wydatku ({1})."
 msgstr "Pozycje osobiste ({0}) przekraczają kwotę wydatku ({1})."
 
@@ -2238,15 +2257,15 @@ msgstr "Regulamin"
 msgid "Reklama"
 msgstr "Reklama"
 
-#: src/features/entries/split-fields.tsx
-msgid "Resztę dzielą po równo"
-msgstr "Resztę dzielą po równo"
+#: src/features/entries/entry-kind-row.tsx
+msgid "Rodzaj"
+msgstr "Rodzaj"
 
 #: src/app/(app)/feedback.tsx
 msgid "Rodzaj opinii"
 msgstr "Rodzaj opinii"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/entries/entry-kind-row.tsx
 msgid "Rodzaj wpisu"
 msgstr "Rodzaj wpisu"
 
@@ -2720,7 +2739,8 @@ msgstr "Twoje zmiany nie zostały zapisane."
 #: src/app/(app)/groups/[groupId]/info.tsx
 #: src/features/activity/activity-row.tsx
 #: src/features/balances/balances-view.tsx
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+#: src/features/entries/split-pickers.tsx
 #: src/features/receipt-split/receipt-split-screen.tsx
 #: src/features/settlements/settlement-message.ts
 msgid "Ty"
@@ -2743,9 +2763,9 @@ msgstr "Tylko na tym telefonie"
 msgid "Tylko ta osoba może zmienić swoje imię."
 msgstr "Tylko ta osoba może zmienić swoje imię."
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/quick-bill.tsx
 #: src/features/entries/composer.tsx
+#: src/features/entries/expense-amount-card.tsx
 #: src/features/moderation/notice-editor.tsx
 msgid "Tytuł"
 msgstr "Tytuł"
@@ -2770,7 +2790,7 @@ msgstr "Udostępnianie grupy"
 msgid "Udostępnij"
 msgstr "Udostępnij"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "udz."
 msgstr "udz."
 
@@ -3036,10 +3056,9 @@ msgstr "Waluta"
 msgid "Waluta bazowa"
 msgstr "Waluta bazowa"
 
-#. placeholder {0}: form.currency
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Waluta: {0}. Zmień walutę"
-msgstr "Waluta: {0}. Zmień walutę"
+#: src/features/entries/expense-amount-card.tsx
+msgid "Waluta: {currency}. Zmień walutę"
+msgstr "Waluta: {currency}. Zmień walutę"
 
 #: src/features/moderation/admin-log-section.tsx
 msgid "Wczytaj starsze"
@@ -3052,6 +3071,14 @@ msgstr "Według dni (UTC)"
 #: src/features/moderation/ai-usage-section.tsx
 msgid "Według modeli"
 msgstr "Według modeli"
+
+#: src/components/staging-badge.tsx
+msgid "Wersja testowa, API staging"
+msgstr "Wersja testowa, API staging"
+
+#: src/features/profile/about-section.tsx
+msgid "Wersja testowa: łączy się z API staging, nie z produkcją."
+msgstr "Wersja testowa: łączy się z API staging, nie z produkcją."
 
 #: src/features/moderation/notices-section.tsx
 msgid "wersje do {maxVersion}"
@@ -3072,14 +3099,6 @@ msgstr "Widzą je tylko osoby z Twoich grup, gdy mają Ci oddać pieniądze."
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Więcej"
 msgstr "Więcej"
-
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Więcej szczegółów"
-msgstr "Więcej szczegółów"
-
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Więcej szczegółów: {detailsSummary}"
-msgstr "Więcej szczegółów: {detailsSummary}"
 
 #: src/app/(app)/profile/index.tsx
 msgid "Włączone"
@@ -3130,7 +3149,7 @@ msgstr "Wpisujesz za nią wydatki. Później może przejąć swój profil."
 msgid "Wpisy"
 msgstr "Wpisy"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Wpisz co najmniej jedną pozycję osobistą."
 msgstr "Wpisz co najmniej jedną pozycję osobistą."
 
@@ -3154,18 +3173,26 @@ msgstr "Wpisz kwotę i za co. Tabwick wyliczy, kto komu oddaje."
 msgid "Wpisz na dole kwotę i za co. Zapiszemy, że płacisz Ty, i podzielimy po równo."
 msgstr "Wpisz na dole kwotę i za co. Zapiszemy, że płacisz Ty, i podzielimy po równo."
 
+#: src/features/entries/split-pickers.tsx
+msgid "Wpisz pozycje osobiste. Zaznaczone osoby dzielą resztę po równo."
+msgstr "Wpisz pozycje osobiste. Zaznaczone osoby dzielą resztę po równo."
+
 #: src/features/receipt-split/receipt-split-screen.tsx
 #: src/features/receipt-split/split-panel.tsx
 msgid "Wpisz sumę"
 msgstr "Wpisz sumę"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Wpisz, ile zapłaciła co najmniej jedna osoba."
 msgstr "Wpisz, ile zapłaciła co najmniej jedna osoba."
 
 #: src/features/history/describe-change.ts
 msgid "wpływ"
 msgstr "wpływ"
+
+#: src/features/entries/entry-kind-row.tsx
+msgid "Wpływ"
+msgstr "Wpływ"
 
 #: src/features/history/describe-change.ts
 msgid "wpływ „{title}”"
@@ -3219,7 +3246,11 @@ msgstr "Wszystko rozliczone"
 msgid "Wszystko rozliczone."
 msgstr "Wszystko rozliczone."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+msgid "Wybierz"
+msgstr "Wybierz"
+
+#: src/features/entries/split-problem-messages.ts
 msgid "Wybierz co najmniej jedną osobę."
 msgstr "Wybierz co najmniej jedną osobę."
 
@@ -3271,7 +3302,7 @@ msgstr "Wybierz, czyja to kwota."
 msgid "Wybierz, komu oddaje – inną osobę niż oddającą."
 msgstr "Wybierz, komu oddaje – inną osobę niż oddającą."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Wybierz, kto dzieli część wspólną."
 msgstr "Wybierz, kto dzieli część wspólną."
 
@@ -3312,7 +3343,7 @@ msgstr "Wyczyść wyszukiwanie"
 msgid "wydatek"
 msgstr "wydatek"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/entries/entry-kind-row.tsx
 #: src/features/onboarding/how-it-works.tsx
 msgid "Wydatek"
 msgstr "Wydatek"
@@ -3436,10 +3467,6 @@ msgstr "Z galerii"
 msgid "Z kim"
 msgstr "Z kim"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Z paragonem"
-msgstr "Z paragonem"
-
 #. placeholder {0}: format.amount(item.discount, currency)
 #: src/features/receipt-split/receipt-item-list.tsx
 msgid "z rabatem {0}"
@@ -3453,9 +3480,9 @@ msgstr "Z tym linkiem można dołączyć do grupy."
 msgid "Za co"
 msgstr "Za co"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/entries/composer.tsx
+#: src/features/entries/expense-amount-card.tsx
 msgid "Za co?"
 msgstr "Za co?"
 
@@ -3467,6 +3494,10 @@ msgstr "Za co? np. Pizza u Kasi"
 #: src/features/receipt-split/item-editor-panel.tsx
 msgid "Za dużo o {0}."
 msgstr "Za dużo o {0}."
+
+#: src/features/entries/split-problem-messages.ts
+msgid "Za dużo o {difference}"
+msgstr "Za dużo o {difference}"
 
 #: src/app/(auth)/sign-in.tsx
 msgid "Za dużo prób. Spróbuj ponownie za kilka minut."
@@ -3588,6 +3619,7 @@ msgstr "Zamknięte zgłoszenia: {0}"
 #: src/app/(app)/people/[userId]/settle.tsx
 #: src/app/(app)/report.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
+#: src/components/form-panel.tsx
 #: src/components/modal-backdrop.tsx
 #: src/features/app-notices/inbox-notices.tsx
 #: src/features/receipt-split/receipt-split-screen.tsx
@@ -3606,8 +3638,8 @@ msgstr "Zapisano."
 msgid "Zapisuję…"
 msgstr "Zapisuję…"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
+#: src/components/form-sheet-header.tsx
 #: src/features/moderation/notice-editor.tsx
 msgid "Zapisz"
 msgstr "Zapisz"
@@ -3673,6 +3705,7 @@ msgstr "Zdjęcie jest w porządku"
 msgid "Zdjęcie jest za duże (maks. {megabytes} MB)."
 msgstr "Zdjęcie jest za duże (maks. {megabytes} MB)."
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/receipt.tsx
 #: src/features/entries/composer.tsx
 #: src/features/moderation/admin-log-section.tsx

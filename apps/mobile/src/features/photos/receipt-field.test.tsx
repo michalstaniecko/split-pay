@@ -2,7 +2,6 @@ import { I18nProvider } from '@lingui/react';
 import { describe, expect, it, vi } from 'vitest';
 import { i18n } from '@/i18n/i18n';
 import { render } from '@/test/native-stub';
-import type { ReceiptDraft } from './photo-draft';
 
 vi.mock('react-native', async () => (await import('@/test/native-stub')).reactNative);
 vi.mock('react-native-unistyles', async () => (await import('@/test/native-stub')).unistyles);
@@ -12,39 +11,40 @@ vi.mock('./pick-photo', () => ({ pickPhoto: vi.fn() }));
 vi.mock('./receipt-check-consent', () => ({ useReceiptCheckConsent: () => async () => true }));
 vi.mock('./ask-photo-source', () => ({ askPhotoSource: vi.fn() }));
 
-const { ReceiptField } = await import('./receipt-field');
+const { ReceiptActions } = await import('./receipt-field');
 
-function renderField(draft: ReceiptDraft, onSplitAmounts?: () => void) {
+const PHOTO_URI = 'file:///receipt.jpg';
+
+function renderActions(props: { previewUri?: string | null; error?: string; onSplitAmounts?: () => void } = {}) {
   i18n.activate('pl');
   return render(
     <I18nProvider i18n={i18n}>
-      <ReceiptField draft={draft} storedUrl={undefined} problem={null} onChange={() => {}} onSplitAmounts={onSplitAmounts} />
+      <ReceiptActions
+        previewUri={props.previewUri === undefined ? PHOTO_URI : props.previewUri}
+        error={props.error ?? null}
+        onChoose={() => {}}
+        onRemove={() => {}}
+        onSplitAmounts={props.onSplitAmounts}
+      />
     </I18nProvider>,
   );
 }
 
-const photo = { uri: 'file:///receipt.jpg', size: 1000, width: 1200, height: 1600 };
-
-describe('ReceiptField', () => {
-  it('with no photo, offers a single "Dodaj zdjęcie" button', () => {
-    const html = renderField({ kind: 'none' });
-    expect(html).toContain('Dodaj zdjęcie');
-    expect(html).not.toContain('Z galerii');
-  });
-
-  it('with a photo, offers removing it or one "Zmień zdjęcie" that asks for the source', () => {
-    const html = renderField({ kind: 'local', photo });
-    expect(html).toContain('Usuń zdjęcie');
+describe('ReceiptActions', () => {
+  it('offers changing, removing and viewing the photo', () => {
+    const html = renderActions();
     expect(html).toContain('Zmień zdjęcie');
-    expect(html).not.toContain('Zrób nowe');
-    expect(html).not.toContain('Z galerii');
-    expect(html).not.toContain('Dodaj zdjęcie');
+    expect(html).toContain('Usuń zdjęcie');
+    expect(html).toContain('Pokaż całe zdjęcie');
   });
 
-  it('offers amounts on the photo only where the form can use them', () => {
-    const local: ReceiptDraft = { kind: 'local', photo };
-    expect(renderField(local, () => {})).toContain('Rozpisz kwoty na zdjęciu');
-    expect(renderField(local)).not.toContain('Rozpisz kwoty na zdjęciu');
-    expect(renderField({ kind: 'none' }, () => {})).not.toContain('Rozpisz kwoty na zdjęciu');
+  it('offers amounts on the photo only where the form can use them and the photo is known', () => {
+    expect(renderActions({ onSplitAmounts: () => {} })).toContain('Rozpisz kwoty na zdjęciu');
+    expect(renderActions()).not.toContain('Rozpisz kwoty na zdjęciu');
+    expect(renderActions({ previewUri: null, onSplitAmounts: () => {} })).not.toContain('Rozpisz kwoty na zdjęciu');
+  });
+
+  it('says why the photo was not added or sent', () => {
+    expect(renderActions({ error: 'Nie udało się wysłać zdjęcia.' })).toContain('Nie udało się wysłać zdjęcia.');
   });
 });

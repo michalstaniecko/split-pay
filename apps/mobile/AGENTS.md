@@ -71,7 +71,7 @@ Each script: checks the tree is clean and on `main`, loads `.env.<env>.local` an
 | Flag | Effect |
 |---|---|
 | `--dry-run` | Preflight only, print the plan, change nothing (dirty tree / non-main branch only warn) |
-| `--env production\|staging` | Build env file `.env.<env>.local` (default `production`) |
+| `--env production\|staging` | Build env file `.env.<env>.local` (default `production`). A build with the staging API shows a STAGING badge on every screen and a line in *About* (`src/lib/api-environment.ts`) |
 | `--build-number N` | Set the build number to N instead of max(`app.json`, store) + 1; aborts if N is not above the store maximum |
 | `--no-bump` | Keep the build number in `app.json`; aborts if it is not above the store maximum (unless `--no-upload`) |
 | `--offline` | Skip the store lookup and use `app.json` + 1 (warns: the store may already have that number) |
