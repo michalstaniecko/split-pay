@@ -1,9 +1,10 @@
 /**
  * Object storage for photos (ADR-0006, ADR-0020): a private bucket in any
  * S3-compatible store (Cloudflare R2 in production, a local S3 store in
- * development). The API never proxies bytes — it signs URLs the phone uploads
- * to and reads from. Only features every S3-compatible store has are used:
- * presigned PUT and GET, HEAD and DELETE.
+ * development). Phones never get bytes through the API — it signs URLs they
+ * upload to and read from. The API itself reads an object only to have a
+ * receipt read (ADR-0036) or checked (ADR-0038). Only features every S3-compatible store has are
+ * used: presigned PUT and GET, HEAD and DELETE.
  * Implementations: `s3Storage` (`./s3`), `memoryStorage` (tests).
  */
 export interface ObjectStorage {
@@ -17,6 +18,8 @@ export interface ObjectStorage {
   signedReadUrl(key: string, options: { expiresInSeconds: number }): Promise<string>;
   /** Size and content type of a stored object; `null` when there is none. Throws when the store refuses. */
   inspectObject(key: string): Promise<ObjectInfo | null>;
+  /** The bytes of a stored object; `null` when there is none. Throws when the store refuses. */
+  readObject(key: string): Promise<Uint8Array | null>;
   /** Deletes objects; missing ones are fine. Throws when the store refuses. */
   deleteObjects(keys: readonly string[]): Promise<void>;
 }
@@ -62,6 +65,10 @@ export function memoryStorage(options: { now?: () => Date } = {}) {
     },
     async inspectObject(key) {
       return objects.get(key) ?? null;
+    },
+    async readObject(key) {
+      const object = objects.get(key);
+      return object ? new Uint8Array(object.size) : null;
     },
     async deleteObjects(keys) {
       for (const key of keys) objects.delete(key);

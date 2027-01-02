@@ -80,6 +80,7 @@ export async function playScenario({ send, hasRoute }: ScenarioApi) {
 
   const receipt = await ania<{ photoId: string }>('POST', `${group}/receipts/uploads`, { entryId: id(201), ...PHOTO });
   await ania('POST', `${group}/receipts/uploads/${receipt.photoId}/complete`);
+  await ania('POST', `${group}/receipts/${receipt.photoId}/reading`, { language: 'pl', currency: 'PLN' });
   const paidByAnia = (amount: number) => ({ payers: [{ memberId: aniaMember, amount }] });
   const entry = { date: DAY, currency: 'PLN', rateToBase: '1', receiptPhotoId: null };
   const pizza = {
@@ -182,6 +183,8 @@ export async function playScenario({ send, hasRoute }: ScenarioApi) {
   await kasia('POST', '/reports', { kind: 'member', groupId, memberId: olaMember, reason: 'other', details: '' });
   await kasia('POST', '/reports', { kind: 'group', groupId, reason: 'other', details: '' });
   await kasia('POST', '/reports', { kind: 'photo', photoId: receipt.photoId, reason: 'privacy', details: '' });
+
+  if (hasRoute('/feedback')) await kasia('POST', '/feedback', { kind: 'feature', message: 'Eksport do CSV' });
 
   const changes = await ania<{ id: string; kind: string }[]>('GET', `${group}/changes`, undefined, 'changes');
   await ania('GET', `${group}/changes?entryId=${id(201)}`, undefined, 'changes');

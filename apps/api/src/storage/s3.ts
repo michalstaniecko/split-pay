@@ -18,6 +18,8 @@ const ALGORITHM = 'AWS4-HMAC-SHA256';
 const EMPTY_SHA256 = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 /** SigV4 presigned URLs live at most 7 days. */
 const MAX_EXPIRES_SECONDS = 604800;
+/** The API's own reads start at once. */
+const READ_OBJECT_EXPIRES_SECONDS = 60;
 
 const sha256Hex = (data: string) => createHash('sha256').update(data, 'utf8').digest('hex');
 const hmac = (key: string | Buffer, data: string) => createHmac('sha256', key).update(data, 'utf8').digest();
@@ -137,6 +139,14 @@ export function s3Storage(config: S3Config): ObjectStorage {
       const size = Number(res.headers.get('content-length'));
       if (!Number.isSafeInteger(size)) throw new Error(`object storage gave no size for ${key}`);
       return { size, contentType: res.headers.get('content-type') };
+    },
+
+    async readObject(key) {
+      const res = await doFetch(presignedUrl('GET', key, READ_OBJECT_EXPIRES_SECONDS));
+      if (res.ok) return new Uint8Array(await res.arrayBuffer());
+      await res.body?.cancel();
+      if (res.status === 404) return null;
+      throw new Error(`object storage refused to read ${key}: ${res.status}`);
     },
 
     async deleteObjects(keys) {

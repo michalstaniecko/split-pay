@@ -35,7 +35,7 @@ L=$(id lisbon) F=$(id flatmates) AIRBNB=$(id lisbonAirbnb) SAM=$(id lisbonSam)
 
 case $PLATFORM in
   ios)
-    SCROLL=365
+    SCROLL=0
     open_url() { xcrun simctl openurl "$DEV" "$1"; }
     relaunch() { xcrun simctl terminate "$DEV" $APP 2>/dev/null || true; xcrun simctl launch "$DEV" $APP >/dev/null; }
     grab() { xcrun simctl io "$DEV" screenshot --type=png "$1" >/dev/null 2>&1; }
@@ -44,7 +44,7 @@ case $PLATFORM in
     xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
     ;;
   android)
-    SCROLL=340
+    SCROLL=0
     a() { "$ADB" -s "$DEV" "$@"; }
     # Inner quotes keep `&` away from the device shell.
     open_url() { a shell am start -a android.intent.action.VIEW -d "\"$1\"" $APP >/dev/null; }

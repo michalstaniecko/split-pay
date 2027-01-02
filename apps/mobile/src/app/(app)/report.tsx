@@ -2,9 +2,10 @@ import { useLingui } from '@lingui/react/macro';
 import { REPORT_DETAILS_MAX_LENGTH, REPORT_REASONS, type ReportReason } from '@split-pay/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { FormScrollView } from '@/components/form-scroll-view';
+import { RadioOptions } from '@/components/radio-options';
 import { TextInput } from '@/components/text-input';
 import { Button } from '@/components/button';
 import { type ReportParams, type ReportTarget, reportTarget } from '@/features/moderation/moderation';
@@ -57,21 +58,12 @@ export default function ReportSheet() {
     <FormScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.hint}>{t`Zgłoszenie trafi do administratorów aplikacji. Zgłaszana osoba nie dostanie powiadomienia.`}</Text>
-      <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel={t`Powód zgłoszenia`}>
-        {REPORT_REASONS.map((value) => {
-          const selected = value === reason;
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: selected }}
-              onPress={() => setReason(value)}
-              style={[styles.option, selected && styles.optionSelected]}>
-              <Text style={[styles.text, selected && styles.labelSelected]}>{labels[value]}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <RadioOptions
+        label={t`Powód zgłoszenia`}
+        options={REPORT_REASONS.map((value) => ({ value, label: labels[value] }))}
+        selected={reason}
+        onSelect={setReason}
+      />
       <TextInput
         value={details}
         onChangeText={setDetails}
@@ -113,24 +105,6 @@ const styles = StyleSheet.create((theme) => ({
   hint: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.textMuted,
-  },
-  options: {
-    gap: theme.space(2),
-  },
-  option: {
-    paddingVertical: theme.space(3),
-    paddingHorizontal: theme.space(4),
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
-  },
-  optionSelected: {
-    borderColor: theme.colors.primary,
-  },
-  labelSelected: {
-    fontWeight: theme.font.weightBold,
-    color: theme.colors.primary,
   },
   input: {
     minHeight: 80,

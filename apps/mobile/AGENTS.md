@@ -25,7 +25,7 @@ Run lint and typecheck before declaring any task done.
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- A `formSheet` screen's `ScrollView` needs `nestedScrollEnabled`: the Android sheet (Material `BottomSheetBehavior`) only yields drags to a nested-scrolling child, so without it a downward drag collapses the sheet instead of scrolling content back up. No-op on iOS and web. `FormScrollView` sets it already.
+- A `formSheet` screen's `ScrollView` needs `nestedScrollEnabled`: the Android sheet (Material `BottomSheetBehavior`) only yields drags to a nested-scrolling child, so without it a downward drag collapses the sheet instead of scrolling content back up. No-op on iOS and web. `FormScrollView` sets it already. On iOS the sheet's first `ScrollView` is stretched over the whole sheet, so a bar above it gets covered: make the bar the scroll view's sticky first child (`FormSheetHeader`). The `ScrollView` must not be nested in a `View` there, or the sheet can open blank: render it as the screen's root or first in a root fragment.
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Web
@@ -71,7 +71,7 @@ Each script: checks the tree is clean and on `main`, loads `.env.<env>.local` an
 | Flag | Effect |
 |---|---|
 | `--dry-run` | Preflight only, print the plan, change nothing (dirty tree / non-main branch only warn) |
-| `--env production\|staging` | Build env file `.env.<env>.local` (default `production`) |
+| `--env production\|staging` | Build env file `.env.<env>.local` (default `production`). A build with the staging API shows a STAGING badge on every screen and a line in *About* (`src/lib/api-environment.ts`) |
 | `--build-number N` | Set the build number to N instead of max(`app.json`, store) + 1; aborts if N is not above the store maximum |
 | `--no-bump` | Keep the build number in `app.json`; aborts if it is not above the store maximum (unless `--no-upload`) |
 | `--offline` | Skip the store lookup and use `app.json` + 1 (warns: the store may already have that number) |

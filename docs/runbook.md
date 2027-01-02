@@ -171,6 +171,11 @@ SENTRY_ENVIRONMENT=staging
 ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
 WEB_URL=https://app-stage.splitpay.on.ihumbak.website            # the website's origin; link previews send people there
 WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origins allowed to sign in to the admin panel (ADR-0028), https only
+OVH_AI_ENDPOINTS_ACCESS_TOKEN=<AI Endpoints key> # optional, turns on receipt reading and the receipt check (ADR-0036, ADR-0038); see Receipt reading
+GITHUB_ISSUES_TOKEN=<fine-grained token>         # optional, lets admins send feedback to GitHub; see Feedback
+RECEIPT_CHECK=                                   # optional, `off` turns off the receipt check; see Receipt check
+RECEIPT_READINGS_PER_ACCOUNT=                    # optional, readings per account in 24 hours, default 20
+RECEIPT_READINGS_TOTAL=                          # optional, readings of all accounts in 24 hours, default 500
 MIN_APP_VERSION_IOS=                             # optional, oldest supported app version (ADR-0033); see Minimum app version
 MIN_APP_VERSION_ANDROID=
 ```
@@ -550,6 +555,81 @@ Expected: `200 200 200 429`. Four `200`s mean the spoofed header changed the IP:
 
 Mail Agent → **SMTP/API** → generate a new Send Mail token, update `ZEPTOMAIL_TOKEN` in Coolify, **Restart**, check that codes arrive, then delete the old token.
 
+## Receipt reading
+
+The API sends a receipt photo to a vision model on OVHcloud AI Endpoints when a user taps "Odczytaj kwoty" (ADR-0036). It is billed per token to the Public Cloud project of the key.
+
+### Setup
+
+1. In the OVHcloud Control Panel open *Public Cloud → AI Endpoints → API keys* and create a key per environment (`tabwick-staging`, `tabwick-production`). A key has an expiry date: put a reminder in the calendar.
+2. Check which vision models there are. The list also comes without a key, so only step 3 shows that the key works. The id must match `OVH_AI_RECEIPT_MODEL` exactly, including upper and lower case:
+
+   ```sh
+   curl -s https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models -H "Authorization: Bearer $OVH_AI_ENDPOINTS_ACCESS_TOKEN" | jq -r '.data[].id' | grep -i vl
+   ```
+
+3. Read a real receipt with the same code the API runs, and compare the printed lines with the photo:
+
+   ```sh
+   OVH_LIVE_RECEIPT=/path/to/receipt.jpg OVH_AI_ENDPOINTS_ACCESS_TOKEN=… \
+     pnpm --filter @split-pay/api exec vitest run src/receipt-reading/ovh.live.test.ts
+   ```
+
+4. Add the variables to the API in Coolify (runtime only) and **Restart**.
+5. `GET /flags` answers `"receiptReading": true`. The app refreshes its flags within an hour or on restart.
+
+| Variable | Needed | Value |
+|---|---|---|
+| `OVH_AI_ENDPOINTS_ACCESS_TOKEN` | To turn reading on | The access key. Unset = reading is off, `/flags` says so, and the app offers only typing by hand |
+| `OVH_AI_RECEIPT_MODEL` | No | Model id, default `qwen3-vl-30b-a3b`. It has to accept images, support a JSON schema (structured output) and give boxes on a 0–1000 grid, like the Qwen3-VL family |
+| `OVH_AI_ENDPOINTS_URL` | No | Base URL, default `https://oai.endpoints.kepler.ai.cloud.ovh.net/v1` |
+| `RECEIPT_READINGS_PER_ACCOUNT` | No | Readings per account in any 24 hours, default 20 |
+| `RECEIPT_READINGS_TOTAL` | No | Readings of all accounts together in any 24 hours, default 500. This caps the bill, however many accounts someone makes. `0` stops reading. Anything but a whole number stops the API start |
+
+Reading also needs the photo bucket (`S3_*`): the API reads the photo from it.
+
+### Limits and usage
+
+The admin panel (*Zużycie AI*) shows readings and tokens for the last 24 hours against the limits, and for the last 30 days by day, model and account. Failed and unreadable answers count too, because OVHcloud bills them. A request that got no answer (e.g. a timeout) counts as a reading but has no tokens, so the bill can be slightly higher.
+
+The limits count readings, not money. OVHcloud's own bill is in *Public Cloud → AI Endpoints*.
+
+### When reading fails
+
+- To turn it off, remove `OVH_AI_ENDPOINTS_ACCESS_TOKEN` and **Restart**. Typing amounts by hand keeps working.
+- Failures are in Sentry under `job: receipt-reading` with the HTTP status: 401/403 = a wrong or expired key, 404 = the model id is wrong or retired, 429 = over the limit of 400 requests a minute per project and model.
+- OVHcloud retires models. Before changing the model, run step 3 on a few receipts with the new id.
+
+## Receipt check
+
+With the same key, the API sends a small copy of every receipt photo newly attached to an entry to OVHcloud's vision model (ADR-0038). Photos that don't look like receipts appear in the admin panel under *Zgłoszenia* as "To chyba nie jest paragon". "Zdjęcie jest w porządku" clears the notice the user sees; "Usuń zdjęcie" deletes the photo.
+
+| Variable | Needed | Value |
+|---|---|---|
+| `RECEIPT_CHECK` | No | `off` turns the check off and leaves receipt reading on. Default `on`. Any other value stops the API start |
+| `OVH_AI_RECEIPT_CHECK_MODEL` | No | Model id, default `qwen3-vl-30b-a3b`. It has to accept images and support a JSON schema |
+
+- It is on as soon as `OVH_AI_ENDPOINTS_ACCESS_TOKEN` and `S3_*` are set; `GET /flags` then answers `"receiptCheck": true`, which makes the app ask for consent before the first photo.
+- It has no limit of its own; uploads are limited to 50 photos per account in 24 hours. Tokens are in the admin panel under *Zużycie AI*.
+- A failed check is tried again after 5 minutes, three times in all, then the photo is left unchecked. Failures are in Sentry under `job: receipt-check`, with the same statuses as receipt reading.
+- Photos added more than 24 hours ago are never checked, so turning the check on sends at most the last day's photos.
+- Before changing the model, run it on a folder of photos (names starting with `receipt` must pass, the others must be flagged):
+
+  ```sh
+  OVH_LIVE_CHECK_PHOTOS=/path/to/folder OVH_AI_ENDPOINTS_ACCESS_TOKEN=… \
+    pnpm --filter @split-pay/api exec vitest run src/receipt-check/ovh.live.test.ts
+  ```
+
+## Feedback
+
+Admins turn users' feedback into GitHub issues from the admin panel. The API needs a token for that; without it they can only read and dismiss feedback.
+
+1. On GitHub: *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*. **Repository access**: *Only select repositories* → `split-pay`. **Permissions → Repository → Issues**: *Read and write*, nothing else. Issues are created as the token's owner.
+2. In Coolify, set `GITHUB_ISSUES_TOKEN` on the API application (runtime only) and **Restart**. `GITHUB_ISSUES_REPOSITORY` (`owner/name`) is optional, default `michalstaniecko/split-pay`. With a token on staging, feedback sent from the staging panel makes real issues there too.
+3. Check: the admin panel no longer says that sending to GitHub is off, and the API log has no `[feedback] GITHUB_ISSUES_TOKEN not set` at start.
+
+Failures are in Sentry under `job: feedback-issue` with the HTTP status: 401 = the token is wrong or expired, 403 = it lacks *Issues: write*, 404 = it has no access to the repository, 410 = issues are turned off there. The feedback stays open, so it can be sent again. To rotate, generate a new token, replace it in Coolify, **Restart**, then delete the old one.
+
 ## Push notifications
 
 The API sends pushes through the Expo push service, which forwards them to APNs (iOS) and FCM (Android). The APNs and FCM keys live only in Expo, never in the repo or Coolify.
@@ -627,7 +707,7 @@ Messages carry no push tokens or user ids. Ticket ids waiting for their receipt 
 - DSNs: **Project settings → Client Keys (DSN)**. They must contain `.de.`. The API uses `SENTRY_DSN` and `SENTRY_ENVIRONMENT`. The app uses `EXPO_PUBLIC_SENTRY_DSN` and `EXPO_PUBLIC_SENTRY_ENVIRONMENT`, set at build time. Each DSN ends in its project's id: check that the app's DSN ends in the id of `split-pay-mobile`, not `split-pay-api` (`sentry api /projects/ihumbakwebsite/split-pay-mobile/` shows it). A mobile DSN pointing at the API project sends app events to `split-pay-api` (SDK `sentry.javascript.react-native`), and `split-pay-mobile` stays empty.
 - Render and effect errors reach Sentry only through the root layout's `ErrorBoundary` (`apps/mobile/src/lib/error-reporting.ts`). React hands them straight to React Native, past Sentry's global handler, and the native SDK drops the resulting crash.
 - Mobile source maps need `SENTRY_AUTH_TOKEN` (plus `SENTRY_ORG` and `SENTRY_PROJECT`) at build time. They're not set up yet: that comes with the first EAS builds. The API's stack traces are readable without them.
-- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`, `admin-action-retention`), and failed sign-in code emails with `job: otp-email`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
+- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`, `admin-action-retention`, `receipt-reading-retention`, `receipt-check`, `receipt-check-retention`), failed sign-in code emails with `job: otp-email`, and failed receipt readings with `job: receipt-reading`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
 
 ### Check that errors arrive
 
@@ -646,6 +726,8 @@ Last checked: 2026-11-25 on staging.
 | R2 token secrets (stage, prod, backups) | Password manager. Coolify (API env for photo tokens, *Storages* for the backup token) |
 | `BETTER_AUTH_SECRET` (per environment) | Password manager, Coolify |
 | Database passwords (per environment) | Password manager, Coolify (`DATABASE_URL`) |
+| OVHcloud AI Endpoints access key (per environment) | Password manager, Coolify (`OVH_AI_ENDPOINTS_ACCESS_TOKEN`) |
+| GitHub token for feedback issues | Password manager, Coolify (`GITHUB_ISSUES_TOKEN`) |
 | ZeptoMail Send Mail token (per environment) | Password manager, Coolify (`ZEPTOMAIL_TOKEN`) |
 | Sentry DSNs | Coolify (API), build environment (app). Not secret, but kept out of the repo |
 | Sentry auth token (source maps) | Build environment only, when it exists |

@@ -57,6 +57,7 @@ msgid "{0}: przypomniano dziś"
 msgstr "{0}: reminded today"
 
 #: src/app/(app)/groups/[groupId]/info.tsx
+#: src/features/entries/expense-rows.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "{count, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 msgstr "{count, plural, one {# person} other {# people}}"
@@ -156,6 +157,10 @@ msgstr "{payerName} + {otherPayers}"
 msgid "{payerName} i {otherPayers, plural, one {# inna osoba} few {# inne osoby} many {# innych osób} other {# innej osoby}}"
 msgstr "{payerName} and {otherPayers, plural, one {# other person} other {# other people}}"
 
+#: src/features/entries/expense-rows.tsx
+msgid "{people} · Twój udział {share}"
+msgstr "{people} · your share {share}"
+
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "{personName} → Tobie"
 msgstr "{personName} → You"
@@ -164,7 +169,10 @@ msgstr "{personName} → You"
 msgid "{rest} i {last}"
 msgstr "{rest} and {last}"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/receipt-split/split-panel.tsx
+msgid "{unplaced, plural, one {# pozycja jest tylko na liście: odczyt nie wskazał jej miejsca.} few {# pozycje są tylko na liście: odczyt nie wskazał ich miejsca.} many {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.} other {# pozycji jest tylko na liście: odczyt nie wskazał ich miejsca.}}"
+msgstr "{unplaced, plural, one {# item is only on the list: the reading did not find its place.} other {# items are only on the list: the reading did not find their place.}}"
+
 #: src/features/entries/entry-bubble.tsx
 msgid "↓ Wpływ"
 msgstr "↓ Income"
@@ -182,7 +190,7 @@ msgstr "+ Add person"
 msgid "+ Dodaj osobę bez konta"
 msgstr "+ Add a person without an account"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "admin"
 msgstr "admin"
 
@@ -202,8 +210,8 @@ msgstr "An administrator will review this entry and hide its title if needed."
 msgid "Administrator sprawdzi to zdjęcie i w razie potrzeby je usunie."
 msgstr "An administrator will review this photo and remove it if needed."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(auth)/sign-in.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Adres e-mail"
 msgstr "Email address"
 
@@ -232,23 +240,28 @@ msgstr "Active"
 msgid "Alkohol"
 msgstr "Alcohol"
 
-#: src/app/(app)/admin.tsx
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/app/(app)/feedback.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
 #: src/app/(app)/new-group.tsx
 #: src/app/(app)/new.tsx
 #: src/app/(app)/profile/index.tsx
 #: src/app/(app)/quick-bill.tsx
 #: src/app/(app)/report.tsx
+#: src/components/form-sheet-header.tsx
 #: src/features/claims/claim-messages.tsx
+#: src/features/feedback/feedback-section.tsx
+#: src/features/feedback/issue-editor.tsx
 #: src/features/group-link/group-link-section.tsx
 #: src/features/groups/attendance-grid-view.tsx
 #: src/features/groups/group-lifecycle-section.tsx
 #: src/features/history/change-row.tsx
+#: src/features/moderation/ad-free-section.tsx
 #: src/features/moderation/notice-editor.tsx
 #: src/features/moderation/notices-section.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/photos/receipt-field.tsx
 #: src/features/profile/delete-account-section.tsx
+#: src/features/receipt-split/editor-actions.tsx
 msgid "Anuluj"
 msgstr "Cancel"
 
@@ -260,7 +273,7 @@ msgstr "Apps will stop showing it within an hour."
 msgid "Archiwizuj grupę"
 msgstr "Archive group"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Autor wpisu: {email}"
 msgstr "Entry author: {email}"
 
@@ -286,10 +299,6 @@ msgstr "no account"
 msgid "Bez konta: {names}"
 msgstr "No account: {names}"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Bez paragonu"
-msgstr "No receipt"
-
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Bez spłat między wami"
 msgstr "Nothing between you"
@@ -303,13 +312,22 @@ msgstr "No share of yours"
 msgid "Bez upraszczania długów"
 msgstr "Debts not simplified"
 
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Bez wyboru osoby kwota zostaje nieprzypisana."
+msgstr "Without a person the amount stays unassigned."
+
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Bez wydatku (zwykła spłata)"
 msgstr "No expense (a plain settlement)"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "bezterminowo"
 msgstr "no expiry"
+
+#: src/features/receipt-split/split-panel.tsx
+msgid "Biorę na siebie"
+msgstr "I'll cover it"
 
 #: src/features/web-view/public-error.tsx
 msgid "Błąd"
@@ -332,7 +350,7 @@ msgstr "No payout details. Ask for them directly."
 msgid "Brak dostępu do aparatu. Wybierz zdjęcie z galerii."
 msgstr "No access to the camera. Pick a photo from your library."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Brak kont bez reklam."
 msgstr "No ad-free accounts."
 
@@ -340,7 +358,11 @@ msgstr "No ad-free accounts."
 msgid "Brak kursu EBC dla tej daty — wpisz go ręcznie."
 msgstr "No ECB rate for this date — enter it manually."
 
-#: src/app/(app)/admin.tsx
+#: src/features/feedback/feedback-section.tsx
+msgid "Brak nowych opinii."
+msgstr "No new feedback."
+
+#: src/features/moderation/reports-section.tsx
 msgid "Brak otwartych zgłoszeń."
 msgstr "No open reports."
 
@@ -362,13 +384,17 @@ msgstr "No expenses yet — stats appear once the first one is added."
 msgid "Brak wyników"
 msgstr "No results"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/blocked-accounts-section.tsx
 msgid "Brak zablokowanych kont."
 msgstr "No blocked accounts."
 
 #: src/app/(app)/groups/[groupId]/history.tsx
 msgid "Brak zmian."
 msgstr "No changes."
+
+#: src/features/entries/split-problem-messages.ts
+msgid "Brakuje {difference}"
+msgstr "{difference} missing"
 
 #: src/features/history/describe-change.ts
 msgid "cały wyjazd"
@@ -406,12 +432,17 @@ msgstr "Undid claiming the {name} profile"
 
 #: src/features/entries/undo-snackbar.tsx
 #: src/features/history/change-row.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
 msgid "Cofnij"
 msgstr "Undo"
 
 #: src/features/claims/claim-messages.tsx
 msgid "Cofnij przejęcie"
 msgstr "Undo claim"
+
+#: src/features/feedback/use-feedback-kind-labels.ts
+msgid "Coś nie działa"
+msgstr "Something doesn't work"
 
 #: src/features/entries/entry-bubble.tsx
 #: src/features/settlements/settlement-system-message.tsx
@@ -425,6 +456,10 @@ msgstr "Partly paid back · {left} left"
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Członkowie"
 msgstr "Members"
+
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Czyja to kwota?"
+msgstr "Whose amount is this?"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/profile/index.tsx
@@ -468,9 +503,15 @@ msgstr "To"
 
 #. placeholder {0}: format.day(details.expiresAt)
 #. placeholder {0}: format.day(grant.expiresAt)
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "do {0}"
 msgstr "until {0}"
+
+#. placeholder {0}: format.count(sums.flagged)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "do moderatora: {0}"
+msgstr "sent to a moderator: {0}"
 
 #: src/features/balances/inbox-row-balance.tsx
 msgid "do oddania"
@@ -517,15 +558,19 @@ msgstr "Until: {until}"
 msgid "Do: {value}"
 msgstr "To: {value}"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Dodaj"
 msgstr "Add"
 
 #: src/app/(app)/quick-bill.tsx
 msgid "Dodaj co najmniej jedną osobę."
 msgstr "Add at least one person."
+
+#: src/features/receipt-split/receipt-canvas.tsx
+msgid "Dodaj kwotę w tym miejscu zdjęcia"
+msgstr "Add an amount at this spot on the photo"
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
@@ -561,8 +606,8 @@ msgstr "Add a notice"
 msgid "Dodaj wydatek"
 msgstr "Add an expense"
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/photos/avatar-section.tsx
-#: src/features/photos/receipt-field.tsx
 msgid "Dodaj zdjęcie"
 msgstr "Add photo"
 
@@ -570,7 +615,7 @@ msgstr "Add photo"
 msgid "Dodane osoby"
 msgstr "Added people"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Dodanie powiadomienia w aplikacji"
 msgstr "In-app notice added"
 
@@ -608,6 +653,10 @@ msgstr "Join as a new person"
 msgid "Dołączenie do grupy: {name}"
 msgstr "Joined the group: {name}"
 
+#: src/app/(app)/feedback.tsx
+msgid "Dziękujemy za opinię"
+msgstr "Thank you for your feedback"
+
 #: src/app/(app)/report.tsx
 msgid "Dziękujemy za zgłoszenie"
 msgstr "Thanks for your report"
@@ -616,18 +665,21 @@ msgstr "Thanks for your report"
 msgid "Dzień"
 msgstr "Day"
 
-#: src/app/(app)/admin.tsx
-msgid "Dziennik działań administratorów"
-msgstr "Admin action log"
+#: src/features/moderation/use-admin-menu.ts
+msgid "Dziennik działań"
+msgstr "Action log"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Dziennik jest pusty."
 msgstr "The log is empty."
 
-#. placeholder {0}: target.email
-#: src/app/(app)/admin.tsx
-msgid "Dziennik konta: {0}"
-msgstr "Admin action log for {0}"
+#: src/features/moderation/admin-log-section.tsx
+msgid "Dziennik konta: {account}"
+msgstr "Admin action log for {account}"
+
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Dzienny limit odczytów w całej aplikacji został wykorzystany. Kwoty możesz wpisać ręcznie."
+msgstr "The daily limit of readings for the whole app is used up. You can type the amounts in yourself."
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Dzisiaj"
@@ -675,11 +727,14 @@ msgid "Górna kwota: zapłacone, dolna: zużyte."
 msgstr "Top amount: paid, bottom: consumed."
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/people/pin.tsx
+#: src/features/receipt-split/editor-actions.tsx
+#: src/features/receipt-split/split-panel.tsx
 msgid "Gotowe"
 msgstr "Done"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/onboarding/how-it-works.tsx
 msgid "Grupa"
 msgstr "Group"
@@ -712,7 +767,7 @@ msgstr "Group archived"
 msgid "Grupa zniknie z Twojej listy. Twoje wpisy zostaną w grupie."
 msgstr "The group will disappear from your list. Your entries stay in the group."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Grupa została usunięta."
 msgstr "The group has been deleted."
 
@@ -724,7 +779,7 @@ msgstr "The group was archived, so nothing in it can be changed any more."
 msgid "Grupa, jej członkowie i wszystkie wpisy znikną z tego telefonu. Tego nie da się cofnąć."
 msgstr "The group, its members and all entries will be removed from this phone. This can't be undone."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Grupa: {groupId}"
 msgstr "Group: {groupId}"
 
@@ -764,7 +819,7 @@ msgstr "Name"
 msgid "Imię może mieć najwyżej 60 znaków."
 msgstr "A name can have at most 60 characters."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Imię teraz: {currentName}"
 msgstr "Name now: {currentName}"
 
@@ -790,10 +845,14 @@ msgstr "Other"
 msgid "Inne osoby w grupach zobaczą zwykłe spłaty."
 msgstr "Other people in the groups will see ordinary settlements."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Inny powód"
 msgstr "Something else"
+
+#: src/features/feedback/issue-editor.tsx
+msgid "Issue może być publiczne. Dopiszemy wersję aplikacji, ale nie autora. Usuń z treści dane osobowe."
+msgstr "The issue may be public. We add the app version, but not the author. Remove any personal data from the text."
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/profile/index.tsx
@@ -804,6 +863,10 @@ msgstr "How it works"
 #: src/features/profile/delete-account-section.tsx
 msgid "Jak usunąć konto"
 msgstr "How to delete the account"
+
+#: src/app/(app)/feedback.tsx
+msgid "Jaką opcję dodać? Co zmienić? Co mogłoby działać lepiej?"
+msgstr "What should we add? What should change? What could work better?"
 
 #: src/features/theme/theme-picker.tsx
 msgid "jasny"
@@ -821,11 +884,11 @@ msgstr "One transfer for all groups."
 msgid "Jeden wydatek z kilkoma osobami"
 msgstr "One expense shared with a few people"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Jedna osoba otrzymała"
 msgstr "One person received it"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Jedna osoba zapłaciła"
 msgstr "One person paid"
 
@@ -857,6 +920,7 @@ msgid "Język systemu"
 msgstr "System language"
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/entries/category-picker.tsx
 #: src/features/entries/entry-detail-body.tsx
 msgid "Kategoria"
 msgstr "Category"
@@ -873,11 +937,15 @@ msgstr "Categories"
 msgid "Każda osoba trafi do grupy jako osoba bez konta. Płacisz Ty, dzielimy po równo."
 msgstr "Each person joins the group as a member without an account. You pay, split equally."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+msgid "Kilka osób"
+msgstr "Several people"
+
+#: src/features/entries/split-pickers.tsx
 msgid "Kilka osób otrzymało"
 msgstr "Several people received it"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Kilka osób płaciło"
 msgstr "Several people paid"
 
@@ -901,6 +969,10 @@ msgstr "Colour"
 msgid "Komu"
 msgstr "To whom"
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Komu przypisujesz kwoty?"
+msgstr "Who are you assigning amounts to?"
+
 #: src/features/entries/entry-bubble.tsx
 #: src/features/settlements/settlement-system-message.tsx
 msgid "konflikt zmian"
@@ -919,19 +991,23 @@ msgstr "Conflicting change: {title}. Show details"
 msgid "Koniec musi być po początku."
 msgstr "The end must be after the start."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/use-admin-menu.ts
 msgid "Konta bez reklam"
 msgstr "Ad-free accounts"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Konta z największą liczbą odczytów"
+msgstr "Accounts with the most readings"
 
 #: src/app/(app)/_layout.tsx
 msgid "Konto"
 msgstr "Account"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Konto nie było zablokowane."
 msgstr "The account was not blocked."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Konto osoby: {email}"
 msgstr "Person's account: {email}"
 
@@ -939,11 +1015,11 @@ msgstr "Person's account: {email}"
 msgid "Konto usuniesz w aplikacji."
 msgstr "You can delete the account in the app."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Konto właściciela grupy: {email}"
 msgstr "Group owner's account: {email}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "konto zablokowane"
 msgstr "blocked"
 
@@ -976,6 +1052,10 @@ msgstr "Copy link"
 msgid "Kopiuj: {label}"
 msgstr "Copy: {label}"
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Koszt: {payerName}"
+msgstr "Paid by {payerName}"
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "Kto"
 msgstr "Who"
@@ -989,8 +1069,10 @@ msgstr "Who pays whom"
 msgid "Kto oddaje"
 msgstr "Who pays back"
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/entries/entry-detail-body.tsx
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Kto otrzymuje"
 msgstr "Received by"
 
@@ -998,8 +1080,14 @@ msgstr "Received by"
 msgid "Kto otrzymuje: {value}"
 msgstr "Received by: {value}"
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Kto pokrywa nieprzypisaną część?"
+msgstr "Who covers the unassigned part?"
+
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/entries/entry-detail-body.tsx
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Kto zapłacił"
 msgstr "Paid by"
 
@@ -1020,30 +1108,48 @@ msgstr "ECB rate from {0}."
 msgid "Kurs: {value}"
 msgstr "Rate: {value}"
 
-#. placeholder {0}: form.currency
-#. placeholder {1}: group.baseCurrency
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Kurs: 1 {0} = ? {1}"
-msgstr "Rate: 1 {0} = ? {1}"
+#: src/features/entries/expense-amount-card.tsx
+msgid "Kurs: 1 {currency} = ? {baseCurrency}"
+msgstr "Rate: 1 {currency} = ? {baseCurrency}"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/app/(app)/quick-bill.tsx
 #: src/features/entries/composer.tsx
 #: src/features/entries/entry-detail-body.tsx
+#: src/features/entries/expense-amount-card.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Kwota"
 msgstr "Amount"
+
+#: src/features/receipt-split/use-item-label.ts
+msgid "kwota do sprawdzenia"
+msgstr "check this amount"
+
+#: src/features/receipt-split/item-editor-panel.tsx
+#: src/features/receipt-split/receipt-item-list.tsx
+#: src/features/receipt-split/split-panel.tsx
+#: src/features/receipt-split/use-item-label.ts
+msgid "Kwota na paragonie"
+msgstr "Amount on the receipt"
 
 #: src/features/history/describe-change.ts
 msgid "Kwota: {value}"
 msgstr "Amount: {value}"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Kwoty na paragonie"
+msgstr "Amounts on the receipt"
+
+#. placeholder {0}: money(-unassigned)
+#: src/features/receipt-split/split-panel.tsx
+msgid "Kwoty przekraczają sumę paragonu o {0}."
+msgstr "The amounts exceed the receipt total by {0}."
+
+#: src/features/entries/split-problem-messages.ts
 msgid "Kwoty sumują się do {sum} z {total} — brakuje {diff}."
 msgstr "Amounts add up to {sum} of {total} — {diff} missing."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Kwoty sumują się do {sum} z {total} — o {diff} za dużo."
 msgstr "Amounts add up to {sum} of {total} — {diff} too much."
 
@@ -1055,6 +1161,12 @@ msgstr "Licence: GNU AGPL v3"
 msgid "Liczymy tylko aktywne grupy, bez zarchiwizowanych."
 msgstr "Only active groups count, not archived ones."
 
+#. placeholder {0}: format.count(usage.limits.total)
+#. placeholder {1}: format.count(usage.limits.perAccount)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Limit na 24 godziny: {0} łącznie, {1} na konto"
+msgstr "Limit per 24 hours: {0} in total, {1} per account"
+
 #: src/app/(app)/_layout.tsx
 #: src/features/groups/group-info-links.tsx
 msgid "Link grupy"
@@ -1063,6 +1175,10 @@ msgstr "Group link"
 #: src/features/web-view/public-error.tsx
 msgid "Link nieważny"
 msgstr "Link not valid"
+
+#: src/features/photos/receipt-check-consent.ts
+msgid "Małą kopię każdego dodanego zdjęcia paragonu wysyłamy do OVHcloud (UE), gdzie model AI sprawdza, czy to paragon. Inne zdjęcia trafiają do moderatora. Bez Twojej zgody nie można dodać zdjęcia."
+msgstr "We send a small copy of every receipt photo you add to OVHcloud (EU), where an AI model checks that it shows a receipt. Other photos go to a moderator. Without your consent, you can't add a photo."
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/profile/index.tsx
@@ -1083,8 +1199,12 @@ msgstr "At the bottom of a group, enter the amount and what it was for: you paid
 msgid "Na razie nie ma takich osób. Zaproś znajomych linkiem grupy."
 msgstr "Nobody here yet. Invite friends with a group link."
 
-#: src/app/(app)/admin.tsx
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Na zdjęciu nie widać pozycji paragonu. Kwoty możesz wpisać ręcznie."
+msgstr "No receipt items could be found on the photo. You can type the amounts in yourself."
+
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nagość lub treści seksualne"
 msgstr "Nudity or sexual content"
 
@@ -1119,8 +1239,8 @@ msgstr "You are owed {amount}"
 msgid "Napis na przycisku (opcjonalnie)"
 msgstr "Button label (optional)"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Narusza czyjąś prywatność"
 msgstr "Violates someone's privacy"
 
@@ -1128,12 +1248,12 @@ msgstr "Violates someone's privacy"
 msgid "Nazwa"
 msgstr "Name"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nazwa teraz: {currentName}"
 msgstr "Name now: {currentName}"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nękanie lub mowa nienawiści"
 msgstr "Harassment or hate speech"
 
@@ -1145,7 +1265,7 @@ msgstr "nothing"
 msgid "Nic się jeszcze nie wydarzyło w Twoich grupach."
 msgstr "Nothing has happened in your groups yet."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Nie było przyznania przez administratora."
 msgstr "There was no admin grant."
 
@@ -1161,7 +1281,7 @@ msgstr "You haven't pinned anyone yet."
 msgid "Nie możesz opuścić grupy, dopóki Twoje saldo nie wynosi zero (teraz {balanceText}). Najpierw się rozlicz."
 msgstr "You can't leave the group until your balance is zero (now {balanceText}). Settle up first."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nie możesz zablokować własnego konta."
 msgstr "You can't block your own account."
 
@@ -1189,7 +1309,7 @@ msgstr "Couldn't undo all settlements. Check them in the groups."
 msgid "Nie udało się cofnąć zmiany. Spróbuj ponownie."
 msgstr "Couldn't undo the change. Try again."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Nie udało się dodać konta. Spróbuj ponownie."
 msgstr "Couldn't add the account. Try again."
 
@@ -1209,6 +1329,10 @@ msgstr "Couldn't add the expense. Try again."
 #: src/app/g/[token]/index.tsx
 msgid "Nie udało się dołączyć. Spróbuj ponownie."
 msgstr "Couldn't join. Please try again."
+
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Nie udało się odczytać paragonu. Spróbuj ponownie albo wpisz kwoty ręcznie."
+msgstr "The receipt could not be read. Try again or type the amounts in yourself."
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Nie udało się opuścić grupy."
@@ -1258,6 +1382,10 @@ msgstr "Couldn't delete the entry. Try again."
 msgid "Nie udało się utworzyć grupy. Spróbuj ponownie."
 msgstr "Could not create the group. Try again."
 
+#: src/features/feedback/issue-editor.tsx
+msgid "Nie udało się utworzyć issue. Sprawdź w GitHub, czy jednak nie powstało, i spróbuj ponownie."
+msgstr "Couldn't create the issue. Check on GitHub that it isn't there, then try again."
+
 #: src/features/claims/personal-claim-link-button.tsx
 msgid "Nie udało się utworzyć linku."
 msgstr "Couldn't create the link."
@@ -1275,7 +1403,7 @@ msgstr "Couldn't load activity."
 msgid "Nie udało się wczytać danych do spłaty."
 msgstr "Couldn't load the payout details."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Nie udało się wczytać dziennika."
 msgstr "Couldn't load the log."
 
@@ -1288,17 +1416,21 @@ msgstr "Could not load groups."
 msgid "Nie udało się wczytać grupy."
 msgstr "Could not load the group."
 
+#: src/features/moderation/ad-free-section.tsx
+msgid "Nie udało się wczytać kont bez reklam."
+msgstr "Couldn't load the ad-free accounts."
+
 #: src/features/group-link/group-share-panel.tsx
 msgid "Nie udało się wczytać linku grupy."
 msgstr "Couldn't load the group link."
 
+#: src/features/feedback/feedback-section.tsx
+msgid "Nie udało się wczytać opinii."
+msgstr "Couldn't load feedback."
+
 #: src/features/people/people-gate.tsx
 msgid "Nie udało się wczytać osób. Sprawdź połączenie z internetem."
 msgstr "Couldn't load people. Check your internet connection."
-
-#: src/app/(app)/admin.tsx
-msgid "Nie udało się wczytać panelu administratora."
-msgstr "Couldn't load the admin panel."
 
 #: src/features/moderation/notices-section.tsx
 msgid "Nie udało się wczytać powiadomień."
@@ -1308,14 +1440,30 @@ msgstr "Couldn't load the notices."
 msgid "Nie udało się wczytać wpisów."
 msgstr "Couldn't load the entries."
 
+#: src/features/moderation/blocked-accounts-section.tsx
+msgid "Nie udało się wczytać zablokowanych kont."
+msgstr "Couldn't load the blocked accounts."
+
 #: src/app/(app)/groups/[groupId]/receipt.tsx
 #: src/features/photos/receipt-photo.tsx
 msgid "Nie udało się wczytać zdjęcia paragonu."
 msgstr "Couldn't load the receipt photo."
 
+#: src/features/moderation/reports-section.tsx
+msgid "Nie udało się wczytać zgłoszeń."
+msgstr "Couldn't load the reports."
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Nie udało się wczytać zużycia AI."
+msgstr "Could not load the AI usage."
+
 #: src/app/(auth)/sign-in.tsx
 msgid "Nie udało się wysłać kodu. Spróbuj ponownie."
 msgstr "Couldn't send the code. Please try again."
+
+#: src/app/(app)/feedback.tsx
+msgid "Nie udało się wysłać opinii. Spróbuj ponownie."
+msgstr "Couldn't send your feedback. Try again."
 
 #: src/features/photos/photo-messages.ts
 msgid "Nie udało się wysłać zdjęcia. Spróbuj ponownie."
@@ -1329,7 +1477,7 @@ msgstr "Couldn't send the report. Try again."
 msgid "Nie udało się wyszukać."
 msgstr "Couldn't search."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nie udało się zablokować konta. Spróbuj ponownie."
 msgstr "Couldn't block the account. Try again."
 
@@ -1364,8 +1512,9 @@ msgstr "Couldn't save the change"
 msgid "Nie udało się zapisać. Spróbuj ponownie."
 msgstr "Couldn't save. Please try again."
 
-#: src/app/(app)/admin.tsx
+#: src/features/feedback/feedback-section.tsx
 #: src/features/moderation/notices-section.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Nie udało się. Spróbuj ponownie."
 msgstr "That didn't work. Try again."
 
@@ -1387,7 +1536,11 @@ msgstr "Not sent"
 msgid "Nie wysłano: {title}. Pokaż szczegóły"
 msgstr "Not sent: {title}. Show details"
 
-#: src/app/(app)/admin.tsx
+#: src/features/photos/receipt-check-consent.ts
+msgid "Nie zgadzam się"
+msgstr "I don't agree"
+
+#: src/features/moderation/ad-free-section.tsx
 msgid "Nie znaleziono konta o tym adresie."
 msgstr "No account found with this email."
 
@@ -1402,6 +1555,20 @@ msgstr "Invalid notice. No app shows it."
 #: src/app/(auth)/sign-in.tsx
 msgid "Nieprawidłowy lub wygasły kod."
 msgstr "Invalid or expired code."
+
+#: src/features/receipt-split/use-item-label.ts
+msgid "nieprzypisane"
+msgstr "unassigned"
+
+#. placeholder {0}: money(unassigned)
+#: src/features/receipt-split/split-panel.tsx
+msgid "Nieprzypisane {0}"
+msgstr "Unassigned {0}"
+
+#. placeholder {0}: format.count(sums.failed)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "nieudane: {0}"
+msgstr "failed: {0}"
 
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/g/[token]/entries/[entryId].tsx
@@ -1422,6 +1589,10 @@ msgstr "Accommodation"
 #: src/app/(app)/new.tsx
 msgid "Nowa grupa"
 msgstr "New group"
+
+#: src/features/feedback/use-feedback-kind-labels.ts
+msgid "Nowa opcja"
+msgstr "New option"
 
 #: src/features/onboarding/how-it-works.tsx
 msgid "Nowa osoba z e-mailem"
@@ -1490,13 +1661,38 @@ msgstr "From: {from}"
 msgid "Od: {value}"
 msgstr "From: {value}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Odblokowanie konta"
 msgstr "Account unblocked"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/blocked-accounts-section.tsx
 msgid "Odblokuj"
 msgstr "Unblock"
+
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Odczyt jest teraz niedostępny. Kwoty możesz wpisać ręcznie."
+msgstr "Reading is unavailable right now. You can type the amounts in yourself."
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Odczyt paragonów jest wyłączony na tym serwerze."
+msgstr "Receipt reading is off on this server."
+
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Odczyt wymaga internetu. Kwoty możesz wpisać ręcznie."
+msgstr "Reading needs an internet connection. You can type the amounts in yourself."
+
+#: src/features/receipt-split/reading-panel.tsx
+msgid "Odczytaj kwoty"
+msgstr "Read the amounts"
+
+#: src/features/receipt-split/reading-panel.tsx
+msgid "Odczytuję pozycje. To może potrwać kilkanaście sekund."
+msgstr "Reading the items. This can take several seconds."
+
+#. placeholder {0}: format.count(sums.readings)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Odczyty: {0}"
+msgstr "Readings: {0}"
 
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/people/[userId]/index.tsx
@@ -1521,7 +1717,15 @@ msgstr "Unpin"
 msgid "Odepnij: {name}"
 msgstr "Unpin {name}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Odrzuć"
+msgstr "Discard"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Odrzuć opinię"
+msgstr "Dismiss feedback"
+
+#: src/features/moderation/reports-section.tsx
 msgid "Odrzuć zgłoszenie"
 msgstr "Dismiss report"
 
@@ -1529,9 +1733,21 @@ msgstr "Dismiss report"
 msgid "Odrzuć zmianę"
 msgstr "Discard the change"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
+msgid "Odrzucenie opinii"
+msgstr "Feedback dismissed"
+
+#: src/features/moderation/admin-log-section.tsx
 msgid "Odrzucenie zgłoszenia"
 msgstr "Report dismissed"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Odrzucić kwoty z paragonu?"
+msgstr "Discard the receipt amounts?"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Odrzucić opinię?"
+msgstr "Dismiss this feedback?"
 
 #. placeholder {0}: format.date(rates.data.table.ratesDate)
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
@@ -1541,6 +1757,19 @@ msgstr "Offline: last saved ECB rate from {0}."
 #: src/features/moderation/notice-editor.tsx
 msgid "Okienko pojawia się raz. Bez tego powiadomienie jest paskiem nad listą grup."
 msgstr "The window appears once. Otherwise the notice is a banner above the group list."
+
+#: src/features/moderation/admin-log-section.tsx
+msgid "Opinia"
+msgstr "Feedback"
+
+#. placeholder {0}: item.authorEmail
+#: src/features/feedback/feedback-section.tsx
+msgid "Opinia od: {0}"
+msgstr "Feedback from: {0}"
+
+#: src/features/moderation/use-admin-menu.ts
+msgid "Opinie użytkowników"
+msgstr "User feedback"
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Opuść grupę"
@@ -1555,7 +1784,7 @@ msgid "Opuszczenie grupy: {name}"
 msgstr "Left the group: {name}"
 
 #: src/app/(app)/_layout.tsx
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Osoba"
 msgstr "Person"
 
@@ -1564,7 +1793,7 @@ msgstr "Person"
 msgid "Osoba {0}"
 msgstr "Person {0}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Osoba bez konta"
 msgstr "Member without an account"
 
@@ -1586,9 +1815,13 @@ msgstr "People"
 msgid "Osoby z kontem, z którymi masz wspólne aktywne grupy."
 msgstr "People with an account who share an active group with you."
 
-#: src/app/(app)/admin.tsx
-msgid "Otwarte zgłoszenia"
-msgstr "Open reports"
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Ostatnie 24 godziny"
+msgstr "Last 24 hours"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Ostatnie 30 dni"
+msgstr "Last 30 days"
 
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 msgid "Otwiera historię wpisu"
@@ -1615,6 +1848,10 @@ msgstr "Open"
 msgid "Otwórz w aplikacji"
 msgstr "Open in the app"
 
+#: src/features/feedback/feedback-section.tsx
+msgid "Otwórz w GitHub"
+msgstr "Open on GitHub"
+
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/entries/entry-detail-body.tsx
 msgid "Oznacz jako zwrócone"
@@ -1638,6 +1875,7 @@ msgstr "Admin panel"
 msgid "Panel administratora jest dostępny tylko dla administratorów."
 msgstr "The admin panel is available to administrators only."
 
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/features/photos/receipt-photo.tsx
 msgid "Paragon"
 msgstr "Receipt"
@@ -1650,6 +1888,11 @@ msgstr "Full expense form"
 msgid "Płacił ktoś inny albo dzielicie inaczej? Stuknij „+”."
 msgstr "Someone else paid, or splitting another way? Tap “+”."
 
+#. placeholder {0}: money(Math.round(amount / split.sharedBy.length))
+#: src/features/receipt-split/split-panel.tsx
+msgid "po {0} na osobę"
+msgstr "{0} per person"
+
 #: src/features/moderation/notice-editor.tsx
 msgid "Po angielsku"
 msgstr "In English"
@@ -1659,8 +1902,13 @@ msgid "Po polsku (opcjonalnie)"
 msgstr "In Polish (optional)"
 
 #: src/features/entries/use-entry-labels.ts
+#: src/features/receipt-split/item-editor-panel.tsx
 msgid "Po równo"
 msgstr "Equally"
+
+#: src/features/receipt-split/reading-panel.tsx
+msgid "Po stuknięciu wyślemy zdjęcie do OVHcloud, gdzie pozycje odczyta model AI. Możesz też wpisać kwoty ręcznie: stuknij w zdjęcie."
+msgstr "When you tap the button, we send the photo to OVHcloud, where an AI model reads the items. You can also type the amounts in yourself: tap the photo."
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Pobieram kurs EBC…"
@@ -1699,6 +1947,10 @@ msgstr "Enter a full address starting with https://."
 msgid "Podaj poprawny adres e-mail."
 msgstr "Enter a valid email address."
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Podaj sumę paragonu."
+msgstr "Enter the receipt total."
+
 #: src/app/(app)/new-group.tsx
 #: src/app/(app)/quick-bill.tsx
 msgid "Podaj swoje imię."
@@ -1725,25 +1977,53 @@ msgstr "Enter a version like 1.0.0, not above “Up to version”."
 msgid "Podaj wersję w postaci 1.0.0."
 msgstr "Enter a version like 1.0.0."
 
-#: src/features/entries/split-fields.tsx
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/entries/expense-rows.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "Podział"
 msgstr "Split"
+
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Podział kwoty"
+msgstr "How to split the amount"
 
 #: src/features/history/describe-change.ts
 msgid "Podział: {value}"
 msgstr "Split: {value}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/receipt-split/split-panel.tsx
+msgid "Podziel po równo"
+msgstr "Split equally"
+
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/feedback.tsx
+#: src/app/(app)/profile/index.tsx
+msgid "Podziel się opinią"
+msgstr "Send feedback"
+
+#: src/features/photos/receipt-field.tsx
+msgid "Pokaż całe zdjęcie"
+msgstr "Show the whole photo"
+
+#: src/features/moderation/admin-log-section.tsx
 msgid "Pokaż cały dziennik"
 msgstr "Show the whole log"
 
-#: src/app/(app)/admin.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Pokaż listę"
+msgstr "Show the list"
+
+#: src/features/moderation/blocked-accounts-section.tsx
 msgid "Pokaż w dzienniku"
 msgstr "Show in the log"
 
 #: src/features/moderation/notice-editor.tsx
 msgid "Pokaż w okienku"
 msgstr "Show as a window"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Pokaż zdjęcie"
+msgstr "Show the photo"
 
 #: src/features/moderation/notice-editor.tsx
 msgid "Pokazuj bezterminowo"
@@ -1765,19 +2045,42 @@ msgstr "Show right away"
 msgid "Pokazuje salda i kto komu ile oddaje"
 msgstr "Shows balances and who pays whom how much"
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Pokrywa {payerName}"
+msgstr "{payerName} covers it"
+
 #: src/features/profile/about-section.tsx
 msgid "Polityka prywatności"
 msgstr "Privacy Policy"
+
+#: src/features/receipt-split/receipt-canvas.tsx
+msgid "Pomniejsz"
+msgstr "Zoom out"
+
+#: src/features/photos/receipt-field.tsx
+msgid "Pomniejsz zdjęcie"
+msgstr "Shrink the photo"
+
+#: src/features/receipt-split/receipt-item-list.tsx
+#: src/features/receipt-split/split-panel.tsx
+msgid "Popraw"
+msgstr "Correct"
 
 #: src/features/moderation/notice-editor.tsx
 msgid "Popraw zaznaczone pola."
 msgstr "Correct the marked fields."
 
+#. placeholder {0}: labelOf(item)
+#: src/features/receipt-split/receipt-item-list.tsx
+msgid "Popraw: {0}"
+msgstr "Correct: {0}"
+
 #: src/features/onboarding/how-it-works.tsx
 msgid "Poprawki"
 msgstr "Corrections"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Potwierdź"
 msgstr "Confirm"
 
@@ -1790,7 +2093,7 @@ msgstr "Notifications"
 msgid "Powiadomienia push"
 msgstr "Push notifications"
 
-#: src/features/moderation/notices-section.tsx
+#: src/features/moderation/use-admin-menu.ts
 msgid "Powiadomienia w aplikacji"
 msgstr "In-app notices"
 
@@ -1798,13 +2101,17 @@ msgstr "In-app notices"
 msgid "Powiadomienia z tej grupy"
 msgstr "Notifications from this group"
 
+#: src/features/receipt-split/receipt-canvas.tsx
+msgid "Powiększ"
+msgstr "Zoom in"
+
 #: src/app/(app)/report.tsx
 msgid "Powód zgłoszenia"
 msgstr "Reason for the report"
 
 #. placeholder {0}: block.reason
 #. placeholder {0}: details.reason
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Powód: {0}"
 msgstr "Reason: {0}"
 
@@ -1816,13 +2123,15 @@ msgstr "Former members"
 msgid "Pozostałe osoby"
 msgstr "Other people"
 
-#: src/features/entries/split-fields.tsx
-msgid "Pozycje osobiste"
-msgstr "Personal items"
+#. placeholder {0}: money(mismatch.itemsSum)
+#. placeholder {1}: money(mismatch.total)
+#: src/features/receipt-split/split-panel.tsx
+msgid "Pozycje dają {0}, a suma to {1}."
+msgstr "The items add up to {0}, but the total is {1}."
 
 #. placeholder {0}: money(problem.sum)
 #. placeholder {1}: money(problem.amount)
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Pozycje osobiste ({0}) przekraczają kwotę wydatku ({1})."
 msgstr "Personal items ({0}) exceed the expense amount ({1})."
 
@@ -1836,6 +2145,10 @@ msgstr "Profile"
 msgid "Prywatność reklam"
 msgstr "Ad privacy"
 
+#: src/app/(app)/feedback.tsx
+msgid "Przeczytamy ją i weźmiemy pod uwagę przy kolejnych wersjach."
+msgstr "We'll read it and consider it for future versions."
+
 #: src/features/claims/claim-messages.tsx
 msgid "Przejęcie profilu {memberName}: {claimerName}"
 msgstr "{claimerName} claimed the {memberName} profile"
@@ -1848,8 +2161,8 @@ msgstr "Claimed the {name} profile"
 msgid "Przejmij profil osoby bez konta razem z historią wydatków."
 msgstr "Claim the profile of a member without an account, with their expense history."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Przemoc lub drastyczne treści"
 msgstr "Violence or graphic content"
 
@@ -1920,11 +2233,11 @@ msgid "Przywrócono grupę z archiwum"
 msgstr "Unarchived the group"
 
 #. placeholder {0}: grant.grantedBy
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Przyznane przez: {0} · {grantedAt}"
 msgstr "Granted by: {0} · {grantedAt}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Przyznanie braku reklam"
 msgstr "Ad-free granted"
 
@@ -1944,11 +2257,15 @@ msgstr "Terms of Service"
 msgid "Reklama"
 msgstr "Advertisement"
 
-#: src/features/entries/split-fields.tsx
-msgid "Resztę dzielą po równo"
-msgstr "The rest is split equally between"
+#: src/features/entries/entry-kind-row.tsx
+msgid "Rodzaj"
+msgstr "Type"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/app/(app)/feedback.tsx
+msgid "Rodzaj opinii"
+msgstr "Kind of feedback"
+
+#: src/features/entries/entry-kind-row.tsx
 msgid "Rodzaj wpisu"
 msgstr "Entry type"
 
@@ -1964,6 +2281,14 @@ msgstr "Settling up"
 #: src/features/people/net-amounts.tsx
 msgid "rozliczone"
 msgstr "settled up"
+
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Różne kwoty"
+msgstr "Different amounts"
+
+#: src/features/photos/receipt-field.tsx
+msgid "Rozpisz kwoty na zdjęciu"
+msgstr "Assign amounts on the photo"
 
 #: src/features/entries/use-entry-labels.ts
 msgid "Rozrywka"
@@ -1983,6 +2308,10 @@ msgstr "Balances ›"
 msgid "Saldo zmieniło się w międzyczasie. Sprawdź nowe kwoty i zapisz jeszcze raz."
 msgstr "The balance has changed in the meantime. Check the new amounts and save again."
 
+#: src/features/receipt-split/amount-keypad.tsx
+msgid "Separator dziesiętny"
+msgstr "Decimal separator"
+
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Serwer odrzucił wpis jako niepoprawny — na przykład jedna z osób we wpisie opuściła grupę."
 msgstr "The server rejected the entry as invalid, for example because a participant left the group."
@@ -1990,6 +2319,10 @@ msgstr "The server rejected the entry as invalid, for example because a particip
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 msgid "Serwer odrzucił wpis."
 msgstr "The server rejected the entry."
+
+#: src/features/receipt-split/amount-keypad.tsx
+msgid "Skasuj cyfrę"
+msgstr "Delete a digit"
 
 #: src/features/balances/payout-details-box.tsx
 #: src/features/balances/settle-up-summary-actions.tsx
@@ -2001,8 +2334,8 @@ msgstr "Copied"
 msgid "Skopiowano kwotę"
 msgstr "Amount copied"
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Spam"
 msgstr "Spam"
 
@@ -2069,8 +2402,29 @@ msgstr "Settlement: {from} → {to} · {expense}"
 msgid "spłatę {from} → {to}"
 msgstr "settlement {from} → {to}"
 
+#: src/features/receipt-split/receipt-item-list.tsx
+#: src/features/receipt-split/split-panel.tsx
+msgid "Sprawdź"
+msgstr "Check"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Sprawdzanie zdjęć jest wyłączone na tym serwerze."
+msgstr "Photo checks are turned off on this server."
+
+#: src/features/photos/receipt-check-consent.ts
+msgid "Sprawdzanie zdjęć przez AI"
+msgstr "Photos are checked by AI"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Sprawdzanie, czy zdjęcie to paragon"
+msgstr "Checking that photos show receipts"
+
+#. placeholder {0}: format.count(sums.checks)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Sprawdzone zdjęcia: {0}"
+msgstr "Photos checked: {0}"
+
 #: src/app/(app)/activity.tsx
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/index.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
 #: src/app/(app)/index.tsx
@@ -2078,8 +2432,11 @@ msgstr "settlement {from} → {to}"
 #: src/app/g/[token]/index.tsx
 #: src/components/group-not-found.tsx
 #: src/features/balances/payout-details-box.tsx
+#: src/features/feedback/feedback-section.tsx
 #: src/features/group-link/group-share-panel.tsx
 #: src/features/moderation/admin-gate.tsx
+#: src/features/moderation/admin-list-status.tsx
+#: src/features/moderation/ai-usage-section.tsx
 #: src/features/moderation/notices-section.tsx
 #: src/features/notifications/nudge-button.tsx
 #: src/features/people/people-gate.tsx
@@ -2117,6 +2474,29 @@ msgstr "Tap the balance at the top of a group to see who pays back whom. Tabwick
 #: src/features/onboarding/how-it-works.tsx
 msgid "Stuknij trzy kropki na górze grupy, a potem „Wyślij link” przy jej imieniu. Po zalogowaniu przejmie swój profil razem z wydatkami."
 msgstr "Tap the three dots at the top of the group, then “Send link” next to their name. Once signed in, they take over their profile with its expenses."
+
+#: src/features/receipt-split/total-editor-panel.tsx
+msgid "Suma paragonu"
+msgstr "Receipt total"
+
+#. placeholder {0}: format.amount(amount, split.currency)
+#: src/features/receipt-split/total-editor-panel.tsx
+msgid "Suma pozycji: {0}"
+msgstr "Sum of the items: {0}"
+
+#: src/features/receipt-split/split-panel.tsx
+msgid "Suma się zgadza, ale odczyt może się mylić. Sprawdź kwoty i przypisz je do osób."
+msgstr "The total matches, but the reading can be wrong. Check the amounts and assign them to people."
+
+#. placeholder {0}: format.amount(amount, split.currency)
+#: src/features/receipt-split/total-editor-panel.tsx
+msgid "Suma z paragonu: {0}"
+msgstr "Total on the receipt: {0}"
+
+#. placeholder {0}: format.amount(split.total, split.currency)
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Suma: {0}"
+msgstr "Total: {0}"
 
 #: src/app/(app)/settings/index.tsx
 msgid "Synchronizuj grupy między telefonami"
@@ -2171,8 +2551,8 @@ msgstr "These people were added by name only, so we can't tell whether they are 
 msgid "Tego wpisu już nie ma."
 msgstr "This entry no longer exists."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Tej osoby nie ma już w grupie."
 msgstr "This person is no longer in the group."
 
@@ -2180,7 +2560,7 @@ msgstr "This person is no longer in the group."
 msgid "Tej zmiany nie można cofnąć."
 msgstr "This change can't be undone."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Tekst zniknie też z historii zmian grupy. Tego nie da się cofnąć."
 msgstr "The text also disappears from the group's change history. This can't be undone."
 
@@ -2222,11 +2602,19 @@ msgstr "Someone changed this entry in the meantime"
 msgid "Ten wpis został w międzyczasie usunięty. Twoje zmiany nie zostały zapisane."
 msgstr "Someone deleted this entry in the meantime. Your changes were not saved."
 
+#: src/features/moderation/reports-section.tsx
+msgid "To chyba nie jest paragon"
+msgstr "Probably not a receipt"
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "To ja"
 msgstr "This is me"
 
-#: src/app/(app)/admin.tsx
+#: src/app/(app)/feedback.tsx
+msgid "To już wszystkie opinie na dziś. Spróbuj ponownie jutro."
+msgstr "You've reached today's feedback limit. Try again tomorrow."
+
+#: src/features/moderation/reports-section.tsx
 msgid "To konto administratora — administratorów nie można blokować."
 msgstr "This is an admin's account — admins can't be blocked."
 
@@ -2250,9 +2638,19 @@ msgstr "This is a read-only preview. Add expenses in the app."
 msgid "To Twój profil — przejmij go w aplikacji"
 msgstr "This is your profile — claim it in the app"
 
+#: src/features/photos/receipt-photo.tsx
+msgid "To zdjęcie nie wygląda na paragon, więc przekazaliśmy je do moderatora. Do czasu decyzji jest widoczne w grupie."
+msgstr "This photo doesn't look like a receipt, so we sent it to a moderator. Your group can see it until they decide."
+
 #: src/features/balances/balances-view.tsx
 msgid "Tobie"
 msgstr "you"
+
+#. placeholder {0}: format.count(sums.inputTokens)
+#. placeholder {1}: format.count(sums.outputTokens)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Tokeny: {0} wejściowych, {1} wyjściowych"
+msgstr "Tokens: {0} input, {1} output"
 
 #: src/features/entries/use-entry-labels.ts
 msgid "Transport"
@@ -2262,12 +2660,20 @@ msgstr "Transport"
 msgid "Treść"
 msgstr "Text"
 
+#: src/features/feedback/issue-editor.tsx
+msgid "Treść issue"
+msgstr "Issue body"
+
+#: src/app/(app)/feedback.tsx
+msgid "Treść możemy opublikować na liście zadań projektu w GitHub, bez Twojej nazwy i adresu e-mail. Nie wpisuj w niej danych osobowych."
+msgstr "We may publish the text in the project's issue list on GitHub, without your name or email address. Don't include personal data."
+
 #: src/features/moderation/removed-after-report-notice.tsx
 msgid "Treść usunięta po zgłoszeniu."
 msgstr "Removed after a report."
 
-#: src/app/(app)/admin.tsx
 #: src/app/(app)/report.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Treści nielegalne"
 msgstr "Illegal content"
 
@@ -2279,6 +2685,10 @@ msgstr "Light/dark mode"
 msgid "Tu nic sobie nie oddajecie. Każde z was może mieć spłaty z innymi osobami."
 msgstr "You owe each other nothing here. Each of you may still have payments with others."
 
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Twój dzienny limit odczytów został wykorzystany. Kwoty możesz wpisać ręcznie."
+msgstr "Your daily limit of readings is used up. You can type the amounts in yourself."
+
 #: src/features/profile/delete-account-section.tsx
 msgid "Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu zostaną usunięte. W grupach zostanie po Tobie członek bez konta „Usunięte konto”, a wydatki i salda się nie zmienią. Tego nie można cofnąć."
 msgstr "Your email, sign-in methods, profile photo and payout details will be deleted. In your groups you will become a member without an account called “Deleted user”; expenses and balances stay the same. This can't be undone."
@@ -2286,6 +2696,10 @@ msgstr "Your email, sign-in methods, profile photo and payout details will be de
 #: src/features/profile/delete-account-section.tsx
 msgid "Twój e-mail, sposoby logowania, zdjęcie profilowe i dane do przelewu zostaną usunięte. W grupach zostanie po Tobie członek bez konta pod obecną nazwą, a wydatki i salda się nie zmienią. Tego nie można cofnąć."
 msgstr "Your email, sign-in methods, profile photo and payout details will be deleted. In your groups you will stay as a member without an account under your current name; expenses and balances stay the same. This can't be undone."
+
+#: src/features/receipt-split/split-panel.tsx
+msgid "Twój koszt"
+msgstr "Your cost"
 
 #: src/features/web-view/group-preview-view.tsx
 msgid "Twój udział"
@@ -2305,6 +2719,10 @@ msgstr "Your share {share}"
 msgid "Twój udział {share}."
 msgstr "Your share {share}."
 
+#: src/app/(app)/feedback.tsx
+msgid "Twoja opinia"
+msgstr "Your feedback"
+
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Twoja wersja"
 msgstr "Your version"
@@ -2321,7 +2739,9 @@ msgstr "Your changes were not saved."
 #: src/app/(app)/groups/[groupId]/info.tsx
 #: src/features/activity/activity-row.tsx
 #: src/features/balances/balances-view.tsx
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+#: src/features/entries/split-pickers.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
 #: src/features/settlements/settlement-message.ts
 msgid "Ty"
 msgstr "You"
@@ -2343,14 +2763,18 @@ msgstr "Only on this phone"
 msgid "Tylko ta osoba może zmienić swoje imię."
 msgstr "Only this person can change their own name."
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/quick-bill.tsx
 #: src/features/entries/composer.tsx
+#: src/features/entries/expense-amount-card.tsx
 #: src/features/moderation/notice-editor.tsx
 msgid "Tytuł"
 msgstr "Title"
 
-#: src/app/(app)/admin.tsx
+#: src/features/feedback/issue-editor.tsx
+msgid "Tytuł issue"
+msgstr "Issue title"
+
+#: src/features/moderation/reports-section.tsx
 msgid "Tytuł teraz: {currentTitle}"
 msgstr "Title now: {currentTitle}"
 
@@ -2366,7 +2790,7 @@ msgstr "Sharing a group"
 msgid "Udostępnij"
 msgstr "Share"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
 msgid "udz."
 msgstr "shares"
 
@@ -2379,39 +2803,39 @@ msgstr "Shares"
 msgid "Udziały · {0}"
 msgstr "Shares · {0}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryć imię osoby?"
 msgstr "Hide the person's name?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryć nazwę i emoji grupy?"
 msgstr "Hide the group's name and emoji?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryć tytuł wpisu?"
 msgstr "Hide the entry's title?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Ukrycie imienia osoby"
 msgstr "Person's name hidden"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Ukrycie nazwy grupy"
 msgstr "Group name hidden"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Ukrycie tytułu wpisu"
 msgstr "Entry title hidden"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryj imię osoby"
 msgstr "Hide person's name"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryj nazwę grupy"
 msgstr "Hide group name"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Ukryj tytuł wpisu"
 msgstr "Hide entry title"
 
@@ -2442,8 +2866,9 @@ msgstr "Sets a date you can change afterwards."
 msgid "Ustawienia"
 msgstr "Settings"
 
-#: src/app/(app)/admin.tsx
 #: src/features/entries/entry-actions-menu.tsx
+#: src/features/moderation/ad-free-section.tsx
+#: src/features/receipt-split/item-editor-panel.tsx
 msgid "Usuń"
 msgstr "Delete"
 
@@ -2485,7 +2910,7 @@ msgstr "Remove the entry"
 msgid "Usuń z grupy"
 msgstr "Remove from group"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
 msgid "Usuń zdjęcie"
@@ -2496,7 +2921,7 @@ msgid "Usunąć {name} z grupy?"
 msgstr "Remove {name} from the group?"
 
 #. placeholder {0}: grant.email
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "Usunąć brak reklam dla {0}?"
 msgstr "Remove ad-free for {0}?"
 
@@ -2512,11 +2937,11 @@ msgstr "Delete “{name}”?"
 msgid "Usunąć konto?"
 msgstr "Delete account?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Usunąć zdjęcie?"
 msgstr "Remove the photo?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięcie braku reklam"
 msgstr "Ad-free revoked"
 
@@ -2532,15 +2957,15 @@ msgstr "Deleting the entry"
 msgid "Usunięcie z grupy: {name}"
 msgstr "Removed from the group: {name}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięcie zdjęcia"
 msgstr "Photo removed"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięta blokada: {by} · {at}"
 msgstr "Removed block: {by} · {at}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięte konto"
 msgstr "Deleted account"
 
@@ -2548,7 +2973,7 @@ msgstr "Deleted account"
 msgid "usunięte po zgłoszeniu"
 msgstr "removed after a report"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Usunięte przyznanie: {by} · {at} · {expiry}"
 msgstr "Removed grant: {by} · {at} · {expiry}"
 
@@ -2589,9 +3014,18 @@ msgstr "Create"
 msgid "Utwórz grupę"
 msgstr "Create group"
 
+#: src/features/feedback/issue-editor.tsx
+msgid "Utwórz issue"
+msgstr "Create issue"
+
 #: src/features/history/describe-change.ts
 msgid "Utworzono grupę {group}"
 msgstr "Created the group {group}"
+
+#. placeholder {0}: created.number
+#: src/features/feedback/feedback-section.tsx
+msgid "Utworzono issue #{0}."
+msgstr "Created issue #{0}."
 
 #: src/features/profile/delete-account-section.tsx
 msgid "W grupach zostanie po Tobie członek bez konta pod obecną nazwą, więc znajomi nadal będą wiedzieć, kto to."
@@ -2622,14 +3056,29 @@ msgstr "Currency"
 msgid "Waluta bazowa"
 msgstr "Base currency"
 
-#. placeholder {0}: form.currency
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Waluta: {0}. Zmień walutę"
-msgstr "Currency: {0}. Change currency"
+#: src/features/entries/expense-amount-card.tsx
+msgid "Waluta: {currency}. Zmień walutę"
+msgstr "Currency: {currency}. Change currency"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Wczytaj starsze"
 msgstr "Load older entries"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Według dni (UTC)"
+msgstr "By day (UTC)"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Według modeli"
+msgstr "By model"
+
+#: src/components/staging-badge.tsx
+msgid "Wersja testowa, API staging"
+msgstr "Test version, staging API"
+
+#: src/features/profile/about-section.tsx
+msgid "Wersja testowa: łączy się z API staging, nie z produkcją."
+msgstr "Test version: it connects to the staging API, not to production."
 
 #: src/features/moderation/notices-section.tsx
 msgid "wersje do {maxVersion}"
@@ -2651,14 +3100,6 @@ msgstr "Only people in your groups see them, when they owe you money."
 msgid "Więcej"
 msgstr "More"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Więcej szczegółów"
-msgstr "More details"
-
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Więcej szczegółów: {detailsSummary}"
-msgstr "More details: {detailsSummary}"
-
 #: src/app/(app)/profile/index.tsx
 msgid "Włączone"
 msgstr "On"
@@ -2668,13 +3109,13 @@ msgid "Włączono upraszczanie długów"
 msgstr "Debt simplification turned on"
 
 #: src/app/(app)/_layout.tsx
-#: src/app/(app)/admin.tsx
 #: src/app/g/[token]/_layout.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/web-view/group-preview-view.tsx
 msgid "Wpis"
 msgstr "Entry"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Wpis jest usunięty w grupie (można go przywrócić)."
 msgstr "The entry is deleted in the group (it can be restored)."
 
@@ -2694,7 +3135,7 @@ msgstr "The entry was not deleted."
 msgid "Wpis o tym identyfikatorze już istnieje w innej grupie."
 msgstr "An entry with this ID already exists in another group."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Wpis został usunięty na stałe."
 msgstr "The entry has been permanently deleted."
 
@@ -2708,7 +3149,7 @@ msgstr "You enter their expenses. They can claim their profile later."
 msgid "Wpisy"
 msgstr "Entries"
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Wpisz co najmniej jedną pozycję osobistą."
 msgstr "Enter at least one personal item."
 
@@ -2732,13 +3173,26 @@ msgstr "Enter the amount and what it was for. Tabwick works out who pays back wh
 msgid "Wpisz na dole kwotę i za co. Zapiszemy, że płacisz Ty, i podzielimy po równo."
 msgstr "Enter the amount and what it was for below. We’ll record that you paid and split it equally."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-pickers.tsx
+msgid "Wpisz pozycje osobiste. Zaznaczone osoby dzielą resztę po równo."
+msgstr "Enter personal items. The ticked people split the rest equally."
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+#: src/features/receipt-split/split-panel.tsx
+msgid "Wpisz sumę"
+msgstr "Enter the total"
+
+#: src/features/entries/split-problem-messages.ts
 msgid "Wpisz, ile zapłaciła co najmniej jedna osoba."
 msgstr "Enter how much at least one person paid."
 
 #: src/features/history/describe-change.ts
 msgid "wpływ"
 msgstr "income"
+
+#: src/features/entries/entry-kind-row.tsx
+msgid "Wpływ"
+msgstr "Income"
 
 #: src/features/history/describe-change.ts
 msgid "wpływ „{title}”"
@@ -2756,6 +3210,10 @@ msgstr "Income {amount}: {title}. Received by {recipients}. {date}."
 msgid "Wróć"
 msgstr "Back"
 
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Wróć do kwot"
+msgstr "Back to the amounts"
+
 #: src/components/group-not-found.tsx
 msgid "Wróć do listy grup"
 msgstr "Back to groups"
@@ -2767,6 +3225,10 @@ msgstr "Common + personal"
 #: src/app/(app)/_layout.tsx
 msgid "Wstecz"
 msgstr "Back"
+
+#: src/app/(app)/admin.tsx
+msgid "Wszystkie sekcje"
+msgstr "All sections"
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Wszystkie wpisy i salda znikną dla wszystkich członków. Tego nie da się cofnąć."
@@ -2784,7 +3246,11 @@ msgstr "All settled up"
 msgid "Wszystko rozliczone."
 msgstr "Everyone is settled up."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/expense-rows.tsx
+msgid "Wybierz"
+msgstr "Choose"
+
+#: src/features/entries/split-problem-messages.ts
 msgid "Wybierz co najmniej jedną osobę."
 msgstr "Pick at least one person."
 
@@ -2816,6 +3282,10 @@ msgstr "Choose an emoji."
 msgid "Wybierz kolor."
 msgstr "Choose a colour."
 
+#: src/features/receipt-split/split-panel.tsx
+msgid "Wybierz osobę i stuknij w zdjęcie obok kwoty."
+msgstr "Pick a person and tap the photo next to an amount."
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "Wybierz siebie, żeby wyróżnić swoje saldo i udział we wpisach."
 msgstr "Choose yourself to highlight your balance and your share of each entry."
@@ -2824,11 +3294,15 @@ msgstr "Choose yourself to highlight your balance and your share of each entry."
 msgid "Wybierz walutę."
 msgstr "Choose a currency."
 
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Wybierz, czyja to kwota."
+msgstr "Choose whose amount this is."
+
 #: src/app/(app)/groups/[groupId]/settle.tsx
 msgid "Wybierz, komu oddaje – inną osobę niż oddającą."
 msgstr "Choose who gets the money – someone other than the payer."
 
-#: src/features/entries/split-fields.tsx
+#: src/features/entries/split-problem-messages.ts
 msgid "Wybierz, kto dzieli część wspólną."
 msgstr "Pick who shares the common part."
 
@@ -2869,7 +3343,7 @@ msgstr "Clear search"
 msgid "wydatek"
 msgstr "expense"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
+#: src/features/entries/entry-kind-row.tsx
 #: src/features/onboarding/how-it-works.tsx
 msgid "Wydatek"
 msgstr "Expense"
@@ -2890,7 +3364,7 @@ msgstr "Expense {amount}: {title}. Paid by {payerName}. {date}."
 msgid "Wydatki podzielisz z osobami, które są w grupie."
 msgstr "You can split expenses with the people in the group."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "wygasło"
 msgstr "expired"
 
@@ -2929,6 +3403,10 @@ msgstr "Sign out"
 msgid "Wyrównaj"
 msgstr "Even out"
 
+#: src/features/moderation/admin-log-section.tsx
+msgid "Wysłanie opinii do GitHub"
+msgstr "Feedback sent to GitHub"
+
 #: src/app/(auth)/sign-in.tsx
 msgid "Wyślemy Ci jednorazowy kod na e-mail. Bez haseł."
 msgstr "We'll email you a one-time code. No passwords."
@@ -2936,6 +3414,10 @@ msgstr "We'll email you a one-time code. No passwords."
 #: src/features/entries/composer.tsx
 msgid "Wyślij"
 msgstr "Send"
+
+#: src/features/feedback/feedback-section.tsx
+msgid "Wyślij do GitHub…"
+msgstr "Send to GitHub…"
 
 #: src/app/(auth)/sign-in.tsx
 msgid "Wyślij kod"
@@ -2953,6 +3435,10 @@ msgstr "Send link"
 msgid "Wyślij link albo wpisz imiona."
 msgstr "Send a link or type their names."
 
+#: src/app/(app)/feedback.tsx
+msgid "Wyślij opinię"
+msgstr "Send feedback"
+
 #: src/features/claims/personal-claim-link-button.tsx
 msgid "Wyślij osobisty link: {name}"
 msgstr "Send {name} a personal link"
@@ -2969,6 +3455,10 @@ msgstr "Send report"
 msgid "Wysyła zgłoszenie do administratorów"
 msgstr "Sends a report to the administrators"
 
+#: src/features/feedback/feedback-section.tsx
+msgid "Wysyłanie do GitHub jest wyłączone: na serwerze brakuje tokenu."
+msgstr "Sending to GitHub is off: the server has no token."
+
 #: src/features/photos/receipt-field.tsx
 msgid "Z galerii"
 msgstr "From library"
@@ -2977,9 +3467,10 @@ msgstr "From library"
 msgid "Z kim"
 msgstr "With whom"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
-msgid "Z paragonem"
-msgstr "Receipt attached"
+#. placeholder {0}: format.amount(item.discount, currency)
+#: src/features/receipt-split/receipt-item-list.tsx
+msgid "z rabatem {0}"
+msgstr "with a discount of {0}"
 
 #: src/features/group-link/group-share-panel.tsx
 msgid "Z tym linkiem można dołączyć do grupy."
@@ -2989,9 +3480,9 @@ msgstr "Anyone with this link can join the group."
 msgid "Za co"
 msgstr "What for"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/settle.tsx
 #: src/features/entries/composer.tsx
+#: src/features/entries/expense-amount-card.tsx
 msgid "Za co?"
 msgstr "What for?"
 
@@ -2999,24 +3490,33 @@ msgstr "What for?"
 msgid "Za co? np. Pizza u Kasi"
 msgstr "What for? e.g. Pizza at Kasia's"
 
+#. placeholder {0}: money(-remainder)
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Za dużo o {0}."
+msgstr "Too much by {0}."
+
+#: src/features/entries/split-problem-messages.ts
+msgid "Za dużo o {difference}"
+msgstr "{difference} too much"
+
 #: src/app/(auth)/sign-in.tsx
 msgid "Za dużo prób. Spróbuj ponownie za kilka minut."
 msgstr "Too many attempts. Please try again in a few minutes."
 
 #. placeholder {0}: account.email
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zablokować konto {0}?"
 msgstr "Block the account {0}?"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/use-admin-menu.ts
 msgid "Zablokowane konta"
 msgstr "Blocked accounts"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zablokowanie konta"
 msgstr "Account blocked"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zablokuj konto"
 msgstr "Block account"
 
@@ -3040,7 +3540,7 @@ msgstr "Get started in three steps"
 msgid "Zakończ"
 msgstr "End"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zakończenie powiadomienia w aplikacji"
 msgstr "In-app notice ended"
 
@@ -3069,7 +3569,7 @@ msgstr "Update the app to see this change"
 msgid "Zaktualizuj aplikację, aby zobaczyć ten wpis"
 msgstr "Update the app to see this entry"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/ad-free-section.tsx
 msgid "zakup"
 msgstr "purchase"
 
@@ -3103,10 +3603,11 @@ msgid "Zaloguj się, żeby zapraszać znajomych i mieć grupy na każdym urządz
 msgstr "Sign in to invite friends and have your groups on every device."
 
 #. placeholder {0}: details.closedReports
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zamknięte zgłoszenia: {0}"
 msgstr "Reports closed: {0}"
 
+#: src/app/(app)/feedback.tsx
 #: src/app/(app)/groups/[groupId]/entries/[entryId].tsx
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
@@ -3118,8 +3619,10 @@ msgstr "Reports closed: {0}"
 #: src/app/(app)/people/[userId]/settle.tsx
 #: src/app/(app)/report.tsx
 #: src/app/g/[token]/entries/[entryId].tsx
+#: src/components/form-panel.tsx
 #: src/components/modal-backdrop.tsx
 #: src/features/app-notices/inbox-notices.tsx
+#: src/features/receipt-split/receipt-split-screen.tsx
 msgid "Zamknij"
 msgstr "Close"
 
@@ -3135,8 +3638,8 @@ msgstr "Saved."
 msgid "Zapisuję…"
 msgstr "Saving…"
 
-#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
+#: src/components/form-sheet-header.tsx
 #: src/features/moderation/notice-editor.tsx
 msgid "Zapisz"
 msgstr "Save"
@@ -3190,23 +3693,31 @@ msgid "Zdjęcia są teraz niedostępne. Spróbuj później."
 msgstr "Photos are unavailable right now. Try again later."
 
 #. placeholder {0}: account?.email ?? '—'
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zdjęcie dodano: {0}"
 msgstr "Uploaded by: {0}"
+
+#: src/features/moderation/reports-section.tsx
+msgid "Zdjęcie jest w porządku"
+msgstr "The photo is fine"
 
 #: src/features/photos/photo-messages.ts
 msgid "Zdjęcie jest za duże (maks. {megabytes} MB)."
 msgstr "The photo is too large (max {megabytes} MB)."
 
-#: src/app/(app)/admin.tsx
+#: src/app/(app)/groups/[groupId]/expense-form.tsx
 #: src/app/(app)/groups/[groupId]/receipt.tsx
 #: src/features/entries/composer.tsx
+#: src/features/moderation/admin-log-section.tsx
+#: src/features/moderation/reports-section.tsx
 #: src/features/photos/receipt-field.tsx
 #: src/features/photos/receipt-photo.tsx
+#: src/features/receipt-split/receipt-canvas.tsx
 msgid "Zdjęcie paragonu"
 msgstr "Receipt photo"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/admin-log-section.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zdjęcie profilowe"
 msgstr "Profile photo"
 
@@ -3214,13 +3725,17 @@ msgstr "Profile photo"
 msgid "Zdjęcie profilowe usunięte po zgłoszeniu."
 msgstr "Profile photo removed after a report."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zdjęcie zostało już usunięte."
 msgstr "The photo has already been removed."
 
 #: src/features/entries/entry-bubble.tsx
 msgid "ze zdjęciem paragonu"
 msgstr "with a receipt photo"
+
+#: src/features/photos/receipt-check-consent.ts
+msgid "Zgadzam się"
+msgstr "I agree"
 
 #: src/app/(app)/_layout.tsx
 msgid "Zgłoś"
@@ -3250,12 +3765,20 @@ msgstr "Report photo"
 msgid "Zgłoś zdjęcie profilowe"
 msgstr "Report profile photo"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/use-admin-menu.ts
+msgid "Zgłoszenia"
+msgstr "Reports"
+
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zgłoszenie"
 msgstr "Report"
 
+#: src/features/moderation/reports-section.tsx
+msgid "Zgłoszenie automatyczne (AI)"
+msgstr "Automatic report (AI)"
+
 #. placeholder {0}: report.reporter?.email ?? '—'
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zgłoszenie od: {0}"
 msgstr "Reported by: {0}"
 
@@ -3267,21 +3790,29 @@ msgstr "Report the person or remove them from the group"
 msgid "Zgłoszenie trafi do administratorów aplikacji. Zgłaszana osoba nie dostanie powiadomienia."
 msgstr "The report goes to the app's administrators. The reported person won't be notified."
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zgłoszona nazwa: {reported}"
 msgstr "Reported name: {reported}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zgłoszone imię: {reported}"
 msgstr "Reported name: {reported}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/moderation/reports-section.tsx
 msgid "Zgłoszony tytuł: {reported}"
 msgstr "Reported title: {reported}"
 
-#: src/app/(app)/admin.tsx
+#: src/features/feedback/use-feedback-kind-labels.ts
+msgid "Zmiana lub ulepszenie"
+msgstr "Change or improvement"
+
+#: src/features/moderation/admin-log-section.tsx
 msgid "Zmiana powiadomienia w aplikacji"
 msgstr "In-app notice changed"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Zmiany na tym ekranie nie trafią do wydatku."
+msgstr "The changes on this screen will not be added to the expense."
 
 #: src/app/(app)/groups/[groupId]/info.tsx
 msgid "Zmień"
@@ -3295,6 +3826,19 @@ msgstr "Change email address"
 #: src/app/(app)/groups/[groupId]/member.tsx
 msgid "Zmień imię"
 msgstr "Rename"
+
+#. placeholder {0}: money(suggestion)
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Zmień na {0}, wtedy suma się zgadza"
+msgstr "Change to {0} so that the total matches"
+
+#: src/features/receipt-split/split-panel.tsx
+msgid "Zmień sumę"
+msgstr "Change the total"
+
+#: src/features/receipt-split/receipt-split-screen.tsx
+msgid "Zmień sumę paragonu"
+msgstr "Change the receipt total"
 
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
@@ -3330,6 +3874,10 @@ msgstr "Changed group settings"
 msgid "Zmieniono zdjęcie paragonu"
 msgstr "Changed the receipt photo"
 
+#: src/features/feedback/feedback-section.tsx
+msgid "Zniknie z panelu i nie trafi do GitHub."
+msgstr "It disappears from the panel and doesn't go to GitHub."
+
 #: src/features/claims/claim-messages.tsx
 msgid "Znowu członek bez konta: {memberName}"
 msgstr "Member without an account again: {memberName}"
@@ -3337,6 +3885,11 @@ msgstr "Member without an account again: {memberName}"
 #: src/app/(app)/people/index.tsx
 msgid "Zobacz jedno saldo z kimś, z kim dzielisz kilka grup."
 msgstr "See one balance with someone you share several groups with."
+
+#. placeholder {0}: money(remainder)
+#: src/features/receipt-split/item-editor-panel.tsx
+msgid "Zostaje nieprzypisane: {0}"
+msgstr "Left unassigned: {0}"
 
 #: src/features/photos/avatar-section.tsx
 #: src/features/photos/receipt-field.tsx
@@ -3350,6 +3903,10 @@ msgstr "Take a photo, then fill in the expense"
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 msgid "Zrobię to później"
 msgstr "I'll do it later"
+
+#: src/features/moderation/use-admin-menu.ts
+msgid "Zużycie AI"
+msgstr "AI usage"
 
 #: src/features/entries/entry-detail-body.tsx
 msgid "Zwrócone"

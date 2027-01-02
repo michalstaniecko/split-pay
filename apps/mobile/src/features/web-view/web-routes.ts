@@ -10,7 +10,12 @@ import type { SessionArea } from '@/features/moderation/moderation';
  * page load.
  */
 export function isWebRoute(pathname: string): boolean {
-  return /^\/g\/[^/]+(\/|$)/.test(pathname) || /^\/(sign-in|admin|blocked)\/?$/.test(pathname);
+  return /^\/g\/[^/]+(\/|$)/.test(pathname) || needsSession(pathname);
+}
+
+/** The admin panel's routes, which depend on who is signed in; a group link opens the same for everyone. */
+export function needsSession(pathname: string): boolean {
+  return /^\/(sign-in|admin|blocked)\/?$/.test(pathname);
 }
 
 /** What the root layout shows: a session area, or only the update screen for a build the API no longer supports (ADR-0033). */

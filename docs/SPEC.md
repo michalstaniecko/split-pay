@@ -69,7 +69,19 @@ Confirmed decisions about the shapes in `packages/shared` (the source of truth f
 3. **Shares / weights** (e.g. 2:1:1).
 4. **Common + personal**: the total amount minus personal items assigned to specific people, the rest split equally (e.g. "Tomek's personal items: 24 PLN").
 
-Percentages — no (they are shares in another form). Splitting by receipt line items (OCR) — v2.
+Percentages — no (they are shares in another form). Splitting by what is on the receipt: see [Amounts on the receipt photo](#amounts-on-the-receipt-photo).
+
+### Amounts on the receipt photo
+
+From the receipt in the expense form (add and edit, expenses only), "Rozpisz kwoty na zdjęciu" opens the photo full screen ([ADR-0036](./adr/0036-receipt-reading-with-ovhcloud-ai-endpoints.md)).
+
+- **By hand**: pick a person, tap the photo next to an amount and type it. An amount can be shared evenly by several people or split into different amounts.
+- The photo is handled like in the phone's gallery: one finger moves it in any direction, two fingers zoom it in and out (also with the + and − buttons), and the amounts stay on their places. The receipt photo viewer in the entry detail works the same way, plus a double tap to zoom.
+- **Receipt reading** ("Odczytaj kwoty"): a vision model proposes the receipt lines with their place on the photo and a name in the app's language. Tapping a line gives it to the picked person. Lines the model wasn't sure of are marked. When the lines don't add up to the total, the screen says so and offers a correction. The photo is sent only after the tap, and the screen says where it goes.
+- **Unassigned part** ("Nieprzypisane"): split equally among the form's participants, or covered by the payer.
+- The result is an ordinary **common + personal** split, so older app versions show it. The items themselves are not saved: they stay while the form is open.
+- A receipt in another currency switches the entry's currency. A total already typed in the same currency is kept, and the printed one is offered.
+- Limits (`RECEIPT_READING_LIMITS` in `@split-pay/shared`): 20 readings per account and 500 of all accounts together in any 24 hours; the API can be configured otherwise (`RECEIPT_READINGS_*`). Failed readings count. Reading is shown only when the API has a receipt reader (`receiptReading` in `/flags`); typing by hand works without it. Not available in local groups, which have no photos.
 
 ### Income
 
@@ -176,6 +188,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
 - On the phone: downscaling (e.g. 1600 px), compression, EXIF stripping (including GPS).
 - Access only for group members via short-lived signed URLs. Logged-out web visitors do not see photos.
 - Limits: file size, number of photos per expense, daily limit per account. MVP values (`PHOTO_LIMITS` in `@split-pay/shared`): 3 MB per photo, 5 receipt uploads per entry (retakes count; an entry shows one receipt), 50 uploads per account in 24 hours. Receipts are downscaled to 1600 px, avatars to 512 px.
+- **Receipt check** ([ADR-0038](./adr/0038-receipt-photos-checked-by-a-vision-model.md)): a small copy of every receipt photo newly attached to an entry goes to a vision model. One that doesn't look like a receipt is reported to the admins; it stays visible, and only the person who added it sees that it waits for a moderator, until an admin confirms it or deletes it. No limit per account beyond the upload limits. The app asks for consent before the first receipt photo on a device; without it no photo can be added. Avatars are not checked.
 - A "Report" button on a photo (see [Reporting and moderation](#reporting-and-moderation)).
 - Retention: receipt photos deleted one year (365 days) after the group is archived, by a daily job; it also removes photos of deleted groups and uploads never attached to an entry or set as avatar within a day. Avatars are deleted with the account.
 - CSAM scanning: **none in the MVP**; apply for Microsoft PhotoDNA at the public store launch.
@@ -191,6 +204,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
   - a **group**: its name and emoji.
 - Every report entry point is the same quiet link with a flag, below the screen's buttons (#243).
 - A report carries a reason (illegal content; nudity or sexual content; violence or graphic content; harassment or hate speech; violates someone's privacy; spam; other) and optional details (up to 1000 characters). It stores a **snapshot** of the reported text, so the admin sees what was reported even after it is edited, redacted or deleted. The same target can be reported again by the same person only after their previous report is resolved.
+- The receipt check files reports too ([Photos](#photos)): reason "not a receipt", no reporter. Dismissing one ("Zdjęcie jest w porządku") clears the notice at the photo.
 - Reports go to the **admin panel**, in the app (Profile) and in a browser at `/admin` (ADR-0028). The reported user is not notified. Anything else, or reports from people without the app, go by email to privacy@tabwick.app (terms → reporting).
 - All kinds live in one `content_reports` table (it replaced `photo_reports`). The **reported user** is the account behind the target: the photo's uploader, the entry's author, the member's account, the group owner's account; there is none when that member has no account.
 - **Admin actions** on a report:
@@ -200,8 +214,19 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
   - **redact** the text: an entry's title becomes "—"; a member's name is cleared to the "Usunięte konto" / "Deleted user" marker ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)); a group's name becomes "—" and its emoji is reset.
 - A redaction also scrubs the old text from the group's change history, so members cannot undo it; the admin cannot undo it either. Every admin action is recorded in the admin action log (ADR-0030).
 - The admin panel also lists **in-app notices** for chosen app versions ([ADR-0033](./adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)), where an admin adds, edits and ends them.
+- The admin panel shows **AI usage** (ADR-0036, ADR-0038): receipt readings and tokens in the last 24 hours against the limits, and in the last 30 days by day, model and account; receipt checks, those flagged and their tokens in the last 24 hours and 30 days.
 - Moderation decisions send no notifications to the reporter, the reported user or the blocked user. A blocked user can still sign in, but sees only a "Konto zablokowane" screen whose only actions are signing out and account deletion ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)).
 - Moderation data after account deletion (#180): a report keeps its snapshot, without the link to the deleted account; a block keeps the normalized email until an admin unblocks it (the unblock deletes the row, ADR-0029); admin action log entries are deleted 12 months after they were written, by a daily job (ADR-0030).
+
+## Feedback
+
+- **"Podziel się opinią"** in Profile (signed in): a kind (new option; change or improvement; something doesn't work) and a text of up to 2000 characters, at most 10 a day per account. The form says that the text may be published on GitHub without the author. It is separate from [reporting content](#reporting-and-moderation).
+- Open feedback is listed in the admin panel with its author's email and the app version. Nothing leaves the API until an admin acts:
+  - **send to GitHub**: the admin edits the title and body, and the API creates an issue labelled `needs-triage` and `enhancement` or `bug`. It adds the app version and platform, never the author, and breaks `@mentions` so nobody is notified. Sending the same feedback twice at once makes one issue;
+  - **dismiss**.
+- Both close the feedback and go to the admin action log ([ADR-0030](./adr/0030-append-only-admin-action-log.md)), with the issue's address. The author is not notified.
+- Without `GITHUB_ISSUES_TOKEN` on the API, feedback can only be read and dismissed.
+- Feedback is deleted with its author's account; an issue made from it stays.
 
 ## Group and account lifecycle
 
@@ -297,7 +322,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 - Send creates an expense: paid by me, on the default date, split equally among members present that day.
 - **Default date** (composer and full form): today; if today is outside the trip's date range, the nearest day of the range. That day also determines who is present.
 - Category is not a composer field: suggested from the title on send (default "other", pure function in `packages/shared`), shown as the bubble's icon.
-- **"+"** opens the **full expense form** as a sheet, prefilled with the composer's amount and title: payer, date, participants, split modes, multiple payers, income, currency with frozen rate, category, receipt. Dismissing without saving puts the values back in the composer. **📷** takes the receipt photo first, then opens the same form. The full form is also the edit screen.
+- **"+"** opens the **full expense form** as a sheet, prefilled with the composer's amount and title: payer, date, participants, split modes, multiple payers, income, currency with frozen rate, category, receipt. Dismissing without saving puts the values back in the composer. **📷** takes the receipt photo first, then opens the same form. The full form is also the edit screen. It fits one screen: amount, currency and title are typed in place; payers, split, category, date and receipt are rows that show their value and open a panel over the form. A row also says what doesn't add up ("Brakuje 20,00 zł"), and "Zapisz" stays at the top.
 
 ## Technical architecture
 
@@ -351,6 +376,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 - Local groups without an account (device only)
 - Days × people stats, categories
 - Receipt photo, avatar
+- Amounts on the receipt photo, receipt reading (1.2.0)
 - View-only web
 - Chat-style layout: inbox, Conversation, Group info ([ADR-0017](./adr/0017-chat-style-navigation.md))
 - Search, unread markers, day strip
@@ -365,7 +391,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 
 ### v2
 
-- Receipt OCR (possibly as a separate Python microservice)
+- Saving the receipt lines with the expense
 - Custom categories per group
 - CSV / PDF export
 - More languages (up to 15+), RTL

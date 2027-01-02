@@ -38,3 +38,12 @@ export function parseAmountInput(text: string, digits: number): MinorAmount | nu
   const minor = Number(`${whole}${fraction.padEnd(digits, '0')}`);
   return Number.isSafeInteger(minor) && minor > 0 ? minor : null;
 }
+
+/** Minor units as plain decimal text ("123.45", "100"), no grouping — what the amount fields accept. */
+export function decimalText(minor: MinorAmount, digits: number, separator: string): string {
+  if (digits === 0) return String(minor);
+  const text = String(minor).padStart(digits + 1, '0');
+  const whole = text.slice(0, -digits);
+  const fraction = text.slice(-digits).replace(/0+$/, '');
+  return fraction === '' ? whole : `${whole}${separator}${fraction}`;
+}
