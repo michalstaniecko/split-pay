@@ -16,6 +16,7 @@ import type { Db } from '../db/client';
 import { avatarRemovals, contentReports, entries, members, type PhotoKind, photos } from '../db/schema';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage, PresignedUpload } from '../storage/object-storage';
+import { checkStatesOfMyReceipts } from '../receipt-check/check-log';
 import { findMyGroup } from './group-access';
 
 /**
@@ -224,14 +225,26 @@ export async function deletePhotos(db: Tx, storage: ObjectStorage | undefined, r
  * Receipt photos of a group, mounted at `/groups/:groupId/receipts` (inside
  * the groups sub-app: signed in, archived groups read-only).
  */
-export const receiptRoutes = ({ db, storage }: { db: Db; storage: ObjectStorage | undefined }) =>
+export const receiptRoutes = ({
+  db,
+  storage,
+  receiptCheck,
+}: {
+  db: Db;
+  storage: ObjectStorage | undefined;
+  /** Whether new receipts are checked (ADR-0037). */
+  receiptCheck: boolean;
+}) =>
   new Hono<AuthEnv>()
     /**
      * Read URLs of the receipts of the group's live entries (thumbnails, entry detail), and the
-     * entries whose receipt an admin removed after a report (`removedByReport`, #220).
+     * entries whose receipt an admin removed after a report (`removedByReport`, #220). `check`, only
+     * on photos I added (ADR-0037): `pending` = the result is expected any moment, `under_review` =
+     * it doesn't look like a receipt and an admin is to decide.
      */
     .get('/', async (c) => {
-      const group = await findMyGroup(db, c.req.param('groupId'), c.get('user').id);
+      const userId = c.get('user').id;
+      const group = await findMyGroup(db, c.req.param('groupId'), userId);
       if (!group) return c.json({ error: 'not_found' as const }, 404);
       if (!storage) return c.json(storageUnavailable, 503);
       const rows = await db
@@ -251,9 +264,19 @@ export const receiptRoutes = ({ db, storage }: { db: Db; storage: ObjectStorage 
           ),
         )
         .where(and(eq(entries.groupId, group.id), isNull(entries.deletedAt)));
+      const checks = await checkStatesOfMyReceipts(db, { groupId: group.id, userId }, new Date());
+      const checkOf = (photoId: string) => {
+        const state = checks.get(photoId) ?? null;
+        return state === 'pending' && !receiptCheck ? null : state;
+      };
       const expiresAt = readExpiry();
       const receipts = await Promise.all(
-        rows.map(async (r) => ({ photoId: r.photoId, entryId: r.entryId, url: await readUrl(storage, r.key) })),
+        rows.map(async (r) => ({
+          photoId: r.photoId,
+          entryId: r.entryId,
+          url: await readUrl(storage, r.key),
+          check: checkOf(r.photoId),
+        })),
       );
       return c.json({ receipts, removedByReport: removed.map((r) => r.entryId), expiresAt }, 200);
     })

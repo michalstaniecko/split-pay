@@ -11,6 +11,7 @@ export * from './push';
 export * from './rates';
 export * from './photos';
 export * from './receipt-readings';
+export * from './receipt-checks';
 export * from './changes';
 export * from './moderation';
 export * from './entitlements';

@@ -18,6 +18,9 @@ import { ovhReceiptReaderFromEnv } from './receipt-reading/ovh';
 import { gitHubIssuesFromEnv } from './feedback/github-issues';
 import { type ReadingLimits, readingLimitsFromEnv } from './receipt-reading/reading-limits';
 import { startReadingRetentionJob } from './receipt-reading/reading-log';
+import { startCheckRetentionJob, startReceiptCheckJob } from './receipt-check/check-job';
+import { ovhReceiptCheckerFromEnv } from './receipt-check/ovh';
+import type { ReceiptChecker } from './receipt-check/receipt-checker';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
 import { frankfurterRateSource } from './rates/source';
@@ -127,6 +130,15 @@ if (!storage) console.warn('[photos] S3_* not set: receipt photos and avatars ar
 // OVH_AI_ENDPOINTS_URL are optional. Without the key the app offers only typing amounts by hand.
 const receiptReader = ovhReceiptReaderFromEnv(process.env);
 if (!receiptReader) console.warn('[receipt-reading] OVH_AI_ENDPOINTS_ACCESS_TOKEN not set: receipt reading is off');
+// Receipt check (ADR-0037): on with the same key; RECEIPT_CHECK=off turns it off alone,
+// OVH_AI_RECEIPT_CHECK_MODEL is optional. Without it nobody checks that a receipt photo shows a receipt.
+let receiptChecker: ReceiptChecker | undefined;
+try {
+  receiptChecker = ovhReceiptCheckerFromEnv(process.env);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
+}
+if (!receiptChecker) console.warn('[receipt-check] no OVH_AI_ENDPOINTS_ACCESS_TOKEN or RECEIPT_CHECK=off: receipt photos are not checked');
 // Feedback to GitHub Issues: GITHUB_ISSUES_TOKEN turns sending on, GITHUB_ISSUES_REPOSITORY is optional.
 let issueTracker: ReturnType<typeof gitHubIssuesFromEnv>;
 try {
@@ -156,6 +168,7 @@ const app = createApp({
   minSupported,
   ...(storage ? { storage } : {}),
   ...(receiptReader ? { receiptReader } : {}),
+  receiptCheck: storage !== undefined && receiptChecker !== undefined,
   ...(issueTracker ? { issueTracker } : {}),
   readingLimits,
 });
@@ -181,6 +194,12 @@ startPushJob({
 
 // Daily: receipts of groups archived over a year ago, orphans, abandoned uploads.
 if (storage) startPhotoRetentionJob({ db, storage, onError: reportJob('photo-retention') });
+// Every few seconds: new receipt photos that don't show a receipt are reported to the admins (ADR-0037).
+if (storage && receiptChecker) {
+  startReceiptCheckJob({ db, storage, checker: receiptChecker, onError: reportJob('receipt-check') });
+}
+// Daily: receipt checks are deleted after 12 months.
+startCheckRetentionJob({ db, onError: reportJob('receipt-check-retention') });
 // Daily: admin action log entries older than 12 months (#180, ADR-0030).
 startAdminActionRetentionJob({ db, onError: reportJob('admin-action-retention') });
 // Daily: receipt readings lose their account after 30 days and are deleted after 12 months (ADR-0036).

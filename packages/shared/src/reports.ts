@@ -11,6 +11,11 @@ export const REPORT_REASONS = ['illegal', 'sexual', 'violence', 'harassment', 'p
 export const ReportReason = z.enum(REPORT_REASONS);
 export type ReportReason = z.infer<typeof ReportReason>;
 
+/** The reason of a report the API files itself: the photo does not look like a receipt (ADR-0037). Users can't pick it. */
+export const NOT_A_RECEIPT = 'not_receipt';
+/** Why a report in the admin panel was made, by a user or by the receipt check. */
+export type FiledReportReason = ReportReason | typeof NOT_A_RECEIPT;
+
 export const REPORT_DETAILS_MAX_LENGTH = 1000;
 
 /** What a report is about. */

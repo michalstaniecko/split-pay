@@ -9,6 +9,7 @@ vi.mock('react-native-unistyles', async () => (await import('@/test/native-stub'
 vi.mock('@/components/icon', async () => (await import('@/test/native-stub')).icon);
 vi.mock('expo-image', () => ({ Image: () => <img alt="" /> }));
 vi.mock('./pick-photo', () => ({ pickPhoto: vi.fn() }));
+vi.mock('./receipt-check-consent', () => ({ useReceiptCheckConsent: () => async () => true }));
 vi.mock('./ask-photo-source', () => ({ askPhotoSource: vi.fn() }));
 
 const { ReceiptField } = await import('./receipt-field');

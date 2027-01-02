@@ -46,6 +46,11 @@ export interface AppDeps {
   storage?: ObjectStorage;
   /** Reads receipt lines (ADR-0036); off when omitted, and `receiptReading` in `/flags` says so. */
   receiptReader?: ReceiptReader;
+  /**
+   * Whether `startReceiptCheckJob` checks new receipt photos (ADR-0037); off when omitted, and
+   * `receiptCheck` in `/flags` says so.
+   */
+  receiptCheck?: boolean;
   /** Where admins send approved feedback; they can only read and dismiss it when omitted. */
   issueTracker?: IssueTracker;
   /** Daily limits of receipt readings; `defaultReadingLimits` when omitted. */
@@ -78,6 +83,7 @@ export const createApp = ({
   flags = defaultFeatureFlags,
   storage,
   receiptReader,
+  receiptCheck = false,
   issueTracker,
   readingLimits = defaultReadingLimits,
   webUrl,
@@ -138,7 +144,7 @@ export const createApp = ({
       /** The deployed commit. Public: release scripts check that production has the API a build needs. */
       .get('/version', (c) => c.json({ commit }))
       /** Feature flags. Public: the app reads them before and without signing in. */
-      .get('/flags', (c) => c.json<FeatureFlags>({ ...flags, receiptReading: canReadReceipts }))
+      .get('/flags', (c) => c.json<FeatureFlags>({ ...flags, receiptReading: canReadReceipts, receiptCheck }))
       /** What the app checks on start, with the notices for the calling build (ADR-0033). Public and open to every version, like `/flags`. */
       .get('/app-config', async (c) =>
         c.json<AppConfig>({ minSupported, notices: await noticesFor(db, c.get('clientVersion'), new Date()) }),
@@ -181,6 +187,7 @@ export const createApp = ({
           storage,
           receiptReader,
           readingLimits,
+          receiptCheck,
           onReadingError: (error) => errorReporter?.captureJob(error, 'receipt-reading'),
         }),
       )
@@ -211,7 +218,7 @@ export const createApp = ({
       )
       .route(
         '/admin/ai-usage',
-        adminAiUsageRoutes({ db, requireUser, requireAdmin, enabled: canReadReceipts, limits: readingLimits }),
+        adminAiUsageRoutes({ db, requireUser, requireAdmin, enabled: canReadReceipts, limits: readingLimits, receiptCheck }),
       )
       .route('/admin/notices', adminNoticeRoutes({ db, requireUser, requireAdmin }))
       .route('/admin', adminRoutes({ db, requireUser, requireAdmin, adminEmails, storage }))

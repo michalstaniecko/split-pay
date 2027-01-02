@@ -68,10 +68,13 @@ export const groupsRoutes = ({
   receiptReader,
   readingLimits = defaultReadingLimits,
   onReadingError,
+  receiptCheck = false,
 }: {
   db: Db;
   requireUser: MiddlewareHandler<AuthEnv>;
   storage?: ObjectStorage | undefined;
+  /** Whether new receipt photos are checked (ADR-0037). */
+  receiptCheck?: boolean;
 } & Partial<Pick<ReceiptReadingDeps, 'receiptReader' | 'readingLimits' | 'onReadingError'>>) => {
   /** The group, if the user is one of its members. */
   async function findMyGroup(groupId: string, userId: string) {
@@ -128,7 +131,7 @@ export const groupsRoutes = ({
       .route('/:groupId/members/:memberId/payout-details', memberPayoutDetailsRoutes({ db }))
       .route('/:groupId/stats', statsRoutes({ db }))
       /** Receipt photos and member avatars (ADR-0006): `routes/photos.ts`. */
-      .route('/:groupId/receipts', receiptRoutes({ db, storage }))
+      .route('/:groupId/receipts', receiptRoutes({ db, storage, receiptCheck }))
       .route('/:groupId/receipts', receiptReadingRoutes({ db, storage, receiptReader, readingLimits, onReadingError }))
       .route('/:groupId/avatars', groupAvatarRoutes({ db, storage }))
       /** Change history + undo (#20): `routes/history.ts`. */

@@ -187,6 +187,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
 - On the phone: downscaling (e.g. 1600 px), compression, EXIF stripping (including GPS).
 - Access only for group members via short-lived signed URLs. Logged-out web visitors do not see photos.
 - Limits: file size, number of photos per expense, daily limit per account. MVP values (`PHOTO_LIMITS` in `@split-pay/shared`): 3 MB per photo, 5 receipt uploads per entry (retakes count; an entry shows one receipt), 50 uploads per account in 24 hours. Receipts are downscaled to 1600 px, avatars to 512 px.
+- **Receipt check** ([ADR-0037](./adr/0037-receipt-photos-checked-by-a-vision-model.md)): a small copy of every receipt photo newly attached to an entry goes to a vision model. One that doesn't look like a receipt is reported to the admins; it stays visible, and only the person who added it sees that it waits for a moderator, until an admin confirms it or deletes it. No limit per account beyond the upload limits. The app asks for consent before the first receipt photo on a device; without it no photo can be added. Avatars are not checked.
 - A "Report" button on a photo (see [Reporting and moderation](#reporting-and-moderation)).
 - Retention: receipt photos deleted one year (365 days) after the group is archived, by a daily job; it also removes photos of deleted groups and uploads never attached to an entry or set as avatar within a day. Avatars are deleted with the account.
 - CSAM scanning: **none in the MVP**; apply for Microsoft PhotoDNA at the public store launch.
@@ -202,6 +203,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
   - a **group**: its name and emoji.
 - Every report entry point is the same quiet link with a flag, below the screen's buttons (#243).
 - A report carries a reason (illegal content; nudity or sexual content; violence or graphic content; harassment or hate speech; violates someone's privacy; spam; other) and optional details (up to 1000 characters). It stores a **snapshot** of the reported text, so the admin sees what was reported even after it is edited, redacted or deleted. The same target can be reported again by the same person only after their previous report is resolved.
+- The receipt check files reports too ([Photos](#photos)): reason "not a receipt", no reporter. Dismissing one ("Zdjęcie jest w porządku") clears the notice at the photo.
 - Reports go to the **admin panel**, in the app (Profile) and in a browser at `/admin` (ADR-0028). The reported user is not notified. Anything else, or reports from people without the app, go by email to privacy@tabwick.app (terms → reporting).
 - All kinds live in one `content_reports` table (it replaced `photo_reports`). The **reported user** is the account behind the target: the photo's uploader, the entry's author, the member's account, the group owner's account; there is none when that member has no account.
 - **Admin actions** on a report:
@@ -211,7 +213,7 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
   - **redact** the text: an entry's title becomes "—"; a member's name is cleared to the "Usunięte konto" / "Deleted user" marker ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)); a group's name becomes "—" and its emoji is reset.
 - A redaction also scrubs the old text from the group's change history, so members cannot undo it; the admin cannot undo it either. Every admin action is recorded in the admin action log (ADR-0030).
 - The admin panel also lists **in-app notices** for chosen app versions ([ADR-0033](./adr/0033-older-app-versions-version-headers-minimum-version-in-app-notices.md)), where an admin adds, edits and ends them.
-- The admin panel shows **AI usage** (ADR-0036): receipt readings and tokens in the last 24 hours against the limits, and in the last 30 days by day, model and account.
+- The admin panel shows **AI usage** (ADR-0036, ADR-0037): receipt readings and tokens in the last 24 hours against the limits, and in the last 30 days by day, model and account; receipt checks, those flagged and their tokens in the last 24 hours and 30 days.
 - Moderation decisions send no notifications to the reporter, the reported user or the blocked user. A blocked user can still sign in, but sees only a "Konto zablokowane" screen whose only actions are signing out and account deletion ([ADR-0019](./adr/0019-account-deletion-keeps-name-by-default.md)).
 - Moderation data after account deletion (#180): a report keeps its snapshot, without the link to the deleted account; a block keeps the normalized email until an admin unblocks it (the unblock deletes the row, ADR-0029); admin action log entries are deleted 12 months after they were written, by a daily job (ADR-0030).
 

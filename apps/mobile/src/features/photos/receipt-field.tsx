@@ -10,6 +10,7 @@ import { photoCacheKey } from './member-avatar';
 import { noReceipt, type PhotoProblem, type ReceiptDraft, receiptPreviewUri } from './photo-draft';
 import { usePhotoProblemMessages } from './photo-messages';
 import { type PhotoSource, pickPhoto } from './pick-photo';
+import { useReceiptCheckConsent } from './receipt-check-consent';
 
 /**
  * The receipt field of the full expense form (add and edit). With no photo,
@@ -37,6 +38,7 @@ export function ReceiptField({
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const messages = usePhotoProblemMessages();
+  const askForConsent = useReceiptCheckConsent();
   const [denied, setDenied] = useState(false);
   const preview = receiptPreviewUri(draft, storedUrl);
 
@@ -53,6 +55,7 @@ export function ReceiptField({
 
   /** Asks for the camera or the gallery, then takes or picks the photo. */
   const choose = async () => {
+    if (!(await askForConsent())) return;
     const source = await askPhotoSource({
       title: t`Zdjęcie paragonu`,
       camera: t`Zrób zdjęcie`,

@@ -1,4 +1,4 @@
-import type { ReportReason, ReportResolution, ReportTargetKind } from '@split-pay/shared';
+import type { FiledReportReason, ReportResolution, ReportTargetKind } from '@split-pay/shared';
 import { index, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import type { PhotoKind } from './photos';
@@ -7,7 +7,8 @@ import type { PhotoKind } from './photos';
  * Content reports (DSA, #27, #220): someone reported a photo, an entry, a
  * member or a group (`targetKind`, `targetId`). Kept after the target is
  * removed or redacted (no FKs) as the record of the decision. Accounts go
- * null when deleted (ADR-0010). Open = `resolvedAt` null.
+ * null when deleted (ADR-0010). Open = `resolvedAt` null. The receipt check files
+ * reports too (ADR-0037): `reason` = `not_receipt`, no reporter.
  */
 export const contentReports = pgTable(
   'content_reports',
@@ -25,7 +26,7 @@ export const contentReports = pgTable(
     /** The account behind the content — the one an admin may block. */
     reportedUserId: uuid().references(() => user.id, { onDelete: 'set null' }),
     reporterId: uuid().references(() => user.id, { onDelete: 'set null' }),
-    reason: text().$type<ReportReason>().notNull(),
+    reason: text().$type<FiledReportReason>().notNull(),
     details: text().notNull(),
     createdAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
     resolvedAt: timestamp({ withTimezone: true }),
