@@ -8,7 +8,8 @@ import { photos } from '../db/schema';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ReadingLimits } from '../receipt-reading/reading-limits';
 import { finishReading, startReading } from '../receipt-reading/reading-log';
-import { type ReceiptReader, type TokenUsage, UnreadableReceiptError } from '../receipt-reading/receipt-reader';
+import type { TokenUsage } from '../ovh-ai/token-usage';
+import { type ReceiptReader, UnreadableReceiptError } from '../receipt-reading/receipt-reader';
 import type { ObjectStorage } from '../storage/object-storage';
 import { findMyGroup } from './group-access';
 

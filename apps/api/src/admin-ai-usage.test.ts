@@ -3,7 +3,8 @@ import { parseResponse } from 'hono/client';
 import { describe, expect, it } from 'vitest';
 import { createTestApp } from '../test/app';
 import { testDb } from '../test/db';
-import { receiptReadings } from './db/schema';
+import { receiptChecks, receiptReadings } from './db/schema';
+import { runCheckRetention } from './receipt-check/check-log';
 import { finishReading, runReadingRetention, startReading } from './receipt-reading/reading-log';
 
 const ADMIN = 'moderator@example.com';
@@ -38,6 +39,29 @@ describe('/admin/ai-usage (ADR-0036)', () => {
       accounts: [{ email: 'ania@example.com', readings: 2, failed: 1, inputTokens: 2_000 }],
     });
     expect(usage.days.at(-1)).toMatchObject({ date: daysAgo(5).toISOString().slice(0, 10), readings: 1 });
+  });
+
+  it('adds up receipt checks apart from the readings and their limits', async () => {
+    const admin = await signIn(ADMIN);
+    const used = { model: 'qwen', inputTokens: 500, outputTokens: 20 };
+    await testDb.db.insert(receiptChecks).values([
+      { outcome: 'not_receipt', ...used },
+      { outcome: 'failed' },
+      { outcome: 'receipt', createdAt: daysAgo(5), ...used },
+      { outcome: 'receipt', createdAt: daysAgo(400), ...used },
+    ]);
+    const counts = async () => {
+      const { receiptChecks: checks, last24Hours } = await parseResponse(client(admin).admin['ai-usage'].$get());
+      expect(last24Hours.readings).toBe(0);
+      return checks;
+    };
+    expect(await counts()).toEqual({
+      enabled: false,
+      last24Hours: { checks: 2, flagged: 1, failed: 1, inputTokens: 500, outputTokens: 20 },
+      last30Days: { checks: 3, flagged: 1, failed: 1, inputTokens: 1_000, outputTokens: 40 },
+    });
+    await runCheckRetention(testDb.db, new Date());
+    expect(await testDb.db.$count(receiptChecks)).toBe(3);
   });
 
   it('is only for admins', async () => {

@@ -171,8 +171,9 @@ SENTRY_ENVIRONMENT=staging
 ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
 WEB_URL=https://app-stage.splitpay.on.ihumbak.website            # the website's origin; link previews send people there
 WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origins allowed to sign in to the admin panel (ADR-0028), https only
-OVH_AI_ENDPOINTS_ACCESS_TOKEN=<AI Endpoints key> # optional, turns on receipt reading (ADR-0036); see Receipt reading
+OVH_AI_ENDPOINTS_ACCESS_TOKEN=<AI Endpoints key> # optional, turns on receipt reading and the receipt check (ADR-0036, ADR-0038); see Receipt reading
 GITHUB_ISSUES_TOKEN=<fine-grained token>         # optional, lets admins send feedback to GitHub; see Feedback
+RECEIPT_CHECK=                                   # optional, `off` turns off the receipt check; see Receipt check
 RECEIPT_READINGS_PER_ACCOUNT=                    # optional, readings per account in 24 hours, default 20
 RECEIPT_READINGS_TOTAL=                          # optional, readings of all accounts in 24 hours, default 500
 MIN_APP_VERSION_IOS=                             # optional, oldest supported app version (ADR-0033); see Minimum app version
@@ -599,6 +600,26 @@ The limits count readings, not money. OVHcloud's own bill is in *Public Cloud �
 - Failures are in Sentry under `job: receipt-reading` with the HTTP status: 401/403 = a wrong or expired key, 404 = the model id is wrong or retired, 429 = over the limit of 400 requests a minute per project and model.
 - OVHcloud retires models. Before changing the model, run step 3 on a few receipts with the new id.
 
+## Receipt check
+
+With the same key, the API sends a small copy of every receipt photo newly attached to an entry to OVHcloud's vision model (ADR-0038). Photos that don't look like receipts appear in the admin panel under *Zgłoszenia* as "To chyba nie jest paragon". "Zdjęcie jest w porządku" clears the notice the user sees; "Usuń zdjęcie" deletes the photo.
+
+| Variable | Needed | Value |
+|---|---|---|
+| `RECEIPT_CHECK` | No | `off` turns the check off and leaves receipt reading on. Default `on`. Any other value stops the API start |
+| `OVH_AI_RECEIPT_CHECK_MODEL` | No | Model id, default `qwen3-vl-30b-a3b`. It has to accept images and support a JSON schema |
+
+- It is on as soon as `OVH_AI_ENDPOINTS_ACCESS_TOKEN` and `S3_*` are set; `GET /flags` then answers `"receiptCheck": true`, which makes the app ask for consent before the first photo.
+- It has no limit of its own; uploads are limited to 50 photos per account in 24 hours. Tokens are in the admin panel under *Zużycie AI*.
+- A failed check is tried again after 5 minutes, three times in all, then the photo is left unchecked. Failures are in Sentry under `job: receipt-check`, with the same statuses as receipt reading.
+- Photos added more than 24 hours ago are never checked, so turning the check on sends at most the last day's photos.
+- Before changing the model, run it on a folder of photos (names starting with `receipt` must pass, the others must be flagged):
+
+  ```sh
+  OVH_LIVE_CHECK_PHOTOS=/path/to/folder OVH_AI_ENDPOINTS_ACCESS_TOKEN=… \
+    pnpm --filter @split-pay/api exec vitest run src/receipt-check/ovh.live.test.ts
+  ```
+
 ## Feedback
 
 Admins turn users' feedback into GitHub issues from the admin panel. The API needs a token for that; without it they can only read and dismiss feedback.
@@ -686,7 +707,7 @@ Messages carry no push tokens or user ids. Ticket ids waiting for their receipt 
 - DSNs: **Project settings → Client Keys (DSN)**. They must contain `.de.`. The API uses `SENTRY_DSN` and `SENTRY_ENVIRONMENT`. The app uses `EXPO_PUBLIC_SENTRY_DSN` and `EXPO_PUBLIC_SENTRY_ENVIRONMENT`, set at build time. Each DSN ends in its project's id: check that the app's DSN ends in the id of `split-pay-mobile`, not `split-pay-api` (`sentry api /projects/ihumbakwebsite/split-pay-mobile/` shows it). A mobile DSN pointing at the API project sends app events to `split-pay-api` (SDK `sentry.javascript.react-native`), and `split-pay-mobile` stays empty.
 - Render and effect errors reach Sentry only through the root layout's `ErrorBoundary` (`apps/mobile/src/lib/error-reporting.ts`). React hands them straight to React Native, past Sentry's global handler, and the native SDK drops the resulting crash.
 - Mobile source maps need `SENTRY_AUTH_TOKEN` (plus `SENTRY_ORG` and `SENTRY_PROJECT`) at build time. They're not set up yet: that comes with the first EAS builds. The API's stack traces are readable without them.
-- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`, `admin-action-retention`, `receipt-reading-retention`), failed sign-in code emails with `job: otp-email`, and failed receipt readings with `job: receipt-reading`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
+- Failed background-job runs are reported with a `job` tag (`rates`, `push`, `photo-retention`, `admin-action-retention`, `receipt-reading-retention`, `receipt-check`, `receipt-check-retention`), failed sign-in code emails with `job: otp-email`, and failed receipt readings with `job: receipt-reading`. The release is set automatically to the deployed commit (`SOURCE_COMMIT`, also served by `GET /version`, see [Deploys](#deploys)).
 
 ### Check that errors arrive
 

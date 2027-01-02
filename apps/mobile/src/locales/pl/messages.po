@@ -508,6 +508,11 @@ msgstr "Do"
 msgid "do {0}"
 msgstr "do {0}"
 
+#. placeholder {0}: format.count(sums.flagged)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "do moderatora: {0}"
+msgstr "do moderatora: {0}"
+
 #: src/features/balances/inbox-row-balance.tsx
 msgid "do oddania"
 msgstr "do oddania"
@@ -1171,6 +1176,10 @@ msgstr "Link grupy"
 msgid "Link nieważny"
 msgstr "Link nieważny"
 
+#: src/features/photos/receipt-check-consent.ts
+msgid "Małą kopię każdego dodanego zdjęcia paragonu wysyłamy do OVHcloud (UE), gdzie model AI sprawdza, czy to paragon. Inne zdjęcia trafiają do moderatora. Bez Twojej zgody nie można dodać zdjęcia."
+msgstr "Małą kopię każdego dodanego zdjęcia paragonu wysyłamy do OVHcloud (UE), gdzie model AI sprawdza, czy to paragon. Inne zdjęcia trafiają do moderatora. Bez Twojej zgody nie można dodać zdjęcia."
+
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/profile/index.tsx
 #: src/app/(app)/settings/index.tsx
@@ -1526,6 +1535,10 @@ msgstr "Nie wysłano"
 #: src/features/settlements/settlement-system-message.tsx
 msgid "Nie wysłano: {title}. Pokaż szczegóły"
 msgstr "Nie wysłano: {title}. Pokaż szczegóły"
+
+#: src/features/photos/receipt-check-consent.ts
+msgid "Nie zgadzam się"
+msgstr "Nie zgadzam się"
 
 #: src/features/moderation/ad-free-section.tsx
 msgid "Nie znaleziono konta o tym adresie."
@@ -2394,6 +2407,23 @@ msgstr "spłatę {from} → {to}"
 msgid "Sprawdź"
 msgstr "Sprawdź"
 
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Sprawdzanie zdjęć jest wyłączone na tym serwerze."
+msgstr "Sprawdzanie zdjęć jest wyłączone na tym serwerze."
+
+#: src/features/photos/receipt-check-consent.ts
+msgid "Sprawdzanie zdjęć przez AI"
+msgstr "Sprawdzanie zdjęć przez AI"
+
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Sprawdzanie, czy zdjęcie to paragon"
+msgstr "Sprawdzanie, czy zdjęcie to paragon"
+
+#. placeholder {0}: format.count(sums.checks)
+#: src/features/moderation/ai-usage-section.tsx
+msgid "Sprawdzone zdjęcia: {0}"
+msgstr "Sprawdzone zdjęcia: {0}"
+
 #: src/app/(app)/activity.tsx
 #: src/app/(app)/groups/[groupId]/index.tsx
 #: src/app/(app)/groups/[groupId]/unsent-entry.tsx
@@ -2572,6 +2602,10 @@ msgstr "Ten wpis zmienił się w międzyczasie"
 msgid "Ten wpis został w międzyczasie usunięty. Twoje zmiany nie zostały zapisane."
 msgstr "Ten wpis został w międzyczasie usunięty. Twoje zmiany nie zostały zapisane."
 
+#: src/features/moderation/reports-section.tsx
+msgid "To chyba nie jest paragon"
+msgstr "To chyba nie jest paragon"
+
 #: src/features/web-view/group-preview-view.tsx
 msgid "To ja"
 msgstr "To ja"
@@ -2603,6 +2637,10 @@ msgstr "To podgląd tylko do odczytu. Dodawaj wydatki w aplikacji."
 #: src/features/web-view/claim-banner.tsx
 msgid "To Twój profil — przejmij go w aplikacji"
 msgstr "To Twój profil — przejmij go w aplikacji"
+
+#: src/features/photos/receipt-photo.tsx
+msgid "To zdjęcie nie wygląda na paragon, więc przekazaliśmy je do moderatora. Do czasu decyzji jest widoczne w grupie."
+msgstr "To zdjęcie nie wygląda na paragon, więc przekazaliśmy je do moderatora. Do czasu decyzji jest widoczne w grupie."
 
 #: src/features/balances/balances-view.tsx
 msgid "Tobie"
@@ -3651,6 +3689,10 @@ msgstr "Zdjęcia są teraz niedostępne. Spróbuj później."
 msgid "Zdjęcie dodano: {0}"
 msgstr "Zdjęcie dodano: {0}"
 
+#: src/features/moderation/reports-section.tsx
+msgid "Zdjęcie jest w porządku"
+msgstr "Zdjęcie jest w porządku"
+
 #: src/features/photos/photo-messages.ts
 msgid "Zdjęcie jest za duże (maks. {megabytes} MB)."
 msgstr "Zdjęcie jest za duże (maks. {megabytes} MB)."
@@ -3682,6 +3724,10 @@ msgstr "Zdjęcie zostało już usunięte."
 #: src/features/entries/entry-bubble.tsx
 msgid "ze zdjęciem paragonu"
 msgstr "ze zdjęciem paragonu"
+
+#: src/features/photos/receipt-check-consent.ts
+msgid "Zgadzam się"
+msgstr "Zgadzam się"
 
 #: src/app/(app)/_layout.tsx
 msgid "Zgłoś"
@@ -3718,6 +3764,10 @@ msgstr "Zgłoszenia"
 #: src/features/moderation/admin-log-section.tsx
 msgid "Zgłoszenie"
 msgstr "Zgłoszenie"
+
+#: src/features/moderation/reports-section.tsx
+msgid "Zgłoszenie automatyczne (AI)"
+msgstr "Zgłoszenie automatyczne (AI)"
 
 #. placeholder {0}: report.reporter?.email ?? '—'
 #: src/features/moderation/reports-section.tsx

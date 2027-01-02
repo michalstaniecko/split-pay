@@ -197,6 +197,13 @@
       "when": 1798839334120,
       "tag": "0027_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798874798606,
+      "tag": "0028_receipt_checks",
+      "breakpoints": true
     }
   ]
 }

@@ -14,9 +14,18 @@ export interface FeatureFlags {
    * API turns it on when it has a receipt reader.
    */
   receiptReading: boolean;
+  /**
+   * Checking with a vision model that a receipt photo shows a receipt
+   * (ADR-0038): the app asks for consent first. Set by the API, like `receiptReading`.
+   */
+  receiptCheck: boolean;
 }
 
-export const defaultFeatureFlags: Readonly<FeatureFlags> = Object.freeze({ ads: false, receiptReading: false });
+export const defaultFeatureFlags: Readonly<FeatureFlags> = Object.freeze({
+  ads: false,
+  receiptReading: false,
+  receiptCheck: false,
+});
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -11,6 +11,7 @@ import { photoCacheKey } from './member-avatar';
 import type { PhotoProblem, ReceiptDraft } from './photo-draft';
 import { usePhotoProblemMessages } from './photo-messages';
 import { type PhotoSource, pickPhoto } from './pick-photo';
+import { useReceiptCheckConsent } from './receipt-check-consent';
 
 /**
  * Adds or replaces the receipt photo of the full expense form (add and edit):
@@ -27,6 +28,7 @@ export function useReceiptPhoto({
 }): { choose: () => Promise<void>; error: string | null } {
   const { t } = useLingui();
   const messages = usePhotoProblemMessages();
+  const askForConsent = useReceiptCheckConsent();
   const [denied, setDenied] = useState(false);
 
   const pick = async (source: PhotoSource) => {
@@ -42,6 +44,7 @@ export function useReceiptPhoto({
 
   /** Asks for the camera or the gallery, then takes or picks the photo. */
   const choose = async () => {
+    if (!(await askForConsent())) return;
     const source = await askPhotoSource({
       title: t`Zdjęcie paragonu`,
       camera: t`Zrób zdjęcie`,
