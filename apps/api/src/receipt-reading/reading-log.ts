@@ -3,7 +3,7 @@ import { and, count, desc, eq, gt, isNotNull, lt, sql } from 'drizzle-orm';
 import { startDailyJob } from '../daily-job';
 import type { Db } from '../db/client';
 import { receiptReadings, user } from '../db/schema';
-import type { TokenUsage } from './receipt-reader';
+import type { TokenUsage } from '../ovh-ai/token-usage';
 import type { ReadingLimits } from './reading-limits';
 
 const DAY_MS = 24 * 60 * 60 * 1000;

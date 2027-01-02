@@ -4,9 +4,12 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { useFormatters } from '@/i18n/use-formatters';
-import { aiUsageQuery, type UsageSums } from './ai-usage-query';
+import { aiUsageQuery, type CheckSums, type UsageSums } from './ai-usage-query';
 
-/** What receipt reading uses at the AI provider (ADR-0036): against the daily limits, and by day, model and account. */
+/**
+ * What AI uses at the provider: receipt readings (ADR-0036) against the daily limits, and by day,
+ * model and account; receipt checks (ADR-0038), which have no limit, in total.
+ */
 export function AiUsageSection() {
   const { t } = useLingui();
   const { theme } = useUnistyles();
@@ -32,6 +35,14 @@ export function AiUsageSection() {
             </Text>
             <UsageRow title={t`Ostatnie 30 dni`} sums={usage.last30Days} />
           </View>
+          <View style={styles.card}>
+            <Text style={styles.heading}>{t`Sprawdzanie, czy zdjęcie to paragon`}</Text>
+            {usage.receiptChecks.enabled ? null : (
+              <Text style={styles.error}>{t`Sprawdzanie zdjęć jest wyłączone na tym serwerze.`}</Text>
+            )}
+            <ChecksRow title={t`Ostatnie 24 godziny`} sums={usage.receiptChecks.last24Hours} />
+            <ChecksRow title={t`Ostatnie 30 dni`} sums={usage.receiptChecks.last30Days} />
+          </View>
           <UsageCard title={t`Według dni (UTC)`} rows={usage.days.map((day) => ({ ...day, name: format.date(day.date) }))} />
           <UsageCard title={t`Według modeli`} rows={usage.models.map((model) => ({ ...model, name: model.model ?? '' }))} />
           <UsageCard
@@ -52,6 +63,24 @@ function UsageCard({ title, rows }: { title: string; rows: (UsageSums & { name: 
       {rows.map((row) => (
         <UsageRow key={row.name} title={row.name} sums={row} />
       ))}
+    </View>
+  );
+}
+
+function ChecksRow({ title, sums }: { title: string; sums: CheckSums }) {
+  const { t } = useLingui();
+  const format = useFormatters();
+  const flagged = sums.flagged > 0 ? t`do moderatora: ${format.count(sums.flagged)}` : null;
+  const failed = sums.failed > 0 ? t`nieudane: ${format.count(sums.failed)}` : null;
+  return (
+    <View>
+      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.text}>
+        {[t`Sprawdzone zdjęcia: ${format.count(sums.checks)}`, flagged, failed].filter(Boolean).join(' · ')}
+      </Text>
+      <Text style={styles.muted}>
+        {t`Tokeny: ${format.count(sums.inputTokens)} wejściowych, ${format.count(sums.outputTokens)} wyjściowych`}
+      </Text>
     </View>
   );
 }

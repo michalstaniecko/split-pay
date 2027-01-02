@@ -15,7 +15,7 @@ export interface ErrorContext {
 /** Sends server errors somewhere (Sentry). */
 export interface ErrorReporter {
   capture(error: unknown, context: ErrorContext): void;
-  /** A failed run of a background job (`rates`, `push`, `photo-retention`), OTP email delivery (`otp-email`), receipt reading (`receipt-reading`) or GitHub issue (`feedback-issue`). */
+  /** A failed run of a background job (`rates`, `push`, `photo-retention`), OTP email delivery (`otp-email`), receipt reading (`receipt-reading`), receipt check (`receipt-check`) or GitHub issue (`feedback-issue`). */
   captureJob(error: unknown, job: string): void;
   /** A pooled Postgres connection the server ended or that broke (#187); the API stays up. Tagged `db: connection`. */
   captureDbConnection(error: unknown): void;

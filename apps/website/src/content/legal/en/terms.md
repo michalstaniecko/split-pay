@@ -1,7 +1,7 @@
 ---
 title: Terms of service
 description: The rules for using Tabwick, deleting your account and reporting illegal content.
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, VAT PL6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
@@ -37,6 +37,8 @@ Tabwick lets you create groups (a trip, a shared flat, a quick bill), record exp
 Tabwick only calculates who owes whom. **It does not handle payments**: money is transferred outside the app, and recording a settlement only marks it as done.
 
 **Receipt reading.** When you tap **Read the amounts**, an AI model run by OVHcloud reads the items and prices from your receipt photo. The reading is only a suggestion and can be wrong: an amount, a name, a translation or a discount may be misread or missing. Check the amounts against the receipt before you save the expense. You decide who pays for what, and you can skip the reading and type the amounts in yourself. The number of readings per day is limited, and the feature may be unavailable at times. Send only photos of receipts; the [privacy policy](/privacy) explains what happens to them.
+
+**Checking receipt photos.** With your permission, an AI model run by OVHcloud checks that each receipt photo you add shows a receipt. A photo that doesn't look like one goes to our administrator, and you see a note about it next to the photo. It stays visible to your group until the administrator confirms it or removes it. Without your permission you can't add receipt photos; everything else works.
 
 Tabwick is free and has no in-app purchases. The iOS and Android apps show ads; the [privacy policy](/privacy) explains how ads use your data and how to change your ad consent.
 
@@ -76,7 +78,7 @@ We comply with the EU Digital Services Act (DSA).
 
 **Anything else, or without the app.** To report other content (for example something you saw in a group preview), or if you don't have an account, email [privacy@tabwick.app](mailto:privacy@tabwick.app) with: where the content is (for example the group link and the entry), why you believe it is illegal, your name and email address (unless you are reporting child sexual abuse material), and a statement that you make the report in good faith and that the information in it is accurate and complete. We confirm receipt of reports sent by email.
 
-**How we handle reports.** A person (not an automated system) reviews each report, diligently and without undue delay. If the content is illegal or breaks these terms, we may remove it or block the account that added it. Removing a photo deletes it. Removing text replaces it, also in the change history: an entry's title becomes "—", a member's name becomes "Deleted user", and a group's name becomes "—" with the default emoji. This cannot be undone. We do not use automated decision-making. If we become aware of information suggesting a threat to someone's life or safety, we inform the relevant authorities.
+**How we handle reports.** A person (not an automated system) reviews each report, diligently and without undue delay. If the content is illegal or breaks these terms, we may remove it or block the account that added it. Removing a photo deletes it. Removing text replaces it, also in the change history: an entry's title becomes "—", a member's name becomes "Deleted user", and a group's name becomes "—" with the default emoji. This cannot be undone. An AI model may point out a receipt photo that doesn't look like a receipt, but it decides nothing: a person looks at it and decides. We do not use automated decision-making. If we become aware of information suggesting a threat to someone's life or safety, we inform the relevant authorities.
 
 **Single point of contact.** For authorities, the European Commission and users, our point of contact under the DSA is [privacy@tabwick.app](mailto:privacy@tabwick.app). We communicate in Polish and English.
 

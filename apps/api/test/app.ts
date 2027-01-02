@@ -25,6 +25,8 @@ export function createTestApp(
     webUrl?: string;
     /** Receipt reading is off when omitted (ADR-0036). */
     receiptReader?: ReceiptReader;
+    /** Says that receipts are checked (ADR-0038); tests run `runReceiptChecks` themselves. */
+    receiptCheck?: boolean;
     /** Feedback cannot be sent to GitHub when omitted. */
     issueTracker?: IssueTracker;
     readingLimits?: ReadingLimits;

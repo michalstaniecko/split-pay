@@ -1,7 +1,7 @@
 ---
 title: Regulamin
 description: Zasady korzystania z Tabwick, usuwania konta i zgłaszania nielegalnych treści.
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 Ten regulamin określa zasady korzystania z Tabwick – aplikacji do dzielenia wydatków ze znajomymi – na iOS, Androidzie i przez podgląd grupy w przeglądarce. Tabwick udostępnia iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, VAT PL6462645510 („my”). Zakładając konto lub korzystając z aplikacji, akceptujesz ten regulamin. Sposób przetwarzania Twoich danych opisuje [polityka prywatności](/pl/privacy).
@@ -37,6 +37,8 @@ Tabwick pozwala tworzyć grupy (wyjazd, wspólne mieszkanie, szybki rachunek), z
 Tabwick tylko oblicza, kto komu ile jest winien. **Nie obsługuje płatności**: pieniądze przelewacie poza aplikacją, a zapisanie spłaty jedynie oznacza ją jako wykonaną.
 
 **Odczyt paragonu.** Gdy stukniesz **Odczytaj kwoty**, model AI działający w OVHcloud odczyta pozycje i ceny ze zdjęcia paragonu. Odczyt jest tylko propozycją i może się mylić: kwota, nazwa, tłumaczenie lub rabat mogą być odczytane błędnie albo pominięte. Zanim zapiszesz wydatek, porównaj kwoty z paragonem. To Ty decydujesz, kto za co płaci, a zamiast odczytu możesz wpisać kwoty ręcznie. Liczba odczytów dziennie jest ograniczona, a funkcja może być czasowo niedostępna. Wysyłaj tylko zdjęcia paragonów; co się z nimi dzieje, wyjaśnia [polityka prywatności](/pl/privacy).
+
+**Sprawdzanie zdjęć paragonów.** Za Twoją zgodą model AI działający w OVHcloud sprawdza, czy każde dodane zdjęcie paragonu przedstawia paragon. Zdjęcie, które na niego nie wygląda, trafia do naszego administratora, a przy zdjęciu zobaczysz informację o tym. Jest widoczne w grupie, dopóki administrator go nie potwierdzi albo nie usunie. Bez zgody nie dodasz zdjęć paragonów, a reszta aplikacji działa.
 
 Tabwick jest bezpłatny i nie ma zakupów w aplikacji. Aplikacje na iOS i Androida wyświetlają reklamy; [polityka prywatności](/pl/privacy) wyjaśnia, jak reklamy korzystają z Twoich danych i jak zmienić zgodę na reklamy.
 
@@ -76,7 +78,7 @@ Przestrzegamy unijnego aktu o usługach cyfrowych (DSA).
 
 **Inne treści lub zgłoszenie bez aplikacji.** Aby zgłosić inną treść (np. coś, co widzisz w podglądzie grupy) albo jeśli nie masz konta, napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) i podaj: gdzie znajduje się treść (np. link grupy i wpis), dlaczego uważasz ją za nielegalną, swoje imię i nazwisko oraz adres e-mail (chyba że zgłaszasz materiały przedstawiające seksualne wykorzystywanie dzieci) oraz oświadczenie, że zgłaszasz w dobrej wierze, a podane informacje są prawdziwe i kompletne. Potwierdzamy otrzymanie zgłoszeń wysłanych e-mailem.
 
-**Jak rozpatrujemy zgłoszenia.** Każde zgłoszenie sprawdza człowiek (nie system automatyczny), starannie i bez zbędnej zwłoki. Jeśli treść jest nielegalna lub narusza regulamin, możemy ją usunąć lub zablokować konto, które ją dodało. Usunięcie zdjęcia oznacza jego skasowanie, a usunięcie tekstu – zastąpienie go, także w historii zmian: tytuł wpisu zmieniamy na „—”, nazwę członka zastępujemy napisem „Usunięte konto”, a nazwę grupy zmieniamy na „—” i przywracamy domyślne emoji. Tego nie da się cofnąć. Nie podejmujemy decyzji w sposób zautomatyzowany. Jeśli dowiemy się o informacjach wskazujących na zagrożenie czyjegoś życia lub bezpieczeństwa, powiadomimy właściwe organy.
+**Jak rozpatrujemy zgłoszenia.** Każde zgłoszenie sprawdza człowiek (nie system automatyczny), starannie i bez zbędnej zwłoki. Jeśli treść jest nielegalna lub narusza regulamin, możemy ją usunąć lub zablokować konto, które ją dodało. Usunięcie zdjęcia oznacza jego skasowanie, a usunięcie tekstu – zastąpienie go, także w historii zmian: tytuł wpisu zmieniamy na „—”, nazwę członka zastępujemy napisem „Usunięte konto”, a nazwę grupy zmieniamy na „—” i przywracamy domyślne emoji. Tego nie da się cofnąć. Model AI może wskazać zdjęcie paragonu, które na paragon nie wygląda, ale o niczym nie decyduje: zdjęcie ogląda człowiek i to on podejmuje decyzję. Nie podejmujemy decyzji w sposób zautomatyzowany. Jeśli dowiemy się o informacjach wskazujących na zagrożenie czyjegoś życia lub bezpieczeństwa, powiadomimy właściwe organy.
 
 **Punkt kontaktowy.** Dla organów, Komisji Europejskiej i użytkowników naszym punktem kontaktowym w rozumieniu DSA jest [privacy@tabwick.app](mailto:privacy@tabwick.app). Komunikujemy się po polsku i angielsku.
 
