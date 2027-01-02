@@ -1,11 +1,13 @@
 import { useLingui } from '@lingui/react/macro';
 import type { ReceiptBox } from '@split-pay/shared';
 import { randomUUID } from 'expo-crypto';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
 import { useFeatureFlags } from '@/features/flags/feature-flags';
+import { useMayUseFeature } from '@/features/premium/use-may-use-feature';
 import { useFormatters } from '@/i18n/use-formatters';
 import { confirmAction } from '@/lib/confirm';
 import { IconButton } from './icon-button';
@@ -13,6 +15,7 @@ import { editorFor, type ItemEditor } from './item-editor';
 import { ItemEditorPanel } from './item-editor-panel';
 import { memberMarks } from './member-marks';
 import type { Size } from './photo-geometry';
+import { PremiumReadingPanel } from './premium-reading-panel';
 import { ReadingPanel } from './reading-panel';
 import { ReceiptCanvas } from './receipt-canvas';
 import { ReceiptItemList } from './receipt-item-list';
@@ -46,6 +49,7 @@ export function ReceiptSplitScreen({ session, onClose }: { session: ReceiptSplit
   const format = useFormatters();
   const insets = useSafeAreaInsets();
   const { receiptReading } = useFeatureFlags();
+  const mayRead = useMayUseFeature('receipt_reading');
   const { members, myMemberId, payerMemberId } = session;
   const [history, setHistory] = useState(() => historyOf(session.split));
   const [view, setView] = useState<'photo' | 'list'>('photo');
@@ -160,6 +164,7 @@ export function ReceiptSplitScreen({ session, onClose }: { session: ReceiptSplit
         />
       );
     }
+    if (canRead && !mayRead) return <PremiumReadingPanel onOpenPremium={() => router.push('/premium')} />;
     if (canRead) {
       return (
         <ReadingPanel

@@ -14,9 +14,14 @@ export interface FeatureFlags {
    * API turns it on when it has a receipt reader.
    */
   receiptReading: boolean;
+  /**
+   * Premium features need premium access (ADR-0037); off, everyone has them. Not
+   * set by hand: the API turns it on when it can check purchases.
+   */
+  premium: boolean;
 }
 
-export const defaultFeatureFlags: Readonly<FeatureFlags> = Object.freeze({ ads: false, receiptReading: false });
+export const defaultFeatureFlags: Readonly<FeatureFlags> = Object.freeze({ ads: false, receiptReading: false, premium: false });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);

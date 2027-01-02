@@ -173,6 +173,8 @@ WEB_URL=https://app-stage.splitpay.on.ihumbak.website            # the website's
 WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origins allowed to sign in to the admin panel (ADR-0028), https only
 OVH_AI_ENDPOINTS_ACCESS_TOKEN=<AI Endpoints key> # optional, turns on receipt reading (ADR-0036); see Receipt reading
 GITHUB_ISSUES_TOKEN=<fine-grained token>         # optional, lets admins send feedback to GitHub; see Feedback
+REVENUECAT_SECRET_API_KEY=<secret key>           # optional, turns on premium (ADR-0037); see Premium
+REVENUECAT_WEBHOOK_AUTHORIZATION=<openssl rand -hex 32>  # needed with the key above
 RECEIPT_READINGS_PER_ACCOUNT=                    # optional, readings per account in 24 hours, default 20
 RECEIPT_READINGS_TOTAL=                          # optional, readings of all accounts in 24 hours, default 500
 MIN_APP_VERSION_IOS=                             # optional, oldest supported app version (ADR-0033); see Minimum app version
@@ -599,6 +601,38 @@ The limits count readings, not money. OVHcloud's own bill is in *Public Cloud �
 - Failures are in Sentry under `job: receipt-reading` with the HTTP status: 401/403 = a wrong or expired key, 404 = the model id is wrong or retired, 429 = over the limit of 400 requests a minute per project and model.
 - OVHcloud retires models. Before changing the model, run step 3 on a few receipts with the new id.
 
+## Premium
+
+One-time purchases of premium access (ADR-0037). The stores take the payment, RevenueCat tracks it, and the API gives access. Without the variables below there is no premium and every feature is free.
+
+### Setup
+
+1. **App Store Connect**: sign the *Paid Apps* agreement and fill in the tax and bank details. In the app, *In-App Purchases → +*, type **Non-Consumable**, product ID e.g. `tabwick_premium`, with a price, names in Polish and English and a review screenshot of the premium screen. The first in-app purchase is submitted together with an app version.
+2. **Google Play Console**: set up the payments profile. Play lets you create products only after a build with the billing library is uploaded, so first send a build from this version to the internal track. Then create a **one-time product** with the same ID, set the price and activate it.
+3. **RevenueCat**: a project with two apps, App Store (`app.tabwick`, with the in-app purchase key from App Store Connect) and Play Store (`app.tabwick`, with a Google service account). Then:
+   - *Entitlements*: one with the identifier exactly `premium`, with both products attached.
+   - *Offerings*: the current one has a package of type **Lifetime** (`$rc_lifetime`) with both products.
+   - The Play product is marked **non-consumable**; a consumed purchase can't be restored.
+   - Restoring transfers the purchase to the new app user ID (the default).
+   - Accept the data processing agreement.
+4. **API**: in RevenueCat create a secret API key (**v1**). Generate the webhook secret with `openssl rand -hex 32`. In Coolify set both variables (runtime only) and **Restart**. Only one of them stops the API start.
+5. **Webhook**: in RevenueCat add `https://<api>/webhooks/revenuecat` with the *Authorization header* set to exactly `REVENUECAT_WEBHOOK_AUTHORIZATION`. Staging and production each get their own webhook; each API ignores users it does not have.
+6. **App**: put the public SDK keys in the build's env file (`EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`), then build. A build without them shows the trial but sells nothing.
+
+**Order**: setting the API variables locks premium features at once, for every app version. Do it only when the released build has the SDK keys and the store products are approved.
+
+### Check
+
+- RevenueCat's *Send test event* answers 200. 401 = the header differs.
+- `GET /flags` answers `"premium": true`.
+- With a sandbox (iOS) and a license tester (Android) account: start the trial, buy, delete and reinstall the app, restore, and refund in the store. After the refund, access goes away once RevenueCat sends the event.
+
+### When something fails
+
+- Failures are in Sentry under `job: premium` with the HTTP status: 401/403 = a wrong key. Access already given stays. RevenueCat retries failed webhooks.
+- Someone paid and has no access: they open *Profil → Tabwick Premium → Przywróć zakup*. If that doesn't help, grant premium in the admin panel (*Premium*).
+- To turn premium off and make every feature free, remove both variables and **Restart**. Purchases are kept.
+
 ## Feedback
 
 Admins turn users' feedback into GitHub issues from the admin panel. The API needs a token for that; without it they can only read and dismiss feedback.
@@ -706,6 +740,7 @@ Last checked: 2026-11-25 on staging.
 | `BETTER_AUTH_SECRET` (per environment) | Password manager, Coolify |
 | Database passwords (per environment) | Password manager, Coolify (`DATABASE_URL`) |
 | OVHcloud AI Endpoints access key (per environment) | Password manager, Coolify (`OVH_AI_ENDPOINTS_ACCESS_TOKEN`) |
+| RevenueCat secret API key and webhook authorization (per environment) | Password manager, Coolify (`REVENUECAT_SECRET_API_KEY`, `REVENUECAT_WEBHOOK_AUTHORIZATION`) |
 | GitHub token for feedback issues | Password manager, Coolify (`GITHUB_ISSUES_TOKEN`) |
 | ZeptoMail Send Mail token (per environment) | Password manager, Coolify (`ZEPTOMAIL_TOKEN`) |
 | Sentry DSNs | Coolify (API), build environment (app). Not secret, but kept out of the repo |

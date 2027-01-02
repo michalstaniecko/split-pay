@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AdFreeGrantRequest, activeEntitlements, hasEntitlement, isGrantActive } from './entitlements';
+import { EntitlementGrantRequest, activeEntitlements, hasEntitlement, isGrantActive } from './entitlements';
 
 const now = new Date('2026-06-01T12:00:00.000Z');
 
@@ -70,27 +70,27 @@ describe('hasEntitlement', () => {
   });
 });
 
-describe('AdFreeGrantRequest', () => {
+describe('EntitlementGrantRequest', () => {
   it('defaults to a permanent grant', () => {
-    expect(AdFreeGrantRequest.parse({ email: 'ana@example.com' })).toEqual({
+    expect(EntitlementGrantRequest.parse({ email: 'ana@example.com' })).toEqual({
       email: 'ana@example.com',
       expiresAt: null,
     });
   });
 
   it('trims the email', () => {
-    expect(AdFreeGrantRequest.parse({ email: '  Ana@Example.com ' }).email).toBe('Ana@Example.com');
+    expect(EntitlementGrantRequest.parse({ email: '  Ana@Example.com ' }).email).toBe('Ana@Example.com');
   });
 
   it('takes an ISO expiry date, even one in the past (the route checks the clock)', () => {
-    expect(AdFreeGrantRequest.parse({ email: 'ana@example.com', expiresAt: '2020-01-01T00:00:00.000Z' })).toEqual({
+    expect(EntitlementGrantRequest.parse({ email: 'ana@example.com', expiresAt: '2020-01-01T00:00:00.000Z' })).toEqual({
       email: 'ana@example.com',
       expiresAt: '2020-01-01T00:00:00.000Z',
     });
   });
 
   it('rejects a bad email or a date that is not ISO', () => {
-    expect(AdFreeGrantRequest.safeParse({ email: 'ana' }).success).toBe(false);
-    expect(AdFreeGrantRequest.safeParse({ email: 'ana@example.com', expiresAt: 'tomorrow' }).success).toBe(false);
+    expect(EntitlementGrantRequest.safeParse({ email: 'ana' }).success).toBe(false);
+    expect(EntitlementGrantRequest.safeParse({ email: 'ana@example.com', expiresAt: 'tomorrow' }).success).toBe(false);
   });
 });

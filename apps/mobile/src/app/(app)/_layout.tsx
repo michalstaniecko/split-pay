@@ -218,6 +218,17 @@ export default function AppLayout() {
               headerShown: false,
             }}
           />
+          {/* Tabwick Premium (ADR-0037), from Profile or over the receipt photo. */}
+          <Stack.Screen
+            name="premium"
+            options={{
+              title: t`Tabwick Premium`,
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+              headerShown: false,
+            }}
+          />
           <Stack.Screen name="admin" options={{ title: t`Panel administratora` }} />
         </Stack.Protected>
         {/*

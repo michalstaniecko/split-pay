@@ -20,7 +20,7 @@ The library is `react-native-google-mobile-ads` v17.x. It requires the New Archi
 
 ## Future: paid ad removal
 
-Not built now; this is a design note.
+Premium access ([ADR-0037](./0037-premium-access-one-time-purchase.md)) now also removes ads, and its purchases work as described here, except that the webhook re-reads the customer from RevenueCat instead of applying each event. Ad removal sold on its own, and for people without an account, is still only this design note.
 
 - **Purchase source.** Purchases go through RevenueCat (or StoreKit/Play Billing directly). A RevenueCat webhook (`POST /webhooks/revenuecat`, signed) upserts a `user_entitlements` row with `source = 'purchase'`, `grantedBy = 'revenuecat:<transaction id>'` and `expiresAt` for subscriptions (null for a lifetime purchase). Cancellation and expiry events delete the row or update `expiresAt`. RevenueCat's `app_user_id` is the User id. `activeEntitlements`, `/me` and the mobile decision stay unchanged.
 - **Without an account.** There is no API identity, so the entitlement has to come from the store receipt on the device. RevenueCat anonymous IDs plus "Restore purchases" would give a local entitlement that the mobile decision would take as an extra input: the `without-account` viewer gains an optional local `entitlements` list. This would change the current rule that people without an account always see ads, so it needs an owner decision and an amendment to this ADR when it is built. On sign-in, RevenueCat aliasing moves the purchase to the User, and the webhook writes the row.

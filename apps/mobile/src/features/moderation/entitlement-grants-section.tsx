@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, type UseMutationResult, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
@@ -9,19 +9,65 @@ import { useFormatters } from '@/i18n/use-formatters';
 import { confirmAction } from '@/lib/confirm';
 import { AdminListStatus } from './admin-list-status';
 import { adminStyles } from './admin-styles';
-import { type AdFreeGrant, adFreeGrantsQuery, isUnknownUserEmail, useAdminActions } from './moderation-query';
+import {
+  adFreeGrantsQuery,
+  adFreeMutations,
+  type EntitlementGrantRow,
+  isUnknownUserEmail,
+  premiumGrantMutations,
+  premiumGrantsQuery,
+} from './moderation-query';
 
-/** Ad-free accounts (#135): grant by email, revoke an admin grant. */
+interface GrantsSectionProps {
+  grants: Pick<UseQueryResult<EntitlementGrantRow[]>, 'data' | 'isPending' | 'isError' | 'refetch'>;
+  grant: UseMutationResult<unknown, Error, string>;
+  revoke: UseMutationResult<unknown, Error, string>;
+  emptyText: string;
+  errorText: string;
+  revokeTitle: (email: string) => string;
+}
+
+/** Ad-free accounts (#135). */
 export function AdFreeSection() {
-  const grants = useQuery(adFreeGrantsQuery());
-  const { grantAdFree, revokeAdFree } = useAdminActions();
+  const { t } = useLingui();
+  const mutations = adFreeMutations(useQueryClient());
+  return (
+    <EntitlementGrantsSection
+      grants={useQuery(adFreeGrantsQuery())}
+      grant={useMutation(mutations.grant)}
+      revoke={useMutation(mutations.revoke)}
+      emptyText={t`Brak kont bez reklam.`}
+      errorText={t`Nie udało się wczytać kont bez reklam.`}
+      revokeTitle={(email) => t`Usunąć brak reklam dla ${email}?`}
+    />
+  );
+}
+
+/** Accounts with premium access (ADR-0037), bought or granted. */
+export function PremiumSection() {
+  const { t } = useLingui();
+  const mutations = premiumGrantMutations(useQueryClient());
+  return (
+    <EntitlementGrantsSection
+      grants={useQuery(premiumGrantsQuery())}
+      grant={useMutation(mutations.grant)}
+      revoke={useMutation(mutations.revoke)}
+      emptyText={t`Brak kont z Premium.`}
+      errorText={t`Nie udało się wczytać kont z Premium.`}
+      revokeTitle={(email) => t`Odebrać Premium kontu ${email}?`}
+    />
+  );
+}
+
+/** Grants an entitlement by email and takes an admin grant back; purchases are only shown. */
+function EntitlementGrantsSection({ grants, grant, revoke, emptyText, errorText, revokeTitle }: GrantsSectionProps) {
   const { t } = useLingui();
   const { theme } = useUnistyles();
   const [email, setEmail] = useState('');
   const submit = () => {
     const trimmed = email.trim();
     if (!trimmed) return;
-    grantAdFree.mutate(trimmed, { onSuccess: () => setEmail('') });
+    grant.mutate(trimmed, { onSuccess: () => setEmail('') });
   };
 
   return (
@@ -29,21 +75,21 @@ export function AdFreeSection() {
       <AdminListStatus
         query={grants}
         empty={grants.data?.length === 0}
-        emptyText={t`Brak kont bez reklam.`}
-        errorText={t`Nie udało się wczytać kont bez reklam.`}
+        emptyText={emptyText}
+        errorText={errorText}
       />
-      {grants.data?.map((grant) => (
-        <AdFreeCard
-          key={`${grant.id}:${grant.source}`}
-          grant={grant}
-          revoking={revokeAdFree.isPending && revokeAdFree.variables === grant.id}
+      {grants.data?.map((row) => (
+        <GrantCard
+          key={`${row.id}:${row.source}`}
+          grant={row}
+          revoking={revoke.isPending && revoke.variables === row.id}
           onRevoke={async () => {
             const confirmed = await confirmAction({
-              title: t`Usunąć brak reklam dla ${grant.email}?`,
+              title: revokeTitle(row.email),
               confirmLabel: t`Potwierdź`,
               cancelLabel: t`Anuluj`,
             });
-            if (confirmed) revokeAdFree.mutate(grant.id);
+            if (confirmed) revoke.mutate(row.id);
           }}
         />
       ))}
@@ -53,7 +99,7 @@ export function AdFreeSection() {
           value={email}
           onChangeText={(text) => {
             setEmail(text);
-            if (grantAdFree.isError) grantAdFree.reset();
+            if (grant.isError) grant.reset();
           }}
           onSubmitEditing={submit}
           placeholder={t`Adres e-mail`}
@@ -65,25 +111,25 @@ export function AdFreeSection() {
           inputMode="email"
           returnKeyType="done"
         />
-        {grantAdFree.isError ? (
+        {grant.isError ? (
           <Text style={adminStyles.error}>
-            {isUnknownUserEmail(grantAdFree.error)
+            {isUnknownUserEmail(grant.error)
               ? t`Nie znaleziono konta o tym adresie.`
               : t`Nie udało się dodać konta. Spróbuj ponownie.`}
           </Text>
         ) : null}
-        <Button label={t`Dodaj`} loading={grantAdFree.isPending} disabled={!email.trim()} onPress={submit} />
+        <Button label={t`Dodaj`} loading={grant.isPending} disabled={!email.trim()} onPress={submit} />
       </View>
     </>
   );
 }
 
-function AdFreeCard({
+function GrantCard({
   grant,
   revoking,
   onRevoke,
 }: {
-  grant: AdFreeGrant;
+  grant: EntitlementGrantRow;
   revoking: boolean;
   onRevoke: () => void | Promise<void>;
 }) {

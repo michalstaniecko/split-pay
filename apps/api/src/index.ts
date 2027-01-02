@@ -18,6 +18,7 @@ import { ovhReceiptReaderFromEnv } from './receipt-reading/ovh';
 import { gitHubIssuesFromEnv } from './feedback/github-issues';
 import { type ReadingLimits, readingLimitsFromEnv } from './receipt-reading/reading-limits';
 import { startReadingRetentionJob } from './receipt-reading/reading-log';
+import { type PremiumSales, revenueCatFromEnv } from './premium/revenuecat';
 import { startPushJob } from './push/dispatch';
 import { expoPushSender, logPushSender } from './push/sender';
 import { frankfurterRateSource } from './rates/source';
@@ -143,6 +144,15 @@ try {
 } catch (error) {
   refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
 }
+// Premium (ADR-0037): REVENUECAT_SECRET_API_KEY + REVENUECAT_WEBHOOK_AUTHORIZATION sell it. Both unset = no
+// premium, every feature is free; only one set stops the start.
+let premiumSales: PremiumSales | undefined;
+try {
+  premiumSales = revenueCatFromEnv(process.env);
+} catch (error) {
+  refuseToStart(`[env] ${error instanceof Error ? error.message : String(error)}`);
+}
+if (!premiumSales) console.warn('[premium] REVENUECAT_* not set: premium features are free for everyone');
 const app = createApp({
   auth,
   db,
@@ -158,6 +168,7 @@ const app = createApp({
   ...(receiptReader ? { receiptReader } : {}),
   ...(issueTracker ? { issueTracker } : {}),
   readingLimits,
+  ...(premiumSales ? { premiumSales } : {}),
 });
 // Daily ECB rates (ADR-0014); FRANKFURTER_URL points at a self-hosted instance if set.
 // Failed runs of background jobs go to Sentry too (tagged `job`), not only to the log.

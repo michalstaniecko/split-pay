@@ -1,7 +1,7 @@
 ---
 title: Terms of service
 description: The rules for using Tabwick, deleting your account and reporting illegal content.
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 These terms set the rules for using Tabwick, an app for splitting expenses between friends, on iOS, Android and through the group preview on the web. Tabwick is provided by iHumbak.website Michal Staniecko, ul. Barona, 43-100 Tychy, Poland, VAT PL6462645510 ("we"). By creating an account or using the app you accept these terms. How we handle your data is described in the [privacy policy](/privacy).
@@ -34,11 +34,18 @@ Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address
 
 Tabwick lets you create groups (a trip, a shared flat, a quick bill), record expenses, incomes and settlements, split them between members in several ways, and see balances and a suggested settle-up. It also offers statistics, the change history with undo, foreign currencies converted at European Central Bank rates, receipt photos, reading the amounts from a receipt photo and push notifications.
 
-Tabwick only calculates who owes whom. **It does not handle payments**: money is transferred outside the app, and recording a settlement only marks it as done.
+Tabwick only calculates who owes whom. **It does not handle payments between members**: money is transferred outside the app, and recording a settlement only marks it as done.
 
 **Receipt reading.** When you tap **Read the amounts**, an AI model run by OVHcloud reads the items and prices from your receipt photo. The reading is only a suggestion and can be wrong: an amount, a name, a translation or a discount may be misread or missing. Check the amounts against the receipt before you save the expense. You decide who pays for what, and you can skip the reading and type the amounts in yourself. The number of readings per day is limited, and the feature may be unavailable at times. Send only photos of receipts; the [privacy policy](/privacy) explains what happens to them.
 
-Tabwick is free and has no in-app purchases. The iOS and Android apps show ads; the [privacy policy](/privacy) explains how ads use your data and how to change your ad consent.
+**Premium.** Tabwick is free to use. Some features, currently reading the amounts from a receipt photo, need premium access, which also removes ads from the app.
+
+- You can try premium access **free for 14 days**, once per account. The trial starts only when you tap the button. It ends by itself: you are not charged, the premium features stop working, and the expenses you saved stay.
+- You can **buy full access with one payment**, in the app, through the App Store or Google Play. It is not a subscription. You see the price before you pay. It covers the current premium features and those we add to premium later.
+- Payment, invoices and refunds are handled by Apple or Google under their terms. Your statutory rights as a consumer, including the right to withdraw from the contract and our responsibility for the service matching the contract, are not affected. After a refund, premium access ends.
+- The purchase belongs to your Tabwick account and works on iOS and Android. If you delete the account, you can restore the purchase on a new one, using the same App Store or Google Play account.
+
+The iOS and Android apps show ads to people without premium access; the [privacy policy](/privacy) explains how ads use your data and how to change your ad consent.
 
 ## Who can use Tabwick
 

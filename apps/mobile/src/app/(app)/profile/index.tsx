@@ -10,6 +10,7 @@ import { ListGroup } from '@/components/list-group';
 import { ListRow } from '@/components/list-row';
 import { SettingsPage } from '@/components/settings-page';
 import { usePrivacyOptions } from '@/features/ads/ad-consent';
+import { useFeatureFlags } from '@/features/flags/feature-flags';
 import { notificationSettingQuery } from '@/features/notifications/notifications-query';
 import { unregisterFromPush } from '@/features/notifications/push';
 import { localDatabases } from '@/features/offline/local-session';
@@ -18,6 +19,7 @@ import { mayDeleteCache } from '@/features/offline/sign-out';
 import { flushNow } from '@/features/offline/sync';
 import { MemberAvatar } from '@/features/photos/member-avatar';
 import { myAvatarQuery } from '@/features/photos/photos-query';
+import { usePremiumSummary } from '@/features/premium/premium-summary';
 import { appVersion } from '@/features/profile/about-section';
 import { meQuery } from '@/features/profile/me-query';
 import { myPayoutDetailsQuery } from '@/features/profile/payout-details-query';
@@ -37,6 +39,8 @@ export default function ProfileScreen() {
   const privacyOptions = usePrivacyOptions();
   const languageSummary = useLanguageSummary();
   const themeSummary = useThemeSummary();
+  const premiumSummary = usePremiumSummary(me.data?.premium);
+  const flags = useFeatureFlags();
   const [signingOut, setSigningOut] = useState(false);
   // The stored session shows the email at once (also offline); the API confirms it.
   const email = me.data?.email ?? session?.user.email ?? '';
@@ -98,6 +102,16 @@ export default function ProfileScreen() {
           onPress={() => router.push('/profile/account')}
         />
       </ListGroup>
+      {flags.premium ? (
+        <ListGroup>
+          <ListRow
+            kind="link"
+            label={t`Tabwick Premium`}
+            value={premiumSummary}
+            onPress={() => router.push('/premium')}
+          />
+        </ListGroup>
+      ) : null}
       <ListGroup>
         <ListRow
           kind="link"

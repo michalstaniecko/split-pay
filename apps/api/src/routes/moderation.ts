@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import {
   AccountBlockRequest,
-  AdFreeGrantRequest,
+  EntitlementGrantRequest,
   ContentReportRequest,
   DEFAULT_GROUP_EMOJI,
   Id,
@@ -31,7 +31,7 @@ import {
   session,
   user,
 } from '../db/schema';
-import { adFreeEntitlements } from '../entitlements';
+import { adminEntitlements } from '../entitlements';
 import { isAdminEmail } from '../middleware/require-admin';
 import type { AuthEnv } from '../middleware/require-user';
 import type { ObjectStorage } from '../storage/object-storage';
@@ -656,15 +656,15 @@ export const adminRoutes = ({
         );
       })
       /** Ad-free users (to revoke): every `ad_free` grant, expired ones as `active: false`. */
-      .get('/users/ad-free', async (c) => c.json({ adFree: await adFreeEntitlements(db).list(new Date()) }, 200))
+      .get('/users/ad-free', async (c) => c.json({ adFree: await adminEntitlements(db, 'ad_free').list(new Date()) }, 200))
       /** Grants ad-free to a User by email (yourself too); a repeated grant replaces the earlier one. */
-      .post('/users/ad-free', zValidator('json', AdFreeGrantRequest), async (c) => {
+      .post('/users/ad-free', zValidator('json', EntitlementGrantRequest), async (c) => {
         const { email, expiresAt: iso } = c.req.valid('json');
         const expiresAt = iso === null ? null : new Date(iso);
         if (!isGrantActive({ expiresAt }, new Date())) return c.json({ error: 'expires_in_past' as const }, 400);
         const adminEmail = c.get('user').email;
         const granted = await db.transaction(async (tx) => {
-          const done = await adFreeEntitlements(tx).grant({ email, expiresAt, grantedBy: adminEmail });
+          const done = await adminEntitlements(tx, 'ad_free').grant({ email, expiresAt, grantedBy: adminEmail });
           if (done) {
             await recordAdminAction(tx, {
               adminEmail,
@@ -684,7 +684,7 @@ export const adminRoutes = ({
         if (!Id.safeParse(userId).success) return c.json(notFound, 404);
         const adminEmail = c.get('user').email;
         const adFree = await db.transaction(async (tx) => {
-          const { adFree, revoked } = await adFreeEntitlements(tx).revoke(userId, new Date());
+          const { stillActive, revoked } = await adminEntitlements(tx, 'ad_free').revoke(userId, new Date());
           await recordAdminAction(tx, {
             adminEmail,
             action: 'entitlement.revoke',
@@ -696,7 +696,7 @@ export const adminRoutes = ({
                 : null,
             },
           });
-          return adFree;
+          return stillActive;
         });
         return c.json({ adFree }, 200);
       })

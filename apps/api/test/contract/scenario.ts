@@ -38,6 +38,11 @@ export async function playScenario({ send, hasRoute }: ScenarioApi) {
 
   await ania('GET', '/me');
   await ania('GET', '/me/payout-details');
+  if (hasRoute('/me/premium/trial')) {
+    await ania('POST', '/me/premium/trial');
+    await ania('POST', '/me/premium/trial');
+    await ania('POST', '/me/premium/sync');
+  }
   await ania('PUT', '/me/payout-details', { bankAccount: 'PL61109010140000071219812874', blikPhone: '+48600100200' });
   await ania('GET', '/me/notifications');
   await ania('PUT', '/me/notifications', { enabled: true });

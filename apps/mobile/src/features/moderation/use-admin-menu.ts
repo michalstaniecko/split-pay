@@ -10,6 +10,7 @@ export function useAdminSectionLabels(): Record<AdminSection, string> {
     reports: t`Zgłoszenia`,
     feedback: t`Opinie użytkowników`,
     blocked: t`Zablokowane konta`,
+    premium: t`Premium`,
     'ad-free': t`Konta bez reklam`,
     notices: t`Powiadomienia w aplikacji`,
     'ai-usage': t`Zużycie AI`,

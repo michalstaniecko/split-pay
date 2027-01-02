@@ -14,6 +14,7 @@ describe('readingErrorCode', () => {
   it('recognises the codes of the API', () => {
     expect(readingErrorCode(apiError(429, { error: 'daily_reading_limit', limit: 20 }))).toBe('daily_reading_limit');
     expect(readingErrorCode(apiError(429, { error: 'total_reading_limit', limit: 500 }))).toBe('total_reading_limit');
+    expect(readingErrorCode(apiError(402, { error: 'premium_required' }))).toBe('premium_required');
     expect(readingErrorCode(apiError(422, { error: 'receipt_unreadable' }))).toBe('receipt_unreadable');
   });
 

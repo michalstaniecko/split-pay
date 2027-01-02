@@ -186,7 +186,7 @@ msgstr "+ Add person"
 msgid "+ Dodaj osobę bez konta"
 msgstr "+ Add a person without an account"
 
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "admin"
 msgstr "admin"
 
@@ -207,7 +207,7 @@ msgid "Administrator sprawdzi to zdjęcie i w razie potrzeby je usunie."
 msgstr "An administrator will review this photo and remove it if needed."
 
 #: src/app/(auth)/sign-in.tsx
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "Adres e-mail"
 msgstr "Email address"
 
@@ -251,7 +251,7 @@ msgstr "Alcohol"
 #: src/features/groups/attendance-grid-view.tsx
 #: src/features/groups/group-lifecycle-section.tsx
 #: src/features/history/change-row.tsx
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 #: src/features/moderation/notice-editor.tsx
 #: src/features/moderation/notices-section.tsx
 #: src/features/moderation/reports-section.tsx
@@ -299,6 +299,10 @@ msgstr "No account: {names}"
 msgid "Bez paragonu"
 msgstr "No receipt"
 
+#: src/features/premium/premium-panel.tsx
+msgid "Bez reklam"
+msgstr "No ads"
+
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Bez spłat między wami"
 msgstr "Nothing between you"
@@ -320,8 +324,8 @@ msgstr "Without a person the amount stays unassigned."
 msgid "Bez wydatku (zwykła spłata)"
 msgstr "No expense (a plain settlement)"
 
-#: src/features/moderation/ad-free-section.tsx
 #: src/features/moderation/admin-log-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "bezterminowo"
 msgstr "no expiry"
 
@@ -350,9 +354,13 @@ msgstr "No payout details. Ask for them directly."
 msgid "Brak dostępu do aparatu. Wybierz zdjęcie z galerii."
 msgstr "No access to the camera. Pick a photo from your library."
 
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "Brak kont bez reklam."
 msgstr "No ad-free accounts."
+
+#: src/features/moderation/entitlement-grants-section.tsx
+msgid "Brak kont z Premium."
+msgstr "No accounts with Premium."
 
 #: src/app/(app)/groups/[groupId]/expense-form.tsx
 msgid "Brak kursu EBC dla tej daty — wpisz go ręcznie."
@@ -499,8 +507,10 @@ msgstr "To"
 
 #. placeholder {0}: format.day(details.expiresAt)
 #. placeholder {0}: format.day(grant.expiresAt)
-#: src/features/moderation/ad-free-section.tsx
+#. placeholder {0}: format.day(status.endsAt)
 #: src/features/moderation/admin-log-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
+#: src/features/premium/premium-summary.ts
 msgid "do {0}"
 msgstr "until {0}"
 
@@ -551,7 +561,7 @@ msgstr "To: {value}"
 
 #: src/app/(app)/groups/[groupId]/add-people.tsx
 #: src/app/(app)/groups/[groupId]/member.tsx
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "Dodaj"
 msgstr "Add"
 
@@ -1037,6 +1047,10 @@ msgstr "Copy link"
 msgid "Kopiuj: {label}"
 msgstr "Copy: {label}"
 
+#: src/features/premium/premium-panel.tsx
+msgid "Korzystasz za darmo do {ends}. Potem funkcje premium się wyłączą, a zapisane wydatki zostaną."
+msgstr "Your free trial runs until {ends}. After that the premium features switch off, and your saved expenses stay."
+
 #: src/features/receipt-split/split-panel.tsx
 msgid "Koszt: {payerName}"
 msgstr "Paid by {payerName}"
@@ -1075,6 +1089,10 @@ msgstr "Paid by"
 #: src/features/history/describe-change.ts
 msgid "Kto zapłacił: {value}"
 msgstr "Paid by: {value}"
+
+#: src/features/premium/premium-panel.tsx
+msgid "Kup pełny dostęp"
+msgstr "Buy full access"
 
 #: src/features/entries/entry-detail-body.tsx
 msgid "Kurs"
@@ -1159,6 +1177,14 @@ msgstr "Group link"
 msgid "Link nieważny"
 msgstr "Link not valid"
 
+#: src/features/premium/premium-panel.tsx
+msgid "Masz pełny dostęp do {ends}."
+msgstr "You have full access until {ends}."
+
+#: src/features/premium/premium-panel.tsx
+msgid "Masz pełny dostęp na stałe."
+msgstr "You have full access for good."
+
 #: src/app/(app)/_layout.tsx
 #: src/app/(app)/profile/index.tsx
 #: src/app/(app)/settings/index.tsx
@@ -1177,6 +1203,10 @@ msgstr "At the bottom of a group, enter the amount and what it was for: you paid
 #: src/app/(app)/people/pin.tsx
 msgid "Na razie nie ma takich osób. Zaproś znajomych linkiem grupy."
 msgstr "Nobody here yet. Invite friends with a group link."
+
+#: src/features/premium/premium-screen.tsx
+msgid "Na tym koncie sklepu nie ma zakupu do przywrócenia."
+msgstr "There is no purchase to restore on this store account."
 
 #: src/features/receipt-split/receipt-reading.ts
 msgid "Na zdjęciu nie widać pozycji paragonu. Kwoty możesz wpisać ręcznie."
@@ -1288,7 +1318,7 @@ msgstr "Couldn't undo all settlements. Check them in the groups."
 msgid "Nie udało się cofnąć zmiany. Spróbuj ponownie."
 msgstr "Couldn't undo the change. Try again."
 
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "Nie udało się dodać konta. Spróbuj ponownie."
 msgstr "Couldn't add the account. Try again."
 
@@ -1308,6 +1338,10 @@ msgstr "Couldn't add the expense. Try again."
 #: src/app/g/[token]/index.tsx
 msgid "Nie udało się dołączyć. Spróbuj ponownie."
 msgstr "Couldn't join. Please try again."
+
+#: src/features/premium/premium-screen.tsx
+msgid "Nie udało się kupić. Spróbuj ponownie."
+msgstr "Couldn't complete the purchase. Try again."
 
 #: src/features/receipt-split/receipt-reading.ts
 msgid "Nie udało się odczytać paragonu. Spróbuj ponownie albo wpisz kwoty ręcznie."
@@ -1332,6 +1366,10 @@ msgstr "Couldn't claim the profile. Try again."
 #: src/app/(app)/groups/[groupId]/index.tsx
 msgid "Nie udało się przywrócić wpisu."
 msgstr "Couldn't restore the entry."
+
+#: src/features/premium/premium-screen.tsx
+msgid "Nie udało się przywrócić zakupu. Spróbuj ponownie."
+msgstr "Couldn't restore the purchase. Try again."
 
 #: src/features/moderation/admin-gate.tsx
 msgid "Nie udało się sprawdzić konta."
@@ -1395,9 +1433,13 @@ msgstr "Could not load groups."
 msgid "Nie udało się wczytać grupy."
 msgstr "Could not load the group."
 
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "Nie udało się wczytać kont bez reklam."
 msgstr "Couldn't load the ad-free accounts."
+
+#: src/features/moderation/entitlement-grants-section.tsx
+msgid "Nie udało się wczytać kont z Premium."
+msgstr "Couldn't load the accounts with Premium."
 
 #: src/features/group-link/group-share-panel.tsx
 msgid "Nie udało się wczytać linku grupy."
@@ -1460,6 +1502,10 @@ msgstr "Couldn't search."
 msgid "Nie udało się zablokować konta. Spróbuj ponownie."
 msgstr "Couldn't block the account. Try again."
 
+#: src/features/premium/premium-screen.tsx
+msgid "Nie udało się zacząć okresu próbnego. Spróbuj ponownie."
+msgstr "Couldn't start the free trial. Try again."
+
 #: src/features/groups/attendance-grid-view.tsx
 msgid "Nie udało się zapisać obecności. Spróbuj ponownie."
 msgstr "Couldn't save attendance. Please try again."
@@ -1515,7 +1561,7 @@ msgstr "Not sent"
 msgid "Nie wysłano: {title}. Pokaż szczegóły"
 msgstr "Not sent: {title}. Show details"
 
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "Nie znaleziono konta o tym adresie."
 msgstr "No account found with this email."
 
@@ -1648,9 +1694,21 @@ msgstr "Unblock"
 msgid "Odczyt jest teraz niedostępny. Kwoty możesz wpisać ręcznie."
 msgstr "Reading is unavailable right now. You can type the amounts in yourself."
 
+#: src/features/receipt-split/receipt-reading.ts
+msgid "Odczyt kwot ze zdjęcia to funkcja Premium. Kwoty możesz wpisać ręcznie."
+msgstr "Reading amounts from a photo is a Premium feature. You can type the amounts in yourself."
+
+#: src/features/receipt-split/premium-reading-panel.tsx
+msgid "Odczyt kwot ze zdjęcia to funkcja Premium. Za darmo możesz wpisać kwoty ręcznie: stuknij w zdjęcie."
+msgstr "Reading amounts from a photo is a Premium feature. Typing them in yourself is free: tap the photo."
+
 #: src/features/moderation/ai-usage-section.tsx
 msgid "Odczyt paragonów jest wyłączony na tym serwerze."
 msgstr "Receipt reading is off on this server."
+
+#: src/features/premium/premium-panel.tsx
+msgid "Odczyt paragonów przez AI"
+msgstr "Receipts read by AI"
 
 #: src/features/receipt-split/receipt-reading.ts
 msgid "Odczyt wymaga internetu. Kwoty możesz wpisać ręcznie."
@@ -1683,6 +1741,14 @@ msgstr "Pay back {amount} – {0}"
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Oddajesz: {name}"
 msgstr "You pay back {name}"
+
+#: src/features/moderation/entitlement-grants-section.tsx
+msgid "Odebrać Premium kontu {email}?"
+msgstr "Take Premium away from {email}?"
+
+#: src/features/moderation/admin-log-section.tsx
+msgid "Odebranie Premium"
+msgstr "Premium revoked"
 
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Odepnij"
@@ -1854,6 +1920,11 @@ msgstr "The admin panel is available to administrators only."
 msgid "Paragon"
 msgstr "Receipt"
 
+#. placeholder {0}: price.price
+#: src/features/premium/premium-panel.tsx
+msgid "Pełny dostęp kosztuje {0}. Płacisz raz, bez abonamentu."
+msgstr "Full access costs {0}. You pay once, with no subscription."
+
 #: src/features/entries/composer.tsx
 msgid "Pełny formularz wydatku"
 msgstr "Full expense form"
@@ -2017,6 +2088,7 @@ msgstr "Shows balances and who pays whom how much"
 msgid "Pokrywa {payerName}"
 msgstr "{payerName} covers it"
 
+#: src/features/premium/premium-screen.tsx
 #: src/features/profile/about-section.tsx
 msgid "Polityka prywatności"
 msgstr "Privacy Policy"
@@ -2043,7 +2115,7 @@ msgstr "Correct: {0}"
 msgid "Poprawki"
 msgstr "Corrections"
 
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 #: src/features/moderation/reports-section.tsx
 msgid "Potwierdź"
 msgstr "Confirm"
@@ -2102,6 +2174,10 @@ msgstr "Personal items"
 #: src/features/entries/split-fields.tsx
 msgid "Pozycje osobiste ({0}) przekraczają kwotę wydatku ({1})."
 msgstr "Personal items ({0}) exceed the expense amount ({1})."
+
+#: src/features/moderation/use-admin-menu.ts
+msgid "Premium"
+msgstr "Premium"
 
 #: src/app/(app)/_layout.tsx
 #: src/components/inbox-header-buttons.tsx
@@ -2188,6 +2264,10 @@ msgstr "Press and hold an expense to edit or delete it."
 msgid "Przywróć z archiwum"
 msgstr "Unarchive"
 
+#: src/features/premium/premium-panel.tsx
+msgid "Przywróć zakup"
+msgstr "Restore purchase"
+
 #: src/app/(app)/groups/[groupId]/entry-conflict.tsx
 msgid "Przywrócenie wpisu"
 msgstr "Restoring the entry"
@@ -2201,13 +2281,17 @@ msgid "Przywrócono grupę z archiwum"
 msgstr "Unarchived the group"
 
 #. placeholder {0}: grant.grantedBy
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "Przyznane przez: {0} · {grantedAt}"
 msgstr "Granted by: {0} · {grantedAt}"
 
 #: src/features/moderation/admin-log-section.tsx
 msgid "Przyznanie braku reklam"
 msgstr "Ad-free granted"
+
+#: src/features/moderation/admin-log-section.tsx
+msgid "Przyznanie Premium"
+msgstr "Premium granted"
 
 #: src/features/stats/stats-view.tsx
 msgid "Razem"
@@ -2217,6 +2301,7 @@ msgstr "Total"
 msgid "Razem: {totalText}"
 msgstr "Total: {totalText}"
 
+#: src/features/premium/premium-screen.tsx
 #: src/features/profile/about-section.tsx
 msgid "Regulamin"
 msgstr "Terms of Service"
@@ -2228,6 +2313,10 @@ msgstr "Advertisement"
 #: src/features/entries/split-fields.tsx
 msgid "Resztę dzielą po równo"
 msgstr "The rest is split equally between"
+
+#: src/features/premium/premium-panel.tsx
+msgid "Robisz zdjęcie, a pozycje i kwoty wpisują się same."
+msgstr "Take a photo, and the items and amounts are filled in for you."
 
 #: src/app/(app)/feedback.tsx
 msgid "Rodzaj opinii"
@@ -2291,6 +2380,10 @@ msgstr "The server rejected the entry."
 #: src/features/receipt-split/amount-keypad.tsx
 msgid "Skasuj cyfrę"
 msgstr "Delete a digit"
+
+#: src/features/premium/premium-screen.tsx
+msgid "Sklep czeka na potwierdzenie płatności. Dostęp włączy się, gdy ją zaksięguje."
+msgstr "The store is waiting for the payment to be confirmed. Access switches on once it goes through."
 
 #: src/features/balances/payout-details-box.tsx
 #: src/features/balances/settle-up-summary-actions.tsx
@@ -2483,6 +2576,12 @@ msgstr "This group does not exist or you do not have access to it."
 msgid "Ta wersja aplikacji nie jest już obsługiwana. Zaktualizuj ją, żeby dalej korzystać z grup. Zmiany zapisane bez internetu zostaną wysłane po aktualizacji."
 msgstr "This version of the app is no longer supported. Update it to keep using your groups. Changes saved offline will be sent after the update."
 
+#: src/app/(app)/_layout.tsx
+#: src/app/(app)/profile/index.tsx
+#: src/features/premium/premium-panel.tsx
+msgid "Tabwick Premium"
+msgstr "Tabwick Premium"
+
 #: src/features/profile/about-section.tsx
 msgid "Tabwick, wersja {appVersion}"
 msgstr "Tabwick, version {appVersion}"
@@ -2627,6 +2726,10 @@ msgstr "Light/dark mode"
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Tu nic sobie nie oddajecie. Każde z was może mieć spłaty z innymi osobami."
 msgstr "You owe each other nothing here. Each of you may still have payments with others."
+
+#: src/features/premium/premium-panel.tsx
+msgid "Twój darmowy okres próbny się skończył."
+msgstr "Your free trial has ended."
 
 #: src/features/receipt-split/receipt-reading.ts
 msgid "Twój dzienny limit odczytów został wykorzystany. Kwoty możesz wpisać ręcznie."
@@ -2809,7 +2912,7 @@ msgid "Ustawienia"
 msgstr "Settings"
 
 #: src/features/entries/entry-actions-menu.tsx
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 #: src/features/receipt-split/item-editor-panel.tsx
 msgid "Usuń"
 msgstr "Delete"
@@ -2862,10 +2965,9 @@ msgstr "Remove photo"
 msgid "Usunąć {name} z grupy?"
 msgstr "Remove {name} from the group?"
 
-#. placeholder {0}: grant.email
-#: src/features/moderation/ad-free-section.tsx
-msgid "Usunąć brak reklam dla {0}?"
-msgstr "Remove ad-free for {0}?"
+#: src/features/moderation/entitlement-grants-section.tsx
+msgid "Usunąć brak reklam dla {email}?"
+msgstr "Remove ad-free for {email}?"
 
 #: src/features/groups/group-lifecycle-section.tsx
 msgid "Usunąć grupę „{name}” na zawsze?"
@@ -3044,6 +3146,7 @@ msgid "Więcej szczegółów: {detailsSummary}"
 msgstr "More details: {detailsSummary}"
 
 #: src/app/(app)/profile/index.tsx
+#: src/features/premium/premium-summary.ts
 msgid "Włączone"
 msgstr "On"
 
@@ -3295,7 +3398,7 @@ msgstr "Expense {amount}: {title}. Paid by {payerName}. {date}."
 msgid "Wydatki podzielisz z osobami, które są w grupie."
 msgstr "You can split expenses with the people in the group."
 
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "wygasło"
 msgstr "expired"
 
@@ -3308,6 +3411,7 @@ msgid "Wyjazd, mieszkanie albo inne wspólne wydatki"
 msgstr "A trip, a flat or other shared expenses"
 
 #: src/app/(app)/profile/index.tsx
+#: src/features/premium/premium-summary.ts
 msgid "Wyłączone"
 msgstr "Off"
 
@@ -3329,6 +3433,14 @@ msgstr "Sign out?"
 #: src/features/moderation/admin-gate.tsx
 msgid "Wyloguj się"
 msgstr "Sign out"
+
+#: src/features/premium/premium-summary.ts
+msgid "Wypróbuj za darmo"
+msgstr "Try for free"
+
+#: src/features/premium/premium-panel.tsx
+msgid "Wypróbuj za darmo przez {PREMIUM_TRIAL_DAYS} dni. Potem funkcje premium się wyłączą, a zapisane wydatki zostaną. Nic nie zapłacisz, dopóki nie kupisz pełnego dostępu."
+msgstr "Try it free for {PREMIUM_TRIAL_DAYS} days. After that the premium features switch off, and your saved expenses stay. You pay nothing unless you buy full access."
 
 #: src/app/(app)/people/[userId]/index.tsx
 msgid "Wyrównaj"
@@ -3463,6 +3575,10 @@ msgstr "Keep their version and edit"
 msgid "Zachowaj moją wersję"
 msgstr "Keep my version"
 
+#: src/features/premium/premium-panel.tsx
+msgid "Zacznij {PREMIUM_TRIAL_DAYS} dni za darmo"
+msgstr "Start {PREMIUM_TRIAL_DAYS} days free"
+
 #: src/features/onboarding/first-steps.tsx
 msgid "Zacznij w trzech krokach"
 msgstr "Get started in three steps"
@@ -3500,9 +3616,21 @@ msgstr "Update the app to see this change"
 msgid "Zaktualizuj aplikację, aby zobaczyć ten wpis"
 msgstr "Update the app to see this entry"
 
-#: src/features/moderation/ad-free-section.tsx
+#: src/features/moderation/entitlement-grants-section.tsx
 msgid "zakup"
 msgstr "purchase"
+
+#: src/features/premium/premium-panel.tsx
+msgid "Zakup jest przypisany do Twojego konta Tabwick i działa na iPhonie i Androidzie."
+msgstr "The purchase belongs to your Tabwick account and works on iPhone and Android."
+
+#: src/features/premium/premium-panel.tsx
+msgid "Zakup jest teraz niedostępny. Spróbuj ponownie później."
+msgstr "Buying is unavailable right now. Try again later."
+
+#: src/features/premium/premium-screen.tsx
+msgid "Zakup się udał. Dostęp włączy się w ciągu kilku minut."
+msgstr "Your purchase went through. Access switches on within a few minutes."
 
 #: src/features/entries/use-entry-labels.ts
 msgid "Zakupy spożywcze"
@@ -3552,6 +3680,7 @@ msgstr "Reports closed: {0}"
 #: src/app/g/[token]/entries/[entryId].tsx
 #: src/components/modal-backdrop.tsx
 #: src/features/app-notices/inbox-notices.tsx
+#: src/features/premium/premium-screen.tsx
 #: src/features/receipt-split/receipt-split-screen.tsx
 msgid "Zamknij"
 msgstr "Close"
@@ -3802,6 +3931,10 @@ msgstr "Member without an account again: {memberName}"
 #: src/app/(app)/people/index.tsx
 msgid "Zobacz jedno saldo z kimś, z kim dzielisz kilka grup."
 msgstr "See one balance with someone you share several groups with."
+
+#: src/features/receipt-split/premium-reading-panel.tsx
+msgid "Zobacz Premium"
+msgstr "See Premium"
 
 #. placeholder {0}: money(remainder)
 #: src/features/receipt-split/item-editor-panel.tsx

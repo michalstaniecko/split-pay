@@ -67,7 +67,7 @@ A person a user keeps on the „Osoby” screen to see the balance with them. Pr
 _Avoid_: Friend, follow, favourite, invitation
 
 **Admin** (PL: Administrator):
-An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews reports, redacts reported content, blocks and unblocks users, grants ad-free. Admins cannot be blocked.
+An app-wide moderator: a user whose email is on the API's `ADMIN_EMAILS`. Not a group role. Reviews reports, redacts reported content, blocks and unblocks users, grants ad-free and premium access. Admins cannot be blocked.
 _Avoid_: Moderator role, group admin, owner
 
 **Admin panel** (PL: Panel administratora):
@@ -230,12 +230,22 @@ A situation where an offline change targets a version of an expense that has mea
 ## Monetisation
 
 **Entitlement** (PL: Uprawnienie):
-A right a user holds independently of groups, granted by an admin or (later) a purchase, optionally until a date.
+A right a user holds independently of groups, granted by an admin, a purchase or the free trial, optionally until a date.
 _Avoid_: Role, plan, feature flag
 
 **Ad-free user** (PL: Konto bez reklam):
 A user holding the ad-free entitlement. A person without an account is never one.
-_Avoid_: Premium user, VIP, subscriber
+_Avoid_: VIP, subscriber
+
+**Premium access** (PL: Dostęp premium; the offer is called "Tabwick Premium"):
+What a user holding the premium entitlement has: every premium feature, and no ads. Bought once, granted by an admin, or had during the free trial.
+_Avoid_: Subscription, plan, pro
+
+**Premium feature** (PL: Funkcja premium):
+A feature that needs premium access, e.g. receipt reading.
+
+**Free trial** (PL: Okres próbny):
+14 days of premium access, started by the user, once per account.
 
 ## Look and feel
 

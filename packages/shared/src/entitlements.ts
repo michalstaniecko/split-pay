@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
 /**
- * Entitlements: things a User holds beyond a plain account, e.g. `ad_free`.
- * A User can hold the same entitlement from several sources (an admin grant
- * and a purchase); each is a separate grant, and revoking one keeps the other.
+ * Entitlements: things a User holds beyond a plain account, e.g. `ad_free`
+ * or `premium` (ADR-0037). A User can hold the same entitlement from several
+ * sources (an admin grant and a purchase); each is a separate grant, and revoking one keeps the other.
  */
-export const Entitlement = z.enum(['ad_free']);
+export const Entitlement = z.enum(['ad_free', 'premium']);
 export type Entitlement = z.infer<typeof Entitlement>;
 
 /** Where a grant came from. */
-export const EntitlementSource = z.enum(['admin', 'purchase']);
+export const EntitlementSource = z.enum(['admin', 'purchase', 'trial']);
 export type EntitlementSource = z.infer<typeof EntitlementSource>;
 
 /** One grant of an entitlement. `expiresAt: null` never expires. */
@@ -41,12 +41,12 @@ export function hasEntitlement(entitlements: readonly Entitlement[], entitlement
 }
 
 /**
- * Admin grant of ad-free to a User, by email. `expiresAt: null` is permanent.
+ * Admin grant of an entitlement to a User, by email. `expiresAt: null` is permanent.
  * The email is trimmed; the route matches it case-insensitively.
  * A past `expiresAt` is rejected by the route, not here (schemas have no clock).
  */
-export const AdFreeGrantRequest = z.object({
+export const EntitlementGrantRequest = z.object({
   email: z.string().trim().pipe(z.email()),
   expiresAt: z.iso.datetime().nullable().default(null),
 });
-export type AdFreeGrantRequest = z.infer<typeof AdFreeGrantRequest>;
+export type EntitlementGrantRequest = z.infer<typeof EntitlementGrantRequest>;
