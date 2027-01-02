@@ -97,6 +97,11 @@ describe('readingFromAnswer', () => {
   it('refuses a photo without lines', () => {
     expect(() => readingFromAnswer(answer([]), 'EUR')).toThrow(UnreadableReceiptError);
   });
+  it('drops a tax summary listed as an item', () => {
+    const reading = readingFromAnswer(answer([line(), line({ item: 'ΦΠΑ 13%', price: '1.28' })]), 'EUR');
+    expect(reading.lines).toMatchObject([{ text: 'LAVAZZA QUAL.ORO 2' }]);
+  });
+
   it('does not blame the photo when the model lists lines without one usable price', () => {
     const failed = () => readingFromAnswer(answer([line({ price: ',' })]), 'EUR');
     expect(failed).toThrow('usable price');

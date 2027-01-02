@@ -8,6 +8,7 @@ import {
 } from '@split-pay/shared';
 import { z } from 'zod';
 import { UnreadableReceiptError } from './receipt-reader';
+import { withoutTaxSummary } from './tax-lines';
 
 /**
  * What the vision model is asked to answer with. Kept to plain types: the same
@@ -101,10 +102,11 @@ export function readingFromAnswer(answer: ModelAnswer, fallbackCurrency: Currenc
   }
   if (answer.lines.length === 0) throw new UnreadableReceiptError();
   if (lines.length === 0) throw new Error('The model listed receipt lines without a single usable price');
-  const total = answer.printed_total === null ? null : minorFromDecimal(answer.printed_total, digits);
+  const printedTotal = answer.printed_total === null ? null : minorFromDecimal(answer.printed_total, digits);
+  const total = printedTotal !== null && printedTotal > 0 ? printedTotal : null;
   return {
     currency,
-    total: total !== null && total > 0 ? total : null,
-    lines: lines.slice(0, RECEIPT_READING_LIMITS.maxLines),
+    total,
+    lines: withoutTaxSummary(lines, total).slice(0, RECEIPT_READING_LIMITS.maxLines),
   };
 }
