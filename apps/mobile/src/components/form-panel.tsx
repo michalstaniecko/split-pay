@@ -7,7 +7,7 @@ import { RevealedAboveKeyboard } from '@/components/revealed-above-keyboard';
 
 /**
  * A small panel at the bottom of a form sheet, over the dimmed form. Render it
- * last in the sheet's root view. It is a view of the sheet and not a `Modal`,
+ * last in the screen, beside the form's scroll view. It is a view of the sheet and not a `Modal`,
  * so that what it opens (action sheet, camera, another route) is presented by
  * the sheet itself: iOS drops a presentation from a modal that is closing.
  */
