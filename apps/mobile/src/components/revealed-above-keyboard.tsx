@@ -3,7 +3,7 @@ import { Keyboard, View } from 'react-native';
 import { useRevealAboveKeyboard } from './form-scroll-reveal';
 
 /**
- * Wraps a form's save button: when the keyboard opens over it, the enclosing
+ * Wraps a form's save button, or a panel's fields: when the keyboard opens over it, the enclosing
  * `FormScrollView` scrolls it into view. A decimal pad has no return key, so a
  * covered button would leave no visible way to finish. No-op on Android.
  */

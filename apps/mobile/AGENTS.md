@@ -25,7 +25,7 @@ Run lint and typecheck before declaring any task done.
 
 - Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- A `formSheet` screen's `ScrollView` needs `nestedScrollEnabled`: the Android sheet (Material `BottomSheetBehavior`) only yields drags to a nested-scrolling child, so without it a downward drag collapses the sheet instead of scrolling content back up. No-op on iOS and web. `FormScrollView` sets it already.
+- A `formSheet` screen's `ScrollView` needs `nestedScrollEnabled`: the Android sheet (Material `BottomSheetBehavior`) only yields drags to a nested-scrolling child, so without it a downward drag collapses the sheet instead of scrolling content back up. No-op on iOS and web. `FormScrollView` sets it already. On iOS the sheet's first `ScrollView` is stretched over the whole sheet, so a bar above it gets covered: make the bar the scroll view's sticky first child (`FormSheetHeader`).
 - Docs: https://docs.expo.dev/router/introduction.md
 
 ## Web

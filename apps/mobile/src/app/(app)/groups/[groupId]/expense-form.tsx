@@ -410,101 +410,103 @@ function ExpenseFormView({ group, editing }: { group: GroupDetail; editing?: For
   return (
     <View style={styles.sheet}>
       <View style={styles.form} importantForAccessibility={panel === null ? 'auto' : 'no-hide-descendants'}>
-        <FormSheetHeader
-          title={editing ? (income ? t`Edytuj wpływ` : t`Edytuj wydatek`) : income ? t`Nowy wpływ` : t`Nowy wydatek`}
-          onCancel={closeSheet}
-          onSave={() => void submit()}
-          saving={saving.isPending || uploading}
-          saveDisabled={deletedMeanwhile}
-        />
         <FormScrollView
           // Store screenshot mode (store/README.md): `?scroll=`; stripped from builds without the flag.
           {...(process.env.EXPO_PUBLIC_SCREENSHOT_MODE === '1'
             ? require('@/features/screenshots/screenshot-link').screenshotFormScrollProps
             : null)}
-          style={styles.form}
-          contentContainerStyle={styles.content}>
-          {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
-          <ExpenseAmountCard
-            amount={form.amount}
-            currency={form.currency}
-            title={form.title}
-            rate={
-              foreign
-                ? {
-                    baseCurrency: group.baseCurrency,
-                    value: form.rate,
-                    source: rateSource,
-                    converted: baseAmount === null ? null : format.amount(baseAmount, group.baseCurrency),
-                    error: errorFor('rate'),
-                    onChange: (rate) => update(withRate(form, rate), ['rate']),
-                  }
-                : null
-            }
-            amountError={errorFor('amount')}
-            titleError={errorFor('title')}
-            onChangeAmount={(text) => update({ ...form, amount: cleanAmountInput(text, digits) }, ['amount'])}
-            onChangeTitle={(title) => update(withTitle(form, title), ['title'])}
-            onPressCurrency={actions.foreignCurrencies ? () => setCurrencyPickerOpen(true) : undefined}
+          stickyHeaderIndices={[0]}
+          style={styles.form}>
+          <FormSheetHeader
+            title={editing ? (income ? t`Edytuj wpływ` : t`Edytuj wydatek`) : income ? t`Nowy wpływ` : t`Nowy wydatek`}
+            onCancel={closeSheet}
+            onSave={() => void submit()}
+            saving={saving.isPending || uploading}
+            saveDisabled={deletedMeanwhile}
           />
-          <ListGroup>
-            <PayersRow
-              {...amountContext}
-              payerMemberId={form.payerMemberId}
-              payers={form.payers}
-              income={income}
-              error={errorFor('payer')}
-              onPress={() => showPanel('payers')}
+          <View style={styles.content}>
+            {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
+            <ExpenseAmountCard
+              amount={form.amount}
+              currency={form.currency}
+              title={form.title}
+              rate={
+                foreign
+                  ? {
+                      baseCurrency: group.baseCurrency,
+                      value: form.rate,
+                      source: rateSource,
+                      converted: baseAmount === null ? null : format.amount(baseAmount, group.baseCurrency),
+                      error: errorFor('rate'),
+                      onChange: (rate) => update(withRate(form, rate), ['rate']),
+                    }
+                  : null
+              }
+              amountError={errorFor('amount')}
+              titleError={errorFor('title')}
+              onChangeAmount={(text) => update({ ...form, amount: cleanAmountInput(text, digits) }, ['amount'])}
+              onChangeTitle={(title) => update(withTitle(form, title), ['title'])}
+              onPressCurrency={actions.foreignCurrencies ? () => setCurrencyPickerOpen(true) : undefined}
             />
-            <SplitRow
-              {...amountContext}
-              split={form.split}
-              participantIds={form.participantIds}
-              onPress={() => showPanel('split')}
-            />
-          </ListGroup>
-          <ListGroup>
-            <ListRow
-              kind="link"
-              label={t`Kategoria`}
-              trailing={details.category ? <CategoryIcon category={details.category} /> : undefined}
-              value={details.category ? labels.category[details.category] : t`Bez kategorii`}
-              onPress={() => showPanel('category')}
-            />
-            <ListRow
-              kind="link"
-              label={t`Data`}
-              value={dateText}
-              hint={errorFor('date') ?? undefined}
-              hintIsProblem
-              onPress={() => showPanel('date')}
-            />
-            {actions.receiptPhotos ? (
-              receipt.kind === 'none' ? (
-                <ListRow
-                  kind="link"
-                  label={t`Paragon`}
-                  value={t`Dodaj zdjęcie`}
-                  hint={receiptPhoto.error ?? undefined}
-                  hintIsProblem
-                  onPress={() => void receiptPhoto.choose()}
-                />
-              ) : (
-                <ListRow
-                  kind="link"
-                  label={t`Paragon`}
-                  accessibilityLabel={[t`Paragon`, t`Zdjęcie paragonu`, receiptPhoto.error].filter(Boolean).join(', ')}
-                  hint={receiptPhoto.error ?? undefined}
-                  hintIsProblem
-                  trailing={<ReceiptThumbnail uri={receiptUri} />}
-                  onPress={() => showPanel('receipt')}
-                />
-              )
-            ) : null}
-          </ListGroup>
-          <ListGroup>
-            <EntryKindRow kind={form.kind ?? 'expense'} onChange={(kind) => update({ ...form, kind }, [])} />
-          </ListGroup>
+            <ListGroup>
+              <PayersRow
+                {...amountContext}
+                payerMemberId={form.payerMemberId}
+                payers={form.payers}
+                income={income}
+                error={errorFor('payer')}
+                onPress={() => showPanel('payers')}
+              />
+              <SplitRow
+                {...amountContext}
+                split={form.split}
+                participantIds={form.participantIds}
+                onPress={() => showPanel('split')}
+              />
+            </ListGroup>
+            <ListGroup>
+              <ListRow
+                kind="link"
+                label={t`Kategoria`}
+                trailing={details.category ? <CategoryIcon category={details.category} /> : undefined}
+                value={details.category ? labels.category[details.category] : t`Bez kategorii`}
+                onPress={() => showPanel('category')}
+              />
+              <ListRow
+                kind="link"
+                label={t`Data`}
+                value={dateText}
+                hint={errorFor('date') ?? undefined}
+                hintIsProblem
+                onPress={() => showPanel('date')}
+              />
+              {actions.receiptPhotos ? (
+                receipt.kind === 'none' ? (
+                  <ListRow
+                    kind="link"
+                    label={t`Paragon`}
+                    value={t`Dodaj zdjęcie`}
+                    hint={receiptPhoto.error ?? undefined}
+                    hintIsProblem
+                    onPress={() => void receiptPhoto.choose()}
+                  />
+                ) : (
+                  <ListRow
+                    kind="link"
+                    label={t`Paragon`}
+                    accessibilityLabel={[t`Paragon`, t`Zdjęcie paragonu`, receiptPhoto.error].filter(Boolean).join(', ')}
+                    hint={receiptPhoto.error ?? undefined}
+                    hintIsProblem
+                    trailing={<ReceiptThumbnail uri={receiptUri} />}
+                    onPress={() => showPanel('receipt')}
+                  />
+                )
+              ) : null}
+            </ListGroup>
+            <ListGroup>
+              <EntryKindRow kind={form.kind ?? 'expense'} onChange={(kind) => update({ ...form, kind }, [])} />
+            </ListGroup>
+          </View>
         </FormScrollView>
       </View>
       {openPanel()}
