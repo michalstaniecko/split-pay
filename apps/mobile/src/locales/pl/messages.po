@@ -3072,6 +3072,14 @@ msgstr "Według dni (UTC)"
 msgid "Według modeli"
 msgstr "Według modeli"
 
+#: src/components/staging-badge.tsx
+msgid "Wersja testowa, API staging"
+msgstr "Wersja testowa, API staging"
+
+#: src/features/profile/about-section.tsx
+msgid "Wersja testowa: łączy się z API staging, nie z produkcją."
+msgstr "Wersja testowa: łączy się z API staging, nie z produkcją."
+
 #: src/features/moderation/notices-section.tsx
 msgid "wersje do {maxVersion}"
 msgstr "wersje do {maxVersion}"
