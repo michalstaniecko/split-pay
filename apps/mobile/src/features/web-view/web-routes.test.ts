@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createWebsiteExit, isWebRoute, sessionHome } from './web-routes';
+import { createWebsiteExit, isWebRoute, needsSession, sessionHome } from './web-routes';
+
+describe('needsSession', () => {
+  it('is the admin panel and its sign-in, not group links', () => {
+    for (const path of ['/admin', '/admin/', '/sign-in', '/blocked']) expect(needsSession(path)).toBe(true);
+    for (const path of ['/g/abc123', '/g/admin', '/']) expect(needsSession(path)).toBe(false);
+  });
+});
 
 describe('isWebRoute', () => {
   it('allows group links and their pages', () => {
