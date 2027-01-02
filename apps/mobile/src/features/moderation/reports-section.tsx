@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { memberName, REDACTED_TEXT, type ReportReason } from '@split-pay/shared';
+import { type FiledReportReason, memberName, NOT_A_RECEIPT, REDACTED_TEXT } from '@split-pay/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { Text, View } from 'react-native';
@@ -20,7 +20,7 @@ import { type AdminReport, adminReportsQuery, blockRefusal, useAdminActions } fr
  */
 const ReportPhoto = withUnistyles(Image);
 
-/** Open reports of photos, entries, members and groups (#27, #220): remove the content, dismiss the report or block the user. */
+/** Open reports of photos, entries, members and groups (#27, #220), also those the receipt check filed (ADR-0038): remove the content, dismiss the report or block the user. */
 export function ReportsSection() {
   const { t } = useLingui();
   const reports = useQuery(adminReportsQuery());
@@ -44,7 +44,7 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
   const { t } = useLingui();
   const format = useFormatters();
   const { locale } = useLocale();
-  const reasons: Record<ReportReason, string> = {
+  const reasons: Record<FiledReportReason, string> = {
     illegal: t`Treści nielegalne`,
     sexual: t`Nagość lub treści seksualne`,
     violence: t`Przemoc lub drastyczne treści`,
@@ -52,8 +52,10 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
     privacy: t`Narusza czyjąś prywatność`,
     spam: t`Spam`,
     other: t`Inny powód`,
+    not_receipt: t`To chyba nie jest paragon`,
   };
   const target = report.target;
+  const filedByCheck = report.reason === NOT_A_RECEIPT;
   const account = report.reportedUser;
   // One `block` mutation serves every card: show its error only on the card it was for.
   const blockFailed = actions.block.isError && account !== null && actions.block.variables?.userId === account.id;
@@ -202,7 +204,7 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
         </Text>
       ) : null}
       <Text style={adminStyles.muted} selectable>
-        {t`Zgłoszenie od: ${report.reporter?.email ?? '—'}`}
+        {filedByCheck ? t`Zgłoszenie automatyczne (AI)` : t`Zgłoszenie od: ${report.reporter?.email ?? '—'}`}
       </Text>
       <Text style={adminStyles.muted} selectable>
         {view.author}
@@ -218,7 +220,7 @@ function ReportCard({ report, actions }: { report: AdminReport; actions: ReturnT
       {removeFailed ? <Text style={adminStyles.error}>{t`Nie udało się. Spróbuj ponownie.`}</Text> : null}
       <Button
         variant="secondary"
-        label={t`Odrzuć zgłoszenie`}
+        label={filedByCheck ? t`Zdjęcie jest w porządku` : t`Odrzuć zgłoszenie`}
         loading={actions.dismissReport.isPending && actions.dismissReport.variables === report.id}
         onPress={() => actions.dismissReport.mutate(report.id)}
       />

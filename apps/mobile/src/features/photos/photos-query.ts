@@ -17,6 +17,8 @@ import { BucketUploadError, type LocalPhoto } from './photo-draft';
  * download the photo again.
  */
 const URL_REFRESH_MS = 9 * 60 * 1000;
+/** While the result of the receipt check is expected any moment (ADR-0038). */
+const CHECK_REFRESH_MS = 5 * 1000;
 
 export const photoKeys = {
   /** Under the entries key: every entry change refreshes the receipts too. */
@@ -28,6 +30,7 @@ export const photoKeys = {
 /**
  * Signed URLs of the receipts of the group's live entries, by entry id; a local group has no photos (ADR-0021).
  * `removedByReport`: entries whose receipt an admin removed after a report (#220).
+ * `underReview`: a photo of mine that doesn't look like a receipt and waits for an admin (ADR-0038).
  */
 export const receiptsQuery = (groupId: string) =>
   queryOptions({
@@ -37,8 +40,12 @@ export const receiptsQuery = (groupId: string) =>
         local: async () => ({ receipts: [], removedByReport: [] as string[] }),
         synced: () => parseResponse(api.groups[':groupId'].receipts.$get({ param: { groupId } })),
       }),
-    select: (data) => new Map(data.receipts.map((r) => [r.entryId, { photoId: r.photoId, url: r.url }])),
-    refetchInterval: URL_REFRESH_MS,
+    select: (data) =>
+      new Map(
+        data.receipts.map((r) => [r.entryId, { photoId: r.photoId, url: r.url, underReview: r.check === 'under_review' }]),
+      ),
+    refetchInterval: (query) =>
+      query.state.data?.receipts.some((r) => r.check === 'pending') ? CHECK_REFRESH_MS : URL_REFRESH_MS,
     retry: false,
   });
 

@@ -18,7 +18,9 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 
 **Receipt photos and avatars.** A photo you attach to an entry, and your avatar. The app shrinks each photo and removes its EXIF metadata, including GPS location, on your device before uploading it.
 
-**Receipt reading.** If you tap **Read the amounts** on a receipt photo, we send that photo, the app language and the currency of the entry to OVHcloud, where an AI model reads the items, their prices and their place on the photo. We do not send your name, your email address or the names of group members, but the photo shows everything printed on the receipt, such as the shop, the date or the last digits of a card. Nothing is sent until you tap, and you can always type the amounts in yourself. The items that were read are shown on your device and are not stored on our server; the expense keeps only the amount per person. We store when and from which account a reading was requested, whether it succeeded, and the model name and usage (number of tokens), to apply the daily limits, detect abuse and control costs.
+**Checking receipt photos.** When you attach a receipt photo to an entry, we send a small copy of it (at most 768 pixels on the longer side) to OVHcloud, where an AI model checks whether it shows a receipt. We do not send your name, your email address or the names of group members. The app asks for your permission before you add your first photo; without it you can use everything except receipt photos. If the photo does not look like a receipt, it goes to our administrator, and you see a note about it next to the photo. The photo stays visible to your group until the administrator decides; only a person can remove it. We store the photo's identifier, the time and result of the check, the model name and usage (number of tokens).
+
+**Receipt reading.** If you tap **Read the amounts** on a receipt photo, we send that photo in full size, the app language and the currency of the entry to OVHcloud, where an AI model reads the items, their prices and their place on the photo. We do not send your name, your email address or the names of group members, but the photo shows everything printed on the receipt, such as the shop, the date or the last digits of a card. The photo is not read until you tap, and you can always type the amounts in yourself. The items that were read are shown on your device and are not stored on our server; the expense keeps only the amount per person. We store when and from which account a reading was requested, whether it succeeded, and the model name and usage (number of tokens), to apply the daily limits, detect abuse and control costs.
 
 **Premium access.** Whether you have it and why (free trial, purchase or a grant by an administrator), which product you bought, and when the access started and ends. When you open the **Tabwick Premium** screen, the app connects to RevenueCat, which tracks purchases for us: it gets the internal ID of your account, your IP address, information about the device and app, and the purchases made with your App Store or Google Play account in Tabwick. We do not send it your name or email address. Apple or Google takes the payment; we never see your card details.
 
@@ -47,7 +49,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 - **Members of your groups** see the group's content, the names and avatars of its members, receipt photos, and the payout details of users in groups they share with you (so they know where to send money).
 - **Anyone holding a group link** can open the group preview on the web: the group's name, members' names, balances, the settle-up and the list of entries with amounts. The preview shows no photos, email addresses or payout details. Group links can be forwarded, so share them only with people you trust; any member can revoke the link.
 - **Link previews.** When a group link is pasted into a messenger, the preview shows the group's name and number of members.
-- **Our administrator** sees the reported content when handling a report (the photo, or the copy of the reported text and the content in its group), the blocked accounts and the action log. They also see the feedback you send, with your email address.
+- **Our administrator** sees receipt photos that the AI model did not recognise as a receipt, and the reported content when handling a report (the photo, or the copy of the reported text and the content in its group), the blocked accounts and the action log. They also see the feedback you send, with your email address.
 - **Anyone** can read feedback that our administrator has published on GitHub, without your name and email address.
 
 ## Why we process it
@@ -57,6 +59,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 | Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, pinned people, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
 | Reading the items from a receipt photo, when you ask for it | The receipt photo, app language, currency | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
 | The free trial, the purchase of premium access and restoring it | Premium access, purchases | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
+| Checking that receipt photos show receipts, and review by an administrator | A small copy of the receipt photo, the account that added it, time and result of the check | Art. 6(1)(f): our legitimate interest in keeping unsuitable photos out of the service |
 | Limits on receipt readings, detecting abuse and controlling costs | Account, time, result and usage of readings | Art. 6(1)(f): our legitimate interest in protecting the service from abuse and excessive costs |
 | Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
 | Handling reports of illegal content and moderation | Reports with copies of the reported text, reported photos, account blocks | Art. 6(1)(c): legal obligation under the Digital Services Act; Art. 6(1)(f): keeping the service safe |
@@ -80,7 +83,7 @@ We use the following providers, bound by data processing agreements:
 |---|---|---|
 | Hetzner Online GmbH (Germany) | Server and database hosting | Falkenstein, Germany (EU) |
 | Cloudflare, Inc. (USA) — R2 | Storage of receipt photos, avatars and database backups | Buckets in the EU jurisdiction |
-| OVHcloud (OVH SAS, France) — AI Endpoints | Reading the items from a receipt photo, only when you ask for it | Gravelines, France (EU) |
+| OVHcloud (OVH SAS, France) — AI Endpoints | Checking that a receipt photo shows a receipt; reading its items, only when you ask for it | Gravelines, France (EU) |
 | RevenueCat, Inc. (USA) | Tracking purchases of premium access, only when you open the premium screen | USA |
 | Zoho Corporation — ZeptoMail | Sending sign-in code emails | EU data centre |
 | Functional Software, Inc. (USA) — Sentry | Error reports | EU region (Germany) |
@@ -90,7 +93,7 @@ We use the following providers, bound by data processing agreements:
 
 Exchange rates come from the European Central Bank through Frankfurter; we send it no personal data.
 
-**Receipt reading.** OVHcloud states that it does not store or share the data sent to its AI models during or after use.
+**Receipt photos and AI.** OVHcloud states that it does not store or share the data sent to its AI models during or after use.
 
 **Transfers outside the EU.** Cloudflare and Sentry are US companies; our data is stored in the EU, but the company may access it from the US. RevenueCat processes purchase data in the US. Expo, Apple and Google process push tokens and notification text in the US, and Google may process ad data there. These transfers are covered by the EU–US Data Privacy Framework where the provider is certified, and otherwise by the European Commission's standard contractual clauses in the provider's data processing agreement (for Cloudflare: the Cloudflare DPA). You can ask us for a copy of the safeguards.
 
@@ -101,6 +104,7 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 - **Group content:** as long as the group exists. Deleting a group is permanent. Group content stays after you leave a group, another member removes you from it, or you delete your account, because other members' balances depend on it (see [Deleting your account](#delete-account)).
 - **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
 - **Premium access** (trial, purchase, grant): until you delete your account. We then ask RevenueCat to delete its data about you too. Apple and Google keep their own records of the purchase.
+- **Receipt photo checks:** the time, result and usage are deleted after 12 months; the link to the photo goes when the photo is deleted. OVHcloud gets only the copy, and we do not keep it.
 - **Receipt readings:** the items that were read are not stored on our server. Which account a reading came from is deleted after 30 days, or with your account. The time, result and usage, no longer linked to an account, are deleted after 12 months.
 - **Avatars:** deleted with your account or when you replace them.
 - **Reports:** kept, with the copy of the reported text, as the record of the moderation decision; when the reporter's or reported user's account is deleted, the link to that account is removed.

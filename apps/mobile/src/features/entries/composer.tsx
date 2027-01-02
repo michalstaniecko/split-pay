@@ -9,6 +9,7 @@ import { TextInput } from '@/components/text-input';
 import { Icon } from '@/components/icon';
 import { pendingReceipt } from '@/features/photos/pending-receipt';
 import { takeOrPickPhoto } from '@/features/photos/pick-photo';
+import { useReceiptCheckConsent } from '@/features/photos/receipt-check-consent';
 import { cleanAmountInput } from './amount-input';
 import { useComposerDraft } from './composer-store';
 import { useCreateEntry } from './entries-query';
@@ -44,10 +45,12 @@ export function Composer({
   const digits = minorUnitDigits(group.baseCurrency);
   const canSend = canSendComposer(draft, digits) && myMemberId !== null && !createEntry.isPending;
 
+  const askForConsent = useReceiptCheckConsent();
   const [takingPhoto, setTakingPhoto] = useState(false);
   const takeReceipt = async () => {
     setTakingPhoto(true);
     try {
+      if (!(await askForConsent())) return;
       const result = await takeOrPickPhoto({ maxDimension: RECEIPT_MAX_DIMENSION });
       if (result.status !== 'picked') return;
       pendingReceipt.set(group.id, result.photo);

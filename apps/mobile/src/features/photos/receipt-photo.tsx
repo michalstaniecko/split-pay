@@ -10,8 +10,8 @@ import { receiptsQuery } from './photos-query';
 
 /**
  * The receipt photo in the entry detail sheet; tap opens the full-screen
- * viewer. A receipt an admin removed after a report says so; nothing for an
- * entry without a receipt.
+ * viewer. A receipt an admin removed after a report says so, and so does my
+ * photo waiting for an admin (ADR-0038); nothing for an entry without a receipt.
  */
 export function ReceiptPhoto({ groupId, entryId }: { groupId: string; entryId: string }) {
   const { t } = useLingui();
@@ -50,6 +50,11 @@ export function ReceiptPhoto({ groupId, entryId }: { groupId: string; entryId: s
           transition={150}
         />
       </Pressable>
+      {receipt.underReview ? (
+        <Text style={styles.muted}>
+          {t`To zdjęcie nie wygląda na paragon, więc przekazaliśmy je do moderatora. Do czasu decyzji jest widoczne w grupie.`}
+        </Text>
+      ) : null}
     </View>
   );
 }

@@ -50,6 +50,11 @@ export interface AppDeps {
   storage?: ObjectStorage;
   /** Reads receipt lines (ADR-0036); off when omitted, and `receiptReading` in `/flags` says so. */
   receiptReader?: ReceiptReader;
+  /**
+   * Whether `startReceiptCheckJob` checks new receipt photos (ADR-0038); off when omitted, and
+   * `receiptCheck` in `/flags` says so.
+   */
+  receiptCheck?: boolean;
   /** Where admins send approved feedback; they can only read and dismiss it when omitted. */
   issueTracker?: IssueTracker;
   /** Daily limits of receipt readings; `defaultReadingLimits` when omitted. */
@@ -84,6 +89,7 @@ export const createApp = ({
   flags = defaultFeatureFlags,
   storage,
   receiptReader,
+  receiptCheck = false,
   issueTracker,
   readingLimits = defaultReadingLimits,
   premiumSales,
@@ -97,7 +103,7 @@ export const createApp = ({
   const requireUser = createRequireUser(auth, db);
   const requireAdmin = createRequireAdmin(adminEmails);
   const canReadReceipts = storage !== undefined && receiptReader !== undefined;
-  const servedFlags: FeatureFlags = { ...flags, receiptReading: canReadReceipts, premium: premiumSales !== undefined };
+  const servedFlags: FeatureFlags = { ...flags, receiptReading: canReadReceipts, receiptCheck, premium: premiumSales !== undefined };
   const onPurchaseError = (error: unknown) => errorReporter?.captureJob(error, 'premium');
   // The admin panel on the web (ADR-0028): only the web origins, with the session cookie.
   const webCorsFor = (allowMethods: string[]) =>
@@ -200,6 +206,7 @@ export const createApp = ({
           receiptReader,
           readingLimits,
           flags: servedFlags,
+          receiptCheck,
           onReadingError: (error) => errorReporter?.captureJob(error, 'receipt-reading'),
         }),
       )
@@ -230,7 +237,7 @@ export const createApp = ({
       )
       .route(
         '/admin/ai-usage',
-        adminAiUsageRoutes({ db, requireUser, requireAdmin, enabled: canReadReceipts, limits: readingLimits }),
+        adminAiUsageRoutes({ db, requireUser, requireAdmin, enabled: canReadReceipts, limits: readingLimits, receiptCheck }),
       )
       .route('/admin/premium', adminPremiumRoutes({ db, requireUser, requireAdmin }))
       .route('/admin/notices', adminNoticeRoutes({ db, requireUser, requireAdmin }))

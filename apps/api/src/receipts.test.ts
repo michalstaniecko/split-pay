@@ -74,7 +74,7 @@ describe('receipt photos (ADR-0006)', () => {
 
     const seen = await parseResponse(list(bartek));
     expect(seen.receipts).toEqual([
-      { photoId: issued.photoId, entryId, url: expect.stringContaining(storage.keyOf(issued.upload)) },
+      { photoId: issued.photoId, entryId, url: expect.stringContaining(storage.keyOf(issued.upload)), check: null },
     ]);
     const expiresIn = new Date(seen.expiresAt).getTime() - Date.now();
     expect(expiresIn).toBeGreaterThan(0);

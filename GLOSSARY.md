@@ -78,6 +78,10 @@ _Avoid_: Dashboard, back office
 A vision model proposing the receipt lines of a receipt photo. Always asked for by a user, always checked by a person, never saved by the API.
 _Avoid_: OCR, scan, import
 
+**Receipt check** (PL: Sprawdzanie zdjęć):
+A vision model telling whether a receipt photo shows a receipt, for every receipt photo attached to an entry. It only files a report for an admin; it never hides or removes a photo.
+_Avoid_: Moderation (that is what admins do), scan, verification (an upload is verified: size and type)
+
 **Receipt line** (PL: Pozycja):
 One purchased item on a receipt, with what is to pay for it after its discount, its name and its place on the photo.
 _Avoid_: Row, product, entry (an entry is an expense, income or settlement)
@@ -87,7 +91,7 @@ The part of a receipt's total that no amount on the photo gives to a member. Spl
 _Avoid_: Rest, remainder, common part (the split mode's name for it once saved)
 
 **Report** (PL: Zgłoszenie):
-A signed-in member's complaint about a photo, an entry (title), a member (name) or a group (name, emoji), with a reason and a snapshot of the reported text, sent to the admin panel. The reported user is not told.
+A signed-in member's complaint about a photo, an entry (title), a member (name) or a group (name, emoji), with a reason and a snapshot of the reported text, sent to the admin panel. The receipt check files one as well, without a reporter. The reported user is not told.
 _Avoid_: Flag, complaint, ticket
 
 **Feedback** (PL: Opinia):

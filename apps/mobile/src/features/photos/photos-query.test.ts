@@ -75,3 +75,24 @@ describe('photos removed by a moderator', () => {
     expect(await openScreen(client, myAvatarQuery())).toBeNull();
   });
 });
+
+describe('the receipt check (ADR-0038)', () => {
+  const receipts = (check: 'pending' | 'under_review' | null) =>
+    json({ receipts: [{ entryId: ENTRY, photoId: PHOTO, url: URL, check }], removedByReport: [], expiresAt: '' });
+
+  it('asks again within seconds only while the result is pending, and tells when an admin is to decide', async () => {
+    const client = new QueryClient();
+    const options = receiptsQuery(GROUP);
+    const refreshMs = () => {
+      const query = client.getQueryCache().find({ queryKey: options.queryKey });
+      return typeof options.refetchInterval === 'function' ? options.refetchInterval(query as never) : options.refetchInterval;
+    };
+    photoApi.receipts.mockResolvedValueOnce(receipts('pending'));
+    expect((await openScreen(client, options))?.get(ENTRY)).toMatchObject({ underReview: false });
+    expect(refreshMs()).toBe(5_000);
+
+    photoApi.receipts.mockResolvedValueOnce(receipts('under_review'));
+    expect((await openScreen(client, options))?.get(ENTRY)).toMatchObject({ underReview: true });
+    expect(refreshMs()).toBeGreaterThan(60_000);
+  });
+});
