@@ -1,19 +1,20 @@
 import { useLingui } from '@lingui/react/macro';
 import { themeName } from '@split-pay/ui';
 import { useQuery } from '@tanstack/react-query';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScopedTheme, StyleSheet, useUnistyles } from 'react-native-unistyles';
 import { ReportLink } from '@/components/report-link';
-import { photoCacheKey } from '@/features/photos/member-avatar';
+import { ASSUMED_PHOTO_SIZE } from '@/features/photos/photo-view';
 import { receiptsQuery } from '@/features/photos/photos-query';
+import { ZoomablePhoto } from '@/features/photos/zoomable-photo';
 import { closeSheet } from '@/lib/close-sheet';
 
 /**
  * Full-screen receipt viewer (from the entry detail sheet): the whole photo
- * on black, pinch to zoom (iOS scroll view zoom), "Zamknij", and "Zgłoś
+ * on black, zoomed with two fingers or a double tap, "Zamknij", and "Zgłoś
  * zdjęcie" at the bottom (#27, #243).
  */
 export default function ReceiptViewer() {
@@ -23,27 +24,21 @@ export default function ReceiptViewer() {
   const { groupId, entryId } = useLocalSearchParams<{ groupId: string; entryId: string }>();
   const receipts = useQuery(receiptsQuery(groupId));
   const receipt = receipts.data?.get(entryId);
+  const [photoSize, setPhotoSize] = useState(ASSUMED_PHOTO_SIZE);
 
   return (
     <View style={styles.container}>
       {receipts.isPending ? (
         <ActivityIndicator style={styles.center} color="#FFFFFF" />
       ) : receipt ? (
-        <ScrollView
-          style={styles.container}
-          contentContainerStyle={styles.zoom}
-          maximumZoomScale={4}
-          minimumZoomScale={1}
-          centerContent
-          showsHorizontalScrollIndicator={false}
-          showsVerticalScrollIndicator={false}>
-          <Image
-            source={{ uri: receipt.url, cacheKey: photoCacheKey(receipt.url) }}
-            style={styles.photo}
-            contentFit="contain"
-            accessibilityLabel={t`Zdjęcie paragonu`}
-          />
-        </ScrollView>
+        <ZoomablePhoto
+          uri={receipt.url}
+          photoSize={photoSize}
+          onPhotoSize={setPhotoSize}
+          fit="whole"
+          doubleTapZooms
+          accessibilityLabel={t`Zdjęcie paragonu`}
+        />
       ) : (
         <Text style={[styles.center, styles.text]}>{t`Nie udało się wczytać zdjęcia paragonu.`}</Text>
       )}
@@ -74,13 +69,6 @@ const styles = StyleSheet.create((theme) => ({
   container: {
     flex: 1,
     backgroundColor: '#000000',
-  },
-  zoom: {
-    flexGrow: 1,
-  },
-  photo: {
-    flex: 1,
-    width: '100%',
   },
   center: {
     flex: 1,
