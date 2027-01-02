@@ -5,7 +5,7 @@ import type { Exchange, ReleaseRecording } from './exchange';
 import { playScenario } from './scenario';
 
 /** Routes no installed store build depends on: the web is deployed together with the API, and the rest is not the app's. */
-const NOT_USED_BY_STORE_BUILDS = [/ \/admin\//, / \/public\//, / \/og\//, / \/health$/, / \/version$/, /^GET \/groups\/:groupId\/entries$/];
+const NOT_USED_BY_STORE_BUILDS = [/ \/admin\//, / \/public\//, / \/webhooks\//, / \/og\//, / \/health$/, / \/version$/, /^GET \/groups\/:groupId\/entries$/];
 
 interface Route {
   method: string;

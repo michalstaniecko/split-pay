@@ -79,8 +79,15 @@ function AdminLogCard({ entry }: { entry: AdminLogEntry }) {
     'feedback.send': t`Wysłanie opinii do GitHub`,
     'feedback.dismiss': t`Odrzucenie opinii`,
   };
-  const label = (labels as Record<string, string | undefined>)[entry.action] ?? entry.action;
   const details = adminLogDetails(entry);
+  const premiumLabels = {
+    'entitlement.grant': t`Przyznanie Premium`,
+    'entitlement.revoke': t`Odebranie Premium`,
+  };
+  const label =
+    'entitlement' in details && details.entitlement === 'premium'
+      ? premiumLabels[details.action]
+      : ((labels as Record<string, string | undefined>)[entry.action] ?? entry.action);
   const email = adminLogTargetEmail(entry);
   const target = (() => {
     switch (details.action) {

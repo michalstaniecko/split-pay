@@ -19,12 +19,18 @@ export interface FeatureFlags {
    * (ADR-0038): the app asks for consent first. Set by the API, like `receiptReading`.
    */
   receiptCheck: boolean;
+  /**
+   * Premium features need premium access (ADR-0037); off, everyone has them. Not
+   * set by hand: the API turns it on when it can check purchases.
+   */
+  premium: boolean;
 }
 
 export const defaultFeatureFlags: Readonly<FeatureFlags> = Object.freeze({
   ads: false,
   receiptReading: false,
   receiptCheck: false,
+  premium: false,
 });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

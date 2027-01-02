@@ -39,6 +39,12 @@ describe('shouldShowAds', () => {
     );
   });
 
+  it('shows no ads to a User with premium access (ADR-0037)', () => {
+    expect(shouldShowAds({ buildEnabled: true, flags: on, viewer: { kind: 'user', entitlements: ['premium'] } })).toBe(
+      false,
+    );
+  });
+
   it('shows no ads to a User whose entitlements are still unknown', () => {
     expect(shouldShowAds({ buildEnabled: true, flags: on, viewer: { kind: 'user', entitlements: undefined } })).toBe(
       false,

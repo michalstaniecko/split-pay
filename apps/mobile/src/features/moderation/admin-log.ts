@@ -25,14 +25,16 @@ export interface RemovedGrant {
   expiresAt: string | null;
 }
 
+export type LoggedEntitlement = 'ad_free' | 'premium';
+
 /** What an entry changed, by action. `unknown`: an action this app version doesn't know. */
 export type AdminLogDetails =
   | { action: 'photo.delete'; photoKind: 'receipt' | 'avatar' | null; closedReports: number }
   | { action: 'report.dismiss' }
   | { action: 'user.block'; reason: string | null }
   | { action: 'user.unblock'; removedBlock: RemovedBlock | null }
-  | { action: 'entitlement.grant'; expiresAt: string | null }
-  | { action: 'entitlement.revoke'; removedGrant: RemovedGrant | null }
+  | { action: 'entitlement.grant'; entitlement: LoggedEntitlement; expiresAt: string | null }
+  | { action: 'entitlement.revoke'; entitlement: LoggedEntitlement; removedGrant: RemovedGrant | null }
   /** A notice created, changed or ended (#240): its English title after the action. */
   | { action: 'notice'; title: string | null }
   /** Feedback sent to GitHub: the issue made from it. */
@@ -49,6 +51,8 @@ function noticeTitle(notice: unknown): string | null {
   const english = isRecord(text) ? text.en : null;
   return isRecord(english) ? str(english.title) : null;
 }
+
+const loggedEntitlement = (value: unknown): LoggedEntitlement => (value === 'premium' ? 'premium' : 'ad_free');
 
 export function adminLogDetails(entry: AdminLogEntryInput): AdminLogDetails {
   const d = entry.details;
@@ -69,11 +73,12 @@ export function adminLogDetails(entry: AdminLogEntryInput): AdminLogDetails {
       };
     }
     case 'entitlement.grant':
-      return { action: 'entitlement.grant', expiresAt: str(d.expiresAt) };
+      return { action: 'entitlement.grant', entitlement: loggedEntitlement(d.entitlement), expiresAt: str(d.expiresAt) };
     case 'entitlement.revoke': {
       const g = d.grant;
       return {
         action: 'entitlement.revoke',
+        entitlement: loggedEntitlement(d.entitlement),
         removedGrant: isRecord(g)
           ? { grantedBy: str(g.grantedBy), grantedAt: str(g.grantedAt), expiresAt: str(g.expiresAt) }
           : null,

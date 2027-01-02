@@ -22,13 +22,15 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 
 **Receipt reading.** If you tap **Read the amounts** on a receipt photo, we send that photo in full size, the app language and the currency of the entry to OVHcloud, where an AI model reads the items, their prices and their place on the photo. We do not send your name, your email address or the names of group members, but the photo shows everything printed on the receipt, such as the shop, the date or the last digits of a card. The photo is not read until you tap, and you can always type the amounts in yourself. The items that were read are shown on your device and are not stored on our server; the expense keeps only the amount per person. We store when and from which account a reading was requested, whether it succeeded, and the model name and usage (number of tokens), to apply the daily limits, detect abuse and control costs.
 
+**Premium access.** Whether you have it and why (free trial, purchase or a grant by an administrator), which product you bought, and when the access started and ends. When you open the **Tabwick Premium** screen, the app connects to RevenueCat, which tracks purchases for us: it gets the internal ID of your account, your IP address, information about the device and app, and the purchases made with your App Store or Google Play account in Tabwick. We do not send it your name or email address. Apple or Google takes the payment; we never see your card details.
+
 **Payout details.** If you enter them in your Profile: a bank account number and a BLIK phone number.
 
 **Pinned people.** If you pin someone on the **People** screen, to see your balance with them across the groups you share: which user you pinned and when. Only you see it in the app; the person you pinned is not notified.
 
 **Notifications.** If you allow push notifications: your device's push token, its platform (iOS or Android) and the app language, plus your notification settings.
 
-**Reports and moderation.** If you report a photo, an entry, a member or a group: the reason, any details you write, who reported it, which account added the content, and for text a copy of what was reported (an entry's title, a member's name, or a group's name and emoji) as it was at that moment. If an account is blocked: its email address, the reason, which administrator blocked it and when. Every action of our administrators (removing a photo, removing reported text from an entry, member or group, dismissing a report, blocking or unblocking an account, granting or removing ad-free) is recorded in an action log: which administrator, what they did, to which account, photo or report, and the details, such as the reason for a block, the removed text or the email address of the account concerned. When an administrator removes reported text, it is also removed from the group's change history.
+**Reports and moderation.** If you report a photo, an entry, a member or a group: the reason, any details you write, who reported it, which account added the content, and for text a copy of what was reported (an entry's title, a member's name, or a group's name and emoji) as it was at that moment. If an account is blocked: its email address, the reason, which administrator blocked it and when. Every action of our administrators (removing a photo, removing reported text from an entry, member or group, dismissing a report, blocking or unblocking an account, granting or removing ad-free or premium access) is recorded in an action log: which administrator, what they did, to which account, photo or report, and the details, such as the reason for a block, the removed text or the email address of the account concerned. When an administrator removes reported text, it is also removed from the group's change history.
 
 **Feedback.** If you send feedback from your Profile: its kind and text, your account, the app version and platform, and when you sent it. An administrator can publish the text as an issue in the app's repository on GitHub, where anyone can read it. We add the app version and platform to it, but not your name or email address. Please don't put personal data in it.
 
@@ -38,7 +40,7 @@ The controller of your personal data is iHumbak.website Michal Staniecko, ul. Ba
 
 **Device permissions.** The app asks for the camera and photo library only when you take or pick a receipt photo or avatar.
 
-**Ads.** The iOS and Android apps show ads from Google AdMob. To show them, Google processes device identifiers (the advertising ID on Android; on iOS the IDFA, only if you allow tracking when the system asks), your IP address, device and app information (such as the device model, system version and app version) and ad interaction data (which ads were shown and whether you tapped them). People using the app without an account see ads, and so do signed-in users unless their account is ad-free. Ad-free users see no ads, and the group preview on the web shows none. We do not pass your email address, name or group content to Google.
+**Ads.** The iOS and Android apps show ads from Google AdMob. To show them, Google processes device identifiers (the advertising ID on Android; on iOS the IDFA, only if you allow tracking when the system asks), your IP address, device and app information (such as the device model, system version and app version) and ad interaction data (which ads were shown and whether you tapped them). People using the app without an account see ads, and so do signed-in users unless their account is ad-free or has premium access. Those users see no ads, and the group preview on the web shows none. We do not pass your email address, name or group content to Google.
 
 We do not use analytics and we do not sell your data. Apart from the ads described above, there is no tracking.
 
@@ -56,6 +58,7 @@ We do not use analytics and we do not sell your data. Apart from the ads describ
 |---|---|---|
 | Providing the app: account, sign-in, groups, balances, sync, notifications | Account, group content, photos, payout details, pinned people, sessions, push tokens | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
 | Reading the items from a receipt photo, when you ask for it | The receipt photo, app language, currency | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
+| The free trial, the purchase of premium access and restoring it | Premium access, purchases | Art. 6(1)(b): performance of the contract (the [terms of service](/terms)) |
 | Checking that receipt photos show receipts, and review by an administrator | A small copy of the receipt photo, the account that added it, time and result of the check | Art. 6(1)(f): our legitimate interest in keeping unsuitable photos out of the service |
 | Limits on receipt readings, detecting abuse and controlling costs | Account, time, result and usage of readings | Art. 6(1)(f): our legitimate interest in protecting the service from abuse and excessive costs |
 | Security of the service, preventing abuse, fixing errors | Sessions (IP address, user agent), error reports | Art. 6(1)(f): our legitimate interest in a secure and working service |
@@ -81,6 +84,7 @@ We use the following providers, bound by data processing agreements:
 | Hetzner Online GmbH (Germany) | Server and database hosting | Falkenstein, Germany (EU) |
 | Cloudflare, Inc. (USA) — R2 | Storage of receipt photos, avatars and database backups | Buckets in the EU jurisdiction |
 | OVHcloud (OVH SAS, France) — AI Endpoints | Checking that a receipt photo shows a receipt; reading its items, only when you ask for it | Gravelines, France (EU) |
+| RevenueCat, Inc. (USA) | Tracking purchases of premium access, only when you open the premium screen | USA |
 | Zoho Corporation — ZeptoMail | Sending sign-in code emails | EU data centre |
 | Functional Software, Inc. (USA) — Sentry | Error reports | EU region (Germany) |
 | Expo (650 Industries, Inc., USA) | Delivering push notifications, via Apple Push Notification service and Firebase Cloud Messaging (Google) | USA |
@@ -91,7 +95,7 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 
 **Receipt photos and AI.** OVHcloud states that it does not store or share the data sent to its AI models during or after use.
 
-**Transfers outside the EU.** Cloudflare and Sentry are US companies; our data is stored in the EU, but the company may access it from the US. Expo, Apple and Google process push tokens and notification text in the US, and Google may process ad data there. These transfers are covered by the EU–US Data Privacy Framework where the provider is certified, and otherwise by the European Commission's standard contractual clauses in the provider's data processing agreement (for Cloudflare: the Cloudflare DPA). You can ask us for a copy of the safeguards.
+**Transfers outside the EU.** Cloudflare and Sentry are US companies; our data is stored in the EU, but the company may access it from the US. RevenueCat processes purchase data in the US. Expo, Apple and Google process push tokens and notification text in the US, and Google may process ad data there. These transfers are covered by the EU–US Data Privacy Framework where the provider is certified, and otherwise by the European Commission's standard contractual clauses in the provider's data processing agreement (for Cloudflare: the Cloudflare DPA). You can ask us for a copy of the safeguards.
 
 ## How long we keep it
 
@@ -99,6 +103,7 @@ Exchange rates come from the European Central Bank through Frankfurter; we send 
 - **Pinned people:** until you unpin them, or until your account or theirs is deleted.
 - **Group content:** as long as the group exists. Deleting a group is permanent. Group content stays after you leave a group, another member removes you from it, or you delete your account, because other members' balances depend on it (see [Deleting your account](#delete-account)).
 - **Receipt photos:** deleted 365 days after the group is archived. Photos of deleted groups, and uploads never attached to an entry or set as an avatar within a day, are removed by a daily job.
+- **Premium access** (trial, purchase, grant): until you delete your account. We then ask RevenueCat to delete its data about you too. Apple and Google keep their own records of the purchase.
 - **Receipt photo checks:** the time, result and usage are deleted after 12 months; the link to the photo goes when the photo is deleted. OVHcloud gets only the copy, and we do not keep it.
 - **Receipt readings:** the items that were read are not stored on our server. Which account a reading came from is deleted after 30 days, or with your account. The time, result and usage, no longer linked to an account, are deleted after 12 months.
 - **Avatars:** deleted with your account or when you replace them.
@@ -129,14 +134,14 @@ If your account is blocked, the **Account blocked** screen also lets you delete 
 
 Email [privacy@tabwick.app](mailto:privacy@tabwick.app) **from the email address of your account**, with the subject "Delete my account" and the option you want (with or without your name). The address you write from confirms that the account is yours; if you can't write from it, we may ask for another way to confirm. We delete the account within 30 days, usually much sooner, and confirm by email.
 
-**What is deleted** (both options): your email address (unless your account is blocked, see below), sign-in data, avatar (including the file), sessions, pending sign-in codes, payout details, push tokens, notification settings, the people you pinned and other users' pins of you.
+**What is deleted** (both options): your email address (unless your account is blocked, see below), sign-in data, avatar (including the file), sessions, pending sign-in codes, payout details, push tokens, notification settings, premium access, the people you pinned and other users' pins of you.
 
 **What stays:** in each of your groups you remain as a **member without an account**, so the expenses, settlements, balances and receipt photos you added stay in place and the other members' balances remain correct. With **Delete account** the member keeps your current name, so your friends still know who it is. With **Delete account and my name from groups** your name is also removed from members, claims and the change history, and everyone sees "Deleted user" instead. Like any member without an account, that member can later be renamed or claimed by someone in the group.
 
 **Retention after deletion:** receipt photos follow the rule above (365 days after the group is archived, or sooner if the group is deleted). Two moderation records may keep your email address after deletion, on the basis of our legitimate interest (Art. 6(1)(f) GDPR):
 
 - **If your account is blocked**, we keep the block: your email address, the reason, which administrator blocked it and when. This stops a blocked user from returning by deleting the account and signing up again: a new account with the same email address starts out blocked. We keep the block for as long as it is active and delete it, with the email address, when we lift it. You can contest a block as described in the [terms of service](/terms).
-- **The administrator action log** keeps entries about actions concerning your account (for example a block, an unblock or an ad-free grant, with your email address), for 12 months from each entry. Then they are deleted automatically.
+- **The administrator action log** keeps entries about actions concerning your account (for example a block, an unblock, or a grant of ad-free or premium access, with your email address), for 12 months from each entry. Then they are deleted automatically.
 
 Copies in database backups disappear when the backups expire, at most 7 days after deletion. Local groups on your device are not affected; they disappear when you delete the app.
 

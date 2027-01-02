@@ -5,12 +5,12 @@ import { Platform, ScrollView, Text, useWindowDimensions, View } from 'react-nat
 import { StyleSheet } from 'react-native-unistyles';
 import { Button } from '@/components/button';
 import { FeedbackSection } from '@/features/feedback/feedback-section';
-import { AdFreeSection } from '@/features/moderation/ad-free-section';
 import { AdminLogSection } from '@/features/moderation/admin-log-section';
 import { AdminMenuList, AdminSidebar } from '@/features/moderation/admin-menu';
 import { type AdminSection, adminSectionOf, fitsAdminSidebar } from '@/features/moderation/admin-sections';
 import { AiUsageSection } from '@/features/moderation/ai-usage-section';
 import { BlockedAccountsSection } from '@/features/moderation/blocked-accounts-section';
+import { AdFreeSection, PremiumSection } from '@/features/moderation/entitlement-grants-section';
 import { NoticesSection } from '@/features/moderation/notices-section';
 import { ReportsSection } from '@/features/moderation/reports-section';
 import { useAdminSectionLabels } from '@/features/moderation/use-admin-menu';
@@ -92,6 +92,8 @@ function SectionContent({ section, account }: OpenSection) {
       return <FeedbackSection />;
     case 'blocked':
       return <BlockedAccountsSection onShowInLog={openAccountLog} />;
+    case 'premium':
+      return <PremiumSection />;
     case 'ad-free':
       return <AdFreeSection />;
     case 'notices':

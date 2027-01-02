@@ -22,13 +22,15 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 
 **Odczyt paragonu.** Jeśli przy zdjęciu paragonu stukniesz **Odczytaj kwoty**, wyślemy to zdjęcie w pełnym rozmiarze, język aplikacji i walutę wpisu do OVHcloud, gdzie model AI odczyta pozycje, ich ceny i położenie na zdjęciu. Nie wysyłamy Twojej nazwy, adresu e-mail ani nazw członków grupy, ale na zdjęciu widać wszystko, co wydrukowano na paragonie, np. sklep, datę albo ostatnie cyfry karty. Przed stuknięciem nie odczytujemy zdjęcia, a kwoty zawsze możesz wpisać ręcznie. Odczytane pozycje widać na Twoim urządzeniu i nie zapisujemy ich na naszym serwerze; w wydatku zostają tylko kwoty na osobę. Zapisujemy, kiedy i z jakiego konta poproszono o odczyt, czy się udał, oraz nazwę modelu i zużycie (liczbę tokenów), żeby stosować dzienne limity, wykrywać nadużycia i kontrolować koszty.
 
+**Dostęp premium.** Czy go masz i skąd (okres próbny, zakup albo przyznanie przez administratora), który produkt kupiono oraz kiedy dostęp się zaczął i kiedy się kończy. Gdy otworzysz ekran **Tabwick Premium**, aplikacja łączy się z RevenueCat, który w naszym imieniu śledzi zakupy: dostaje wewnętrzny identyfikator Twojego konta, adres IP, informacje o urządzeniu i aplikacji oraz zakupy zrobione w Tabwick z Twojego konta App Store lub Google Play. Nie przekazujemy mu Twojej nazwy ani adresu e-mail. Płatność przyjmuje Apple lub Google; danych Twojej karty nigdy nie widzimy.
+
 **Dane do spłaty.** Jeśli podasz je w Profilu: numer konta bankowego i numer telefonu do BLIK.
 
 **Przypięte osoby.** Jeśli na ekranie **Osoby** przypniesz kogoś, żeby widzieć saldo z tą osobą we wszystkich wspólnych grupach: kogo i kiedy przypięto. W aplikacji widzisz to tylko Ty; przypięta osoba nie dostaje powiadomienia.
 
 **Powiadomienia.** Jeśli zgodzisz się na powiadomienia push: token powiadomień urządzenia, jego system (iOS lub Android) i język aplikacji oraz Twoje ustawienia powiadomień.
 
-**Zgłoszenia i moderacja.** Jeśli zgłosisz zdjęcie, wpis, członka lub grupę: powód, ewentualny opis, kto zgłosił, które konto dodało treść, a w przypadku tekstu – kopię zgłoszonej treści (tytułu wpisu, nazwy członka albo nazwy i emoji grupy) z chwili zgłoszenia. Jeśli konto zostanie zablokowane: jego adres e-mail, powód, który administrator je zablokował i kiedy. Każde działanie naszych administratorów (usunięcie zdjęcia, usunięcie zgłoszonego tekstu z wpisu, członka lub grupy, odrzucenie zgłoszenia, zablokowanie lub odblokowanie konta, przyznanie lub odebranie konta bez reklam) zapisujemy w dzienniku działań: który administrator, co zrobił, w odniesieniu do jakiego konta, zdjęcia lub zgłoszenia, oraz szczegóły, np. powód blokady, usunięty tekst albo adres e-mail konta, którego to dotyczyło. Gdy administrator usuwa zgłoszony tekst, znika on także z historii zmian grupy.
+**Zgłoszenia i moderacja.** Jeśli zgłosisz zdjęcie, wpis, członka lub grupę: powód, ewentualny opis, kto zgłosił, które konto dodało treść, a w przypadku tekstu – kopię zgłoszonej treści (tytułu wpisu, nazwy członka albo nazwy i emoji grupy) z chwili zgłoszenia. Jeśli konto zostanie zablokowane: jego adres e-mail, powód, który administrator je zablokował i kiedy. Każde działanie naszych administratorów (usunięcie zdjęcia, usunięcie zgłoszonego tekstu z wpisu, członka lub grupy, odrzucenie zgłoszenia, zablokowanie lub odblokowanie konta, przyznanie lub odebranie konta bez reklam lub dostępu premium) zapisujemy w dzienniku działań: który administrator, co zrobił, w odniesieniu do jakiego konta, zdjęcia lub zgłoszenia, oraz szczegóły, np. powód blokady, usunięty tekst albo adres e-mail konta, którego to dotyczyło. Gdy administrator usuwa zgłoszony tekst, znika on także z historii zmian grupy.
 
 **Opinie.** Jeśli wyślesz opinię z Profilu: jej rodzaj i treść, Twoje konto, wersję aplikacji i system oraz czas wysłania. Administrator może opublikować treść jako zgłoszenie (issue) w repozytorium aplikacji w serwisie GitHub, gdzie każdy może ją przeczytać. Dopisujemy do niej wersję aplikacji i system, ale nie Twoją nazwę ani adres e-mail. Nie wpisuj w opinii danych osobowych.
 
@@ -38,7 +40,7 @@ Administratorem Twoich danych osobowych jest iHumbak.website Michal Staniecko, u
 
 **Uprawnienia urządzenia.** Aplikacja prosi o dostęp do aparatu i galerii zdjęć tylko wtedy, gdy robisz lub wybierasz zdjęcie paragonu albo zdjęcie profilowe.
 
-**Reklamy.** Aplikacje na iOS i Androida wyświetlają reklamy Google AdMob. Aby je pokazać, Google przetwarza identyfikatory urządzenia (identyfikator reklamowy na Androidzie; na iOS identyfikator IDFA – tylko jeśli zezwolisz na śledzenie, gdy system o to zapyta), adres IP, informacje o urządzeniu i aplikacji (np. model urządzenia, wersja systemu i wersja aplikacji) oraz dane o interakcji z reklamami (które reklamy się wyświetliły i czy je dotknięto). Reklamy widzą osoby korzystające z aplikacji bez konta, a także zalogowani użytkownicy, chyba że mają **konto bez reklam**. Na koncie bez reklam nie zobaczysz żadnej reklamy, a podgląd grupy w przeglądarce nie pokazuje reklam. Nie przekazujemy Google Twojego adresu e-mail, nazwy ani zawartości grup.
+**Reklamy.** Aplikacje na iOS i Androida wyświetlają reklamy Google AdMob. Aby je pokazać, Google przetwarza identyfikatory urządzenia (identyfikator reklamowy na Androidzie; na iOS identyfikator IDFA – tylko jeśli zezwolisz na śledzenie, gdy system o to zapyta), adres IP, informacje o urządzeniu i aplikacji (np. model urządzenia, wersja systemu i wersja aplikacji) oraz dane o interakcji z reklamami (które reklamy się wyświetliły i czy je dotknięto). Reklamy widzą osoby korzystające z aplikacji bez konta, a także zalogowani użytkownicy, chyba że mają **konto bez reklam** albo dostęp premium. Wtedy nie zobaczysz żadnej reklamy, a podgląd grupy w przeglądarce nie pokazuje reklam. Nie przekazujemy Google Twojego adresu e-mail, nazwy ani zawartości grup.
 
 Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyżej reklamami nie ma śledzenia.
 
@@ -56,6 +58,7 @@ Nie korzystamy z analityki i nie sprzedajemy Twoich danych. Poza opisanymi wyże
 |---|---|---|
 | Działanie aplikacji: konto, logowanie, grupy, salda, synchronizacja, powiadomienia | Konto, zawartość grup, zdjęcia, dane do spłaty, przypięte osoby, sesje, tokeny powiadomień | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
 | Odczyt pozycji ze zdjęcia paragonu, gdy o niego poprosisz | Zdjęcie paragonu, język aplikacji, waluta | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
+| Okres próbny, zakup dostępu premium i jego przywracanie | Dostęp premium, zakupy | Art. 6 ust. 1 lit. b: wykonanie umowy ([regulamin](/pl/terms)) |
 | Sprawdzanie, czy zdjęcia paragonów przedstawiają paragony, i ocena przez administratora | Mała kopia zdjęcia paragonu, konto, które je dodało, czas i wynik sprawdzenia | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w tym, by w usłudze nie było nieodpowiednich zdjęć |
 | Limity odczytów paragonów, wykrywanie nadużyć i kontrola kosztów | Konto, czas, wynik i zużycie odczytów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes, czyli ochrona usługi przed nadużyciami i nadmiernymi kosztami |
 | Bezpieczeństwo usługi, zapobieganie nadużyciom, naprawianie błędów | Sesje (adres IP, identyfikator klienta), raporty błędów | Art. 6 ust. 1 lit. f: nasz prawnie uzasadniony interes w bezpiecznej i sprawnej usłudze |
@@ -81,6 +84,7 @@ Korzystamy z poniższych dostawców, związanych z nami umowami powierzenia prze
 | Hetzner Online GmbH (Niemcy) | Serwer i baza danych | Falkenstein, Niemcy (UE) |
 | Cloudflare, Inc. (USA) – R2 | Przechowywanie zdjęć paragonów, zdjęć profilowych i kopii zapasowych bazy | Zasobniki w jurysdykcji UE |
 | OVHcloud (OVH SAS, Francja) – AI Endpoints | Sprawdzanie, czy zdjęcie przedstawia paragon; odczyt pozycji, tylko na Twoją prośbę | Gravelines, Francja (UE) |
+| RevenueCat, Inc. (USA) | Śledzenie zakupów dostępu premium, tylko gdy otworzysz ekran premium | USA |
 | Zoho Corporation – ZeptoMail | Wysyłka e-maili z kodem logowania | Centrum danych w UE |
 | Functional Software, Inc. (USA) – Sentry | Raporty błędów | Region UE (Niemcy) |
 | Expo (650 Industries, Inc., USA) | Dostarczanie powiadomień push, przez Apple Push Notification service i Firebase Cloud Messaging (Google) | USA |
@@ -91,7 +95,7 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 
 **Zdjęcia paragonów i AI.** OVHcloud deklaruje, że nie przechowuje ani nie udostępnia danych wysyłanych do swoich modeli AI, ani w trakcie, ani po ich użyciu.
 
-**Przekazywanie danych poza UE.** Cloudflare i Sentry to firmy amerykańskie; nasze dane są przechowywane w UE, ale firma może mieć do nich dostęp z USA. Expo, Apple i Google przetwarzają tokeny i treść powiadomień w USA, a Google może tam przetwarzać także dane reklamowe. Podstawą tych transferów są Ramy ochrony danych UE–USA (EU–US Data Privacy Framework), jeśli dostawca ma certyfikację, a w pozostałych przypadkach standardowe klauzule umowne Komisji Europejskiej zawarte w umowie powierzenia dostawcy (w przypadku Cloudflare: Cloudflare DPA). Możesz poprosić nas o kopię tych zabezpieczeń.
+**Przekazywanie danych poza UE.** Cloudflare i Sentry to firmy amerykańskie; nasze dane są przechowywane w UE, ale firma może mieć do nich dostęp z USA. RevenueCat przetwarza dane o zakupach w USA. Expo, Apple i Google przetwarzają tokeny i treść powiadomień w USA, a Google może tam przetwarzać także dane reklamowe. Podstawą tych transferów są Ramy ochrony danych UE–USA (EU–US Data Privacy Framework), jeśli dostawca ma certyfikację, a w pozostałych przypadkach standardowe klauzule umowne Komisji Europejskiej zawarte w umowie powierzenia dostawcy (w przypadku Cloudflare: Cloudflare DPA). Możesz poprosić nas o kopię tych zabezpieczeń.
 
 ## Jak długo przechowujemy dane
 
@@ -99,6 +103,7 @@ Kursy walut pobieramy z Europejskiego Banku Centralnego przez serwis Frankfurter
 - **Przypięte osoby:** do odpięcia albo do usunięcia konta Twojego lub przypiętej osoby.
 - **Zawartość grup:** dopóki grupa istnieje. Usunięcie grupy jest nieodwracalne. Zawartość grupy zostaje po Twoim wyjściu z grupy, usunięciu Cię z niej przez innego członka lub usunięciu konta, bo zależą od niej salda pozostałych członków (zob. [Usuwanie konta](#delete-account)).
 - **Zdjęcia paragonów:** usuwamy je 365 dni po zarchiwizowaniu grupy. Zdjęcia z usuniętych grup oraz zdjęcia, które w ciągu doby nie zostały dołączone do wpisu ani ustawione jako zdjęcie profilowe, usuwa codzienne zadanie.
+- **Dostęp premium** (okres próbny, zakup, przyznanie): do usunięcia konta. Prosimy wtedy także RevenueCat o usunięcie danych o Tobie. Apple i Google przechowują własne zapisy o zakupie.
 - **Sprawdzenia zdjęć paragonów:** czas, wynik i zużycie usuwamy po 12 miesiącach, a powiązanie ze zdjęciem znika razem ze zdjęciem. OVHcloud dostaje tylko kopię, której nie przechowujemy.
 - **Odczyty paragonów:** odczytanych pozycji nie przechowujemy na serwerze. Informację, z jakiego konta był odczyt, usuwamy po 30 dniach albo razem z kontem. Czas, wynik i zużycie, już bez powiązania z kontem, usuwamy po 12 miesiącach.
 - **Zdjęcia profilowe:** usuwamy je razem z kontem lub gdy je zmienisz.
@@ -129,14 +134,14 @@ Jeśli Twoje konto jest zablokowane, możesz je usunąć także z ekranu **Konto
 
 Napisz na [privacy@tabwick.app](mailto:privacy@tabwick.app) **z adresu e-mail, na który założone jest konto**, w temacie wpisz „Usunięcie konta” i podaj wybraną opcję (z nazwą lub bez). Adres nadawcy potwierdza, że konto należy do Ciebie; jeśli nie możesz z niego napisać, możemy poprosić o inne potwierdzenie. Usuniemy konto w ciągu 30 dni, zwykle znacznie szybciej, i potwierdzimy to e-mailem.
 
-**Co usuwamy** (w obu opcjach): adres e-mail (chyba że Twoje konto jest zablokowane – zob. niżej), dane logowania, zdjęcie profilowe (razem z plikiem), sesje, niewykorzystane kody logowania, dane do spłaty, tokeny powiadomień, ustawienia powiadomień, listę przypiętych przez Ciebie osób oraz przypięcia Ciebie przez innych.
+**Co usuwamy** (w obu opcjach): adres e-mail (chyba że Twoje konto jest zablokowane – zob. niżej), dane logowania, zdjęcie profilowe (razem z plikiem), sesje, niewykorzystane kody logowania, dane do spłaty, tokeny powiadomień, ustawienia powiadomień, dostęp premium, listę przypiętych przez Ciebie osób oraz przypięcia Ciebie przez innych.
 
 **Co zostaje:** w każdej Twojej grupie zostajesz jako **członek bez konta**, więc dodane przez Ciebie wydatki, spłaty, salda i zdjęcia paragonów zostają na miejscu, a salda pozostałych członków się zgadzają. Przy opcji **Usuń konto** członek zachowuje Twoją obecną nazwę, więc znajomi nadal wiedzą, kto to. Przy opcji **Usuń konto i moją nazwę z grup** usuwamy też Twoją nazwę z członków, przejęć i historii zmian, a wszyscy zobaczą zamiast niej „Usunięte konto”. Jak każdego członka bez konta, osoby z grupy mogą go później przemianować lub przejąć.
 
 **Przechowywanie po usunięciu:** zdjęcia paragonów podlegają zasadzie opisanej wyżej (365 dni po zarchiwizowaniu grupy albo wcześniej, jeśli grupa zostanie usunięta). Twój adres e-mail może pozostać po usunięciu konta w dwóch zapisach dotyczących moderacji, na podstawie naszego prawnie uzasadnionego interesu (art. 6 ust. 1 lit. f RODO):
 
 - **Jeśli Twoje konto jest zablokowane**, zachowujemy blokadę: Twój adres e-mail, powód, który administrator ją nałożył i kiedy. Dzięki temu zablokowany użytkownik nie wróci, usuwając konto i zakładając je od nowa: nowe konto z tym samym adresem e-mail od razu jest zablokowane. Blokadę przechowujemy, dopóki obowiązuje, a gdy ją zdejmujemy, usuwamy ją razem z adresem e-mail. Możesz się od niej odwołać w sposób opisany w [regulaminie](/pl/terms).
-- **Dziennik działań administratorów** zachowuje wpisy o działaniach dotyczących Twojego konta (np. blokadzie, odblokowaniu lub przyznaniu konta bez reklam, wraz z Twoim adresem e-mail) przez 12 miesięcy od dokonania wpisu. Potem są usuwane automatycznie.
+- **Dziennik działań administratorów** zachowuje wpisy o działaniach dotyczących Twojego konta (np. blokadzie, odblokowaniu lub przyznaniu konta bez reklam albo dostępu premium, wraz z Twoim adresem e-mail) przez 12 miesięcy od dokonania wpisu. Potem są usuwane automatycznie.
 
 Kopie w zapasowych kopiach bazy znikają, gdy te kopie wygasną – najpóźniej 7 dni po usunięciu konta. Usunięcie konta nie dotyczy grup lokalnych na Twoim urządzeniu; znikną, gdy usuniesz aplikację.
 

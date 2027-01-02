@@ -18,6 +18,7 @@ export const moderationKeys = {
   reports: () => [...moderationKeys.all, 'reports'] as const,
   blocked: () => [...moderationKeys.all, 'blocked'] as const,
   adFree: () => [...moderationKeys.all, 'adFree'] as const,
+  premium: () => [...moderationKeys.all, 'premium'] as const,
   feedback: () => [...moderationKeys.all, 'feedback'] as const,
   notices: () => [...moderationKeys.all, 'notices'] as const,
   aiUsage: () => [...moderationKeys.all, 'aiUsage'] as const,
@@ -66,6 +67,14 @@ export type AdFreeGrant = Awaited<ReturnType<typeof fetchAdFreeGrants>>[number];
 export const adFreeGrantsQuery = () =>
   queryOptions({ queryKey: moderationKeys.adFree(), queryFn: fetchAdFreeGrants });
 
+const fetchPremiumGrants = async () => (await parseResponse(api.admin.premium.$get())).premium;
+
+/** Premium access (ADR-0037): purchases and admin grants, expired ones too; no trials. */
+export const premiumGrantsQuery = () => queryOptions({ queryKey: moderationKeys.premium(), queryFn: fetchPremiumGrants });
+
+/** A grant of either entitlement as the admin panel shows it. */
+export type EntitlementGrantRow = AdFreeGrant;
+
 const fetchAdminLogPage = async (targetId: string | null, cursor: string | null) =>
   parseResponse(
     api.admin.actions.$get({
@@ -112,6 +121,26 @@ export function adFreeMutations(queryClient: QueryClient) {
   };
 }
 
+/** Granting premium for good and taking a grant back; each refreshes what the ad-free mutations do. */
+export function premiumGrantMutations(queryClient: QueryClient) {
+  const onSuccess = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: moderationKeys.premium() }),
+      queryClient.invalidateQueries({ queryKey: moderationKeys.logs() }),
+      queryClient.invalidateQueries({ queryKey: ['me'] }),
+    ]);
+  return {
+    grant: mutationOptions({
+      mutationFn: (email: string) => parseResponse(api.admin.premium.$post({ json: { email, expiresAt: null } })),
+      onSuccess,
+    }),
+    revoke: mutationOptions({
+      mutationFn: (userId: string) => parseResponse(api.admin.premium[':userId'].$delete({ param: { userId } })),
+      onSuccess,
+    }),
+  };
+}
+
 /** A grant failed because no User has that email (404). */
 export const isUnknownUserEmail = (error: unknown) => error instanceof DetailedError && error.statusCode === 404;
 
@@ -128,7 +157,7 @@ export function blockRefusal(error: unknown): 'admin' | 'self' | undefined {
   return undefined;
 }
 
-/** Admin actions; each refreshes the admin panel's lists (ad-free ones `/me` too). */
+/** Admin actions; each refreshes the admin panel's lists. */
 export function useAdminActions() {
   const queryClient = useQueryClient();
   const onSuccess = () => queryClient.invalidateQueries({ queryKey: moderationKeys.all });
@@ -166,9 +195,6 @@ export function useAdminActions() {
     mutationFn: (groupId: string) => parseResponse(api.admin.groups[':groupId'].redact.$post({ param: { groupId } })),
     onSuccess,
   });
-  const adFree = adFreeMutations(queryClient);
-  const grantAdFree = useMutation(adFree.grant);
-  const revokeAdFree = useMutation(adFree.revoke);
   return {
     removePhoto,
     dismissReport,
@@ -177,7 +203,5 @@ export function useAdminActions() {
     redactEntry,
     redactMember,
     redactGroup,
-    grantAdFree,
-    revokeAdFree,
   };
 }

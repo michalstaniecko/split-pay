@@ -13,7 +13,7 @@ Not every participant will install the app — hence **members without an accoun
 
 - A public product in the App Store and Google Play, but the MVP is designed for "friends" scale — no building scalability up front.
 - From the start we meet store and EU law requirements: privacy policy, terms of service (DSA — reporting procedure), in-app account deletion, content reporting. The privacy policy lists our processors, including Cloudflare (US; DPA, Data Privacy Framework, EU-jurisdiction buckets) and Zoho (ZeptoMail, sign-in code emails; EU data centre).
-- Free, with ads: AdMob in the native app only, gated by a build switch, the remote `ads` flag and the viewer ([ADR-0027](./adr/0027-ads-via-admob-with-entitlements.md); see [Ads](#ads)). **Ad-free users** (users an admin granted the ad-free entitlement) see none. Support via GitHub Sponsors — link **only on the web and in the README**, not in the mobile app (review rejection risk, [ADR-0011](./adr/0011-github-sponsors-outside-the-app.md)). In the app, an "About" section without a clickable payment link.
+- Free, with ads and an optional one-time purchase of **premium access** (see [Premium](#premium)). Ads: AdMob in the native app only, gated by a build switch, the remote `ads` flag and the viewer ([ADR-0027](./adr/0027-ads-via-admob-with-entitlements.md); see [Ads](#ads)). **Ad-free users** (users an admin granted the ad-free entitlement) and users with premium access see none. Support via GitHub Sponsors — link **only on the web and in the README**, not in the mobile app (review rejection risk, [ADR-0011](./adr/0011-github-sponsors-outside-the-app.md)). In the app, an "About" section without a clickable payment link.
 - A simple feature flags mechanism in the code from the start, so paid features can be added without a rebuild. The `ads` flag is a kill switch: turning it off hides ads without a new build.
 
 ## Domain model (summary)
@@ -81,6 +81,7 @@ From the receipt in the expense form (add and edit, expenses only), "Rozpisz kwo
 - The result is an ordinary **common + personal** split, so older app versions show it. The items themselves are not saved: they stay while the form is open.
 - A receipt in another currency switches the entry's currency. A total already typed in the same currency is kept, and the printed one is offered.
 - Limits (`RECEIPT_READING_LIMITS` in `@split-pay/shared`): 20 readings per account and 500 of all accounts together in any 24 hours; the API can be configured otherwise (`RECEIPT_READINGS_*`). Failed readings count. Reading is shown only when the API has a receipt reader (`receiptReading` in `/flags`); typing by hand works without it. Not available in local groups, which have no photos.
+- Reading is a **premium feature**: without premium access the panel says so and opens the premium screen. Typing by hand is free.
 
 ### Income
 
@@ -172,11 +173,23 @@ A fixed, translated list with icons (food, transport, accommodation, alcohol, fu
 ([ADR-0027](./adr/0027-ads-via-admob-with-entitlements.md))
 
 - **Placement**: one anchored adaptive banner at the bottom of the inbox. No banners in the Conversation, entry sheets, Group info, Activity, Stats or the admin panel; no interstitials. The slot stays collapsed until an ad loads and stays hidden after an error.
-- **Who sees them**: only in builds made with ads (`EXPO_PUBLIC_ADS_ENABLED`) and while the `ads` flag is on. People without an account always see them; a user sees none while holding the ad-free entitlement (an **ad-free user**). Until `/me` has answered once, a signed-in user sees no ads.
+- **Who sees them**: only in builds made with ads (`EXPO_PUBLIC_ADS_ENABLED`) and while the `ads` flag is on. People without an account always see them; a user sees none while holding the ad-free entitlement (an **ad-free user**) or premium access. Until `/me` has answered once, a signed-in user sees no ads.
 - **Consent**: Google UMP, gathered only for people who would see ads, after the first render (never blocking startup), retried after a failure. Ads are requested only when UMP allows it. On iOS, ATT is covered by the UMP IDFA explainer.
 - **Privacy options**: when UMP requires the entry, users find it in Profile and people without an account in Settings (the gear in the inbox header).
 - **Admin**: an admin grants or revokes ad-free for a user in the admin panel (permanent grants).
 - **No ads on the web** (group preview).
+
+## Premium
+
+([ADR-0037](./adr/0037-premium-access-one-time-purchase.md))
+
+- **What it gives**: every premium feature (now: receipt reading) and no ads. Later premium features are included.
+- **Price**: one purchase in the App Store or Google Play, no subscription. The price is set in the stores and the app shows it as the store gives it.
+- **Free trial**: 14 days, once per account, started by a tap. Nothing is charged when it ends; premium features lock again and saved expenses stay.
+- **Premium screen**: what premium gives, my access and until when, "Zacznij 14 dni za darmo", "Kup pełny dostęp", "Przywróć zakup". Opened from Profile ("Tabwick Premium") and from a locked premium feature.
+- **Whose it is**: the Tabwick account's, on iOS and Android alike. Needs an account; not sold on the web.
+- **Admin**: the panel's "Premium" section lists purchases and grants, and grants or takes back access by email. Trials are not listed.
+- **Off** until the API has RevenueCat's keys (`premium` in `/flags`): then there is no premium screen and every feature is free.
 
 ## Photos
 
@@ -395,7 +408,6 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 - CSV / PDF export
 - More languages (up to 15+), RTL
 - Recurring expenses (rent)
-- Paid features
 - PhotoDNA
 - Realtime (if it turns out to be needed)
 - Editing from the web for people without an account (if it turns out to be needed)

@@ -2,6 +2,7 @@ import { createTestApp } from '../app';
 import { testDb } from '../db';
 import type { RateDay } from '../../src/rates/source';
 import { syncRates } from '../../src/rates/sync';
+import type { PremiumSales } from '../../src/premium/revenuecat';
 import type { ReceiptReader } from '../../src/receipt-reading/receipt-reader';
 import type { ContractRequest, Exchange, Person } from './exchange';
 
@@ -22,9 +23,21 @@ const receiptReader: ReceiptReader = {
   }),
 };
 
+const premiumSales: PremiumSales = {
+  provider: {
+    premiumPurchaseOf: async () => ({
+      reference: 'revenuecat:tabwick_premium',
+      purchasedAt: new Date('2026-07-10T10:00:00Z'),
+      expiresAt: null,
+    }),
+    forget: async () => undefined,
+  },
+  webhookAuthorization: 'contract-webhook-authorization-secret',
+};
+
 /** The API as an installed app reaches it: over HTTP requests, naming its version (ADR-0033). */
 export async function createContractApp(appVersion: string) {
-  const { app, sentOtps, storage } = createTestApp({ receiptReader });
+  const { app, sentOtps, storage } = createTestApp({ receiptReader, premiumSales });
   await syncRates(testDb.db, { fetchDays: async () => [RATE_DAY] }, RATE_DAY.date);
   const cookies = new Map<Person, string>();
 

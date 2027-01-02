@@ -8,6 +8,7 @@ On a shared receipt everyone pays for their own items. Users want to work that o
 - **The model only proposes.** Its answer is checked and normalised in code: amounts are decimal strings turned into minor units without floats (ADR-0003), a discount is taken off its line, and lines that don't add up to the total are shown to the user, never corrected silently. Nothing is assigned or saved by the model.
 - **The photo is sent only when the user taps "Odczytaj kwoty"**, and the screen says where it goes. The API sends the photo, the language and the currency, never names or ids. (Since [ADR-0038](./0038-receipt-photos-checked-by-a-vision-model.md) a small copy is also sent when a photo is added, to check that it shows a receipt.)
 - **The reading is not stored.** It lives in the open form. The saved expense is an ordinary `commonPlusPersonal` split, so there is no data model change and older app versions show it (ADR-0033). The table `receipt_readings` holds only who asked, when, the outcome, the model and the tokens used, for the limits and the admin panel. The account is removed from a row after 30 days or with the account; the row is deleted after 12 months.
+- **Reading is a premium feature** ([ADR-0037](./0037-premium-access-one-time-purchase.md)); typing by hand is free.
 - **Typing by hand is a full mode, not a fallback screen**: it works offline, without the provider and with receipts the model can't read.
 
 ## Considered Options

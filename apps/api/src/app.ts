@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { AccountDeletion, type AppConfig, defaultFeatureFlags, type FeatureFlags, type MinSupported } from '@split-pay/shared';
+import { AccountDeletion, type AppConfig, activeEntitlements, defaultFeatureFlags, type FeatureFlags, type MinSupported, premiumStatus } from '@split-pay/shared';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { createMiddleware } from 'hono/factory';
@@ -7,7 +7,7 @@ import { logger } from 'hono/logger';
 import { everyVersionSupported, noticesFor } from './app-config';
 import type { Auth } from './auth';
 import type { Db } from './db/client';
-import { entitlementsOf } from './entitlements';
+import { entitlementGrantsOf } from './entitlements';
 import { type ErrorReporter, reportServerErrors } from './error-reporting';
 import { createRequireSupportedVersion, readClientVersion } from './middleware/client-version';
 import { noStore } from './middleware/no-store';
@@ -18,6 +18,7 @@ import { deleteAccount } from './routes/account';
 import { activityRoutes } from './routes/activity';
 import { adminAiUsageRoutes } from './routes/admin-ai-usage';
 import { adminNoticeRoutes } from './routes/admin-notices';
+import { adminPremiumRoutes } from './routes/admin-premium';
 import { adminFeedbackRoutes, feedbackRoutes } from './routes/feedback';
 import { adminRoutes, reportRoutes } from './routes/moderation';
 import { linksRoutes } from './routes/group-links';
@@ -27,9 +28,12 @@ import { openGraphRoutes } from './routes/open-graph';
 import { myPayoutDetailsRoutes } from './routes/payout-details';
 import { myAvatarRoutes } from './routes/photos';
 import { peopleRoutes } from './routes/people';
+import { myPremiumRoutes } from './routes/premium';
 import { publicViewRoutes } from './routes/public-view';
 import { quickBillsRoutes } from './routes/quick-bills';
 import { ratesRoutes } from './routes/rates';
+import { revenueCatWebhookRoutes } from './routes/revenuecat-webhook';
+import type { PremiumSales } from './premium/revenuecat';
 import type { IssueTracker } from './feedback/issue-tracker';
 import { defaultReadingLimits, type ReadingLimits } from './receipt-reading/reading-limits';
 import type { ReceiptReader } from './receipt-reading/receipt-reader';
@@ -55,6 +59,8 @@ export interface AppDeps {
   issueTracker?: IssueTracker;
   /** Daily limits of receipt readings; `defaultReadingLimits` when omitted. */
   readingLimits?: ReadingLimits;
+  /** Selling premium (ADR-0037). When omitted there is no premium: every feature is free, and `premium` in `/flags` says so. */
+  premiumSales?: PremiumSales;
   /** Origin of the web app (`WEB_URL`), where link previews send people; unset until the domain exists. */
   webUrl?: string | undefined;
   /**
@@ -86,6 +92,7 @@ export const createApp = ({
   receiptCheck = false,
   issueTracker,
   readingLimits = defaultReadingLimits,
+  premiumSales,
   webUrl,
   webOrigins = [],
   errorReporter,
@@ -96,6 +103,8 @@ export const createApp = ({
   const requireUser = createRequireUser(auth, db);
   const requireAdmin = createRequireAdmin(adminEmails);
   const canReadReceipts = storage !== undefined && receiptReader !== undefined;
+  const servedFlags: FeatureFlags = { ...flags, receiptReading: canReadReceipts, receiptCheck, premium: premiumSales !== undefined };
+  const onPurchaseError = (error: unknown) => errorReporter?.captureJob(error, 'premium');
   // The admin panel on the web (ADR-0028): only the web origins, with the session cookie.
   const webCorsFor = (allowMethods: string[]) =>
     cors({
@@ -122,8 +131,8 @@ export const createApp = ({
    * CSRF guard on every mutating request (#162), except Better Auth's own routes:
    * Better Auth checks `Origin` itself against its `trustedOrigins` (`auth.ts`), a
    * longer list (the `tabwick://` scheme, `exp://` in development) that this guard
-   * would wrongly reject. There are no webhooks or other server-to-server callbacks;
-   * one would have to be exempted here deliberately.
+   * would wrongly reject. RevenueCat's webhook (ADR-0037) needs no exemption: it sends no
+   * `Origin`, and it is authenticated by its own secret, never by a cookie.
    */
   const requireTrustedOriginOutsideAuth = createMiddleware((c, next) =>
     c.req.path.startsWith('/api/auth/') ? next() : requireTrustedOrigin(c, next),
@@ -144,7 +153,7 @@ export const createApp = ({
       /** The deployed commit. Public: release scripts check that production has the API a build needs. */
       .get('/version', (c) => c.json({ commit }))
       /** Feature flags. Public: the app reads them before and without signing in. */
-      .get('/flags', (c) => c.json<FeatureFlags>({ ...flags, receiptReading: canReadReceipts, receiptCheck }))
+      .get('/flags', (c) => c.json<FeatureFlags>(servedFlags))
       /** What the app checks on start, with the notices for the calling build (ADR-0033). Public and open to every version, like `/flags`. */
       .get('/app-config', async (c) =>
         c.json<AppConfig>({ minSupported, notices: await noticesFor(db, c.get('clientVersion'), new Date()) }),
@@ -152,16 +161,20 @@ export const createApp = ({
       /**
        * The signed-in user. `blocked`: the app shows only "Konto zablokowane" (#48).
        * `entitlements`: the active ones, e.g. `ad_free` (#131).
+       * `premium`: why I have premium access, until when, and whether the trial is left (ADR-0037).
        */
       .get('/me', requireUser, async (c) => {
         const user = c.get('user');
+        const now = new Date();
+        const grants = await entitlementGrantsOf(db, user.id);
         return c.json({
           id: user.id,
           email: user.email,
           name: user.name,
           isAdmin: isAdminEmail(adminEmails, user.email),
           blocked: c.get('blocked'),
-          entitlements: await entitlementsOf(db, user.id, new Date()),
+          entitlements: activeEntitlements(grants, now),
+          premium: premiumStatus(grants, now),
         });
       })
       /**
@@ -169,11 +182,16 @@ export const createApp = ({
        * members stay without an account — with their last name unless `removeName`.
        */
       .delete('/me', requireUser, zValidator('json', AccountDeletion), async (c) => {
+        const { id } = c.get('user');
         await deleteAccount(db, c.get('user'), c.req.valid('json'), storage);
+        await premiumSales?.provider.forget(id).catch(onPurchaseError);
         return c.json({ deleted: true as const });
       })
       /** My payout details (Profile). */
       .route('/me/payout-details', myPayoutDetailsRoutes({ db, requireUser }))
+      /** My premium access: the free trial and checking a purchase (ADR-0037). */
+      .route('/me/premium', myPremiumRoutes({ db, requireUser, provider: premiumSales?.provider, onPurchaseError }))
+      .route('/webhooks/revenuecat', revenueCatWebhookRoutes({ db, sales: premiumSales, onError: onPurchaseError }))
       /** My avatar (Profile): upload, set, remove. */
       .route('/me/avatar', myAvatarRoutes({ db, requireUser, storage }))
       /** Push notifications (#24): this device's token and the global switch. */
@@ -187,6 +205,7 @@ export const createApp = ({
           storage,
           receiptReader,
           readingLimits,
+          flags: servedFlags,
           receiptCheck,
           onReadingError: (error) => errorReporter?.captureJob(error, 'receipt-reading'),
         }),
@@ -220,6 +239,7 @@ export const createApp = ({
         '/admin/ai-usage',
         adminAiUsageRoutes({ db, requireUser, requireAdmin, enabled: canReadReceipts, limits: readingLimits, receiptCheck }),
       )
+      .route('/admin/premium', adminPremiumRoutes({ db, requireUser, requireAdmin }))
       .route('/admin/notices', adminNoticeRoutes({ db, requireUser, requireAdmin }))
       .route('/admin', adminRoutes({ db, requireUser, requireAdmin, adminEmails, storage }))
       /** ECB exchange rates for a date (ADR-0014). */

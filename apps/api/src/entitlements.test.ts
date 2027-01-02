@@ -32,6 +32,7 @@ describe('entitlements: ad-free in /me and admin grant/revoke (#134)', () => {
       isAdmin: false,
       blocked: false,
       entitlements: [],
+      premium: { access: 'none', endsAt: null, trialAvailable: true },
     });
   });
 

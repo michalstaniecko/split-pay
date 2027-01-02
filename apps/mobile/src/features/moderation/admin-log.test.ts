@@ -36,6 +36,7 @@ describe('admin action log entries (#185)', () => {
     });
     expect(adminLogDetails(entry('entitlement.grant', { entitlement: 'ad_free', expiresAt: null }))).toEqual({
       action: 'entitlement.grant',
+      entitlement: 'ad_free',
       expiresAt: null,
     });
     expect(
@@ -46,8 +47,15 @@ describe('admin action log entries (#185)', () => {
       ),
     ).toEqual({
       action: 'entitlement.revoke',
+      entitlement: 'ad_free',
       removedGrant: { grantedBy: 'admin@example.com', grantedAt: '2026-12-01T10:00:00.000Z', expiresAt: null },
     });
+  });
+
+  it('tells premium grants from ad-free ones (ADR-0037)', () => {
+    const details = { entitlement: 'premium', expiresAt: null, grant: null };
+    expect(adminLogDetails(entry('entitlement.grant', details))).toMatchObject({ entitlement: 'premium' });
+    expect(adminLogDetails(entry('entitlement.revoke', details))).toMatchObject({ entitlement: 'premium' });
   });
 
   it.each(['notice.create', 'notice.update', 'notice.end'])('names the notice by its English title: %s (#240)', (action) => {
@@ -71,6 +79,7 @@ describe('admin action log entries (#185)', () => {
     expect(adminLogDetails(entry('user.block', {}))).toEqual({ action: 'user.block', reason: null });
     expect(adminLogDetails(entry('entitlement.revoke', { grant: 'gone' }))).toEqual({
       action: 'entitlement.revoke',
+      entitlement: 'ad_free',
       removedGrant: null,
     });
     expect(adminLogDetails(entry('group.delete', {}))).toEqual({ action: 'unknown' });

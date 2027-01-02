@@ -1,8 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { type CurrencyCode, type ReceiptReading, type ReceiptReadingError } from '@split-pay/shared';
-import { onlineManager, useMutation } from '@tanstack/react-query';
+import { onlineManager, useMutation, useQueryClient } from '@tanstack/react-query';
 import { DetailedError, parseResponse } from 'hono/client';
 import { useRef } from 'react';
+import { meQuery } from '@/features/profile/me-query';
 import { useLocale } from '@/i18n/locale-provider';
 import { api } from '@/lib/api';
 import { type PhotoProblem, photoProblem, receiptPhotoIdToSave } from '../photos/photo-draft';
@@ -24,6 +25,7 @@ export class ReceiptReadingProblem extends Error {
 
 const readingErrors: readonly ReceiptReadingError[] = [
   'receipt_reading_unavailable',
+  'premium_required',
   'daily_reading_limit',
   'total_reading_limit',
   'receipt_unreadable',
@@ -49,9 +51,14 @@ async function uploadedPhotoId({ groupId, entryId, receipt, onUploaded }: Receip
   }
 }
 
+/** The trial ended or a purchase was refunded since `/me` was last read. */
+const lostPremiumAccess = (error: unknown) =>
+  error instanceof ReceiptReadingProblem && error.problem.kind === 'reading' && error.problem.code === 'premium_required';
+
 /** Has the receipt read by the API (ADR-0036), uploading a photo that isn't in the bucket yet. */
 export function useReceiptReading(session: ReceiptSplitSession, onRead: (reading: ReceiptReading) => void) {
   const { locale } = useLocale();
+  const queryClient = useQueryClient();
   /** Trying again after a failed reading must not use up another upload of the entry's limit. */
   const uploadedId = useRef<string | null>(null);
   return useMutation({
@@ -73,6 +80,9 @@ export function useReceiptReading(session: ReceiptSplitSession, onRead: (reading
       }
     },
     onSuccess: onRead,
+    onError: (error) => {
+      if (lostPremiumAccess(error)) void queryClient.invalidateQueries({ queryKey: meQuery().queryKey });
+    },
   });
 }
 
@@ -81,6 +91,7 @@ export function useReadingProblemMessage(): (error: unknown) => string {
   const photoMessages = usePhotoProblemMessages();
   const byCode: Record<ReceiptReadingError, string> = {
     receipt_reading_unavailable: t`Odczyt jest teraz niedostępny. Kwoty możesz wpisać ręcznie.`,
+    premium_required: t`Odczyt kwot ze zdjęcia to funkcja Premium. Kwoty możesz wpisać ręcznie.`,
     daily_reading_limit: t`Twój dzienny limit odczytów został wykorzystany. Kwoty możesz wpisać ręcznie.`,
     total_reading_limit: t`Dzienny limit odczytów w całej aplikacji został wykorzystany. Kwoty możesz wpisać ręcznie.`,
     receipt_unreadable: t`Na zdjęciu nie widać pozycji paragonu. Kwoty możesz wpisać ręcznie.`,

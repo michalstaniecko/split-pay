@@ -5,6 +5,7 @@ import { createAuth } from '../src/auth';
 import type { ErrorReporter } from '../src/error-reporting';
 import type { IssueTracker } from '../src/feedback/issue-tracker';
 import type { ReadingLimits } from '../src/receipt-reading/reading-limits';
+import type { PremiumSales } from '../src/premium/revenuecat';
 import type { ReceiptReader } from '../src/receipt-reading/receipt-reader';
 import type { SignInLimits } from '../src/sign-in-code-cap';
 import { createApiClient } from '../src/client';
@@ -30,6 +31,8 @@ export function createTestApp(
     /** Feedback cannot be sent to GitHub when omitted. */
     issueTracker?: IssueTracker;
     readingLimits?: ReadingLimits;
+    /** Without it there is no premium and every feature is free (ADR-0037). */
+    premiumSales?: PremiumSales;
     errorReporter?: ErrorReporter;
     storage?: MemoryStorage | null;
     adminEmails?: string[];

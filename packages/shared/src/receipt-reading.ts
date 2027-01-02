@@ -58,6 +58,7 @@ export type ReceiptReading = z.infer<typeof ReceiptReading>;
 /** Error codes of the reading route; the app shows them translated. */
 export type ReceiptReadingError =
   | 'receipt_reading_unavailable'
+  | 'premium_required'
   | 'daily_reading_limit'
   | 'total_reading_limit'
   | 'receipt_unreadable'
