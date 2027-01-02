@@ -7,7 +7,7 @@ const KEY = 'photos.receipt-check-consent';
 const GIVEN = 'given';
 
 /**
- * Consent to having receipt photos checked by an AI model (ADR-0037), asked for
+ * Consent to having receipt photos checked by an AI model (ADR-0038), asked for
  * before the first one is added on this device and remembered once given.
  * Resolves `false` when declined: the photo is then not added. Nothing to ask
  * where the API doesn't check photos.

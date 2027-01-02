@@ -12,7 +12,7 @@ export interface ReceiptCheckDeps {
 }
 
 /**
- * One run of the receipt check (ADR-0037): looks at receipts newly attached to
+ * One run of the receipt check (ADR-0038): looks at receipts newly attached to
  * an entry and reports those that aren't receipts to the admins. The photo stays
  * visible whatever the result. A failure ends the run with its error, so an
  * outage of the provider costs one attempt of one photo per run, not of all.

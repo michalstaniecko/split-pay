@@ -130,7 +130,7 @@ if (!storage) console.warn('[photos] S3_* not set: receipt photos and avatars ar
 // OVH_AI_ENDPOINTS_URL are optional. Without the key the app offers only typing amounts by hand.
 const receiptReader = ovhReceiptReaderFromEnv(process.env);
 if (!receiptReader) console.warn('[receipt-reading] OVH_AI_ENDPOINTS_ACCESS_TOKEN not set: receipt reading is off');
-// Receipt check (ADR-0037): on with the same key; RECEIPT_CHECK=off turns it off alone,
+// Receipt check (ADR-0038): on with the same key; RECEIPT_CHECK=off turns it off alone,
 // OVH_AI_RECEIPT_CHECK_MODEL is optional. Without it nobody checks that a receipt photo shows a receipt.
 let receiptChecker: ReceiptChecker | undefined;
 try {
@@ -194,7 +194,7 @@ startPushJob({
 
 // Daily: receipts of groups archived over a year ago, orphans, abandoned uploads.
 if (storage) startPhotoRetentionJob({ db, storage, onError: reportJob('photo-retention') });
-// Every few seconds: new receipt photos that don't show a receipt are reported to the admins (ADR-0037).
+// Every few seconds: new receipt photos that don't show a receipt are reported to the admins (ADR-0038).
 if (storage && receiptChecker) {
   startReceiptCheckJob({ db, storage, checker: receiptChecker, onError: reportJob('receipt-check') });
 }

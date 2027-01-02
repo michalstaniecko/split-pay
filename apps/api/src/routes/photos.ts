@@ -232,14 +232,14 @@ export const receiptRoutes = ({
 }: {
   db: Db;
   storage: ObjectStorage | undefined;
-  /** Whether new receipts are checked (ADR-0037). */
+  /** Whether new receipts are checked (ADR-0038). */
   receiptCheck: boolean;
 }) =>
   new Hono<AuthEnv>()
     /**
      * Read URLs of the receipts of the group's live entries (thumbnails, entry detail), and the
      * entries whose receipt an admin removed after a report (`removedByReport`, #220). `check`, only
-     * on photos I added (ADR-0037): `pending` = the result is expected any moment, `under_review` =
+     * on photos I added (ADR-0038): `pending` = the result is expected any moment, `under_review` =
      * it doesn't look like a receipt and an admin is to decide.
      */
     .get('/', async (c) => {

@@ -76,7 +76,7 @@ describe('photos removed by a moderator', () => {
   });
 });
 
-describe('the receipt check (ADR-0037)', () => {
+describe('the receipt check (ADR-0038)', () => {
   const receipts = (check: 'pending' | 'under_review' | null) =>
     json({ receipts: [{ entryId: ENTRY, photoId: PHOTO, url: URL, check }], removedByReport: [], expiresAt: '' });
 

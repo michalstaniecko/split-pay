@@ -8,7 +8,7 @@ import type { PhotoKind } from './photos';
  * member or a group (`targetKind`, `targetId`). Kept after the target is
  * removed or redacted (no FKs) as the record of the decision. Accounts go
  * null when deleted (ADR-0010). Open = `resolvedAt` null. The receipt check files
- * reports too (ADR-0037): `reason` = `not_receipt`, no reporter.
+ * reports too (ADR-0038): `reason` = `not_receipt`, no reporter.
  */
 export const contentReports = pgTable(
   'content_reports',

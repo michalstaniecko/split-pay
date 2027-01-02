@@ -47,7 +47,7 @@ export interface AppDeps {
   /** Reads receipt lines (ADR-0036); off when omitted, and `receiptReading` in `/flags` says so. */
   receiptReader?: ReceiptReader;
   /**
-   * Whether `startReceiptCheckJob` checks new receipt photos (ADR-0037); off when omitted, and
+   * Whether `startReceiptCheckJob` checks new receipt photos (ADR-0038); off when omitted, and
    * `receiptCheck` in `/flags` says so.
    */
   receiptCheck?: boolean;

@@ -16,7 +16,7 @@ export interface FeatureFlags {
   receiptReading: boolean;
   /**
    * Checking with a vision model that a receipt photo shows a receipt
-   * (ADR-0037): the app asks for consent first. Set by the API, like `receiptReading`.
+   * (ADR-0038): the app asks for consent first. Set by the API, like `receiptReading`.
    */
   receiptCheck: boolean;
 }

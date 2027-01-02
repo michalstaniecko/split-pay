@@ -20,7 +20,7 @@ import { type AdminReport, adminReportsQuery, blockRefusal, useAdminActions } fr
  */
 const ReportPhoto = withUnistyles(Image);
 
-/** Open reports of photos, entries, members and groups (#27, #220), also those the receipt check filed (ADR-0037): remove the content, dismiss the report or block the user. */
+/** Open reports of photos, entries, members and groups (#27, #220), also those the receipt check filed (ADR-0038): remove the content, dismiss the report or block the user. */
 export function ReportsSection() {
   const { t } = useLingui();
   const reports = useQuery(adminReportsQuery());

@@ -7,7 +7,7 @@ import { readingUsage } from '../receipt-reading/reading-log';
 
 /**
  * AI usage in the admin panel, mounted at `/admin/ai-usage`: receipt readings and their tokens against
- * the daily limits (ADR-0036), and receipt checks, which have no limit of their own (ADR-0037).
+ * the daily limits (ADR-0036), and receipt checks, which have no limit of their own (ADR-0038).
  */
 export const adminAiUsageRoutes = ({
   db,

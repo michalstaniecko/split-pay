@@ -3,7 +3,7 @@
  * S3-compatible store (Cloudflare R2 in production, a local S3 store in
  * development). Phones never get bytes through the API — it signs URLs they
  * upload to and read from. The API itself reads an object only to have a
- * receipt read (ADR-0036) or checked (ADR-0037). Only features every S3-compatible store has are
+ * receipt read (ADR-0036) or checked (ADR-0038). Only features every S3-compatible store has are
  * used: presigned PUT and GET, HEAD and DELETE.
  * Implementations: `s3Storage` (`./s3`), `memoryStorage` (tests).
  */

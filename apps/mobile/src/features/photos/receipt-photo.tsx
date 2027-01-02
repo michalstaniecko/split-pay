@@ -11,7 +11,7 @@ import { receiptsQuery } from './photos-query';
 /**
  * The receipt photo in the entry detail sheet; tap opens the full-screen
  * viewer. A receipt an admin removed after a report says so, and so does my
- * photo waiting for an admin (ADR-0037); nothing for an entry without a receipt.
+ * photo waiting for an admin (ADR-0038); nothing for an entry without a receipt.
  */
 export function ReceiptPhoto({ groupId, entryId }: { groupId: string; entryId: string }) {
   const { t } = useLingui();

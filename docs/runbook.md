@@ -171,7 +171,7 @@ SENTRY_ENVIRONMENT=staging
 ZEPTOMAIL_TOKEN=<Send Mail token>                # see ZeptoMail; required in production
 WEB_URL=https://app-stage.splitpay.on.ihumbak.website            # the website's origin; link previews send people there
 WEB_AUTH_ORIGINS=https://app-stage.splitpay.on.ihumbak.website   # browser origins allowed to sign in to the admin panel (ADR-0028), https only
-OVH_AI_ENDPOINTS_ACCESS_TOKEN=<AI Endpoints key> # optional, turns on receipt reading and the receipt check (ADR-0036, ADR-0037); see Receipt reading
+OVH_AI_ENDPOINTS_ACCESS_TOKEN=<AI Endpoints key> # optional, turns on receipt reading and the receipt check (ADR-0036, ADR-0038); see Receipt reading
 GITHUB_ISSUES_TOKEN=<fine-grained token>         # optional, lets admins send feedback to GitHub; see Feedback
 RECEIPT_CHECK=                                   # optional, `off` turns off the receipt check; see Receipt check
 RECEIPT_READINGS_PER_ACCOUNT=                    # optional, readings per account in 24 hours, default 20
@@ -602,7 +602,7 @@ The limits count readings, not money. OVHcloud's own bill is in *Public Cloud �
 
 ## Receipt check
 
-With the same key, the API sends a small copy of every receipt photo newly attached to an entry to OVHcloud's vision model (ADR-0037). Photos that don't look like receipts appear in the admin panel under *Zgłoszenia* as "To chyba nie jest paragon". "Zdjęcie jest w porządku" clears the notice the user sees; "Usuń zdjęcie" deletes the photo.
+With the same key, the API sends a small copy of every receipt photo newly attached to an entry to OVHcloud's vision model (ADR-0038). Photos that don't look like receipts appear in the admin panel under *Zgłoszenia* as "To chyba nie jest paragon". "Zdjęcie jest w porządku" clears the notice the user sees; "Usuń zdjęcie" deletes the photo.
 
 | Variable | Needed | Value |
 |---|---|---|

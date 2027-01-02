@@ -17,7 +17,7 @@ import { BucketUploadError, type LocalPhoto } from './photo-draft';
  * download the photo again.
  */
 const URL_REFRESH_MS = 9 * 60 * 1000;
-/** While the result of the receipt check is expected any moment (ADR-0037). */
+/** While the result of the receipt check is expected any moment (ADR-0038). */
 const CHECK_REFRESH_MS = 5 * 1000;
 
 export const photoKeys = {
@@ -30,7 +30,7 @@ export const photoKeys = {
 /**
  * Signed URLs of the receipts of the group's live entries, by entry id; a local group has no photos (ADR-0021).
  * `removedByReport`: entries whose receipt an admin removed after a report (#220).
- * `underReview`: a photo of mine that doesn't look like a receipt and waits for an admin (ADR-0037).
+ * `underReview`: a photo of mine that doesn't look like a receipt and waits for an admin (ADR-0038).
  */
 export const receiptsQuery = (groupId: string) =>
   queryOptions({

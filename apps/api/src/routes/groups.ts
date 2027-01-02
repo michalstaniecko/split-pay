@@ -73,7 +73,7 @@ export const groupsRoutes = ({
   db: Db;
   requireUser: MiddlewareHandler<AuthEnv>;
   storage?: ObjectStorage | undefined;
-  /** Whether new receipt photos are checked (ADR-0037). */
+  /** Whether new receipt photos are checked (ADR-0038). */
   receiptCheck?: boolean;
 } & Partial<Pick<ReceiptReadingDeps, 'receiptReader' | 'readingLimits' | 'onReadingError'>>) => {
   /** The group, if the user is one of its members. */

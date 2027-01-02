@@ -8,7 +8,7 @@ import { aiUsageQuery, type CheckSums, type UsageSums } from './ai-usage-query';
 
 /**
  * What AI uses at the provider: receipt readings (ADR-0036) against the daily limits, and by day,
- * model and account; receipt checks (ADR-0037), which have no limit, in total.
+ * model and account; receipt checks (ADR-0038), which have no limit, in total.
  */
 export function AiUsageSection() {
   const { t } = useLingui();

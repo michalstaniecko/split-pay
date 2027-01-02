@@ -4,7 +4,7 @@ import { photos } from './photos';
 export const receiptCheckOutcome = pgEnum('receipt_check_outcome', ['receipt', 'not_receipt', 'failed']);
 
 /**
- * Checks that receipt photos show a receipt (ADR-0037): one row per photo, made
+ * Checks that receipt photos show a receipt (ADR-0038): one row per photo, made
  * by the first attempt. A `not_receipt` outcome also files a report
  * (`content_reports`), which holds the admin's decision. The row outlives the
  * photo for the usage in the admin panel and is deleted after 12 months.

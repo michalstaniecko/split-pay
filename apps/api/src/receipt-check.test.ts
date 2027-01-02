@@ -64,7 +64,7 @@ async function setup({ receiptCheck = true } = {}) {
   return { ...testApp, ania, bartek, admin, groupId, entryId, photoId, attach, showsReceipt, runChecks, receiptsOf, checkShownTo, openReports, flagged };
 }
 
-describe('receipt check (ADR-0037)', () => {
+describe('receipt check (ADR-0038)', () => {
   it('checks a photo once, when an entry uses it, and leaves a receipt alone', async () => {
     const { ania, attach, showsReceipt, runChecks, checkShownTo, openReports } = await setup();
     await runChecks();
