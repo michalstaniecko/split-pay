@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { AdConsentGate } from '@/features/ads/ad-consent';
+import { StagingBadge } from '@/components/staging-badge';
 import { useUpdateRequired } from '@/features/app-update/update-required';
 import { useWithoutAccount } from '@/features/auth/without-account';
 import { blockedStatus } from '@/features/moderation/blocked-status-store';
@@ -13,6 +14,7 @@ import { meQuery } from '@/features/profile/me-query';
 import { WebRouteGuard } from '@/features/web-view/web-route-guard';
 import { type RootArea, sessionHome } from '@/features/web-view/web-routes';
 import { LocaleProvider } from '@/i18n/locale-provider';
+import { usesStagingApi } from '@/lib/api-environment';
 import { authClient } from '@/lib/auth-client';
 import { ReportingErrorBoundary, setErrorReportingUser } from '@/lib/error-reporting';
 import { queryClient } from '@/lib/query-client';
@@ -34,6 +36,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <WebRouteGuard>
             <RootNavigator />
+            {usesStagingApi ? <StagingBadge /> : null}
           </WebRouteGuard>
         </QueryClientProvider>
       </LocaleProvider>
