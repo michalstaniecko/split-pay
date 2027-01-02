@@ -561,7 +561,7 @@ The API sends a receipt photo to a vision model on OVHcloud AI Endpoints when a 
 ### Setup
 
 1. In the OVHcloud Control Panel open *Public Cloud → AI Endpoints → API keys* and create a key per environment (`tabwick-staging`, `tabwick-production`). A key has an expiry date: put a reminder in the calendar.
-2. Check that the key works and which vision models it can use. The id must match `OVH_AI_RECEIPT_MODEL` exactly, including upper and lower case:
+2. Check which vision models there are. The list also comes without a key, so only step 3 shows that the key works. The id must match `OVH_AI_RECEIPT_MODEL` exactly, including upper and lower case:
 
    ```sh
    curl -s https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models -H "Authorization: Bearer $OVH_AI_ENDPOINTS_ACCESS_TOKEN" | jq -r '.data[].id' | grep -i vl
