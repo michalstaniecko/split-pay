@@ -334,7 +334,7 @@ Expo Router, chat-style layout — no bottom tabs, no group tabs ([ADR-0017](./a
 - Send creates an expense: paid by me, on the default date, split equally among members present that day.
 - **Default date** (composer and full form): today; if today is outside the trip's date range, the nearest day of the range. That day also determines who is present.
 - Category is not a composer field: suggested from the title on send (default "other", pure function in `packages/shared`), shown as the bubble's icon.
-- **"+"** opens the **full expense form** as a sheet, prefilled with the composer's amount and title: payer, date, participants, split modes, multiple payers, income, currency with frozen rate, category, receipt. Dismissing without saving puts the values back in the composer. **📷** takes the receipt photo first, then opens the same form. The full form is also the edit screen.
+- **"+"** opens the **full expense form** as a sheet, prefilled with the composer's amount and title: payer, date, participants, split modes, multiple payers, income, currency with frozen rate, category, receipt. Dismissing without saving puts the values back in the composer. **📷** takes the receipt photo first, then opens the same form. The full form is also the edit screen. It fits one screen: amount, currency and title are typed in place; payers, split, category, date and receipt are rows that show their value and open a panel over the form. A row also says what doesn't add up ("Brakuje 20,00 zł"), and "Zapisz" stays at the top.
 
 ## Technical architecture
 

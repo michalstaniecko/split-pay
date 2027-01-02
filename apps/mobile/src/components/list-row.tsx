@@ -17,8 +17,14 @@ export type ListRowProps =
       value?: string;
       /** A muted line under the label, e.g. the account's email. */
       hint?: string;
+      /** The hint says what is wrong with the setting: red instead of muted. */
+      hintIsProblem?: boolean;
       /** Before the label, e.g. the account's avatar; decorative, so screen readers skip it. */
       leading?: ReactNode;
+      /** Before the chevron, e.g. a photo's thumbnail; decorative like `leading`. */
+      trailing?: ReactNode;
+      /** Replaces the texts for screen readers when they don't say it all, e.g. with a `trailing` picture. */
+      accessibilityLabel?: string;
       onPress: () => void;
     }
   | {
@@ -33,29 +39,44 @@ export function ListRow(props: ListRowProps) {
   return props.kind === 'link' ? <LinkRow {...props} /> : <ActionRow {...props} />;
 }
 
-function LinkRow({ label, value, hint, leading, onPress }: Extract<ListRowProps, { kind: 'link' }>) {
+function LinkRow({
+  label,
+  value,
+  hint,
+  hintIsProblem = false,
+  leading,
+  trailing,
+  accessibilityLabel,
+  onPress,
+}: Extract<ListRowProps, { kind: 'link' }>) {
   const { theme } = useUnistyles();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      {leading ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {leading}
-        </View>
-      ) : null}
+      {leading ? <Decorative>{leading}</Decorative> : null}
       <View style={styles.text}>
         <Text style={styles.label}>{label}</Text>
-        {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+        {hint ? <Text style={[styles.hint, hintIsProblem && styles.problem]}>{hint}</Text> : null}
       </View>
       {value ? (
         <Text style={styles.value} numberOfLines={1}>
           {value}
         </Text>
       ) : null}
+      {trailing ? <Decorative>{trailing}</Decorative> : null}
       <Icon name="ChevronRight" color={theme.colors.textMuted} />
     </Pressable>
+  );
+}
+
+function Decorative({ children }: { children: ReactNode }) {
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {children}
+    </View>
   );
 }
 
@@ -101,6 +122,9 @@ const styles = StyleSheet.create((theme) => ({
   hint: {
     fontSize: theme.font.sizeSm,
     color: theme.colors.textMuted,
+  },
+  problem: {
+    color: theme.colors.negative,
   },
   value: {
     flexShrink: 1,
